@@ -22,11 +22,14 @@ export default {
 	// 合同:src/utils/__tests__/themeContrastContract.test.js。
 	// antd 主色族(按钮 / 单选 / 复选 / 滑块 / 开关 / tabs / 选择器 / 日期格…共一百多条规则)走 antd 自带的变量主题:
 	// 'root-entry-name': 'variable' 让组件样式吐 var(--ant-primary-color…) 而不是编译死的 #1890ff;
-	// 变量在 layouts/app/22-tail-fixes.less 末尾一条 :root 里别名到 --horosa-accent 一族(亮 / 暗随主题块自动切),
+	// 变量在 layouts/app/22b-tail-fixes.less 末尾一条 :root 里别名到 --horosa-accent 一族(亮 / 暗随主题块自动切),
 	// 壳内与挂在 body 上的弹层(Modal / Drawer / Popover / 下拉 / 日期面板)同一来源、不再各页各自盖。
 	// 合同:src/utils/__tests__/antdPrimaryAlias.test.js。
 	theme: {
 		'root-entry-name': 'variable',
+		// 全站缺省字体(body,也是挂在 body 上的弹层 / 抽屉 / 下拉继承的):antd 原栈 + 软件自带的罕见字字体(只管扩展区码位,见 global.css)。
+		// 罕见字在界面上照原字画,前提是字体栈里有它(utils/rareChars.canRenderRareChar 按「收了即画得出」判)。合同:rareChars.test.js。
+		'@font-family': "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'HorosaRareCJK', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
 		'@text-color': 'var(--horosa-ant-text, rgba(0, 0, 0, 0.85))',
 		'@heading-color': 'var(--horosa-ant-heading, rgba(0, 0, 0, 0.85))',
 		'@input-placeholder-color': 'var(--horosa-placeholder, #bfbfbf)',
@@ -34,7 +37,9 @@ export default {
 		'@link-hover-color': 'var(--horosa-link-hover, #40a9ff)',
 		'@link-active-color': 'var(--horosa-link-active, #096dd9)',
 	},
-	dynamicImport: {},
+	// horosa_boot_route_loading_v1(Windows 侧修,建议上游化):页面代码块载入期间的占位由缺省的一行「loading...」换成启动骨架本身
+	// (夹在启动骨架与启动等待层两屏之间的那五六帧不再白闪,见 src/components/common/BootRouteLoading.js)。
+	dynamicImport: { loading: '@/components/common/BootRouteLoading' },
 	// 性能分包:多个技法路由 chunk 曾各自内联同一批重依赖(three/lunar/kinastro 等被双份
 	// 打进 5.7MB+4.8MB 两个 chunk,双份下载双份解析)。把 ≥2 处引用的重库/重源码提成命名
 	// async vendor chunk;moment 裁掉未用 locale(zh-cn 在 layouts 显式 import 完整路径,

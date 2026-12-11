@@ -320,7 +320,7 @@ echo "== 21. v3.1.0 官方仓库链接平台化(「关于」法律文档 + 官�
 # 同步 tracked 进本仓库,链接同构有效)。marker = Windows 仓库 URL 本身。
 # v3.16.0:常量单源搬到 utils/horosaLinks.js(页头「关于」与典籍「原书图版」的「打开发布页」同读),补丁随之
 # 改打该文件;PageHeader 回到纯上游。Windows 发布页因此必须附带 horosa-dianji-figures-v1.zip(典籍图版包)。
-apply_patch "comprehensively-improved-Windows" astrostudyui/src/utils/horosaLinks.js src__utils__horosaLinks.officialRepo.js.patch
+apply_patch "Horace-Maxwell/Horosa-Windows" astrostudyui/src/utils/horosaLinks.js src__utils__horosaLinks.officialRepo.js.patch
 
 echo "== 22. PERF-R7 T-6 预测性预计算(点击→显示体感瞬间;perfFlag speculativePrecompute,功能零降级) =="
 # 机制:排盘抽屉表单编辑期 300ms 防抖,把「提交会发出的同一份参数」提前经 astro/precomputeFetch
@@ -359,7 +359,8 @@ apply_patch horosa_guolao_render_slice_v1 astrostudyui/src/components/guolao/mai
 # [#103 预防性换代,v3.10.0] 下三行守卫由 horosa_prefetch_registry_v1(v3.7.1 已被上游收编成家族
 # marker;TaiYiMain 同守卫本轮实炸 #94 三连击)预防换为各补丁独有 marker —— 上游哪天把注册表
 # 注释也收编进这三个文件,补丁不会再被静默跳过。R8 门(guard ∈ patch + 行)常设看护。
-# v3.15.0:主限请求外观 + 预热两件住进 Windows 独有文件 pdWarm.js(上游给页面文件设了 1500 行上限;页面 import 它并登记类)。
+# v3.15.0:主限请求预热两件住进 Windows 独有文件 pdWarm.js(上游给页面文件设了 1500 行上限)。
+# v3.16.1:上游把主限构参搬成纯函数(main/pdRequest.js)⇒ pdWarm 直接调它,页面不再登记类(gotcha #120)。
 cp "$OV/files/astrostudyui/src/components/direction/pdWarm.js" "$WS/astrostudyui/src/components/direction/pdWarm.js" && ok "direction/pdWarm.js"
 apply_patch horosa_pdsphere_lazy_v1        astrostudyui/src/components/direction/AstroDirectMain.js src__components__direction__AstroDirectMain.warmPd.js.patch
 apply_patch warmGermanyMidpoint            astrostudyui/src/components/germany/AstroMidpoint.js src__components__germany__AstroMidpoint.warmMidpoint.js.patch
@@ -776,6 +777,11 @@ apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/scr
 apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/legacyEngineFloor.test.js src__utils____tests____legacyEngineFloor.winShellLayout.test.js.patch
 apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/bootstrapNodeFormula.test.js src__utils____tests____bootstrapNodeFormula.winShellLayout.test.js.patch
 apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/singleSourceHelpers.test.js src__utils____tests____singleSourceHelpers.winShellLayout.test.js.patch
+# v3.16.1(gotcha #120):上游两条新用例载 Tauri 壳的启动窗口 / 更新台账翻译脚本(web/index.html + app.js、web/shell_history.js),本仓库没有这些文件 ⇒ 壳源缺席时跳过。
+apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/launcherActionFailNotice.test.js src__utils____tests____launcherActionFailNotice.winShellLayout.test.js.patch
+apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/shellHistory.test.js src__utils____tests____shellHistory.winShellLayout.test.js.patch
+# 「壳内三页零视口宽高媒体查询」同理:Tauri 壳三页缺席时改查 Windows 壳自带的两页(启动窗口 / 下载进度窗),同一把尺子。
+apply_patch horosa_win_shell_layout_v1      astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js src__utils____tests____viewportMediaQueryWhitelist.winShellLayout.test.js.patch
 apply_patch horosa_ws_dirname_agnostic_v1   astrostudyui/src/utils/__tests__/sourceSetManifest.test.js src__utils____tests____sourceSetManifest.wsDirnameAgnostic.test.js.patch
 # 步进预取金标:任务序(近端优先 + 技法端点先于同向 chart)、技法登记方收到【已步进】的 fields
 # (旧版传基准 fields = 预取当前那张盘 = 白打)、每个任务必须自带 path 声明。
@@ -1114,5 +1120,28 @@ apply_patch horosa_sqlite_uri_safe_v1      astropy/astrostudy/xuanshi/db.py     
 apply_patch horosa_win_dianji_data_dir_v1  astropy/astrostudy/dianji/figures.py    astropy__astrostudy__dianji__figures.winDataDir.py.patch
 apply_patch horosa_win_dianji_data_dir_v1  astropy/astrostudy/dianji/scans.py      astropy__astrostudy__dianji__scans.winDataDir.py.patch
 cp "$OV/files/astropy/tests/test_win_sqlite_uri_and_data_dir.py" "$WS/astropy/tests/test_win_sqlite_uri_and_data_dir.py" && ok "test_win_sqlite_uri_and_data_dir.py"
+
+echo "== 42. v3.16.1 启动窗口与主界面启动等待层同款(Windows 壳对拍;gotcha #120)=="
+# 上游的对拍用例按另一种仓库布局找壳页面,在本仓库里恒走空分支;这一份按本仓库布局把 Electron 壳的启动窗口 /
+# 下载进度窗与主界面启动等待层对拍:浑天仪逐字节同画法、标志蒙版同一张、色值与四步同一组(纯新增测试文件)。
+mkdir -p "$WS/astrostudyui/src/components/common/__tests__"
+cp "$OV/files/astrostudyui/src/components/common/__tests__/startupArmillaryWinShellParity.test.js" "$WS/astrostudyui/src/components/common/__tests__/startupArmillaryWinShellParity.test.js" && ok "startupArmillaryWinShellParity.test.js"
+
+echo "== 43. v3.16.1 页面代码块载入期间的占位 = 启动骨架本身(gotcha #120;跨平台,建议上游化)=="
+# 启动骨架(HTML 模板)→ React 挂载 → 页面代码块载入 → 启动等待层:中间那一小段框架缺省画一行裸的「loading...」(亮色底),
+# 夹在两屏黑金之间约 80 ms 的白闪(打包版逐帧取样实测)。占位组件把启动骨架照原样画回去;构建配置把占位指到它。
+cp "$OV/files/astrostudyui/src/components/common/BootRouteLoading.js" "$WS/astrostudyui/src/components/common/BootRouteLoading.js" && ok "common/BootRouteLoading.js"
+cp "$OV/files/astrostudyui/src/components/common/__tests__/bootRouteLoading.test.js" "$WS/astrostudyui/src/components/common/__tests__/bootRouteLoading.test.js" && ok "bootRouteLoading.test.js"
+apply_patch horosa_boot_route_loading_v1    astrostudyui/.umirc.js umirc.bootRouteLoading.js.patch
+# 占位组件把启动骨架的 HTML 原样记下再写回(一处「从页面读字」):在上游的界面简繁读字护栏里登记理由(不读字面、不比常量)。
+apply_patch horosa_boot_route_loading_v1    astrostudyui/src/utils/__tests__/scriptModeDomTextReadGuard.test.js scriptModeDomTextReadGuard.bootRouteLoading.test.js.patch
+
+echo "== 44. v3.16.1 启动骨架 / 启动等待层的绕圈动画只动合成层(gotcha #120;跨平台,建议上游化)=="
+# 外圈那段金光原先由 SVG 自带动画驱动:每一帧都在页面主线程上算一次并重画,而这几层正盖在主界面启动的那两三秒上
+# (主线程在挂载整个应用,本机服务同时在启动)。打包版同机交替实测把温启到就绪拖慢约 6%。改成样式里的旋转动画
+# (仪器圆心 = 盒子中心,转整层即可),仪器本体与外圈各自成层:不占主线程、不重画仪器。模板骨架与等待层用同一组规则。
+apply_patch horosa_sg_orbit_compositor_v1    astrostudyui/src/components/common/StartupGate.js StartupGate.orbitCompositor.js.patch
+apply_patch horosa_sg_orbit_compositor_v1    astrostudyui/src/pages/document.ejs document.orbitCompositor.ejs.patch
+cp "$OV/files/astrostudyui/src/components/common/__tests__/startupGateOrbitCompositor.test.js" "$WS/astrostudyui/src/components/common/__tests__/startupGateOrbitCompositor.test.js" && ok "startupGateOrbitCompositor.test.js"
 
 echo "== done. Verify: npm run selfcheck (windows-ahead / perf sentinels must all pass). =="

@@ -33,6 +33,12 @@
   "horosa_bazi_param_memo_v1": {
    "astrostudyui/src/components/cntradition/baziPerfMemo.js": 1
   },
+  "horosa_boot_route_loading_v1": {
+   "astrostudyui/.umirc.js": 1,
+   "astrostudyui/src/components/common/BootRouteLoading.js": 1,
+   "astrostudyui/src/components/common/__tests__/bootRouteLoading.test.js": 1,
+   "astrostudyui/src/utils/__tests__/scriptModeDomTextReadGuard.test.js": 1
+  },
   "horosa_buildinfo_shell_free_v1": {
    "astrostudyui/scripts/write-build-info.js": 1
   },
@@ -201,6 +207,9 @@
   "horosa_kinastro_render_memo_v1": {
    "astrostudyui/src/components/kinastro/main/compute.js": 1
   },
+  "horosa_launcher_armillary_v1": {
+   "astrostudyui/src/components/common/__tests__/startupArmillaryWinShellParity.test.js": 1
+  },
   "horosa_lazy_healing_wrap_v1": {
    "astrostudyui/src/components/cnyibu/CnYiBuMain.js": 1,
    "astrostudyui/src/components/kinastro/main/lazyPanels.js": 1
@@ -350,11 +359,13 @@
    "astrostudyui/src/components/fengshui/FengShuiMain.js": 2
   },
   "horosa_pd_request_facade_v1": {
+   "astrostudyui/src/components/direction/__tests__/pdWarmRequestParity.test.js": 1
+  },
+  "horosa_pd_request_upstream_pure_v1": {
    "astrostudyui/src/components/direction/__tests__/pdWarmRequestParity.test.js": 1,
    "astrostudyui/src/components/direction/pdWarm.js": 1
   },
   "horosa_pd_warm_module_v1": {
-   "astrostudyui/src/components/direction/AstroDirectMain.js": 1,
    "astrostudyui/src/components/direction/pdWarm.js": 1
   },
   "horosa_pdsphere_lazy_v1": {
@@ -421,6 +432,11 @@
   },
   "horosa_scu_arraywise_v1": {
    "astrostudyui/src/components/jieqi/JieQiChartsMain.js": 1
+  },
+  "horosa_sg_orbit_compositor_v1": {
+   "astrostudyui/src/components/common/BootRouteLoading.js": 1,
+   "astrostudyui/src/components/common/StartupGate.js": 2,
+   "astrostudyui/src/components/common/__tests__/startupGateOrbitCompositor.test.js": 3
   },
   "horosa_shadow_mirror_electron_v1": {
    "astrostudyui/src/utils/shadowMirror.js": 1
@@ -557,11 +573,14 @@
   },
   "horosa_win_shell_layout_v1": {
    "astrostudyui/src/utils/__tests__/bootstrapNodeFormula.test.js": 1,
+   "astrostudyui/src/utils/__tests__/launcherActionFailNotice.test.js": 1,
    "astrostudyui/src/utils/__tests__/legacyEngineFloor.test.js": 1,
    "astrostudyui/src/utils/__tests__/scriptModeNativeText.test.js": 1,
+   "astrostudyui/src/utils/__tests__/shellHistory.test.js": 1,
    "astrostudyui/src/utils/__tests__/shellPageScript.test.js": 1,
    "astrostudyui/src/utils/__tests__/singleSourceHelpers.test.js": 1,
-   "astrostudyui/src/utils/__tests__/sourceSetManifest.test.js": 1
+   "astrostudyui/src/utils/__tests__/sourceSetManifest.test.js": 1,
+   "astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js": 1
   },
   "horosa_win_slice_form_v1": {
    "astrostudyui/src/components/sanshi/__tests__/sanshiQijuAndVisibleControls.test.js": 3,
