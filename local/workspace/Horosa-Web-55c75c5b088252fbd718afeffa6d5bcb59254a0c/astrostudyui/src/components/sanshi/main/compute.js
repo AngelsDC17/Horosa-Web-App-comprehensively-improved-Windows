@@ -13,6 +13,9 @@ import { resolveAfter23NewDay, resolveLateZiHourUseNextDay } from '../../../util
 import { QIMEN_OPTIONS } from './options';
 import { normalizeTimeAlg, normalizeZoneOffset, normalizeAdValue, getFieldKey, getQimenOptionsKey } from './format';
 
+// 十干拼音 → 汉字(三式「相关人员」输入用;十个拼音互不重名)
+const SANSHI_GAN_OF = { jia: '甲', yi: '乙', bing: '丙', ding: '丁', wu: '戊', ji: '己', geng: '庚', xin: '辛', ren: '壬', gui: '癸' };
+
 export const computeMethods = {
 	async resolveDisplaySolarTime(params, primaryNongli){
 		if(!params){
@@ -98,12 +101,14 @@ export const computeMethods = {
 	},
 
 	// 三式相关人员挂 pan(与独立页 applyFaRelatedToPan 同单源语义:法奇门 DunJiaFaCalc 读 pan.faRelatedPeople 数组)。
-	// 三式侧输入为文本(逗号/空格分隔生年天干),此处解析为十干数组;空=空数组(显式)防兜底读独立页全局残留。
+	// 三式侧输入为文本(逗号/空格分隔生年天干;英文界面写拼音 Jia / Bing 也认),解析成与独立页同形的
+	// { name, yearGan } 数组 —— DunJiaFaCalc 只读 person.yearGan,给裸字符串会整组不显示;空=空数组(显式)防兜底读独立页全局残留。
 	applySanshiFaRelated(pan, opt){
 		if(!pan){ return pan; }
 		const raw = `${(opt && opt.faRelatedPeople) || ''}`;
-		const gans = raw.split(/[\s,，、]+/).map((x)=>x.trim()).filter((x)=>'甲乙丙丁戊己庚辛壬癸'.indexOf(x) >= 0);
-		pan.faRelatedPeople = gans;
+		const gans = raw.split(/[\s,，、]+/).map((x)=>SANSHI_GAN_OF[x.trim().toLowerCase()] || x.trim())
+			.filter((x)=>x && x.length === 1 && '甲乙丙丁戊己庚辛壬癸'.indexOf(x) >= 0);
+		pan.faRelatedPeople = gans.map((g, i)=>({ name: gans.length > 1 ? `相关人员${i + 1}` : '', yearGan: g }));
 		return pan;
 	},
 
@@ -119,6 +124,9 @@ export const computeMethods = {
 			lateZiHourUseNextDay: options && options.lateZiHourUseNextDay !== undefined ? options.lateZiHourUseNextDay : defaultLateZiHourUseNextDay(),
 			// 博弈分析(去硬编码:对齐独立 TaiYiMain;默认 0=关闭,与原行为一致)。
 			gameTheory: options && options.gameTheory === 1 ? 1 : 0,
+			// 年月计交界 / 日计积日(与独立太乙页同源;缺省档请求体不变)
+			yearBound: options && options.taiyiYearBound === 'lunar' ? 'lunar' : 'pillar',
+			dayConst: options && options.taiyiDayConst === 'literal' ? 'literal' : 'sync',
 		});
 		if(!pan || pan.source !== 'kintaiyi'){
 			throw new Error('sanshi.taiyi.kintaiyi_unavailable');

@@ -10,6 +10,7 @@
 //   ④ 时刻一律按本机时区显示(存的是 UTC 的 ISO 串)。
 import { useState, useRef } from 'react';
 import { Menu, message } from 'antd';
+import { announceSave } from '../../utils/saveNotice';
 import { XQButton, XQInput, XQDropdown, XQPopconfirm } from '../xq-ui';
 import { SCHEME_MAX } from '../../divination/zeri/schemeIdentity';
 import { downloadJson, localStampText, countLeaves, dateStrOf } from './zeriTreeOps';
@@ -171,7 +172,7 @@ export function ZeriSchemeManager({ store, exportBaseName, onApply, describe, su
 				<input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={onImportFile} />
 				<XQButton size="small" onClick={()=>{ if(fileRef.current){ fileRef.current.value = ''; fileRef.current.click(); } }}>导入方案(JSON)</XQButton>
 				<XQButton size="small" disabled={!schemes.length}
-					onClick={()=>downloadJson(store.exportSchemes(), `${exportBaseName}方案_${today}.json`)}>
+					onClick={()=>announceSave(downloadJson(store.exportSchemes(), `${exportBaseName}方案_${today}.json`), '已导出方案')}>
 					导出全部(JSON)
 				</XQButton>
 			</div>
@@ -206,6 +207,8 @@ export function ZeriSchemeManager({ store, exportBaseName, onApply, describe, su
 										<XQInput size="small" value={renameText} style={{ flex: 1 }} aria-label="方案的新名字" autoFocus
 											onChange={(e)=>setRenameText(e.target.value)}
 											onKeyDown={(e)=>{
+												// 输入法组字中的回车 / Esc 归输入法(上屏 / 收候选窗);WebKit 结束组字那一下 isComposing 已是 false、keyCode 是 229,两条一起判(同 useEscapeClose)
+												if((e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229){ return; }
 												// 回车 = 存(撞名先确认);Esc 只取消改名,不连带关掉整个工作台
 												if(e.key === 'Enter'){ e.preventDefault(); if(renameSaveRef.current){ renameSaveRef.current.click(); } }
 												if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if(e.nativeEvent && e.nativeEvent.stopImmediatePropagation){ e.nativeEvent.stopImmediatePropagation(); } setRenameId(null); }
@@ -232,7 +235,7 @@ export function ZeriSchemeManager({ store, exportBaseName, onApply, describe, su
 								<XQButton size="small" type="primary" title="只载条件(条件 / 参数 / 本命);时间范围与地点留当前的" onClick={()=>onApply(s, { mode: 'conditions', source: 'scheme' })}>载入条件</XQButton>
 								<XQButton size="small" title="条件连同方案里存的时间范围与地点一起载入" onClick={()=>onApply(s, { mode: 'all', source: 'scheme' })}>{allLabel}</XQButton>
 								<XQButton size="small" onClick={()=>{ setRenameId(s.id); setRenameText(s.name); }}>改名</XQButton>
-								<XQButton size="small" onClick={()=>downloadJson(store.exportSchemes([s.id]), `${exportBaseName}方案_${s.name}.json`)}>导出</XQButton>
+								<XQButton size="small" onClick={()=>announceSave(downloadJson(store.exportSchemes([s.id]), `${exportBaseName}方案_${s.name}.json`), '已导出方案')}>导出</XQButton>
 								<XQPopconfirm title={`删除方案「${s.name}」?删除后无法恢复;要留底请先点「导出」。`} okText="删除" okButtonProps={{ danger: true }} cancelText="取消"
 									onConfirm={()=>{ store.deleteScheme(s.id); setMsg(`已删除方案「${s.name}」`); refresh(); }}>
 									<XQButton size="small" danger>删除</XQButton>

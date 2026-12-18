@@ -11,6 +11,7 @@ import { DEFAULT_SPREAD } from './engine/spreads';
 // settings↔state 键映射单源(保存/载入同表,防「存而不载」)——正文与 roundtrip 哨兵见 engine/settingsMap.js。
 import CardDetailDrawer from './CardDetailDrawer';
 import { deckDefaults, savedTarotState } from './main/settings';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 import { mixinMethods } from '../../utils/mixinMethods';
 import { caseStateMethods } from './main/caseState';
 import { spreadViewMethods } from './main/spreadViews';
@@ -74,6 +75,7 @@ class TarotMain extends Component{
 
 	componentDidMount(){
 		this._unsubNongli = subscribeRemoteNongli(() => this.forceUpdate());
+		this._unsubUiScript = subscribeUiScript(() => this.forceUpdate());   // 牌名按显示语言取:切语言要重画
 		this.unmounted = false;
 		window.addEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
 		if(!this.restoreFromCurrentCase()){ this.drawCards(); }
@@ -89,6 +91,7 @@ class TarotMain extends Component{
 	}
 	componentWillUnmount(){
 		if(this._unsubNongli){ this._unsubNongli(); }
+		if(this._unsubUiScript){ this._unsubUiScript(); }
 		this.unmounted = true;
 		window.removeEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
 	}

@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/guolao/main/quickPanels.js b/astrostudyui/src/components/guolao/main/quickPanels.js
-index 633c29b0..9fe4992b 100644
+index 29bae032..7f52c518 100644
 --- a/astrostudyui/src/components/guolao/main/quickPanels.js
 +++ b/astrostudyui/src/components/guolao/main/quickPanels.js
 @@ -13,6 +13,18 @@ import { buildGuolaoAspectRows } from './aspectsNodeMode';

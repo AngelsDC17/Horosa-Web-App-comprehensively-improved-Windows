@@ -4,6 +4,7 @@ import * as ZWCont from '../../constants/ZWConst';
 import * as ZiWeiHelper from './ZiWeiHelper';
 import * as GraphHelper from '../graph/GraphHelper';
 import D3Arrow from '../graph/D3Arrow';
+import { enFitBadgeText } from './zwEnFit';
 import {randomStr, genHtml, positionFloatingTooltip} from '../../utils/helper';
 import { ZWEngineOptions } from './ziweiOptions';           // 亮度源(显示层庙旺覆盖)
 import { starLightOf, HOUSES as HOUSE_NAMES } from './data/ziweiTables';    // 亮度单一取值口 + 活盘重排名表
@@ -308,6 +309,7 @@ export default class ZWCommHouse {
 				.attr('fill', fill)
 				.attr('stroke', 'none')
 				.attr('font-weight', 850);
+			enFitBadgeText(huasvg, hua, huaw, huaw - 2);   // 英文:Quan 等按译文收字号落回徽框(中文原样)
 			if(withArrow){
 				const opt = {
 					owner: this.svg.append('g'),

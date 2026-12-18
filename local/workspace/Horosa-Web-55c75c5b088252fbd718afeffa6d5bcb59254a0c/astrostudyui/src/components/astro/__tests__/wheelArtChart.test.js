@@ -411,7 +411,12 @@ describe('WP-9 盘式变体包接线锁', ()=>{
 
 	it('AstroChartCircle:两绘制函数挂点在位;盘心字画 svg 根(免盘体旋转);GLYPH_ONLY 关 txtplanet 恰三处', ()=>{
 		const src = read('../AstroChartCircle.js');
-		expect(src.includes('this.drawCenterExtras(svg, chartObj, orgx, orgy, flags)')).toBe(true);
+		// 盘心字画在不旋转的根上:svg 根,或盘位太小时那层只等比缩放的 fit 组(fitChartRoot 的变换里不许有 rotate)
+		expect(src.includes('this.drawCenterExtras(fit.root, chartObj, orgx, orgy, flags)')).toBe(true);
+		const fitAt = src.indexOf('fitChartRoot(svg, orgx, orgy, radius){');
+		const fitFn = src.slice(fitAt, src.indexOf('\n\t}', fitAt));
+		expect(fitFn).toMatch(/scale\(\$\{k\}\)/);
+		expect(fitFn).not.toMatch(/rotate/);
 		expect(src.includes('this.drawAngularTriads(topgroup, chartObj, radius, flags)')).toBe(true);
 		expect((src.match(/txtplanet = false/g) || []).length).toBe(3);
 		// 三元组徽与宫头线同几何(黄经系 -R·sin/-R·cos);朝向=切向排布(长轴⊥半径,

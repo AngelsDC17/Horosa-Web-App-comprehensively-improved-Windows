@@ -5,6 +5,7 @@ import { randomStr } from '../../utils/helper';
 import * as AstroConst from '../../constants/AstroConst';
 import DateTime from '../comp/DateTime';
 import { pressable } from '../../utils/pressable';
+import { currentScriptMode, UI_EN } from '../../utils/scriptMode';
 
 class NongLiDate extends Component{
 	constructor(props) {
@@ -74,8 +75,10 @@ class NongLiDate extends Component{
 		if((date.dayOfWeek === 0 || date.dayOfWeek === 6) && !this.props.date.isOther){
 			style.color = this.weekenColor;
 		}
+		// 节气名换成英文(Winter Solstice / Awakening of Insects)在最窄的月格里放不下:英文样式在最紧一档改单行省略,
+		// 英文界面的节气格挂悬停全文(格上的详情卡也有,但省略时要能直接看到全名;中文两字不省略,不挂)
 		let dom = (
-			<span style={style}>{day}</span>
+			<span className="horosa-lunar-day-name" style={style} title={date.jieqi && currentScriptMode() === UI_EN ? day : undefined}>{day}</span>
 		);
 
 		return dom

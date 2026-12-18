@@ -79,7 +79,7 @@ export default function QuickDockCustomize({ kind, open, onClose, afterClose }){
 			onOk: (closeConfirm)=>{ closeConfirm(); save(); } });
 	};
 	return (
-		<XQModal open={open} title={`自定义底栏 · ${KIND_LABEL[kind] || ''}`} width={640} centered onCancel={close} afterClose={afterClose} maskClosable={false} destroyOnClose className="quick-dock-customize"
+		<XQModal data-agent-ok="1" open={open} title={`自定义底栏 · ${KIND_LABEL[kind] || ''}`} width={640} centered onCancel={close} afterClose={afterClose} maskClosable={false} destroyOnClose className="quick-dock-customize"
 			footer={(
 				<div className="quick-dock-customize-foot">
 					<XQButton onClick={reset} disabled={isDefaultPins(kind) && list.join(',') === QUICK_DOCK_DEFAULT_PINS[kind].join(',')}>恢复默认</XQButton>
@@ -113,7 +113,7 @@ export default function QuickDockCustomize({ kind, open, onClose, afterClose }){
 					<h4 id="qdc-pool">可以放的{full ? <small>已放满,先拿掉一个</small> : null}</h4>
 					{catalog.map((g)=>(
 						<div key={g.title} className="quick-dock-customize-group">
-							<div className="quick-dock-customize-group-title">{g.title}</div>
+							<div className="quick-dock-customize-group-title" data-horosa-i18n="nav">{g.title}</div>
 							<div className="quick-dock-customize-pool">
 								{g.items.map((it, gi)=>{
 									const placed = list.indexOf(it.id) >= 0;

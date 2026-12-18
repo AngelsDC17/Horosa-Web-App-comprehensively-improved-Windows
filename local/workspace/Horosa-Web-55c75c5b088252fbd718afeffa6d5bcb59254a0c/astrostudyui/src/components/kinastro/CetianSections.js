@@ -7,6 +7,8 @@
  * 未识别段回落调用方传入的通用渲染（renderRows），其他技法零触碰。
  */
 import React from 'react';
+// 移语本断语 / 歌诀原文:英文档保持原文(EN_KEEP_CLASS);段名、表头照常翻译
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 
 const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 const bn = (idx)=>(idx === undefined || idx === null ? '—' : BRANCHES[((idx % 12) + 12) % 12]);
@@ -93,7 +95,7 @@ function XiongxianSec({ yunxian }){
 						{(x.ages || []).length ? <span className="horosa-cetian-xiong-ages">{x.ages.join('/')}岁</span> : null}
 						<span className="horosa-cetian-xiong-hit">{x.hit}</span>
 					</div>
-					<div className="horosa-cetian-xiong-text">{x.text}</div>
+					<div className={`horosa-cetian-xiong-text ${EN_KEEP_CLASS}`}>{x.text}</div>
 				</div>
 			))}
 			{(yunxian.jixian || []).length ? (
@@ -164,7 +166,7 @@ function ShiqiSec({ liunian }){
 				{(liunian.shiqi || []).map((it)=>(
 					<div className="horosa-cetian-shiqi-row" key={it.star}>
 						<StarToBranch name={it.star} branch={it.branch} />
-						<span className="horosa-cetian-shiqi-text">{it.text}</span>
+						<span className={`horosa-cetian-shiqi-text ${EN_KEEP_CLASS}`}>{it.text}</span>
 					</div>
 				))}
 			</div>
@@ -180,7 +182,7 @@ function ShenshaSec({ title, shensha }){
 				{(shensha.suiqian || []).map((it)=>(
 					<div className="horosa-cetian-shensha-row" key={it.name}>
 						<StarToBranch name={it.name} branch={it.branch} />
-						<span className="horosa-cetian-shensha-text">{it.text}</span>
+						<span className={`horosa-cetian-shensha-text ${EN_KEEP_CLASS}`}>{it.text}</span>
 					</div>
 				))}
 				<div className="horosa-cetian-note">{shensha.suiqian_note}</div>
@@ -221,7 +223,7 @@ function ShenshaSec({ title, shensha }){
 			{(shensha.yuesha || []).map((it)=>(
 				<div className="horosa-cetian-shensha-row" key={it.name}>
 					<StarToBranch name={it.name} branch={it.branch} />
-					<span className="horosa-cetian-shensha-text">{it.text}</span>
+					<span className={`horosa-cetian-shensha-text ${EN_KEEP_CLASS}`}>{it.text}</span>
 				</div>
 			))}
 		</SecCard>
@@ -335,7 +337,7 @@ function DuanjueSec({ duanjue }){
 					{groups[g].map((h, i)=>(
 						<div className="horosa-cetian-dj-card" key={`${g}${i}`}>
 							<div className="horosa-cetian-dj-title">{h.title}</div>
-							<div className="horosa-cetian-dj-text">{h.text}</div>
+							<div className={`horosa-cetian-dj-text ${EN_KEEP_CLASS}`}>{h.text}</div>
 							<div className="horosa-cetian-dj-source">{h.source}</div>
 						</div>
 					))}

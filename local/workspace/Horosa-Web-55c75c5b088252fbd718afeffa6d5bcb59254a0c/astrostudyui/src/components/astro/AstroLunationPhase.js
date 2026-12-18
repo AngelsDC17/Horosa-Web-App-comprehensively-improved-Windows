@@ -1,8 +1,10 @@
+import { XQSideNote } from '../xq-ui';
 import { Component } from 'react';
 import moment from 'moment';
 import { birthMomentOfChart } from '../../utils/civilMoment';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { buildLunationPhases, buildLunationPhaseSnapshotText, progressedElongAtAge, computeLunationPhase, PHASES_8, LUNATION_DEFAULT_OPTS } from '../../utils/lunationPhase';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import styles from '../../css/styles.less';
 import { markPanelReady } from '../../utils/perfMark';
 
@@ -16,6 +18,7 @@ class AstroLunationPhase extends Component{
 	}
 
 	componentDidMount(){
+		this.offUiScript = subscribeUiScript(()=>this.forceUpdate());
 		this.rebuild();
 		this.saveAISnapshot();
 		if(typeof window !== 'undefined'){ window.addEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest); }
@@ -31,6 +34,7 @@ class AstroLunationPhase extends Component{
 	}
 
 	componentWillUnmount(){
+		if(this.offUiScript){ this.offUiScript(); }
 		if(typeof window !== 'undefined'){ window.removeEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest); }
 	}
 
@@ -67,7 +71,7 @@ class AstroLunationPhase extends Component{
 				{/* 与界推运等表页同一套头卡(标题 · 副标题 · 说明 · 控件) */}
 				<div className="horosa-balbillus-head">
 				<div className="horosa-balbillus-title">月相推运<span className="horosa-balbillus-sub">次限日月八相 · 约 29.5 年一轮</span></div>
-				<div className="horosa-balbillus-desc" style={{ marginBottom: 10 }}>次限「一日为一年」:N 岁的推运日月差 = 出生后第 N 天真实的月日黄经差(按星历逐日精算,月亮快慢都算进去);八相各 45°,主导人生节律的「萌发—显化—释放」循环阶段。</div>
+				<XQSideNote>次限「一日为一年」:N 岁的推运日月差 = 出生后第 N 天真实的月日黄经差(按星历逐日精算,月亮快慢都算进去);八相各 45°,主导人生节律的「萌发—显化—释放」循环阶段。</XQSideNote>
 				</div>
 				{d && d.natalPhase ? (
 					<div>
@@ -91,8 +95,8 @@ class AstroLunationPhase extends Component{
 								const on = curPhase && curPhase.key === ph.key;
 								return (
 									<div key={ph.key} style={{ display: 'flex', gap: 8, padding: '5px 10px', fontSize: 11.5, borderTop: i ? '1px solid rgba(128,128,128,0.06)' : 'none', background: on ? 'var(--horosa-accent-soft, rgba(184,134,11,0.14))' : 'transparent' }}>
-										<span style={{ width: 64, fontWeight: on ? 700 : 500 }}>{ph.name}</span>
-										<span style={{ width: 44, color: 'var(--horosa-text-secondary)' }}>{ph.lo}–{ph.hi}°</span>
+										<span style={{ minWidth: 64, width: isUiEnglish() ? 92 : undefined, flex: '0 0 auto', fontWeight: on ? 700 : 500 }}>{ph.name}</span>
+										<span style={{ width: isUiEnglish() ? 52 : 44, flex: '0 0 auto', color: 'var(--horosa-text-secondary)' }}>{ph.lo}–{ph.hi}°</span>
 										<span style={{ flex: 1, opacity: 0.8 }}>{ph.keyword}</span>
 									</div>
 								);
@@ -104,7 +108,7 @@ class AstroLunationPhase extends Component{
 								const on = curPhase && i < d.timeline.length - 1 && curAge != null && curAge >= t.age && curAge < d.timeline[i + 1].age;
 								return (
 									<div key={i} style={{ display: 'flex', gap: 8, padding: '5px 10px', fontSize: 11.5, borderTop: i ? '1px solid rgba(128,128,128,0.06)' : 'none', background: on ? 'var(--horosa-accent-soft, rgba(184,134,11,0.12))' : 'transparent' }}>
-										<span style={{ width: 76, opacity: 0.7, whiteSpace: 'nowrap' }}>{t.age.toFixed(2)} 岁{t.isStart ? '·本命' : ''}</span>
+										<span style={{ width: isUiEnglish() ? 112 : 76, flex: '0 0 auto', opacity: 0.7, whiteSpace: 'nowrap' }}>{t.age.toFixed(2)} 岁{t.isStart ? '·本命' : ''}</span>
 										<span style={{ width: 86, color: 'var(--horosa-text-secondary)' }}>{t.date || '-'}</span>
 										<span style={{ flex: 1, fontWeight: 500 }}>{t.phase.name}</span>
 									</div>

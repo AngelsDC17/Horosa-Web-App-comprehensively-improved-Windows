@@ -5,7 +5,7 @@ import { createSignatureMemo } from '../../utils/memoBySignature';
 import { fieldVal, devFreeze } from '../shusuan/shusuanShared';   // 数算族共用小工具(单源)
 import { sharedNativeModelEnabled } from '../../utils/perfFlags';
 import { Select } from 'antd';
-import { XQTabs as Tabs, XQDesignScaleBox, XQStageEmpty } from '../xq-ui';
+import { XQTabs as Tabs, XQDesignScaleBox, XQStageEmpty, XQClamp } from '../xq-ui';
 import { buildLocalBaziResult } from '../../utils/baziLunarLocal';
 import { buildYizhangjingModel, buildYizhangjingSnapshotText } from '../../utils/yizhangjingReport';
 import { BRANCHES, ZODIAC, STARS, gradeOf, daoOf, xiaoxianStarAtDir, xunShenAt, starLabel, daoLabel } from '../../utils/yizhangjingLocal';
@@ -469,7 +469,7 @@ class YiZhangJingMain extends Component {
 						<div className="horosa-yizhangjing-row"><span>速断·异传组</span><strong className={r.chosen === 'beta' ? 'hot' : ''}>{r.beta || '—'}</strong></div>
 					</div>
 				)))}
-				<p className="horosa-yizhangjing-note">两组口诀结论有别，依所宗取用；当前左栏选「{m.repeats[0].chosen === 'beta' ? '异传组' : '常见组'}」。{DATA.gradeTables.chongfanRule || ''}</p>
+				<XQClamp className="horosa-yizhangjing-note" lines={3}>两组口诀结论有别，依所宗取用；当前左栏选「{m.repeats[0].chosen === 'beta' ? '异传组' : '常见组'}」。{DATA.gradeTables.chongfanRule || ''}</XQClamp>
 			</div>
 		);
 	}
@@ -512,7 +512,7 @@ class YiZhangJingMain extends Component {
 		const flowYunshi = (m.liunianYunshi && m.liunianYunshi[BRANCHES[flowIdx]]) || '';
 		return (
 			<div>
-				{m.annualMethod ? <p className="horosa-yizhangjing-note">逐年法：当前只用「{m.annualMethod === 'liunian' ? '流年十二神' : '小限'}」一套（文献明训二者不并用）。</p> : null}
+				{m.annualMethod ? <XQClamp className="horosa-yizhangjing-note" lines={3}>逐年法：当前只用「{m.annualMethod === 'liunian' ? '流年十二神' : '小限'}」一套（文献明训二者不并用）。</XQClamp> : null}
 				{showXiao ? this.card(`小限（一宫一年·起${c.xiaoStartLabel}·${xiaoDir === 'always' ? '一律顺行' : '随盘向'}）`, (
 					<div className="horosa-yizhangjing-tablewrap">
 						<table className="horosa-yizhangjing-table horosa-yizhangjing-vtable">

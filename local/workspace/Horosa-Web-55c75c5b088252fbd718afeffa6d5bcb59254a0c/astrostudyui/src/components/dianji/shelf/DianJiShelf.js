@@ -7,7 +7,9 @@ import { revealInScroller } from '../../../utils/revealInScroller';
 import { createDeferredResizeObserver } from '../../../utils/deferredResizeObserver';
 import { openExternalUrl } from '../../../utils/aiAnalysisDesktop';
 import { copyTextSmart } from '../../../utils/clipboardText';
+import { currentScriptMode, subscribeScriptMode, UI_EN } from '../../../utils/scriptMode';
 import DianJiFigurePack from '../DianJiFigurePack';
+import BookByline, { AuthorName } from '../BookByline';
 import { coverTitle, byLine, dynastyShort, matchesTitleQuery, splitTitleHit, sortShelfBooks, COMPLETENESS_ICON, completenessTone, readingShort, urlSegments, hiddenTableCols } from './shelfModel';
 
 // 书阁(典籍页的书架):左栏之外的整块 —— 页眉(标题 · 概要 · 封面 / 书目)、筛选行(完整程度摊成带种数的小签,时代 / 来源是轻下拉)、
@@ -40,7 +42,7 @@ function Chip({ tone, children }){ return <span className={`dianji-chip${tone ? 
 function CompState({ book, chip }){
 	const tone = completenessTone(book.completeness);
 	const ic = <Ic n={COMPLETENESS_ICON[book.completeness] || 'stack'} size={13} />;
-	if(tone === 'good' && !chip){ return <span className="dianji-cover-state">{ic}{book.completenessLabel}</span>; }
+	if(tone === 'good' && !chip){ return <span className="dianji-cover-state" data-horosa-i18n="djcover dianji">{ic}{book.completenessLabel}</span>; }
 	return <span className={`dianji-chip is-${tone}`}>{ic}{book.completenessLabel}</span>;
 }
 // 书名 / 作者里标出检索词命中的那几个字
@@ -48,6 +50,7 @@ function Hl({ text, q }){
 	if(!q){ return text; }
 	return splitTitleHit(text, q).map((x, i)=>(x.hit ? <mark key={i} className="dianji-hit">{x.text}</mark> : <React.Fragment key={i}>{x.text}</React.Fragment>));
 }
+// 作者名照书上的写法(界面切繁体 / 英文都不改);「佚名」不是人名,随界面文字走
 
 // 书封:一本书一张平放的线装书封面 —— 题签 / 作者朝代 / 底行(完整程度 · 字数卷数)三层左缘对齐,右边四眼订线。
 // 是按钮(键盘可达);选中有描边、光圈与 aria-current 三重提示。
@@ -56,15 +59,15 @@ const DOUBLE_CLICK_GRACE_MS = 450;
 function BookCover({ book, active, q, onPick, onOpen }){
 	const t = coverTitle(book.title); const dn = dynastyShort(book.dynasty);
 	return (
-		<button type="button" data-dianji-book={book.id} className={`dianji-cover horosa-script-keep${active ? ' is-on' : ''}`} aria-current={active ? 'true' : undefined} title={`${book.title} · ${byLine(book, true)} · ${bookCharText(book)}`}
+		<button type="button" data-dianji-book={book.id} className={`dianji-cover${active ? ' is-on' : ''}`} aria-current={active ? 'true' : undefined} title={`${book.title} · ${byLine(book, true)} · ${bookCharText(book)}`}
 			aria-label={`${book.title},${book.author || '佚名'},${book.completenessLabel},${bookCharText(book)}`}
 			// 鼠标:点一下选中看详情、双击开读;键盘:回车选中,已选中再按回车(或 ⌘↓ / ⌘O)开读(同系统文件管理器)
 			onClick={(e)=>{ if(active && e.detail === 0){ onOpen(book.id); return; } onPick(book.id, e.detail); }} onDoubleClick={()=>onOpen(book.id)}
 			onKeyDown={(e)=>{ if((e.metaKey || e.ctrlKey) && (e.key === 'ArrowDown' || `${e.key}`.toLowerCase() === 'o')){ e.preventDefault(); onOpen(book.id); } }}>
 			<span className="dianji-cover-body">
-				<span className="dianji-cover-slip"><b><Hl text={t.main} q={q} /></b>{t.note ? <small>{t.note}</small> : null}</span>
+				<span className="dianji-cover-slip horosa-script-keep"><b><Hl text={t.main} q={q} /></b>{t.note ? <small>{t.note}</small> : null}</span>
 				{/* 朝代 · 作者:标亮只标作者(原地筛只比书名与作者,朝代里碰巧有同字不标) */}
-				<span className="dianji-cover-by">{dn ? `${dn}${book.author ? ' · ' : ''}` : ''}{book.author ? <Hl text={book.author} q={q} /> : (dn ? '' : '佚名')}</span>
+				<span className="dianji-cover-by">{dn ? <span>{dn}</span> : null}{dn && book.author ? ' · ' : ''}{book.author ? <AuthorName name={book.author}><Hl text={book.author} q={q} /></AuthorName> : (dn ? '' : '佚名')}</span>
 				<span className="dianji-cover-foot"><CompState book={book} /><span className="dianji-cover-size">{bookSizeText(book)}</span></span>
 			</span>
 			<span className="dianji-cover-binding" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -108,7 +111,7 @@ function BookPanel({ book, detail, loading, error, recent, onRead, onRetry, onCl
 		['完整程度', completenessTone(detail.completeness || book.completeness), `${detail.completenessLabel || book.completenessLabel}${detail.missingFigureCount ? `;原书有 ${detail.missingFigureCount} 处图在来源里就缺` : ''}${detail.figureCount ? `;原书图 ${detail.figureCount} 幅(图版是可选数据,见下)` : ''}`],
 		['数字文本', '', <React.Fragment>{detail.source.name} · <span className="dianji-nowrap">{detail.source.license}</span></React.Fragment>],
 		['取得日期', '', detail.source.retrieved || '未登记'],
-		detail.edition ? ['底本', '', <span className="horosa-script-keep">{detail.edition}</span>] : null,
+		detail.edition ? ['底本', '', detail.edition] : null,
 		['句读', readingShort(detail.readingStatus).tone, <React.Fragment><b className={`dianji-rel-k is-${readingShort(detail.readingStatus).tone}`}>{readingShort(detail.readingStatus).label}</b>{dianjiReadingStatusText(detail.readingStatus).replace(/^[^::]*[::]/, '').replace(/。$/, '')}</React.Fragment>],
 	].filter(Boolean) : [];
 	const copyUrl = ()=>{ copyTextSmart(detail.source.url).then((ok)=>{ if(ok){ message.success('来源地址已复制'); }else{ message.error('没能复制:本机剪贴板不让写,请在地址上选中后手动复制'); } }); };
@@ -122,7 +125,7 @@ function BookPanel({ book, detail, loading, error, recent, onRead, onRetry, onCl
 						<h2 className="dianji-panel-title horosa-script-keep">{book.title}</h2>
 						<XQButton size="small" className="dianji-panel-close" onClick={onClose} aria-label="收起详情"><Ic n="close" size={13} />收起</XQButton>
 					</div>
-					<div className="dianji-panel-by horosa-script-keep">{byLine(book, true)}</div>
+					<div className="dianji-panel-by"><BookByline book={book} /></div>
 					<div className="dianji-chips"><Chip tone="gold">{book.category}</Chip><CompState book={book} chip /><Chip>{bookSizeText(book)}</Chip></div>
 				</div>
 			</div>
@@ -130,7 +133,7 @@ function BookPanel({ book, detail, loading, error, recent, onRead, onRetry, onCl
 				<XQButton type="primary" className="dianji-book-read" onClick={()=>onRead(book.id, continued ? continued.chapter : 0)}><Ic n="book" size={16} />{continued ? `接着读 · ${continued.chapterTitle || `第 ${continued.chapter + 1} ${unit}`}` : '开始阅读'}</XQButton>
 			</div>
 			{continued ? <p className="dianji-book-hint">上次读到这里;要从第一{unit}读起 <button type="button" className="dianji-link" onClick={()=>onRead(book.id, 0)}>从头读</button></p>
-				: first ? <p className="dianji-book-hint horosa-script-keep">从「{first}」读起;点卷目里的{unit}名可直接开那一{unit}</p> : null}
+				: first ? <p className="dianji-book-hint">从「<span className="horosa-script-keep">{first}</span>{`」读起;点卷目里的${unit}名可直接开那一${unit}`}</p> : null}
 			{loading ? <XQState status="loading" title="正在取这本书的资料…" layout="inline" /> : null}
 			{error ? <XQState status="error" title="这本书的资料没取到" error={error} onRetry={onRetry} layout="inline" /> : null}
 			{detail ? (
@@ -140,8 +143,8 @@ function BookPanel({ book, detail, loading, error, recent, onRead, onRetry, onCl
 						<table className="dianji-rel"><tbody>
 							{rows.map(([k, tone, v])=>(<tr key={k}><th scope="row">{k}</th><td><span className="dianji-rel-c"><Mark tone={tone} /><span className="dianji-rel-v">{v}</span></span></td></tr>))}
 						</tbody></table>
-						{detail.editionNote ? <div className="dianji-book-blk"><h4>版本说明</h4><p className="horosa-script-keep">{detail.editionNote}</p></div> : null}
-						{(detail.caveats || []).length ? <div className="dianji-book-blk"><h4>注意 <i>{detail.caveats.length}</i></h4><ol className="dianji-caveats horosa-script-keep">{detail.caveats.map((c, i)=><li key={i}>{c}</li>)}</ol></div> : null}
+						{detail.editionNote ? <div className="dianji-book-blk"><h4>版本说明</h4><p>{detail.editionNote}</p></div> : null}
+						{(detail.caveats || []).length ? <div className="dianji-book-blk"><h4>注意 <i>{detail.caveats.length}</i></h4><ol className="dianji-caveats">{detail.caveats.map((c, i)=><li key={i}>{c}</li>)}</ol></div> : null}
 						<div className="dianji-book-blk dianji-book-src">
 							<div className="dianji-book-srch"><h4>来源地址</h4>
 								<span>
@@ -155,10 +158,10 @@ function BookPanel({ book, detail, loading, error, recent, onRead, onRetry, onCl
 					{detail.figureCount ? <DianJiFigurePack figureCount={detail.figureCount} /> : null}
 					<section className="dianji-panel-sec" aria-label="卷目">
 						<h3>卷目 <i>{chapters.length} {unit}{chapters.length > 1 ? ` · 细条长短 = ${scan ? '页数' : '字数'}` : ''}</i></h3>
-						<ol className={`dianji-toc dianji-book-toc horosa-script-keep${chapters.length > 1 ? ' is-two' : ''}`}>
+						<ol className={`dianji-toc dianji-book-toc${chapters.length > 1 ? ' is-two' : ''}`}>
 							{chapters.map((c, i)=>(
 								<li key={c.idx}><button type="button" onClick={()=>onRead(book.id, c.idx)}>
-									<span className="dianji-toc-title">{c.title}</span>
+									<span className="dianji-toc-title horosa-script-keep">{c.title}</span>
 									<span className="dianji-toc-n">{scan ? `${vals[i]} 页` : charCountText(c.charCount)}</span>
 									{chapters.length > 1 ? <span className="dianji-book-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, Math.round(vals[i] / max * 100))}%` }} /></span> : null}
 								</button></li>
@@ -250,7 +253,7 @@ function ShelfTable({ books, groups, grouped, sortKey, sortDir, pickedId, tight,
 			<tr key={b.id} data-book={b.id} className={`${on ? 'is-on' : ''}${z ? ' is-z' : ''}`.trim() || undefined}>
 				<td className="dianji-table-title horosa-script-keep"><button type="button" data-dianji-book={b.id} className="dianji-table-pick" aria-current={on ? 'true' : undefined}
 					onKeyDown={(e)=>{ if((e.metaKey || e.ctrlKey) && (e.key === 'ArrowDown' || `${e.key}`.toLowerCase() === 'o')){ e.preventDefault(); onOpen(b.id); } }}>{on ? <Ic n="chevr" size={13} /> : null}<span className="dianji-table-t"><Hl text={t.main} q={q} /></span>{t.note ? <small>{t.note}</small> : null}</button></td>
-				<td className="is-c-author horosa-script-keep"><span>{b.author ? <Hl text={b.author} q={q} /> : '佚名'}</span>{dn ? <span className="dianji-table-dy"> · {dn}</span> : null}</td>
+				<td className="is-c-author"><span>{b.author ? <AuthorName name={b.author}><Hl text={b.author} q={q} /></AuthorName> : '佚名'}</span>{dn ? <span className="dianji-table-dy"> · <span>{dn}</span></span> : null}</td>
 				{show('cat') ? <td className="is-c-cat">{b.category}</td> : null}
 				{show('comp') ? <td className="is-c-comp"><CompState book={b} /></td> : null}
 				{show('chars') ? <td className="is-c-chars is-num">{bookCharText(b)}</td> : null}
@@ -283,12 +286,19 @@ function ShelfTable({ books, groups, grouped, sortKey, sortDir, pickedId, tight,
 // 书架栏宽到多少以下收列(书目表六列各要的最小宽加起来:书名 / 作者至少各 9 字宽 + 字数 7.5 字 + 门类 / 完整度 / 卷数)
 const SHELF_TIGHT_W = 760;
 const SHELF_TIGHTER_W = 540;
+// 英文的门类名 / 完整程度 / 字数列宽,收列的门槛跟着提前(列宽见 layouts/app/21b-english.less)
+const SHELF_TIGHT_W_EN = 980;
+const SHELF_TIGHTER_W_EN = 660;
 export default function DianJiShelf({ catalog, state, patch, recent, onRead, keep, query, onClearQuery, onSearchAll }){
 	const scrollRef = React.useRef(null);
 	const firstRun = React.useRef(true);
 	// 书架这一栏自己有多宽(来历一展开它就变窄):书目表按它收列 —— 窄了先收门类 / 卷数,再窄只留书名与作者(其余来历里都有)
 	const mainRef = React.useRef(null);
 	const [mainW, setMainW] = React.useState(0);
+	const [uiEn, setUiEn] = React.useState(()=>currentScriptMode() === UI_EN);
+	React.useEffect(()=>subscribeScriptMode(()=>setUiEn(currentScriptMode() === UI_EN)), []);
+	const tightW = uiEn ? SHELF_TIGHT_W_EN : SHELF_TIGHT_W;
+	const tighterW = uiEn ? SHELF_TIGHTER_W_EN : SHELF_TIGHTER_W;
 	React.useEffect(()=>{
 		const el = mainRef.current;
 		const ro = el ? createDeferredResizeObserver((entries)=>{ const cw = entries[0] && entries[0].contentRect ? entries[0].contentRect.width : 0; if(cw > 0){ setMainW(Math.round(cw)); } }) : null;
@@ -385,7 +395,7 @@ export default function DianJiShelf({ catalog, state, patch, recent, onRead, kee
 			</div>
 		);
 	}else if(state.listMode === 'table'){
-		list = <ShelfTable books={sorted} groups={tableGroups} grouped={tableGrouped} sortKey={sortKey} sortDir={sortDir} pickedId={pickedId} q={q} tight={mainW && mainW < SHELF_TIGHTER_W ? 'tighter' : mainW && mainW < SHELF_TIGHT_W ? 'tight' : ''} onSort={onSort} onPick={pick} onOpen={openContinue} />;
+		list = <ShelfTable books={sorted} groups={tableGroups} grouped={tableGrouped} sortKey={sortKey} sortDir={sortDir} pickedId={pickedId} q={q} tight={mainW && mainW < tighterW ? 'tighter' : mainW && mainW < tightW ? 'tight' : ''} onSort={onSort} onPick={pick} onOpen={openContinue} />;
 	}else{
 		list = groups.map((g)=>(
 			<section className="dianji-row" key={g.name} aria-label={`${g.name} ${g.books.length} 种`}>
@@ -417,8 +427,8 @@ export default function DianJiShelf({ catalog, state, patch, recent, onRead, kee
 					<div className="dianji-continue" role="group" aria-label="接着读">
 						<span className="dianji-continue-label">接着读</span>
 						{continued.map((r)=>(
-							<button type="button" key={`${r.mine ? 'm' : 'b'}:${r.book}`} className="dianji-continue-item horosa-script-keep" onClick={()=>onRead(r.book, r.chapter, { mine: r.mine })}>
-								<b>{r.title}</b><span>{r.chapterTitle || `第 ${r.chapter + 1} 卷`}</span>
+							<button type="button" key={`${r.mine ? 'm' : 'b'}:${r.book}`} className="dianji-continue-item" onClick={()=>onRead(r.book, r.chapter, { mine: r.mine })}>
+								<b className="horosa-script-keep">{r.title}</b>{r.chapterTitle ? <span className="horosa-script-keep">{r.chapterTitle}</span> : <span>{`第 ${r.chapter + 1} 卷`}</span>}
 							</button>
 						))}
 					</div>

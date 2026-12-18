@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/taiyi/TaiYiMain.js b/astrostudyui/src/components/taiyi/TaiYiMain.js
-index 8f5c966c..d66ea773 100644
+index 1d3e2bb9..fdcfb733 100644
 --- a/astrostudyui/src/components/taiyi/TaiYiMain.js
 +++ b/astrostudyui/src/components/taiyi/TaiYiMain.js
 @@ -12,6 +12,8 @@ import DateTime from '../comp/DateTime';
@@ -11,7 +11,7 @@ index 8f5c966c..d66ea773 100644
  import { convertLatToStr, convertLonToStr } from '../astro/AstroHelper';
  import { geoNameFieldPatch } from '../../utils/geoName';
  import { resolveGeoZone } from '../../utils/timezone';
-@@ -660,6 +662,9 @@ class TaiYiMain extends Component {
+@@ -666,6 +668,9 @@ class TaiYiMain extends Component {
  		const ov = pan ? applyTaiyiSchool(pan, nextOptions.school) : { pan, overrides: null };
  		const displayPan = ov.pan || pan;
  		this.setState({ pan: displayPan, schoolOverrides: ov.overrides, selectedPalace: null, loading: false }, () => {
@@ -21,7 +21,7 @@ index 8f5c966c..d66ea773 100644
  			if (displayPan) {
  				// 加性 scope 化(奇门/黄历/八字同律):择日页内嵌实例走独立快照槽+composer。
  				saveModuleAISnapshotLazy(this.props.techniqueScope || 'taiyi', ()=>{
-@@ -1313,42 +1318,57 @@ class TaiYiMain extends Component {
+@@ -1340,42 +1345,57 @@ class TaiYiMain extends Component {
  			tabKeys.push('life');
  		}
  		const activeKey = tabKeys.indexOf(this.state.rightPanelTab) >= 0 ? this.state.rightPanelTab : 'overview';

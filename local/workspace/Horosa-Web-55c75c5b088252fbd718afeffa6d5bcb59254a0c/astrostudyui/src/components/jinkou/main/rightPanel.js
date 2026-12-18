@@ -4,7 +4,7 @@
 import JinKouRelationMini from '../JinKouRelationMini';
 import { JINKOU_BASHE_DOC, JINKOU_SIXIANG_SHU_COLS, JINKOU_SIXIANG_SHU_NOTES, JINKOU_SIXIANG_WUXING_COLS, JINKOU_SIXIANG_WUXING_NOTES } from '../JinKouDoc';
 import { JINKOU_FUWEN, JINKOU_FUWEN_NOTE } from '../JinKouFuwen';
-import { XQTabs as Tabs } from '../../xq-ui';
+import { XQTabs as Tabs, XQClamp, XQSideNote } from '../../xq-ui';
 import XQIcon from '../../xq-icons';
 import { deriveBenMingFromRunYear, deriveXuSuiFromRunYear } from './runYear';
 import { fmtValue } from './snapshot';
@@ -128,13 +128,13 @@ export const rightPanelMethods = {
 							<strong>贵神 · {gs.name}</strong>
 							{gs.shiti ? <em className="horosa-jinkou-note-tag">{gs.shiti}</em> : null}
 						</span>
-						<span className="horosa-jinkou-note-desc">{gs.renwu ? `人物：${gs.renwu}。` : ''}{gs.desc}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{gs.renwu ? `人物：${gs.renwu}。` : ''}{gs.desc}</XQClamp>
 					</div>
 				) : null}
 				{yj ? (
 					<div className="horosa-jinkou-note-row is-muted">
 						<span className="horosa-jinkou-note-head"><strong>将神 · {yj.name}</strong></span>
-						<span className="horosa-jinkou-note-desc">{yj.desc}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{yj.desc}</XQClamp>
 					</div>
 				) : null}
 			</section>
@@ -168,7 +168,7 @@ export const rightPanelMethods = {
 							<strong>{it.name}</strong>
 							<em className="horosa-jinkou-note-tag">{it.zhi}{it.hit ? ' · 入课' : ''}</em>
 						</span>
-						<span className="horosa-jinkou-note-desc">{it.text}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{it.text}</XQClamp>
 					</div>
 				))}
 			</section>
@@ -182,7 +182,7 @@ export const rightPanelMethods = {
 				{JINKOU_BASHE_DOC.map((s)=>(
 					<div className="horosa-jinkou-note-row is-muted" key={`bashe_${s.step}`}>
 						<span className="horosa-jinkou-note-head"><strong>{s.step}. {s.title}</strong></span>
-						<span className="horosa-jinkou-note-desc">{s.detail}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{s.detail}</XQClamp>
 					</div>
 				))}
 			</section>
@@ -234,7 +234,7 @@ export const rightPanelMethods = {
 				{row.items && row.items.length ? row.items.map((it, idx)=>(
 					<div className={`horosa-jinkou-note-row is-${this.jxTone(it.jx)}`} key={`${row.label}_${idx}`}>
 						<span className="horosa-jinkou-note-head"><strong>{it.name}</strong></span>
-						{it.desc ? <span className="horosa-jinkou-note-desc">{it.desc}</span> : null}
+						{it.desc ? <XQClamp className="horosa-jinkou-note-desc" lines={4}>{it.desc}</XQClamp> : null}
 					</div>
 				)) : <span className="horosa-jinkou-note-desc">无</span>}
 			</div>
@@ -279,7 +279,7 @@ export const rightPanelMethods = {
 							<strong>{m.fa}</strong>
 							{m.when ? <em className="horosa-jinkou-note-tag">{m.when}</em> : null}
 						</span>
-						<span className="horosa-jinkou-note-desc">{m.text}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{m.text}</XQClamp>
 					</div>
 				))}
 			</section>
@@ -306,7 +306,7 @@ export const rightPanelMethods = {
 				{all.map((d, i)=>(
 					<div className={`horosa-jinkou-dong-row ${d.yong ? 'is-yong' : ''}`} key={`dong_${i}`}>
 						<div className="horosa-jinkou-dong-head">
-							<span className="horosa-jinkou-dong-name">{d.type}动{d.kong ? ' · 逢空' : ''}</span>
+							<span className="horosa-jinkou-dong-name">{`${d.type}动${d.kong ? ' · 逢空' : ''}`}</span>
 							<em className="horosa-jinkou-dong-path">{d.group}　{d.from}→{d.to}</em>
 						</div>
 						<div className="horosa-jinkou-dong-text">{d.text}{d.kong ? '（逢空则力减、应迟或事不成）' : ''}</div>
@@ -327,7 +327,7 @@ export const rightPanelMethods = {
 				{geju.map((g, i)=>(
 					<div className={`horosa-jinkou-note-row is-${this.jxTone(g.jx)}`} key={`geju_${i}`}>
 						<span className="horosa-jinkou-note-head"><strong>{g.name}</strong></span>
-						<span className="horosa-jinkou-note-desc">{g.text}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{g.text}</XQClamp>
 					</div>
 				))}
 			</section>
@@ -348,13 +348,13 @@ export const rightPanelMethods = {
 						<span className="horosa-jinkou-note-head">
 							<em className="horosa-jinkou-note-tag">{r.from}{r.rel}{r.to}</em>
 						</span>
-						{r.text ? <span className="horosa-jinkou-note-desc">{r.text}</span> : null}
+						{r.text ? <XQClamp className="horosa-jinkou-note-desc" lines={4}>{r.text}</XQClamp> : null}
 					</div>
 				))}
 				{bihe.map((b, idx)=>(
 					<div className="horosa-jinkou-note-row is-muted" key={`bihe_${idx}`}>
 						<span className="horosa-jinkou-note-head"><strong>{b.name}</strong></span>
-						<span className="horosa-jinkou-note-desc">{b.text}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{b.text}</XQClamp>
 					</div>
 				))}
 			</div>
@@ -377,7 +377,7 @@ export const rightPanelMethods = {
 						</div>
 						{c.texts.map((t, idx)=>(
 							<div className="horosa-jinkou-note-row is-muted" key={`cat_${idx}`}>
-								<span className="horosa-jinkou-note-desc">{t}</span>
+								<XQClamp className="horosa-jinkou-note-desc" lines={4}>{t}</XQClamp>
 							</div>
 						))}
 					</section>
@@ -397,7 +397,7 @@ export const rightPanelMethods = {
 						{brs.map((b, idx)=>(
 							<div className={`horosa-jinkou-note-row is-${typeTone(b.type)}`} key={`br_${idx}`}>
 								<span className="horosa-jinkou-note-head"><strong>{b.aLabel}{b.a} {b.type} {b.bLabel}{b.b}</strong></span>
-								{b.desc ? <span className="horosa-jinkou-note-desc">{b.desc}</span> : null}
+								{b.desc ? <XQClamp className="horosa-jinkou-note-desc" lines={4}>{b.desc}</XQClamp> : null}
 							</div>
 						))}
 					</div>
@@ -422,7 +422,7 @@ export const rightPanelMethods = {
 		return jinkouData.plates.map((row)=>(
 			<div className="horosa-jinkou-info-row" key={`plate_${row.index || row.di}`}>
 					<span>{row.di}</span>
-				<strong>{`天${fmtValue(row.tian)} · 将${fmtValue(row.jiang)} · 神${fmtValue(row.shen)} · 贵${fmtValue(row.gui)}`}</strong>
+				<strong data-horosa-i18n="jkplate cnyibu">{`天${fmtValue(row.tian)} · 将${fmtValue(row.jiang)} · 神${fmtValue(row.shen)} · 贵${fmtValue(row.gui)}`}</strong>
 			</div>
 		));
 	},
@@ -534,7 +534,7 @@ export const rightPanelMethods = {
 						{yiXing ? (
 							<div className="horosa-jinkou-note-row is-muted">
 								<span className="horosa-jinkou-note-name">移星换将</span>
-								<span className="horosa-jinkou-note-desc">{`${yiXing.note}　→ 前日干 ${yiXing.prevDayGan}、后日干 ${yiXing.nextDayGan}`}</span>
+								<XQClamp className="horosa-jinkou-note-desc" lines={4}>{`${yiXing.note}　→ 前日干 ${yiXing.prevDayGan}、后日干 ${yiXing.nextDayGan}`}</XQClamp>
 							</div>
 						) : null}
 					</section>
@@ -544,7 +544,7 @@ export const rightPanelMethods = {
 						<div className="horosa-jinkou-section-card__title">金口诀行年 · 旬法</div>
 						<div className="horosa-jinkou-info-row"><span>{`${xn.gender}·${xn.age}岁`}</span><strong>{`行年 ${xn.ganZhi}（${xn.zhi}）`}</strong></div>
 						<div className="horosa-jinkou-info-row"><span>{`生年 ${xn.birthGanZi}·${xn.xunHead}旬`}</span><strong>{`一岁起 ${xn.startGanZi}`}</strong></div>
-						{xn.ge ? <div className="horosa-jinkou-note-row is-muted"><span className="horosa-jinkou-note-name">灾福歌</span><span className="horosa-jinkou-note-desc">{xn.ge}</span></div> : null}
+						{xn.ge ? <div className="horosa-jinkou-note-row is-muted"><span className="horosa-jinkou-note-name">灾福歌</span><XQClamp className="horosa-jinkou-note-desc" lines={4}>{xn.ge}</XQClamp></div> : null}
 						<div className="horosa-jinkou-topic-note">{xn.note}</div>
 					</section>
 				) : null}
@@ -590,7 +590,7 @@ export const rightPanelMethods = {
 						);
 					})}
 				</div>
-				<div className="horosa-jinkou-yinpan-note">{yp.scoreNote}</div>
+				<XQSideNote>{yp.scoreNote}</XQSideNote>
 			</section>
 		);
 	},
@@ -705,7 +705,7 @@ export const rightPanelMethods = {
 				{list.map((it)=>(
 					<div className={`horosa-jinkou-note-row is-${this.jxTone(it.jx)}`} key={`fw_${it.name}`}>
 						<span className="horosa-jinkou-note-name">{`${it.name} · ${it.gua}（${it.fang}）`}</span>
-						<span className="horosa-jinkou-note-desc">{it.text}</span>
+						<XQClamp className="horosa-jinkou-note-desc" lines={4}>{it.text}</XQClamp>
 					</div>
 				))}
 			</section>
@@ -735,7 +735,7 @@ export const rightPanelMethods = {
 		const validPanelTabs = ['overview', 'gods', 'analysis', 'aux', 'topic', 'ref'];
 		const activeKey = validPanelTabs.indexOf(this.state.rightPanelTab) >= 0 ? this.state.rightPanelTab : 'overview';
 		return (
-			<div className="horosa-jinkou-rightpanel-wrap">
+			<div className="horosa-jinkou-rightpanel-wrap" data-horosa-i18n="cnyibu jinkoupanel">
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-jinkou-tabs">
 				{/* horosa_freeze_subtabs_v1:右栏 5 面板 keep-alive,原先每次父重渲都把
 				    概览/神煞/分析/用神/参考 全跑一遍。函数式:非激活不求值、不 reconcile;

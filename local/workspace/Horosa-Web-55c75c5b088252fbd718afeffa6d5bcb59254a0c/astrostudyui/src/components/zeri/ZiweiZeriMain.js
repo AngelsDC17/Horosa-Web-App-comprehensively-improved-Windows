@@ -416,7 +416,8 @@ export default class ZiweiZeriMain extends Component{
 		return (
 			// rail tabpane flex 宿主显式撑满(奇门/黄历同律)。
 			<div className="horosa-zeri-ziwei-host" style={{ height: '100%', width: '100%', flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-				<div style={{ flex: 1, minHeight: 0 }}>
+				{/* 内嵌整页:英文界面按来源页取分区(与该技法自己那页同一套译法) */}
+				<div style={{ flex: 1, minHeight: 0 }} data-horosa-i18n='ziwei'>
 					<ZiWeiMain
 						fields={this.buildFields(!!this._plotFrozen)}
 						hook={this.ziweiHook}

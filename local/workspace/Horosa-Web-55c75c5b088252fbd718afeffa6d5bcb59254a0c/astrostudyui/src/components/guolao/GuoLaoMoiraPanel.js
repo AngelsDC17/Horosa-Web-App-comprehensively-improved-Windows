@@ -584,7 +584,7 @@ function KeyValueGrid({items}){
 			{items.filter((item)=>item && item.value !== undefined && item.value !== '').map((item)=>(
 				<div className="horosa-guolao-moira-kv" key={item.label}>
 					<span>{item.label}</span>
-					<strong>{item.value}</strong>
+					<strong data-horosa-i18n={item.star ? 'astrochart guolao' : undefined}>{item.value}</strong>
 				</div>
 			))}
 		</div>
@@ -843,12 +843,12 @@ export function buildGuolaoMoiraInfoFacts(input){
 	const masters = deriveGuolaoMasters(life, self, lifeSuHost && lifeSuHost.name, (birthYearText || '').slice(0, 1), display.lifeMasterMode);
 	const useDu = masters.lifeMasterMode === 'du' || masters.lifeMasterMode === 'dudegrade';
 	const masterItems = [];
-	if(masters.lifeMasterStar){ masterItems.push({ label: useDu ? '命主(度主)' : '命主(宫主)', value: masters.lifeMasterStar }); }
-	if(masters.lifeMaster){ masterItems.push({ label: '命宫宫主', value: masters.lifeMaster }); }
-	if(masters.degMaster){ masterItems.push({ label: '命度度主(宿主曜)', value: masters.degMaster }); }
-	if(masters.bodyMaster){ masterItems.push({ label: '身主(身宫宫主)', value: masters.bodyMaster }); }
+	if(masters.lifeMasterStar){ masterItems.push({ label: useDu ? '命主(度主)' : '命主(宫主)', value: masters.lifeMasterStar, star: true }); }
+	if(masters.lifeMaster){ masterItems.push({ label: '命宫宫主', value: masters.lifeMaster, star: true }); }
+	if(masters.degMaster){ masterItems.push({ label: '命度度主(宿主曜)', value: masters.degMaster, star: true }); }
+	if(masters.bodyMaster){ masterItems.push({ label: '身主(身宫宫主)', value: masters.bodyMaster, star: true }); }
 	if(masters.mingStem && masters.mingPalaceZi){ masterItems.push({ label: '命宫配干(五虎遁)', value: `${masters.mingStem}${masters.mingPalaceZi}` }); }
-	if(masters.huayao){ masterItems.push({ label: '生年化曜(A诀)', value: masters.huayao }); }
+	if(masters.huayao){ masterItems.push({ label: '生年化曜(A诀)', value: masters.huayao, star: true }); }
 
 	// 难仇恩用(度/宫两役行,主星五行查表)。
 	const helperRows = [];

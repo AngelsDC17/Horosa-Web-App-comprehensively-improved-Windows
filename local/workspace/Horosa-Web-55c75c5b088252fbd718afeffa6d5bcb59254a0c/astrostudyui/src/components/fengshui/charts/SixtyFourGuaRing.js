@@ -35,7 +35,7 @@ export default function SixtyFourGuaRing({ xiang, zuo, zheng, ling, flags = [], 
 		</g>
 	);
 	return (
-		<svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-dagua">
+		<svg role="group" aria-label="向卦与坐卦六爻图" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-dagua">
 			<line x1={W / 2} y1={20} x2={W / 2} y2={H - 40} stroke="var(--fs-grid,rgba(127,140,170,.25))" strokeWidth={1} />
 			{col(colW / 2, '向卦', xiang, 'var(--fs-gold,#c0883a)', `卦运 ${xiang.yun} · ${xiang.yuan || ''}`)}
 			{col(colW + colW / 2, '坐卦', zuo, 'var(--fs-accent,#2f7df1)', `卦运 ${zuo.yun} · ${zuo.yuan || ''}`)}

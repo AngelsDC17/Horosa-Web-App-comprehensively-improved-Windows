@@ -45,7 +45,7 @@ class AstroKlimata extends Component{
 					{...pressable(()=>this.setState({ open: !open }), { role: false })}>
 					<span style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 }}>
 						<span className="horosa-classical-zh">七气候带</span>
-						<span className="horosa-classical-en">Klimata · 斜升时间</span>
+						<span className="horosa-classical-en"><span className="horosa-en-gloss">Klimata · </span>斜升时间</span>
 					</span>
 					<span style={{ color: MUTED, fontSize: 12, flex: '0 0 auto', whiteSpace: 'nowrap' }}>{open ? '收起' : '展开'}<XQToggleCaret open={open} /></span>
 				</div>

@@ -245,12 +245,26 @@ export function connectionPurityById(idA, idB, objects){
 	return judgeRealmPurity([{ rules: rh(a), fall: ho(a) }, { rules: rh(b), fall: ho(b) }]);
 }
 
+// ── 英文档(opts.en):注记按英文语序直接出(数据层 / AI 快照照旧中文);接纳 / 互容用箭头记 ──
+// ♃ → ☉ = ♃ 落在 ☉ 的尊贵里、由 ☉ 接纳(箭头指向接纳者);☉ ⇄ ♃ = 互容
+const DIGN_EN = { 庙: 'domicile', 旺: 'exaltation', 陷: 'detriment', 落: 'fall' };
+const FLAG_EN = { 逆: 'retrograde', 野逸: 'feral', 陷: 'detriment', 落: 'fall' };
+const MODALITY_EN = { 转宫: 'cardinal', 定宫: 'fixed', 二体宫: 'mutable' };
+// 有情 / 无情(联结两端所主宰、所落之宫是否同属世俗宫或 8 / 12 宫一界):concordant / discordant
+const PURITY_EN = { '有情·世俗纯粹': 'concordant · worldly', '有情·玄纯粹': 'concordant · occult (8/12)', '有情·玄谋世俗': 'concordant · occult serving worldly', 无情: 'discordant' };
+const LINK_EN = { 互容: 'mutual reception', 接纳: 'reception', 主宰环: 'dispositor loop', 合相: 'conjunction', 映点: 'antiscia' };
+const GLYPH_EN = { Sun: 'Sun', Moon: 'Moon', Mercury: 'Mercury', Venus: 'Venus', Mars: 'Mars', Jupiter: 'Jupiter', Saturn: 'Saturn' };
+function signEnOf(s){ const k = s ? String(s).toLowerCase() : ''; return k ? k.charAt(0).toUpperCase() + k.slice(1) : ''; }
+function purityNoteEn(p, prefixDot){ if(!p){ return ''; } return `${prefixDot ? ' · ' : ''}${PURITY_EN[p.label] || p.label}${p.swap ? ' · house exchange' : ''}`; }
+
 // ── 信息 tab 速览紧凑行：Row={key,label,items,empty}；Item={parts:[{g:id}|{t:text}],note,tone} ──
-export function toOverviewRows(data){
+export function toOverviewRows(data, opts){
 	if(!data || data.empty){ return []; }
+	if(opts && opts.en){ return toOverviewRowsEn(data); }
 	const rows = [];
 	const g = (id)=> ({ g: id });
-	const t = (txt)=> ({ t: txt });
+	// sc:英文界面的显示分区(连接字「与 / 被」与句尾「接纳」按句式另译;中文显示不受影响)
+	const t = (txt, sc)=> (sc ? { t: txt, sc } : { t: txt });
 
 	// 配色只认有情/无情(成格局):有情=good(绿)/无情=bad(红)。拒绝(supplier 陷/落)是另一回事,
 	// 仅在 note 文本标「·拒绝」,绝不据此染红——否则「有情却拒绝」的联结会被错染成红(用户指认)。
@@ -258,11 +272,11 @@ export function toOverviewRows(data){
 	// 互容
 	const mu = (data.connections && data.connections.mutual) || [];
 	rows.push({ key: 'mutual', label: '互容', empty: mu.length ? null : '无',
-		items: mu.map((c)=> ({ parts: [g(c.a), t('与'), g(c.b)], note: purityNote(c.purity), tone: tone(c.purity) })) });
+		items: mu.map((c)=> ({ parts: [g(c.a), t('与', 'aspat'), g(c.b)], note: purityNote(c.purity), tone: tone(c.purity) })) });
 	// 接纳
 	const rc = (data.connections && data.connections.reception) || [];
 	rows.push({ key: 'reception', label: '接纳', empty: rc.length ? null : '无',
-		items: rc.map((c)=> ({ parts: [g(c.beneficiary), t('被'), g(c.supplier), t('接纳')], note: `${c.dign ? c.dign : ''}${c.refuse ? '·拒绝' : ''}${purityNote(c.purity, true)}`, tone: tone(c.purity) })) });
+		items: rc.map((c)=> ({ parts: [g(c.beneficiary), t('被', 'aspat'), g(c.supplier), t('接纳', 'aspattail')], note: `${c.dign ? c.dign : ''}${c.refuse ? '·拒绝' : ''}${purityNote(c.purity, true)}`, tone: tone(c.purity) })) });
 	// 先验权力(8·12 / 8·1 联结;夜生=八杀朝天大贵)
 	const ap = data.apriori || {};
 	rows.push({ key: 'apriori', label: '先验权力', empty: ap.has ? null : '无',
@@ -289,6 +303,62 @@ export function toOverviewRows(data){
 		items: (data.afflictedRulers || []).map((id)=> ({ parts: [g(id)], tone: 'bad' })) });
 
 	return rows.filter(Boolean);
+}
+
+// 英文档的速览行:行名照旧中文(由对照表译成标准名),注记按英文语序整句出
+function toOverviewRowsEn(data){
+	const rows = [];
+	const g = (id)=> ({ g: id });
+	const t = (txt)=> ({ t: txt, en: true });
+	const tone = (p)=> (p ? (p.pure ? 'good' : 'bad') : undefined);
+	const mu = (data.connections && data.connections.mutual) || [];
+	rows.push({ key: 'mutual', label: '互容', empty: mu.length ? null : 'None',
+		items: mu.map((c)=> ({ parts: [g(c.a), t('⇄'), g(c.b)], note: purityNoteEn(c.purity), tone: tone(c.purity) })) });
+	const rc = (data.connections && data.connections.reception) || [];
+	rows.push({ key: 'reception', label: '接纳', empty: rc.length ? null : 'None',
+		items: rc.map((c)=> ({ parts: [g(c.beneficiary), t('→'), g(c.supplier)], note: [DIGN_EN[c.dign], c.refuse ? 'refused' : ''].filter(Boolean).join(' · ') + purityNoteEn(c.purity, !!(c.dign || c.refuse)), tone: tone(c.purity) })) });
+	const ap = data.apriori || {};
+	rows.push({ key: 'apriori', label: '先验权力', empty: ap.has ? null : 'None',
+		items: ap.has ? ap.links.map((lk)=> ({ parts: [g(lk.a), t(LINK_EN[lk.kind] || lk.kind), g(lk.b)], note: `${lk.which} link · ${ap.eightKill ? 'night birth · great-nobility pattern' : 'day birth · not the great-nobility pattern'}`, tone: ap.eightKill ? 'good' : undefined })) : [] });
+	const d = data.dragon;
+	if(!d || !d.has){ rows.push({ key: 'dragon', label: '龙脉', empty: d && d.reason ? dragonReasonEn(d.reason) : 'No node-axis split / embrace', items: [] }); }
+	else if(d.kind === '龙拥'){ rows.push({ key: 'dragon', label: '龙脉', items: [{ parts: [t('Node embrace')], note: dragonNoteEn(d.note) }] }); }
+	else if(d.pair){ rows.push({ key: 'dragon', label: '龙脉', items: [{ parts: [t('Node split'), g(d.pair[0]), g(d.pair[1])], note: 'two-planet link' }] }); }
+	else { rows.push({ key: 'dragon', label: '龙脉', items: [{ parts: [t('Node split'), g(d.lone)], note: `${signEnOf(d.loneSign)}${d.loneHouse ? ` · H${d.loneHouse}` : ''}` }] }); }
+	rows.push({ key: 'loneMoon', label: '孤月独明', empty: data.loneMoon && data.loneMoon.has ? null : 'No',
+		items: data.loneMoon && data.loneMoon.has ? [{ parts: [g(MOON)], note: 'night · alone above the horizon' }] : [] });
+	const mm = data.moonMercury;
+	const mmPart = (one)=>{ if(!one){ return null; } return { parts: [g(one.id)], note: [signEnOf(one.sign), MODALITY_EN[one.modality] || '', one.ruler ? `ruler ${GLYPH_EN[one.ruler] || one.ruler}${one.rulerDign ? ` in ${DIGN_EN[one.rulerDign] || one.rulerDign}` : ''}` : '', ...(one.flags || []).map((f)=> FLAG_EN[f] || f)].filter(Boolean).join(' · ') }; };
+	const mmItems = mm ? [mmPart(mm.moon), mmPart(mm.mercury)].filter(Boolean) : [];
+	rows.push({ key: 'moonMercury', label: '心性·智识', empty: mmItems.length ? null : '--', items: mmItems });
+	const voc = data.vocation && data.vocation.career;
+	rows.push({ key: 'vocation', label: '职业·主业', empty: voc ? null : 'Unclear',
+		items: voc ? [{ parts: [g(voc.id)], note: `${signEnOf(voc.sign)}${voc.house ? ` · H${voc.house}` : ''} (Moon's first occidental)` }] : [] });
+	if(data.jupiter && data.jupiter.present){
+		const j = data.jupiter;
+		rows.push({ key: 'jupiter', label: '强吉木星',
+			items: [{ parts: [g(JUPITER)], note: [j.strong ? 'strong benefic' : 'not a strong benefic', `rays on ${j.litCount} planet${j.litCount === 1 ? '' : 's'}`, DIGN_EN[j.dign] || ''].filter(Boolean).join(' · '), tone: j.strong ? 'good' : undefined }] });
+	}
+	const dp = data.dispositor;
+	if(!dp || (!dp.finals.length && !dp.loops.length)){ rows.push({ key: 'dispositor', label: '主宰循环', empty: 'No loop · no final dispositor', items: [] }); }
+	else {
+		const items = [];
+		if(dp.finals.length){ items.push({ parts: [t('Final')].concat(dp.finals.map((id)=> g(id))) }); }
+		dp.loops.forEach((lp)=>{ items.push({ parts: [t('Loop')].concat(lp.ids.map((id)=> g(id))), note: lp.purity ? (PURITY_EN[lp.purity.label] || lp.purity.label) : '' }); });
+		rows.push({ key: 'dispositor', label: '主宰循环', items });
+	}
+	rows.push({ key: 'afflicted', label: '后天凶星', empty: (data.afflictedRulers || []).length ? null : 'None',
+		items: (data.afflictedRulers || []).map((id)=> ({ parts: [g(id)], tone: 'bad' })) });
+	return rows;
+}
+function dragonReasonEn(r){
+	const m = /^分布 (\d+):(\d+)$/.exec(r || '');
+	if(m){ return `None (distribution ${m[1]}:${m[2]})`; }
+	return ({ 无交点数据: 'No node data', 行星不足: 'Not enough planets' })[r] || r;
+}
+function dragonNoteEn(n){
+	const m = /^七星聚一侧（(昼|夜)限）$/.exec(n || '');
+	return m ? `all seven on one side (${m[1] === '昼' ? 'day' : 'night'} half)` : (n || '');
 }
 
 function signCnOf(s){ const k = s ? String(s).toLowerCase() : null; return (SIGNS[k] && SIGNS[k].cn) || s || ''; }

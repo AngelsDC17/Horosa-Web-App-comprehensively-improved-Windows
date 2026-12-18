@@ -113,7 +113,7 @@ export default class UranianFrameWheel extends Component {
 	render(){
 		const size = this.props.size || 320;
 		return (
-			<svg id={this.svgid} width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ color: 'var(--horosa-chart-stroke, currentColor)', display: 'block' }} />
+			<svg role="group" aria-label="宫框轮盘" id={this.svgid} width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ color: 'var(--horosa-chart-stroke, currentColor)', display: 'block' }} />
 		);
 	}
 }

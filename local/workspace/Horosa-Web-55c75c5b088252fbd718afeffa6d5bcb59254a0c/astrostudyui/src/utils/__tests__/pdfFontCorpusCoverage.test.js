@@ -14,6 +14,8 @@ const ROOTS = [path.join(UI, 'src'), path.join(UI, 'headless'), path.join(WEB, '
 const TEXT_EXT = /\.(js|jsx|json|py|txt|csv|tsv|md|java|properties|xml|yml|yaml|html)$/i;
 const SKIP_DIR = new Set(['node_modules', '__tests__', '__pycache__', 'dist', 'dist-file', '.umi', '.umi-production', 'target', 'tests', 'test', '.git', 'swefiles', 'fonts', 'build', '.horosa-cache']);
 const MAX_FILE_BYTES = 60 * 1024 * 1024;
+// 英文对照表与查表用的繁 → 简逐字表:中文只作查表的键,印出来的是英文;原文自己的出处另在语料里查
+const EN_TABLES = /scriptConvert[\\/](?:en[\\/][^\\/]+\.json|enT2s\.js)$/;
 // 只作正则区间端点出现的码位(不是正文用字;源字体里也没有)
 const RANGE_SENTINELS = new Set([0x4dbf, 0x9fff]);
 
@@ -52,6 +54,7 @@ describe('矢量 PDF 内嵌字体接得住全库语料里的汉字', ()=>{
 		expect(files.length).toBeGreaterThan(1500);
 		const missing = new Map();
 		files.forEach((f)=>{
+			if(EN_TABLES.test(f)){ return; }
 			let st;
 			try{ st = fs.statSync(f); }catch(e){ return; }
 			if(st.size > MAX_FILE_BYTES){ return; }

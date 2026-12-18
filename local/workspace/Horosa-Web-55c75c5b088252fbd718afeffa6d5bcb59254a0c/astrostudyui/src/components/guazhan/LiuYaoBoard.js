@@ -54,10 +54,11 @@ export function LiuYaoXunKong({ analysis }){
 	const day = analysis.kongPair || '—';
 	const mon = analysis.monthKong || '';
 	return (
-		<div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', marginBottom: 8, background: C.accentSoft, border: `1px solid ${C.line}`, borderRadius: 6, fontSize: 13, color: C.text }}>
-			<span style={{ color: C.label, fontWeight: 600 }}>旬空</span>
-			<span>日空 <b style={{ color: C.accent }}>{day}</b></span>
-			{mon ? <span>月空 <b style={{ color: C.accent }}>{mon}</b></span> : null}
+		// 三段各自不断行、放不下整段折到下一行(英文「Day Void Xu-Hai」不在连字符处断开);中文一行放得下,版面不变
+		<div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 8px', alignItems: 'center', padding: '6px 10px', marginBottom: 8, background: C.accentSoft, border: `1px solid ${C.line}`, borderRadius: 6, fontSize: 13, color: C.text }}>
+			<span style={{ color: C.label, fontWeight: 600, whiteSpace: 'nowrap' }}>旬空</span>
+			<span style={{ whiteSpace: 'nowrap' }}>日空 <b style={{ color: C.accent }}>{day}</b></span>
+			{mon ? <span style={{ whiteSpace: 'nowrap' }}>月空 <b style={{ color: C.accent }}>{mon}</b></span> : null}
 		</div>
 	);
 }
@@ -306,7 +307,8 @@ function RiYueLine({ label, rel }){
 	tags.forEach((t) => { if(t.why && whys.indexOf(t.why) < 0){ whys.push(t.why); } });
 	return (
 		<div style={{ display: 'flex', gap: 6, padding: '2px 0', fontSize: 12, alignItems: 'baseline' }}>
-			<span style={{ width: 32, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>{label}</span>
+			{/* 标签列宽:中文「日辰 / 月建」两字 32px;英文(Day Stem & Branch)由英文样式表放宽,两行仍对齐 */}
+			<span style={{ width: 'var(--horosa-ly-riyue-label-w, 32px)', flex: '0 0 auto', color: C.label, fontWeight: 600 }}>{label}</span>
 			<span style={{ flex: 1 }}>
 				{tags.length
 					? tags.map((t, i) => <MHit key={i} tone={t.tone === 'bad' ? 'bad' : t.tone === 'good' ? 'good' : undefined}>{t.t}</MHit>)
@@ -428,7 +430,7 @@ export function LiuYaoManualCards({ analysis }){
 		<MCard title="世应 · 卦变 · 动态 · 间爻">
 			{sy ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>世应关系</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>世应关系</div>
 					<div style={{ flex: 1 }}>
 						{yaoBox(sy.shiYao, `世${sy.shiPos}`, C.cinnabar)}
 						<MHit tone={REL_TONE[sy.rel]}>{sy.rel || '—'}</MHit>
@@ -440,7 +442,7 @@ export function LiuYaoManualCards({ analysis }){
 			) : null}
 			{gb ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>卦变</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>卦变</div>
 					<div style={{ flex: 1 }}>
 						<span style={{ color: C.accent }}>{gb.ben}</span><span style={{ color: C.muted, margin: '0 4px' }}>→</span><span style={{ color: C.accent }}>{gb.bian}</span>
 						<MHit tone={gb.duan.indexOf('成') >= 0 && gb.duan.indexOf('后成') >= 0 ? 'good' : undefined}>{gb.duan}</MHit>
@@ -449,16 +451,17 @@ export function LiuYaoManualCards({ analysis }){
 			) : null}
 			{dt ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>动态</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>动态</div>
 					<div style={{ flex: 1 }}>
 						<MHit tone={dt.tai === '独发' ? 'good' : undefined}>{dt.tai}</MHit>
-						<span style={{ color: C.muted, fontSize: 12 }}>{dt.count}爻动{dt.note ? `　${dt.note}` : ''}</span>
+						<span style={{ color: C.muted, fontSize: 'var(--horosa-fs-small)' }}>{`${dt.count} 个爻动`}</span>
+						{dt.note ? <span style={{ color: C.muted, fontSize: 'var(--horosa-fs-small)', marginLeft: 8 }}>{dt.note}</span> : null}
 					</div>
 				</div>
 			) : null}
 			{jy.length ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>间爻</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>间爻</div>
 					<div style={{ flex: 1 }}>
 						{jy.map((j) => (
 							<span key={j.pos} style={{ marginRight: 12 }}>
@@ -542,17 +545,18 @@ function RefBlock({ title, children }){
 }
 function RefRow({ k, v, hi, i, n }){
 	return (
-		<div style={{ display: 'flex', padding: '5px 9px', fontSize: 12, background: hi ? C.accentSoft : (i % 2 ? 'transparent' : 'rgba(127,127,127,0.04)'), borderBottom: i < n - 1 ? `1px solid ${C.line}` : 'none' }}>
-			<div style={{ width: 92, flex: '0 0 auto', color: hi ? C.cinnabar : C.label, fontWeight: 600 }}>{k}{hi ? <span style={{ marginLeft: 4 }}><XQCurrentMark />持世</span> : ''}</div>
+		<div style={{ display: 'flex', padding: '5px 9px', fontSize: 12, background: hi ? C.accentSoft : (i % 2 ? 'transparent' : 'rgba(127,127,127,0.04)'), columnGap: 8, borderBottom: i < n - 1 ? `1px solid ${C.line}` : 'none' }}>
+			<div style={{ width: 92, flex: '0 0 auto', color: hi ? C.cinnabar : C.label, fontWeight: 600 }}>{k}{hi ? <span style={{ marginLeft: 4 }} data-horosa-i18n="liuyaocurrent"><XQCurrentMark />持世</span> : ''}</div>
 			<div style={{ flex: 1, color: C.text }}>{v}</div>
 		</div>
 	);
 }
 // 爻位象:三分栏表(身/宅/人事列头分色),取代原「足｜宅基｜…」挤压一格。
 function YaoWeiXiangBlock(){
-	const cols = '46px 1fr 1fr 1.15fr';
+	// 内容列 minmax(0, …):英文「Ancestors/Highest/End of the matter」这类斜杠连写的长串不把列撑出卡外(中文逐字可折,列宽不变)
+	const cols = '46px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr)';
 	return (
-		<div style={{ marginBottom: 12 }}>
+		<div className="horosa-yaowei-table" style={{ marginBottom: 12 }}>
 			<div style={{ fontSize: 12, fontWeight: 600, color: C.accent, margin: '4px 0 6px' }}>爻位象<span style={{ color: C.muted, fontWeight: 400 }}>（身 / 宅 / 人事）</span></div>
 			<div style={{ border: `1px solid ${C.line}`, borderRadius: 8, overflow: 'hidden' }}>
 				<div style={{ display: 'grid', gridTemplateColumns: cols, fontSize: 11, fontWeight: 600, background: 'rgba(127,127,127,0.07)', borderBottom: `1px solid ${C.line}` }}>

@@ -14,6 +14,13 @@ import { DASHA_SYSTEM_OPTIONS, DASHA_CONDITIONAL_KEYS, DASHA_JAIMINI_KEYS, DASHA
 import { DASHA_YEAR_DAYS, currentDashaYearDays, syncDashaYearDays, buildBirthMoment, addDashaYears, formatDuration, formatAge, deriveDashaSequence, buildDashaSubPeriods, normalizeDashaLord, DASHA_LEVEL_LABELS, DASHA_MAX_LEVEL, dashaContainsNow, buildVimshottariDasha, dashaMoment } from './dasha';
 import { getJyotish, hasJyotishPayload, formatJyotishDate, formatJyotishDateTime, formatDurationFine, cloneIndiaFieldsForJyotish, resolveJyotishChartObj, hasUsableJyotishChart, buildDashaFieldsKey, canBuildIndiaChartParams, jyotishPartialNotice, isDashaPartialName } from './jyotishData';
 import { markPanelReady } from '../../../utils/perfMark';
+import { isUiEnglish } from '../../../utils/uiEnglish';
+
+// 运主的副名:缺省是英文名,英文界面里与主名同词,不再写;座运(Chara 等)的副名是「主 火星」——该座宫主,不是译名,两种界面都写
+const lordGloss = (lord)=>(isUiEnglish() && !/^主 /.test(`${lord.en || ''}`) ? '' : lord.en);
+const lordBothNames = (lord)=>(lordGloss(lord) ? `${lord.label} · ${lordGloss(lord)}` : lord.label);
+
+const KC_GATI_EN = { manduka: ['Frog', 'Maṇḍūka gati (frog jump)'], markata: ['Monkey', 'Markaṭa gati (monkey jump)'], simhavalokana: ['Lion', 'Siṃhāvalokana gati (lion’s backward glance)'] };
 const {Option, OptGroup} = Select;
 
 export const dashaPanelMethods = {
@@ -165,7 +172,10 @@ export const dashaPanelMethods = {
 				const endYear = (birth && birth.clone) ? addDashaYears(birth, cum) : null;
 				return (
 					<div className={`horosa-india-data-row${active ? ' is-dasha-active' : ''}`} key={`${keyPrefix}_${i}`}>
-						<strong>{sc(m.rasi)}{m.cycle === 2 ? <em className="horosa-india-cycle-tag">二轮</em> : null}{m.gatiCN ? <em className="horosa-india-gati-tag">{m.gatiCN}</em> : null}</strong>
+						<strong>{sc(m.rasi)}{m.cycle === 2 ? <em className="horosa-india-cycle-tag">{isUiEnglish() ? '2nd' : '二轮'}</em> : null}{m.gatiCN ? (isUiEnglish()
+							// 英文档:Kālachakra 三种跳跃(gati)用一词短名,全称放悬停;两词版在窄列里会把座名挤成三行
+							? <em className="horosa-india-gati-tag" title={KC_GATI_EN[m.gati] ? KC_GATI_EN[m.gati][1] : m.gatiCN}>{KC_GATI_EN[m.gati] ? KC_GATI_EN[m.gati][0] : m.gatiCN}</em>
+							: <em className="horosa-india-gati-tag">{m.gatiCN}</em>) : null}</strong>
 						<span>{years % 1 === 0 ? years.toFixed(0) : years.toFixed(1)} 年{startYear && endYear ? ` · ${startYear.format('YYYY')}-${endYear.format('YYYY')}` : ''}</span>
 						<em>{active ? '当前' : (m.deity || (opts.showLord ? m.lord : '') || '')}</em>
 					</div>
@@ -360,7 +370,7 @@ export const dashaPanelMethods = {
 					))}
 				</div>
 				<div className="horosa-india-dasha-drill-head">
-					<span>{levelInfo.cn} · {levelInfo.en}</span>
+					<span>{isUiEnglish() ? levelInfo.en : <>{levelInfo.cn} · {levelInfo.en}</>}</span>
 					<em>{list.length} 段{canDrill ? ' · 点击钻入下一级' : ' · 已到最细级'}</em>
 				</div>
 				<div className="horosa-india-dasha-drill-list">
@@ -377,7 +387,7 @@ export const dashaPanelMethods = {
 							>
 								<span className="horosa-india-dasha-drill-lord">
 									<strong>{item.lord.label}</strong>
-									<em>{item.lord.en}</em>
+									{lordGloss(item.lord) ? <em>{lordGloss(item.lord)}</em> : null}
 									{cur ? <span className="horosa-india-dasha-cur-badge">当前</span> : null}
 								</span>
 								<span className="horosa-india-dasha-drill-meta">
@@ -560,7 +570,7 @@ export const dashaPanelMethods = {
 					{dasha.chara ? (
 						<>
 							<div className="horosa-info-row"><span>起始座</span><strong>{dasha.nakshatra.name}</strong></div>
-							<div className="horosa-info-row"><span>当前座</span><strong>{activeItem ? `${activeItem.lord.label} · ${activeItem.lord.en}` : '—'}</strong></div>
+							<div className="horosa-info-row"><span>当前座</span><strong>{activeItem ? lordBothNames(activeItem.lord) : '—'}</strong></div>
 						</>
 					) : (
 						<>
@@ -568,9 +578,9 @@ export const dashaPanelMethods = {
 								<div className="horosa-info-row"><span>起点</span><strong>{DASHA_SEED_LABEL[seed] || seed}</strong></div>
 							) : null}
 							<div className="horosa-info-row"><span>{seed === 'moon' ? '月宿' : '起点宿'}</span><strong>{dasha.nakshatra.index}. {dasha.nakshatra.name}</strong></div>
-							<div className="horosa-info-row"><span>起运</span><strong>{dasha.nakshatra.lord.label} · {dasha.nakshatra.lord.en}</strong></div>
+							<div className="horosa-info-row"><span>起运</span><strong>{lordBothNames(dasha.nakshatra.lord)}</strong></div>
 							<div className="horosa-info-row"><span>出生余额</span><strong>{formatDuration(dasha.firstBalance)}</strong></div>
-							<div className="horosa-info-row"><span>当前</span><strong>{activeItem ? `${activeItem.lord.label} · ${activeItem.lord.en}` : '—'}</strong></div>
+							<div className="horosa-info-row"><span>当前</span><strong>{activeItem ? lordBothNames(activeItem.lord) : '—'}</strong></div>
 						</>
 					)}
 				</div>
@@ -770,14 +780,14 @@ export const dashaPanelMethods = {
 			<div className={`horosa-india-dasha-subpanel${extraClassName}`} style={style || undefined}>
 				<div className="horosa-india-dasha-subtitle">
 					<strong>{item.lord.label}</strong>
-					<span>{item.lord.en} Antardasha</span>
+					<span>{[lordGloss(item.lord), 'Antardasha'].filter(Boolean).join(' ')}</span>
 				</div>
 				<div className="horosa-india-dasha-sublist">
 					{subItems.map((subItem, idx)=>(
 						<div className="horosa-india-dasha-subitem" key={`${item.lord.key}_${subItem.lord.key}_${idx}`}>
 							<div className="horosa-india-dasha-subname">
 								<strong>{subItem.lord.label}</strong>
-								<span>{subItem.lord.en}</span>
+								{lordGloss(subItem.lord) ? <span>{lordGloss(subItem.lord)}</span> : null}
 							</div>
 							<div className="horosa-india-dasha-submeta">
 								<span>{formatJyotishDate(subItem.start)} - {formatJyotishDate(subItem.end)}</span>

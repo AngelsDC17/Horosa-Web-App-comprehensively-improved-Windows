@@ -900,8 +900,8 @@ class HuangJiMain extends Component{
 		return this.renderRows([{
 			title: `${this.state.historyYear}年历史对照`,
 			rows: records.reduce((rows, rec, idx)=>{
-				rows.push({ label: `记录${idx + 1}`, value: `${fmtValue(rec.dynasty)} ${fmtValue(rec.title)} ${fmtValue(rec.name)} ${fmtValue(rec.era)}` });
-				rows.push({ label: '范围', value: `${rec.start_year}起，${rec.duration}年` });
+				rows.push({ label: `记录${idx + 1}`, value: [rec.dynasty, rec.title, rec.name, rec.era].filter((x)=>x && x !== '无').map(fmtValue).join(' ') || '无' });
+				rows.push({ label: '范围', value: Number(rec.duration) >= 9999 ? `${rec.start_year}年起` : `${rec.start_year}起，${rec.duration}年` });
 				return rows;
 			}, []),
 		}]);
@@ -1017,7 +1017,7 @@ class HuangJiMain extends Component{
 			pageStyle = { height, minHeight: height, overflow: 'hidden' };
 		}
 		return (
-			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle}>
+			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle} data-horosa-i18n='huangji cnyibu'>
 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-huangji-redesign-layout">
 					<XQSpin spinning={this.state.loading}>
 						<div className="horosa-astro-redesign-grid horosa-huangji-redesign-grid">

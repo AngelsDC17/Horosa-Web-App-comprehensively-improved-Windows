@@ -19,6 +19,7 @@ const ALLOW = {
 	'components/lrzhan/LiuRengMain.js': { why: 'new ChuangChart 只用来算三传(owner:null,不 draw 到 svg);页面 DOM 走 CSS 变量', needle: 'owner: null' },
 	'components/sanshi/SanShiUnitedMain.js': { why: 'new ChuangChart 只用来算三传(owner:null,不 draw 到 svg);页面 DOM 走 CSS 变量', needle: 'owner: null' },
 	'components/xuanshi/XuanShiPersons.js': { why: 'd3 力导图颜色全走 var(--horosa-*)(SVG 属性随 CSS 变量即时变色,无烘焙)', needle: 'var(--horosa' },
+	'components/common/QuickDockBar.js': { why: '2D 画布只量按钮文字宽(离屏,不作画);底栏配色走 CSS 变量', needle: 'measureText(' },
 	'components/fengshui/FengShuiMain.js': { why: '风水画布只在用户户型图之上作画(引擎 drawAll 无图即返回),墨色按照片对比度定、不随界面主题;画布宿主底色走 CSS 变量', needle: 'new FengShuiEngine(canvas' },
 };
 const HOST_RE = /AstroColor\.|d3\.select\(|getContext\('2d'\)|new [A-Z]\w*Chart\(|new FengShuiEngine\(/;

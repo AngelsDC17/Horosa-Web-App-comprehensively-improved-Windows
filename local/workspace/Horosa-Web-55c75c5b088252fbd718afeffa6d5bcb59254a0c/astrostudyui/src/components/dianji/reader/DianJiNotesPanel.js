@@ -34,7 +34,7 @@ function AiAnswerModal({ note, onClose }){
 	}, [id]);
 	const q = note && note.ai ? note.ai.question : '';
 	return (
-		<XQModal open={!!note} title="AI 解释 · 全文" onCancel={onClose} width={680} destroyOnClose
+		<XQModal data-agent-ok="1" open={!!note} title="AI 解释 · 全文" onCancel={onClose} width={680} destroyOnClose
 			footer={[st.text ? <XQButton key="copy" onClick={()=>copyTextSmart(st.text).then((ok)=>(ok === false ? message.error('没能复制') : message.success('已复制'))).catch(()=>message.error('没能复制'))}>复制全文</XQButton> : null, <XQButton key="ok" type="primary" onClick={onClose}>关闭</XQButton>].filter(Boolean)}>
 			<div className="dianji-draft">
 				{q ? <p className="dianji-draft-hint">问:{q}</p> : null}
@@ -192,7 +192,7 @@ export default function DianJiNotesPanel({ notes, marks, chapter, lost, moved, a
 								</div>
 							) : null}
 							<div className="dianji-notecard-meta">
-								<span className="horosa-script-keep">{showBook ? `《${n.title || n.book}》${n.chapterTitle ? ` ${n.chapterTitle}` : ''}${n.mine ? ' · 我的藏书' : ''}` : (here ? '本卷' : n.chapterTitle)}{n.page ? ` · ${leafText(n.page)}` : ''}{(paraNoOf ? paraNoOf(n) : n.paraNo) ? ` · 第 ${paraNoOf ? paraNoOf(n) : n.paraNo} 段` : ''}</span>
+								<span>{showBook ? <React.Fragment><span className="horosa-script-keep">{`《${n.title || n.book}》${n.chapterTitle ? ` ${n.chapterTitle}` : ''}`}</span>{n.mine ? ' · 我的藏书' : ''}</React.Fragment> : (here ? '本卷' : <span className="horosa-script-keep">{n.chapterTitle}</span>)}{n.page ? ` · ${leafText(n.page)}` : ''}{(paraNoOf ? paraNoOf(n) : n.paraNo) ? ` · 第 ${paraNoOf ? paraNoOf(n) : n.paraNo} 段` : ''}</span>
 								{isLost ? <span className="is-warn">原处找不到了</span> : null}
 								{here && movedSet.has(n.id) ? <span className="is-warn" title="书库更新后,这段原文换了位置:按原文与前后文找回到现在这里">位置按原文找回,请核对</span> : null}
 								{n.tags.map((t)=><span key={t} className="dianji-tag">#{t}</span>)}
@@ -221,7 +221,7 @@ export default function DianJiNotesPanel({ notes, marks, chapter, lost, moved, a
 					<h4 className="dianji-notes-sub">整段收藏 {shownMarks.length}</h4>
 					<ul className="dianji-side-marks">
 						{(allMarks ? shownMarks : shownMarks.slice(0, NOTES_MARKS_PAGE)).map((m)=>(
-							<li key={`${m.mine ? 'm' : 'b'}:${m.book}:${m.chapter}:${m.paragraph}`}><button type="button" onClick={()=>onOpenMark(showBook ? m : { chapter: m.chapter, paragraph: m.paragraph, text: m.text })}><span className="horosa-script-keep">{m.text}</span><i className="horosa-script-keep">{showBook ? `《${m.title}》${m.chapterTitle ? ` ${m.chapterTitle}` : ''}` : (m.chapter === chapter ? '本卷' : m.chapterTitle)}</i></button>{onDropMark ? <XQButton size="small" type="text" onClick={()=>onDropMark(m)} aria-label="移出整段收藏">移出</XQButton> : null}</li>
+							<li key={`${m.mine ? 'm' : 'b'}:${m.book}:${m.chapter}:${m.paragraph}`}><button type="button" onClick={()=>onOpenMark(showBook ? m : { chapter: m.chapter, paragraph: m.paragraph, text: m.text })}><span className="horosa-script-keep">{m.text}</span><i className={!showBook && m.chapter === chapter ? undefined : 'horosa-script-keep'}>{showBook ? `《${m.title}》${m.chapterTitle ? ` ${m.chapterTitle}` : ''}` : (m.chapter === chapter ? '本卷' : m.chapterTitle)}</i></button>{onDropMark ? <XQButton size="small" type="text" onClick={()=>onDropMark(m)} aria-label="移出整段收藏">移出</XQButton> : null}</li>
 						))}
 					</ul>
 					{shownMarks.length > NOTES_MARKS_PAGE ? <XQButton size="small" type="link" onClick={()=>setAllMarks((v)=>!v)}>{allMarks ? `只看前 ${NOTES_MARKS_PAGE} 条` : `显示全部 ${shownMarks.length} 条`}</XQButton> : null}

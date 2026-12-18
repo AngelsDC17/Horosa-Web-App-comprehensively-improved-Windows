@@ -362,6 +362,17 @@ describe('三式盘盘心:奇门中五宫的暗干与推演标记放在四课三
 	const CENTER = { palaceNum: 5, palaceName: '中', tianGan: '辛', isCenter: true, anGan: '癸', anZhi: '酉' };
 	const SIZES = [360, 425, 480, 560, 640, 720, 900];
 	const fixedOf = (g)=>[g.ke, g.chuan];
+	it('英文界面:干支是拼音,三传与四课占得更宽,附注只用剩下的空处、不压上去;中文几何不变', ()=>{
+		SIZES.forEach((boardSize)=>{
+			const zh = sanshiCenterGeometry({ boardSize, scale: 1 });
+			const en = sanshiCenterGeometry({ boardSize, scale: 1, en: true });
+			expect(sanshiCenterGeometry({ boardSize, scale: 1, en: false })).toEqual(zh);
+			expect(en.chuan.w).toBeGreaterThan(zh.chuan.w);
+			expect(en.ke.x + en.ke.w).toBeLessThanOrEqual(en.w);
+			const bl = en.slots.centerBottomLeft;
+			expect(bl.x + bl.w).toBeLessThanOrEqual(en.chuan.x);
+		});
+	});
 	it('盘心排字尺寸单源:与盘上此前的推导逐值相同(盘边 300–1100 逐像素)', ()=>{
 		const old = (boardSize)=>{
 			const centerPx = Math.max(140, Math.round((boardSize || 500) * 0.334));
@@ -437,6 +448,6 @@ describe('三式盘盘心:奇门中五宫的暗干与推演标记放在四课三
 		const inCenter = jsxNodes(src, 'QimenCellOverlay').filter((n)=>n.fns.indexOf('renderCenterBlock') >= 0);
 		expect(inCenter.length).toBe(1);
 		expect(inCenter[0].attrs.cell).toBe('qimenCenterCell');
-		expect(inCenter[0].attrs.geometry.replace(/\s+/g, '')).toBe('sanshiCenterGeometry({boardSize,scale:getDeclaredZoom()*shrink})');
+		expect(inCenter[0].attrs.geometry.replace(/\s+/g, '')).toBe('sanshiCenterGeometry({boardSize,scale:getDeclaredZoom()*shrink,en:isUiEnglish()})');
 	});
 });

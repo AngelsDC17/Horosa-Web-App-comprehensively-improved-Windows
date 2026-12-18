@@ -1,8 +1,8 @@
 diff --git a/astrostudyui/src/utils/__tests__/scriptModeDomTextReadGuard.test.js b/astrostudyui/src/utils/__tests__/scriptModeDomTextReadGuard.test.js
-index 2f9e72e2..715e57d9 100644
+index 6e5ab3fb..7e3963da 100644
 --- a/astrostudyui/src/utils/__tests__/scriptModeDomTextReadGuard.test.js
 +++ b/astrostudyui/src/utils/__tests__/scriptModeDomTextReadGuard.test.js
-@@ -33,6 +33,7 @@ const ALLOWED = {
+@@ -34,6 +34,7 @@ const ALLOWED = {
  	'components/calendar/NongLi.js': [3, '只量字数挑最长的卡片定字号,简繁等长'],
  	'components/aianalysis/main/pageEffects.js': [1, '复制代码块(AI 分析页聊天区的事件委托):代码块(pre)不转换,读到的就是原文'],
  	'components/common/ChartCaptureMount.js': [1, '只量字数判「盘画出来没有」'],

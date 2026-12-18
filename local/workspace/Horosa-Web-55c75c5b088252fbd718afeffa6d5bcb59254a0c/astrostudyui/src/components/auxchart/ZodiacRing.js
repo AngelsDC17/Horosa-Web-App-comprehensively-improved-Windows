@@ -6,6 +6,7 @@ import { spreadAngles } from '../../utils/circleSpread';
 import * as AstroConst from '../../constants/AstroConst';
 import * as AstroText from '../../constants/AstroText';
 import { astroSymbolStyle } from '../astro/AstroExtraCommon';
+import { svgFitRef } from '../../utils/svgDesignBox';
 
 const norm = (x)=>(((x % 360) + 360) % 360);
 const SIGN_IDS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
@@ -73,7 +74,7 @@ export default class ZodiacRing extends React.Component {
 		const minGap = (glyphSize * 1.25) / glyphR * 180 / Math.PI;
 		const shownAt = spreadAngles(bodies.map((row)=>Number(row.lon)), minGap);
 		return (
-			<svg className="horosa-plain-text-board" width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display: 'block', margin: '0 auto' }} data-zodiac-ring="1">
+			<svg role="group" aria-label="黄道分段环" className="horosa-plain-text-board" width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display: 'block', margin: '0 auto' }} data-zodiac-ring="1">
 				{/* 外圈:所选版本的不等分段 */}
 				{(wheel || []).map((seg, i)=>{
 					const sid = SIGN_OF_NAME[seg.sign];
@@ -82,7 +83,18 @@ export default class ZodiacRing extends React.Component {
 							<path d={bandPath(pt, seg.start, seg.length, inner, outer)} fill={c.signFill(sid)} fillOpacity={sid ? c.fillOpacity : 0.08} stroke={c.stroke} strokeWidth={0.8} strokeOpacity={0.7}>
 								<title>{`${seg.sign} · ${Number(seg.start).toFixed(2)}° 起 · 长 ${Number(seg.length).toFixed(2)}°`}</title>
 							</path>
-							{labelAt(seg.start + seg.length / 2, (inner + outer) / 2, seg.sign, sid ? c.signInk(sid) : 'var(--horosa-text)', segFont(seg.length), `n${i}`, false, { letterSpacing: '0.08em' })}
+							{labelAt(seg.start + seg.length / 2, (inner + outer) / 2, seg.sign, sid ? c.signInk(sid) : 'var(--horosa-text)', segFont(seg.length), `n${i}`, false, {
+								letterSpacing: '0.08em',
+								// 段名限宽 = 段在环中线处的弦长,且横排字两头不出画布(左右两侧的段字横跨环带、贴着画布边);
+								// 中文两三字按原字号本来宽放行(不因此收小),界面译成英文后(Ophiuchus / Sagittarius)放不下就按实测收字号
+								ref: svgFitRef(Math.max(
+									Math.min(
+										2 * ((inner + outer) / 2) * Math.sin(seg.length * Math.PI / 360) * 0.92,
+										2 * (Math.min(pt(seg.start + seg.length / 2, (inner + outer) / 2)[0], size - pt(seg.start + seg.length / 2, (inner + outer) / 2)[0]) - 3),
+									),
+									`${seg.sign || ''}`.length * segFont(seg.length) * 1.1,
+								), 7),
+							})}
 						</g>
 					);
 				})}
@@ -138,14 +150,14 @@ export default class ZodiacRing extends React.Component {
 					return (
 						<g data-zodiac-gc="1">
 							<line x1={x0} y1={y0} x2={x1} y2={y1} stroke={ACCENT} strokeWidth={2.2}><title>银心</title></line>
-							<text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(12, Math.max(10, outer * 0.022))} fill={ACCENT}>银心</text>
+							<text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(12, Math.max(10, outer * 0.022))} fill={ACCENT} data-horosa-i18n="gcshort">银心</text>
 						</g>
 					);
 				})() : null}
 				{versionLabel ? (
 					<g>
-						<text x={center} y={center - outer * 0.04} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(24, Math.max(14, outer * 0.042))} fontWeight={600} fill="var(--horosa-text)" letterSpacing="0.06em">{versionLabel}</text>
-						<text x={center} y={center + outer * 0.045} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(13, Math.max(11, outer * 0.024))} fill="var(--horosa-text-soft)">外圈所选版本 · 内圈回归十二座</text>
+						<text ref={svgFitRef(2 * (tropicalInner - outer * 0.17), 10)} x={center} y={center - outer * 0.04} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(24, Math.max(14, outer * 0.042))} fontWeight={600} fill="var(--horosa-text)" letterSpacing="0.06em">{versionLabel}</text>
+						<text ref={svgFitRef(2 * (tropicalInner - outer * 0.17), 8)} x={center} y={center + outer * 0.045} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(13, Math.max(11, outer * 0.024))} fill="var(--horosa-text-soft)">外圈所选版本 · 内圈回归十二座</text>
 					</g>
 				) : null}
 			</svg>

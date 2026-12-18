@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/jinkou/main/pageState.js b/astrostudyui/src/components/jinkou/main/pageState.js
-index 346af2c3..1a31d2a6 100644
+index d8a5aa0f..709889ab 100644
 --- a/astrostudyui/src/components/jinkou/main/pageState.js
 +++ b/astrostudyui/src/components/jinkou/main/pageState.js
 @@ -1,6 +1,7 @@

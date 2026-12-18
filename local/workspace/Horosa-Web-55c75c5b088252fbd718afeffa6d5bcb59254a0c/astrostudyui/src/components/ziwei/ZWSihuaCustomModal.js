@@ -64,7 +64,7 @@ class ZWSihuaCustomModal extends Component {
 	render() {
 		const t = this.state.table;
 		return (
-			<Modal
+			<Modal data-agent-ok="1"
 				open={this.props.open}
 				title="自定义四化表"
 				onCancel={this.props.onCancel}

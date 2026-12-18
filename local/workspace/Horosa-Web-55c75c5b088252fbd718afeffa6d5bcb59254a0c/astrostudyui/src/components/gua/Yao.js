@@ -3,6 +3,11 @@ import * as AstroConst from '../../constants/AstroConst';
 import * as AstroText from '../../constants/AstroText';
 import { drawTextH} from '../graph/GraphHelper';
 import {randomStr,} from '../../utils/helper';
+import { fitSvgTextWidth } from '../../utils/svgDesignBox';
+import { isUiEnglish } from '../../utils/uiEnglish';
+
+// 英文界面带爻名的盘:六神 / 动爻记号 / 纳甲六亲 / 世应各占一栏(英文词比两个汉字宽,整词一条文字,译文落地后按栏宽收字号)
+export const YAO_EN_COL = { god: 76, gap: 8, mark: 24, name: 138, shiYing: 36 };
 
 export const YAO_CHANGED_NAME_INK = 'var(--horosa-hue-purple)';
 
@@ -65,6 +70,10 @@ class Yao{
 		this.svg = container;
 
 		this.yaoWidth = this.width;
+		if(this.showName && this.name && isUiEnglish()){
+			this.drawEnglishLabels();
+			return;
+		}
 		if(this.showName && this.name){
 			this.txtSize = this.name.length > 3 ? 5 : this.name.length;
 			let len = this.txtSize * (this.fontSize + this.txtMargin);
@@ -81,6 +90,32 @@ class Yao{
 		if(this.showName){
 			this.drawName();
 		}
+	}
+
+	drawEnglishLabels(){
+		// 盘窄(设计下限 720 宽)时各栏按比例收,爻线至少留三成宽
+		const k = Math.min(1, Math.max(0.65, this.width / 430));
+		const C = {};
+		Object.keys(YAO_EN_COL).forEach((key)=>{ C[key] = YAO_EN_COL[key] * k; });
+		const ink = this.change ? this.changedNameColor : this.nameColor;
+		const cy = this.y + this.height/2;
+		const put = (text, x, w)=>{
+			const node = this.svg.append('text').attr('x', x).attr('y', cy)
+				.attr('dominant-baseline', 'middle').attr('text-anchor', 'start')
+				.attr('font-size', 14).attr('font-weight', 500).attr('stroke', 'none').attr('fill', ink).text(text);
+			fitSvgTextWidth(node.node(), w, 9);
+		};
+		if(this.god){
+			put(`${this.god}`, this.x, C.god);
+			this.x += C.god + C.gap;
+			this.yaoWidth -= C.god + C.gap;
+		}
+		this.yaoWidth -= C.gap + C.mark + C.name + C.shiYing;
+		const x0 = this.x + this.yaoWidth + C.gap;
+		if(this.change){ put(this.value === 1 ? '○' : '✕', x0, C.mark); }
+		put(`${this.name}`.slice(0, 4), x0 + C.mark, C.name - 6);
+		const tail = `${this.name}`.slice(4, 5);
+		if(tail){ put(tail === '世' ? 'Shi' : (tail === '应' ? 'Ying' : tail), x0 + C.mark + C.name, C.shiYing); }
 	}
 
 	drawName(){

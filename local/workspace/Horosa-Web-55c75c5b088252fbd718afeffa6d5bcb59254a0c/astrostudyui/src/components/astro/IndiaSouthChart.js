@@ -4,6 +4,7 @@ import * as AstroText from '../../constants/AstroText';
 import { splitDegree } from './AstroHelper';
 import { sameDisplayList, shallowPropsEqual } from '../../utils/chartUpdateGuard';
 import { chartSCUEnabled } from '../../utils/perfFlags';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import '../../css/styles.less';
 // 方盘格子变小时的紧凑版式开关与字号基准(直接量盘,布局域;见 utils/boxSizeVars)
 import { boxSizeVarsRef, indiaSquareSizeVars } from '../../utils/boxSizeVars';
@@ -86,6 +87,26 @@ const INDIA_PLANET_LABELS = {
 	[AstroConst.DESC]: 'Ds',
 	[AstroConst.MC]: 'MC',
 	[AstroConst.IC]: 'IC',
+};
+
+// 其余点位:中文取前两字(福点、日月);英文界面用缩写,译名全称(Lot of Fortune)放不进格子
+const INDIA_POINT_LABELS_EN = {
+	[AstroConst.PARS_FORTUNA]: 'LoF',
+	[AstroConst.VERTEX]: 'Vx',
+	[AstroConst.ANTIVERTEX]: 'Av',
+	[AstroConst.EAST_POINT]: 'EP',
+	[AstroConst.SYZYGY]: 'Syz',
+	[AstroConst.PHOLUS]: 'Pho',
+	[AstroConst.CERES]: 'Cer',
+	[AstroConst.PALLAS]: 'Pal',
+	[AstroConst.JUNO]: 'Jun',
+	[AstroConst.VESTA]: 'Ves',
+	[AstroConst.ERIS]: 'Eri',
+	[AstroConst.INTP_APOG]: 'Apo',
+	[AstroConst.INTP_PERG]: 'Per',
+	[AstroConst.MOONSUN]: 'Su/Mo',
+	[AstroConst.SATURNMARS]: 'Ma/Sa',
+	[AstroConst.JUPITERVENUS]: 'Ve/Ju',
 };
 
 export function normalizeDegree(lon){
@@ -181,6 +202,9 @@ export function getObjectLabel(obj){
 	}
 	if(INDIA_PLANET_LABELS[obj.id]){
 		return INDIA_PLANET_LABELS[obj.id];
+	}
+	if(isUiEnglish() && INDIA_POINT_LABELS_EN[obj.id]){
+		return INDIA_POINT_LABELS_EN[obj.id];
 	}
 	const cn = AstroText.AstroMsgCN[obj.id] || obj.name || obj.id;
 	return `${cn}`.slice(0, 2);
@@ -428,9 +452,9 @@ export function getAspectedSignNumbers(chartObj, aspectSourceId, aspectParadigm)
 		const row = sig && sig[aspectSourceId];
 		const houses = (row && Array.isArray(row.ranked)) ? row.ranked : [];
 		const hs = Array.isArray(chartObj.chart && chartObj.chart.houses) ? chartObj.chart.houses : [];
-		// KP 宫号按 Placidus 宫头区间(恒 D1):D1 视图下按该宫宫头所在座高亮;分盘视图回落按显示盘宫号。
-		const engineNum = chartObj.jyotish.engine && chartObj.jyotish.engine.chartnum;
-		const csl = (Number(engineNum || 1) === 1 && kpBlock && Array.isArray(kpBlock.cuspalSubLords)) ? kpBlock.cuspalSubLords : null;
+		// KP 宫号按算意义星时用的那组宫头(cuspalSubLords)取座:D1 视图与「全取本命 D1」= 出生真 Placidus 宫头,
+		// 分盘视图跟显示盘 = 该分盘自己的宫头。此前分盘视图一律按显示盘宫号取座,「全取本命 D1」时把 D1 宫号套到分盘的宫上。
+		const csl = (kpBlock && Array.isArray(kpBlock.cuspalSubLords)) ? kpBlock.cuspalSubLords : null;
 		houses.forEach((hnum)=>{
 			const cusp = csl ? csl.find((c)=>c && c.house === hnum) : null;
 			if(cusp && typeof cusp.cuspLon === 'number'){
@@ -485,6 +509,15 @@ export function getAspectedSignNumbers(chartObj, aspectSourceId, aspectParadigm)
 }
 
 class IndiaSouthChart extends Component{
+	// 点位标签随显示语言取中文 / 英文缩写:换语言时数据没变,更新守卫不放行,得自己重画一次
+	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
+	}
+
 	shouldComponentUpdate(nextProps){
 		// 南印为固定 4×4 星座网格,不用 counterClockwise → 用基础 keys(不含镜像项)。
 		return indiaChartShouldUpdate(this, nextProps, INDIA_CHART_SCU_KEYS);

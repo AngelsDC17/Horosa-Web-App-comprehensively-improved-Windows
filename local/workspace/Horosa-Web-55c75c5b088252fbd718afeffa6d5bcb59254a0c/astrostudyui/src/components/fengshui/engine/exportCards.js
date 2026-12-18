@@ -6,6 +6,8 @@ import { harmForMarker, HARM_MAP, evalDragonTiger, scoreNaqi, gradeOf, REMEDY_LI
 import { GUA_8, composeHexagram, computeTiming, HEXAGRAM_TEXTS, HEXAGRAM_META, guaBySectorNum, computeRankShift, namePositionRelation, featureJudgment, GUA_TO_ROLE } from '../baguaCore';
 import { withOriginalScript } from '../../../utils/scriptMode';
 import { printHtmlDocument } from '../../../utils/printHtmlDocument';
+import { base64ToBlob, saveBlobSmart } from '../../../utils/fileSave';
+import { announceSave } from '../../../utils/saveNotice';
 import { TIPS, ADVICE, DISK_SKINS, sectorAdjacent } from './constants';
 
 export const exportCardMethods = {
@@ -123,15 +125,9 @@ export const exportCardMethods = {
 		return ex;
 	},
 
-	// 稳健下载：anchor 必须挂到 DOM 才能在 webview/壳内可靠触发（脱离 DOM 的 click 常被拦）。
+	// 存图片:走全站同一个出口(桌面版弹系统存储框选位置,网页版下载),存没存成都有提示
 	downloadDataUrl(filename, dataUrl) {
-		const link = document.createElement('a');
-		link.download = filename;
-		link.href = dataUrl;
-		link.rel = 'noopener';
-		document.body.appendChild(link);
-		link.click();
-		setTimeout(() => { try { document.body.removeChild(link); } catch (e) { /* noop */ } }, 0);
+		return announceSave(saveBlobSmart(filename, base64ToBlob(dataUrl, 'image/png')), '已导出图片');
 	},
 
 	// 导出内容永远是简体原文(界面繁体时 canvas 画字不转换,见 utils/scriptMode.withOriginalScript)

@@ -82,7 +82,7 @@ class AcgCompassDial extends Component {
 				<div style={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
 					{/* 左:大罗盘(填满列,尽量放大到全高) */}
 					<div style={{ flex: '3 1 0', minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2px 6px 8px' }}>
-						<svg viewBox={`0 0 ${VB} ${VB}`} preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
+						<svg role="group" aria-label="方位罗盘" viewBox={`0 0 ${VB} ${VB}`} preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
 							<defs>
 								<radialGradient id="acgdial-bg" cx="50%" cy="50%" r="50%">
 									<stop offset="0%" stopColor={dark ? 'rgba(215,173,105,0.06)' : 'rgba(215,173,105,0.12)'} />

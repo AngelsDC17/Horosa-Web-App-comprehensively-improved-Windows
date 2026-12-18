@@ -106,7 +106,7 @@ export default function ChatModelRoutesPanel({ providerProfiles }){
 									onChange={(v)=>writeRouteOptions({ [slot]: { maxTokens: Number.isFinite(v) ? v : '' } })} />
 							</div>
 							<div className={styles.routeCell} data-route-col="reset">
-								<Button type="text" size="small" className={styles.routeReset} data-route-row-reset={slot} disabled={!rowSet} title="这一槽全部恢复跟随"
+								<Button type="text" size="small" className={styles.routeReset} data-route-row-reset={slot} disabled={!rowSet} title="这一槽全部恢复跟随" aria-label="这一槽全部恢复跟随"
 									onClick={()=>{ writeModelRoutes({ [slot]: '' }); writeRouteOptions({ [slot]: { thinking: '', reasoningEffort: '', temperature: '', maxTokens: '' } }); }}>
 									<XQIcon name="refresh" />
 								</Button>

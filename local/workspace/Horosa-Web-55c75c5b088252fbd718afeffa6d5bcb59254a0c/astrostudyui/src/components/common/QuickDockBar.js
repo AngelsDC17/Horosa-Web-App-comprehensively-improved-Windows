@@ -9,11 +9,14 @@ import { getLocalCase, listLocalCases, getCaseTypeMeta } from '../../utils/local
 import { getLocalChart, listLocalCharts } from '../../utils/localcharts';
 import { parseDateTimeParts, parseLocalDateTimeMs } from '../../utils/dateTimeParse';
 import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
+import { toDisplayScript } from '../../utils/scriptMode';
+import { useUiEnglish } from '../../utils/uiEnglish';
 import { attachDockKeepInView } from '../../utils/dockKeepInView';
 import { MODULE_SNAPSHOT_META_EVENT } from '../../utils/moduleAiSnapshot';
 import { navPageOf } from '../../utils/navCatalog';
 import { getDockPins, subscribeDockPins } from '../../utils/quickDockPrefs';
 import { caseRestoreKey } from '../../utils/kentangCaseSave';
+import { registerCommands } from '../../utils/commands/registry';
 import CaseVerdictModal from '../user/CaseVerdictModal';
 import QuickDockCustomize from './QuickDockCustomize';
 import { SAME_CHART_TARGETS, DIRECTION_SUBS, caseTypeOfPage, pageShowsCase, markCaseDetached } from './quickDockTargets';
@@ -224,6 +227,22 @@ function CurrentChip({ kind, page, dispatch, compact }){
 //   c.labelExtra = 标签比按钮下限长的那几颗多要的宽(按钮按标签自然宽设下限,不截字)。
 // 按钮标签自然宽(按 文字 | 字号 缓存;字号随界面字号档变,换档后重量)
 const LABEL_WIDTH_CACHE = new Map();
+// 英文的「自定义」(Custom)与「当前盘」两行字比中文宽,不在逐个量的按钮里,统一留这么多
+const DOCK_EN_SLACK = 72;
+// 英文标签折成两行排(词间断):要的宽 = 各种断法里较长那一行最短的一种。widthOf 量一行字的宽
+export function twoLineLabelWidth(text, widthOf){
+	const words = `${text || ''}`.trim().split(/\s+/);
+	let best = widthOf(words.join(' '));
+	for(let i = 1; i < words.length; i += 1){ best = Math.min(best, Math.max(widthOf(words.slice(0, i).join(' ')), widthOf(words.slice(i).join(' ')))); }
+	return best;
+}
+let labelCanvas = null;
+function canvasWidthOf(font){
+	labelCanvas = labelCanvas || document.createElement('canvas').getContext('2d');
+	if(!labelCanvas){ return null; }
+	labelCanvas.font = font;
+	return (s)=>Math.ceil(labelCanvas.measureText(s).width);
+}
 export const DOCK_MIN = Object.freeze({ pad: 40, sep: 21, gap: 6, button: 60, chip: 120, chipCompact: 72, customize: 52 });
 export function dockFitLevel(avail, c){
 	const m = DOCK_MIN;
@@ -264,6 +283,13 @@ function resolvePin(id, { here, sub, go, openDrawer }){
 	return { key: id, label, icon: pg.icon, active, onClick: active ? undefined : ()=>go(key), navKey: key, title: active ? `${label}(当前页)` : `打开${label}` };
 }
 
+// 这条底栏在不在前台:切走的页整页藏起但不卸载(藏起的祖先,或真浏览器里没有盒子;测试环境没有排版,不按盒子判)
+function dockInFront(el){
+	if(el.closest('.ant-tabs-tabpane-hidden, [aria-hidden="true"], [hidden]')){ return false; }
+	const laidOut = document.documentElement.getClientRects().length > 0;
+	return !(laidOut && el.getClientRects().length === 0);
+}
+
 export default function QuickDockBar(props){
 	const {
 		page,
@@ -297,6 +323,7 @@ export default function QuickDockBar(props){
 		return ()=>{ if(ro){ ro.disconnect(); } };
 	}, []);
 	const [labelExtra, setLabelExtra] = React.useState(0);
+	const uiEn = useUiEnglish();
 	// 工作区外层滚动时底栏留在可见下沿与左右边内(效果同 position: sticky;为什么不用 sticky、依据见 utils/dockKeepInView)
 	React.useEffect(()=>attachDockKeepInView(dockRef.current, createDeferredResizeObserver), []);
 	// 哪一类:给了 kind 就照它;否则有「保存」= 卜类,没有 = 命类
@@ -376,13 +403,29 @@ export default function QuickDockBar(props){
 		: { key: `${t.key}|`, label: t.label }));
 	const pickSame = (k)=>{ const [key, sub] = `${k}`.split('|'); go(key, sub || undefined); };
 
+	// 底栏上的动作登记进全软件命令表(只有这一页在前台时才列出):命令面板 / 快捷键 / AI 工具用的就是这里的同一个函数
+	const dockCommandsRef = React.useRef(null);
+	dockCommandsRef.current = ()=>{
+		const el = dockRef.current;
+		if(!el || !dockInFront(el)){ return []; }
+		const WRITE = /^(now|redo|reseed|recast|again|cast)/i;
+		const one = (it, more)=>({ id: `page.${it.key}`, group: '当前页', title: `${it.label}`, icon: it.icon, disabled: !!it.disabled, disabledReason: it.disabled ? '先起出这一页的盘' : undefined, agent: WRITE.test(`${it.key}`) ? 'write' : 'ui', run: ()=>(typeof it.onClick === 'function' ? it.onClick() : undefined), ...more });
+		return [
+			...(cast ? [one(cast, { id: 'page.cast', keys: 'mod+shift+n', agent: 'write' })] : []),
+			...extraItems.map((it)=>one(it)),
+			...tail.filter((it)=>it.key !== 'ai').map((it)=>one(it, it.key === 'save' ? { keys: 'mod+s', agent: 'write' } : (it.key === 'note' ? { agent: 'write' } : undefined))),
+		];
+	};
+	const dockOwner = React.useRef({});
+	React.useEffect(()=>registerCommands(dockOwner.current, ()=>(dockCommandsRef.current ? dockCommandsRef.current() : [])), []);
+
 	// 用户自己放的常用(同一类页共用一组);当前页那一项亮着、不可点(位置不跳)
 	const pinCtx = { here: navNow, sub: subNow, go, openDrawer };
 	const pinItems = pins.map((id)=>resolvePin(id, pinCtx)).filter(Boolean);
 	const hasChip = chip !== false && (kind === 'ming' || kind === 'bu');
 	const startCount = (kind === 'ming' || (kind === 'bu' && cast)) ? 1 : 0;
 	const midCount = inlineExtras.length + (overflowExtras.length ? 1 : 0);
-	const level = dockFitLevel(availW, { chip: hasChip, start: startCount, mid: midCount, pins: pinItems.length, tail: tail.length, labelExtra });
+	const level = dockFitLevel(availW, { chip: hasChip, start: startCount, mid: midCount, pins: pinItems.length, tail: tail.length, labelExtra: labelExtra + (uiEn ? DOCK_EN_SLACK : 0) });
 	// 标签比按钮下限宽(60px)长的按钮(「运限对齐今天」「流运对齐今天」…):按钮不许窄过自己的标签(标签是它唯一的名字,省略号等于丢字 ——
 	// 桌面应用工具栏的通行规范工具栏项的标签要完整可读;WCAG 1.4.4 放大到 200% 不丢内容)。逐个按标签自然宽设下限,超出的总量交给 dockFitLevel,
 	// 放不下时先收常用、再收当前盘。全程布局 px(scrollWidth / clientWidth / offsetWidth),不读矩形。
@@ -395,10 +438,17 @@ export default function QuickDockBar(props){
 		el.querySelectorAll('.horosa-bottom-quick-button').forEach((b)=>{
 			const lab = b.querySelector('span:last-child');
 			if(!lab || b.classList.contains('horosa-quick-customize')){ return; }
-			const text = lab.textContent || '';
-			const key = `${text}|${getComputedStyle(lab).fontSize}`;
+			// 英文名在渲染之后才换上:按要显示的英文量,不量换之前的中文
+			const raw = lab.textContent || '';
+			const text = uiEn ? toDisplayScript(raw) : raw;
+			const cs = getComputedStyle(lab);
+			const key = `${text}|${cs.fontSize}`;
 			let natural = LABEL_WIDTH_CACHE.get(key);
-			if(natural === undefined){
+			const widthOf = natural === undefined && uiEn ? canvasWidthOf(`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`) : null;
+			if(widthOf){
+				natural = twoLineLabelWidth(text, widthOf);
+				LABEL_WIDTH_CACHE.set(key, natural);
+			}else if(natural === undefined){
 				// 标签自然宽:临时按内容排一次(scrollWidth 在放得下时报的是盒宽,不是字宽)
 				const prevW = lab.style.width;
 				lab.style.width = 'max-content';
@@ -412,7 +462,7 @@ export default function QuickDockBar(props){
 			else if(b.style.minWidth){ b.style.minWidth = ''; }
 		});
 		setLabelExtra((prev)=>(prev === extra ? prev : extra));
-	}, [dockLabelsKey]);
+	}, [dockLabelsKey, uiEn]);
 
 	const groups = [];
 	if(hasChip){ groups.push(<CurrentChip key="current" kind={kind} page={page} dispatch={dispatch} compact={level >= 2} />); }

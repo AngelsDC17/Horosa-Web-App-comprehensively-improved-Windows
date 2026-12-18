@@ -124,7 +124,7 @@ class GeoCoordModal extends Component{
 		return (
 			<span>
 				{trigger}
-				<Modal open={this.state.visible} 
+				<Modal data-agent-ok="1" open={this.state.visible} 
 					onCancel={this.hideModalHandler}
 					onOk={this.clickOk}
 					width={800} title='经纬度查找'

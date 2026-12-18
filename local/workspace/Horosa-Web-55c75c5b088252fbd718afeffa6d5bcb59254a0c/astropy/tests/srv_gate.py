@@ -18,8 +18,8 @@ import sys
 import urllib.request
 
 # horosa_win_srv_base_env_v1:Windows 开发机上 :8899 常被已安装、常驻运行的星阙占着(版本可能比工作区旧,测到的是旧服务)——
-# 允许 HOROSA_TEST_SRV_BASE 指向另起在别的端口的工作区排盘服务;不设 = 原样 :8899。
-BASE = (os.environ.get("HOROSA_TEST_SRV_BASE") or "").strip().rstrip("/") or "http://127.0.0.1:8899"
+# 允许 HOROSA_TEST_SRV_BASE 指向另起在别的端口的工作区排盘服务;不设时口号随 HOROSA_CHART_PORT(与 start_horosa_local.sh 同名同缺省)。
+BASE = (os.environ.get("HOROSA_TEST_SRV_BASE") or "").strip().rstrip("/") or "http://127.0.0.1:%s" % (os.environ.get("HOROSA_CHART_PORT") or "8899")
 HEALTH_TIMEOUT = 3
 REQUIRE_ENV = "HOROSA_REQUIRE_SRV"
 

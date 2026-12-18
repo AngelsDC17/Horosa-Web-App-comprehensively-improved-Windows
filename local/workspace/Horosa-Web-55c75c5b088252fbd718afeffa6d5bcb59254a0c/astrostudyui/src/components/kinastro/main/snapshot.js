@@ -19,6 +19,11 @@ export function fmtValue(value){
 	return formatHumanValue(value);
 }
 
+// 「卦名」一格走卦名分区:单独一个「否」是否卦,英文里不译成 No
+export function guaNameScope(label){
+	return label === '卦名' ? 'huangji' : undefined;
+}
+
 export function textValue(value){
 	if(value === undefined || value === null || value === ''){
 		return '—';

@@ -37,13 +37,13 @@ export default function DianJiParaActs({ no, cited, marked, cites = [], aiNotes 
 	];
 	const cut = (s, n)=>{ const a = Array.from(`${s || ''}`); return a.length > n ? `${a.slice(0, n).join('')}…` : a.join(''); };
 	const inline = [];
-	if(hls.length && onOpenNote){ inline.push({ key: 'hls', label: `本段划线 ${hls.length} 处`, popupClassName: 'dianji-para-menu-sub', children: hls.map((h)=>({ key: `h:${h.id}`, label: <span className="horosa-script-keep">「{cut(h.text, 16)}」{h.note ? ` · 批注:${cut(h.note, 12)}` : ''}</span> })) }); }
-	if(ents.length && onOpenEntity){ inline.push({ key: 'ents', label: `本段人名书名 ${ents.length} 处`, popupClassName: 'dianji-para-menu-sub', children: ents.map((x)=>({ key: `e:${x.key}`, label: <span className="horosa-script-keep">{x.label}{x.kindLabel ? ` · ${x.kindLabel}` : ''}</span> })) }); }
+	if(hls.length && onOpenNote){ inline.push({ key: 'hls', label: `本段划线 ${hls.length} 处`, popupClassName: 'dianji-para-menu-sub', children: hls.map((h)=>({ key: `h:${h.id}`, label: <span><span className="horosa-script-keep">「{cut(h.text, 16)}」</span>{h.note ? <React.Fragment> · 批注:<span className="horosa-script-keep">{cut(h.note, 12)}</span></React.Fragment> : null}</span> })) }); }
+	if(ents.length && onOpenEntity){ inline.push({ key: 'ents', label: `本段人名书名 ${ents.length} 处`, popupClassName: 'dianji-para-menu-sub', children: ents.map((x)=>({ key: `e:${x.key}`, label: <span><span className="horosa-script-keep">{x.label}</span>{x.kindLabel ? ` · ${x.kindLabel}` : ''}</span> })) }); }
 	if(pages.length && onOpenPage){ inline.push(pages.length === 1 ? { key: `p:${pages[0].id}`, label: `看底本这一页(${pages[0].label})` } : { key: 'pgs', label: `看底本(本段跨 ${pages.length} 页)`, popupClassName: 'dianji-para-menu-sub', children: pages.map((pg)=>({ key: `p:${pg.id}`, label: pg.label })) }); }
 	if(inline.length){ items.push({ type: 'divider' }); inline.forEach((x)=>items.push(x)); }
 	if(citeCount){
 		items.push({ type: 'divider' });
-		items.push({ key: 'cites', label: `被引 ${citeCount} 次`, popupClassName: 'dianji-para-menu-sub', children: cites.map((c)=>({ key: `c:${c.materialId}`, disabled: true, label: <span className="horosa-script-keep">{c.citeNo ? `〔典${c.citeNo}〕` : ''}{c.name}{c.active ? ' · 现在在参考里' : ''}</span> }))
+		items.push({ key: 'cites', label: `被引 ${citeCount} 次`, popupClassName: 'dianji-para-menu-sub', children: cites.map((c)=>({ key: `c:${c.materialId}`, disabled: true, label: <span><span className="horosa-script-keep">{c.citeNo ? `〔典${c.citeNo}〕` : ''}{c.name}</span>{c.active ? ' · 现在在参考里' : ''}</span> }))
 			.concat(aiNotes.map((n)=>({ key: `n:${n.id}`, label: `存回的 AI 解释:${(n.ai.question || n.ai.excerpt || '').slice(0, 24)}` }))) });
 	}
 	if(claims.length){

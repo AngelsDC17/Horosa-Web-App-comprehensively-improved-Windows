@@ -19,7 +19,7 @@ class AstroDerivedHouses extends Component {
 		return (
 			<div className="horosa-classical-card-title">
 				<span className="horosa-classical-zh">派生宫 · 转宫</span>
-				<span className="horosa-classical-en">Derived Houses</span>
+				<span className="horosa-classical-en horosa-en-gloss">Derived Houses</span>
 			</div>
 		);
 	}

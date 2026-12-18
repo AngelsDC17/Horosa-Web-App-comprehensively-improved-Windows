@@ -33,6 +33,7 @@ import {
 } from '../utils/appearance';
 import { bootScriptMode } from '../utils/scriptMode';
 import { installShellScriptSync } from '../utils/shellScriptSync';
+import { installTruncatedTextTitle } from '../utils/truncatedTextTitle';
 import styles from './app.less';
 
 // 任务中心铃铛懒加载:它连带任务抽屉 / 目标执行器 / 工具目录,首帧之后在后台拉(加载中 / 出错都不占位)
@@ -198,6 +199,7 @@ const App = ({children, dispatch, app, user, astro, })=>{
     React.useEffect(()=>{
         applyAppearanceToDocument(appearanceMode, resolvedAppearance);
         bootScriptMode(); // 界面简繁开机回放(只第一次生效;之后由设置菜单切换)
+        installTruncatedTextTitle(); // 被「…」截掉的字,悬停 / 键盘停上时看得到全文
         installShellScriptSync(); // 桌面壳的原生菜单 / 对话框跟着界面简繁(开机报一次,之后每次切换都报)
         dispatch({
             type: 'app/save',

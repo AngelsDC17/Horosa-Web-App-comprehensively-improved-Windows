@@ -3,6 +3,7 @@ import { Component } from 'react';
 import {randomStr,} from '../../utils/helper';
 import * as AstroConst from '../../constants/AstroConst';
 import GZChart from './GZChart';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 import { chartDrawGuardEnabled } from '../../utils/perfFlags';
 import { buildChartDrawSig, sameChartDrawSig, chartDrawnAtNonZeroSize, watchChartSvgResize, watchChartAppearance } from '../../utils/chartDrawGuard';
 
@@ -97,12 +98,15 @@ class GuaZhanChart extends Component{
 		// 主题(亮↔暗)切换:<html data-horosa-appearance> 变 → 调色板热替,但本组件不会自动 re-render,
 		// 中盘会停在旧主题色。观察该属性,变则强制重画(GZChart.draw 现取调色板)+ forceUpdate 更新 svg 背景。
 		this._detachAppearance = watchChartAppearance(()=>{ this._lastDrawnSig = null; this.forceUpdate(); });
+		// 切换显示语言:英文界面的盘另一套排版,要重画
+		this._detachScript = subscribeUiScript(()=>{ this._lastDrawnSig = null; this.forceUpdate(); });
 	}
 
 	componentWillUnmount() {
 		window.removeEventListener('resize', this.handleResize)
 		if(this._detachSvgResize){ this._detachSvgResize(); this._detachSvgResize = null; }
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 		d3.select('#' + this.state.tooltipId).remove();
 	}
 
@@ -120,7 +124,7 @@ class GuaZhanChart extends Component{
 		this.drawChart();
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="卦盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

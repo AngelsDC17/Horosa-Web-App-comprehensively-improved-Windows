@@ -87,7 +87,7 @@ class ZWBrightnessCustomModal extends Component {
 	render(){
 		const t = this.state.table;
 		return (
-			<Modal
+			<Modal data-agent-ok="1"
 				open={this.props.open}
 				title="自定义星曜亮度表"
 				onCancel={this.props.onCancel}

@@ -212,6 +212,7 @@
 
 .composerTools {
 	flex: 1 1 auto;
+	flex-wrap: wrap;
 	min-width: 0;
 }
 /* 空态工具行:按钮带细边、常用的带文字,次要动作收在「更多」里 */
@@ -481,17 +482,19 @@
 .messageActions {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 2px;
 	margin-top: 6px;
-	opacity: 0.5;
+	opacity: 0.75;
 	transition: opacity 0.15s ease;
 }
 .messageBubble:hover .messageActions {
 	opacity: 1;
 }
 .messageActionBtn {
-	width: 26px;
+	min-width: 26px;
 	height: 26px;
+	font-size: var(--horosa-fs-small);
 	color: var(--horosa-muted);
 }
 .messageActionBtn:hover {

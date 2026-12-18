@@ -80,6 +80,94 @@ describe('fitSvgTextWidth', () => {
 	test('没有 getComputedTextLength(jsdom)跳过', () => {
 		expect(fitSvgTextWidth({ getAttribute: ()=>null }, 100)).toBe(false);
 	});
+	// 绘制后界面文字被就地改写(英文更长):下一帧按原字号重量;字没变(中文界面)不动
+	const liveText = (perChar, size, text)=>{
+		const attrs = { 'font-size': String(size) };
+		const node = {
+			textContent: text,
+			isConnected: true,
+			getAttribute: (k)=>attrs[k] === undefined ? null : attrs[k],
+			hasAttribute: (k)=>attrs[k] !== undefined,
+			setAttribute: (k, v)=>{ attrs[k] = String(v); },
+			removeAttribute: (k)=>{ delete attrs[k]; },
+			getComputedTextLength: ()=>node.textContent.length * perChar * Number(attrs['font-size']) / size,
+			attrs,
+		};
+		return node;
+	};
+	const withFrames = async (fn)=>{
+		await new Promise((r)=>setTimeout(r, 60));   // 先让前面用例排进真帧的那一拍跑完
+		const cbs = [];
+		const spy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb)=>{ cbs.push(cb); return cbs.length; });
+		try{ fn(()=>{ while(cbs.length){ cbs.shift()(0); } }); }finally{ spy.mockRestore(); }
+	};
+	test('字在绘制后变长 → 下一帧从原字号重新缩到行宽', async () => {
+		await withFrames((flush)=>{
+			const t = liveText(10, 16, '真太阳时');   // 40 宽
+			expect(fitSvgTextWidth(t, 100, 8)).toBe(false);
+			t.textContent = 'True Solar Time';   // 150 宽
+			flush();
+			expect(Number(t.attrs['font-size'])).toBeLessThan(16);
+			expect(t.getComputedTextLength()).toBeLessThanOrEqual(100.5);
+		});
+	});
+	test('字没变 → 下一帧不动', async () => {
+		await withFrames((flush)=>{
+			const t = liveText(10, 16, '真太阳时真太阳时真太阳时');   // 120 宽 → 缩
+			fitSvgTextWidth(t, 100, 8);
+			const after = t.attrs['font-size'];
+			flush();
+			expect(t.attrs['font-size']).toBe(after);
+		});
+	});
+	test('节点复用时画的一方改了字号 → 以新字号为原字号重量,不复位回首帧字号', async () => {
+		await withFrames((flush)=>{
+			const t = liveText(10, 16, '天蝎');   // 字号 16 → 宽 20
+			expect(fitSvgTextWidth(t, 100, 7)).toBe(false);
+			flush();
+			t.attrs['font-size'] = '10';   // 重渲染:React 把新 fontSize 写进同一节点,再调一次 ref
+			expect(fitSvgTextWidth(t, 100, 7)).toBe(false);
+			flush();
+			expect(t.attrs['font-size']).toBe('10');
+			t.attrs['font-size'] = '16';   // 再换回宽段
+			fitSvgTextWidth(t, 100, 7);
+			flush();
+			expect(t.attrs['font-size']).toBe('16');
+		});
+	});
+	test('量不到(隐藏页签,长度 0):不复位已收的字号、不记新字;回到可见后再重量才收', async () => {
+		await withFrames((flush)=>{
+			const t = liveText(10, 16, '真太阳时真太阳时真太阳时');   // 120 宽 → 缩
+			fitSvgTextWidth(t, 100, 8);
+			flush();
+			const shrunk = t.attrs['font-size'];
+			expect(Number(shrunk)).toBeLessThan(16);
+			let hidden = true;
+			const real = t.getComputedTextLength;
+			t.getComputedTextLength = ()=>(hidden ? 0 : real());
+			t.textContent = 'True Solar Time';   // 隐藏时字被改写、盘也重画了一次(同一节点再量)
+			expect(fitSvgTextWidth(t, 100, 8)).toBe(false);
+			flush();
+			expect(t.attrs['font-size']).toBe(shrunk);   // 没被复位回 16
+			expect(t.attrs['data-fit-text']).not.toBe(t.textContent);   // 新字没被记成「已量过」
+			hidden = false;
+			fitSvgTextWidth(t, 100, 8);   // 回到可见后再画
+			flush();
+			expect(t.getComputedTextLength()).toBeLessThanOrEqual(100.5);   // 可见后按新字重收
+		});
+	});
+	test('原来没有字号属性(继承):重量时去掉属性而不是留着缩过的字号', async () => {
+		await withFrames((flush)=>{
+			const t = liveText(10, 16, '真太阳时真太阳时真太阳时');
+			delete t.attrs['font-size'];
+			t.getComputedTextLength = ()=>t.textContent.length * 10 * (t.attrs['font-size'] ? Number(t.attrs['font-size']) : 16) / 16;
+			fitSvgTextWidth(t, 100, 8);
+			expect(t.attrs['font-size']).toBeDefined();
+			t.textContent = '短';
+			flush();
+			expect(t.attrs['font-size']).toBeUndefined();
+		});
+	});
 });
 
 describe('boxSizeVars', () => {

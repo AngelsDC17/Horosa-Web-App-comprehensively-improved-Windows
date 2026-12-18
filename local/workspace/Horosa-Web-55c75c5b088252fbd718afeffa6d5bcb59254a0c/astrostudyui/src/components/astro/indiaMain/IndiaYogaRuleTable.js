@@ -1,5 +1,6 @@
 // 印占 Yoga 页下半的 111 条判定表。口径和显示范围只影响视图,状态放在宿主页,切页签不丢;亲手改的跨会话保留。
 import { XQSelect as Select } from '../../xq-ui';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { INDIA_TABLE_SETTINGS, YOGA_NATURE_LABELS, YOGA_TABLE_SCOPES, YOGA_TABLE_VARIANTS, yogaRowCond, yogaRowHit } from '../../../utils/indiaExtraTables';
 
 const { Option } = Select;
@@ -31,7 +32,7 @@ function IndiaYogaRuleTable({ data, variant = 'improved', scope = 'hit', onChang
 						<div className="horosa-india-data-row" key={row.id}>
 							<strong>{row.zh}</strong>
 							<span>
-								{row.name} · {row.group} · {YOGA_NATURE_LABELS[row.nature] || '中'}
+								{isUiEnglish() ? '' : `${row.name} · `}{row.group} · {YOGA_NATURE_LABELS[row.nature] || '中'}
 								{scope === 'all' && yogaRowHit(row, variant) ? <span className="horosa-india-flag-badge is-good" style={{ marginLeft: 6 }}>成立</span> : null}
 							</span>
 							<em>{yogaRowCond(row, variant)}</em>

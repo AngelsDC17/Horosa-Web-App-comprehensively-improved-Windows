@@ -399,7 +399,8 @@ export default class IndiaZeriMain extends Component{
 		const resultsStale = !!(this._scanUiJson && this.currentUiJson() !== this._scanUiJson);
 		return (
 			<div className="horosa-zeri-india-host" style={{ height: '100%', width: '100%', flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-				<div style={{ flex: 1, minHeight: 0 }}>
+				{/* 内嵌整页:英文界面按来源页取分区(与该技法自己那页同一套译法) */}
+				<div style={{ flex: 1, minHeight: 0 }} data-horosa-i18n='indiachart zeri'>
 					<IndiaChartMain
 					techniqueScope={ZERI_SCOPE}   /* 内嵌实例:选项只改本盘,不记新盘缺省、不写主盘字段 */
 					composeAiSnapshot={this.composeAiSnapshot}   /* 快照 = 印占全文 + 择时三段,写本宿主槽 */

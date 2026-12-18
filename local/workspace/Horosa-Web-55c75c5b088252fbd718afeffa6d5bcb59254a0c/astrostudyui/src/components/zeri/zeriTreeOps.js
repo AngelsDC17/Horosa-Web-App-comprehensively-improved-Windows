@@ -6,7 +6,7 @@ import { pad2 } from './zeriHostUtils';
 import { toDateOrNull } from '../../utils/dateTimeParse';
 import { civilJdnOfDateStr } from '../../utils/dateStrSafe';
 
-// 存文本文件:桌面壳走保存桥选目录,浏览器走 <a download>;取消 / 失败静默,不报成功。
+// 存文本文件:桌面壳走保存桥选目录,浏览器走 <a download>;结果交给调用方用 announceSave 提示。
 export function downloadText(text, filename, mime){
 	try{
 		return saveBlobSmart(filename, new Blob([text], { type: mime || 'text/plain;charset=utf-8' }));

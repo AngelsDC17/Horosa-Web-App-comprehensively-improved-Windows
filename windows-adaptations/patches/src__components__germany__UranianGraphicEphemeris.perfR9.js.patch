@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/germany/UranianGraphicEphemeris.js b/astrostudyui/src/components/germany/UranianGraphicEphemeris.js
-index 60376975..adfc5f58 100644
+index 86d2e611..f827f677 100644
 --- a/astrostudyui/src/components/germany/UranianGraphicEphemeris.js
 +++ b/astrostudyui/src/components/germany/UranianGraphicEphemeris.js
 @@ -1,5 +1,6 @@
@@ -9,7 +9,7 @@ index 60376975..adfc5f58 100644
  import { safeLocalStorageSet } from '../../utils/safeStorage';
  import moment from 'moment';
  
-@@ -192,7 +193,11 @@ export default class UranianGraphicEphemeris extends Component {
+@@ -195,7 +196,11 @@ export default class UranianGraphicEphemeris extends Component {
  			const res = data && data[Constants.ResultKey] ? data[Constants.ResultKey] : null;
  			if (!res) { settleTrigger(this, 'requestData', ephemTrig, false); }   // request 吞错 resolve 空 → 同参允许重试
  			const rows = res && Array.isArray(res.dailyPositions) ? res.dailyPositions : [];

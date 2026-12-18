@@ -13,7 +13,7 @@ import AstroLots from '../astro/AstroLots';
 import AstroPredictPlanetSign from '../astro/AstroPredictPlanetSign';
 import AstroAnalysisLab from '../astro/AstroAnalysisLab';
 import GeoCoordModal from '../amap/GeoCoordModal';
-import { XQTabs, XQState } from '../xq-ui';
+import { XQTabs, XQState, XQSideNote } from '../xq-ui';
 import XQIcon from '../xq-icons';
 import request from '../../utils/request';
 import * as Constants from '../../utils/constants';
@@ -432,7 +432,7 @@ class AstroRelocationLab extends Component{
 						<button type="button" className="horosa-unified-field horosa-place-field">
 							<XQIcon name="locastro" />
 							<span>
-								<strong>{placeStrong}</strong>
+								<strong title={typeof placeStrong === 'string' ? placeStrong : undefined}>{placeStrong}</strong>
 								<small>{formatLatDms(this.state.relocLat)} · {formatLonDms(this.state.relocLon)}</small>
 							</span>
 							<XQIcon name="globe" />
@@ -440,9 +440,9 @@ class AstroRelocationLab extends Component{
 					</GeoCoordModal>
 					<div className="horosa-field-hint">{lonStr} / {latStr} · 点击地图选择</div>
 				</div>
-				<div className="horosa-reloc-note">
+				<XQSideNote>
 					行星黄经由出生瞬间决定,异地不变;仅十二宫与四角(上升/中天)随地点重算。
-				</div>
+				</XQSideNote>
 				<div style={{...cardStyle, width: '100%'}}>
 					<div className="horosa-info-card-title">四角对比(本命 → 重置)</div>
 					{this.renderAngleCompare(relocChart)}

@@ -475,7 +475,7 @@ class GuoLaoInput extends Component{
 			);
 		};
 		return (
-			<XQModal
+			<XQModal data-agent-ok="1"
 				visible
 				title="盘面显示筛选"
 				width={720}

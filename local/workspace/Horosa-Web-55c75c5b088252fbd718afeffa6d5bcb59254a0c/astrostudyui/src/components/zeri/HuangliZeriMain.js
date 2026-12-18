@@ -267,7 +267,7 @@ export default class HuangliZeriMain extends Component{
 
 	renderExtraControls(){
 		return (
-			<div className='horosa-huangli-yearbtn' style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+			<div className='horosa-huangli-yearbtn' data-horosa-i18n='zeri' style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
 				<XQButton variant='primary' onClick={this.openSearch}>黄历择日…</XQButton>
 				{this.props.dispatch ? <XQButton onClick={this.saveCase} data-zeri-save="1">存为事盘</XQButton> : null}
 			</div>
@@ -281,13 +281,16 @@ export default class HuangliZeriMain extends Component{
 			<div className="horosa-zeri-huangli-host" style={{ height: '100%', width: '100%', flex: '1 1 auto', minWidth: 0 }}>
 				{/* 高度走 100%(本宿主已 100% 贴 rail 页签盒):传工作区 px 高时,老黄历按「工作区高 − 30」定高,而择日页还要分给底部快捷栏一行,
 				    工作台比宿主高出一截 → 右侧「选中日详情」滚动盒底部被页签盒裁掉、滚到底也看不到最后几十像素(放大档最明显)。 */}
-				<HuangLiMain
-					ref={this.captureHuangli}
-					height="100%"
-					techniqueScope="huanglizeri"
-					composeAiSnapshot={this.composeAiSnapshot}
-					renderExtraControls={this.renderExtraControls}
-				/>
+				{/* 内嵌整页:英文界面按来源页取分区;display: contents 不产生盒子,版面不变 */}
+				<div data-horosa-i18n='calendar' style={{ display: 'contents' }}>
+					<HuangLiMain
+						ref={this.captureHuangli}
+						height="100%"
+						techniqueScope="huanglizeri"
+						composeAiSnapshot={this.composeAiSnapshot}
+						renderExtraControls={this.renderExtraControls}
+					/>
+				</div>
 				<HuangliZeriWorkbench
 					open={this.state.searchOpen}
 					onClose={()=>this.setState({ searchOpen: false })}

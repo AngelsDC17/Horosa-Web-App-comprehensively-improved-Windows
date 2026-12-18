@@ -1,0 +1,1119 @@
+// 全站样式 · 英文界面版面(只在英文档生效:根元素 data-horosa-script='en';简体 / 繁体一字不动)。
+// 中文标签按两三个汉字定宽的地方,英文译名常长出两三倍:这里按「整族」放开,而不是逐页挑 —— 同一类控件全站一套。
+// 取法(与通行的界面本地化做法一致):
+//   · 能换行的说明性标签(勾选项、卡片标题、竖排页签、左栏按钮)放开换行,字一个不丢;
+//   · 一行排四个的小开关改排两个;底部快捷钮按字宽伸缩(仍有上限,真挤时才省略号);
+//   · 不改字号、不改颜色、不动盘面。
+:global {
+    // ① 左栏「显示开关」一行四个小钮(星盘页「相位线 / 宫头 / 度数 / 界」):英文排两列
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-inline-toggle-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    // ② 左栏勾选项与左栏按钮:长英文换行显示,不截断
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .ant-checkbox-wrapper,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .ant-checkbox-wrapper > span:last-child {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .ant-btn:not(.ant-btn-icon-only):not(.ant-btn-circle) {
+        height: auto;
+        min-height: 28px;
+        padding-top: 3px;
+        padding-bottom: 3px;
+        line-height: 1.25;
+        white-space: normal;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .ant-btn:not(.ant-btn-icon-only):not(.ant-btn-circle) > span {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    // ③ 卡片标题(如「(Lot of Necessity)」这类带英文全名的标题):换行,不截断
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-card-head-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    // ④ 竖排页签(各技法右栏 / 左栏的技法条)与紫微 / 北极神数等技法竖条:页签条至少 140px,长名只在词间换行
+    //    (单放开换行会让页签条缩到最长单词宽、名字被拆成三四行)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-tabs:is(.ant-tabs-right, .ant-tabs-left):not(.mainRootTabs) > .ant-tabs-nav {
+        min-width: 140px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-tabs:is(.ant-tabs-right, .ant-tabs-left):not(.mainRootTabs) > .ant-tabs-nav .ant-tabs-tab,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-tabs:is(.ant-tabs-right, .ant-tabs-left):not(.mainRootTabs) > .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab-btn,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-kinastro-technique-rail > button {
+        height: auto;
+        white-space: normal;
+        line-height: 1.3;
+        letter-spacing: 0;
+    }
+    // 命 · 其他 / 数算 / 东亚 / 诸方的技法导轨是栅格最右一列(中文 96–110px):英文放到 132–156px
+    //(不包视口媒体查询:中文那条栅格本身带 !important、各宽度一律生效,这里同样)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-kinastro-redesign .horosa-kinastro-grid.has-technique-rail {
+        grid-template-columns: clamp(~"min(285px, calc(26 * var(--horosa-lvw, 1vw)), 29%)", calc(18 * var(--horosa-lvw, 1vw)), 330px) minmax(0, 1fr) clamp(~"min(335px, calc(30 * var(--horosa-lvw, 1vw)), 32%)", calc(23 * var(--horosa-lvw, 1vw)), 410px) clamp(132px, calc(8.5 * var(--horosa-lvw, 1vw)), 156px) !important;
+    }
+
+    // ⑤ 底部快捷钮:按字宽伸缩(60–136px)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bottom-quick-dock .horosa-bottom-quick-button {
+        flex: 0 1 auto;
+        width: auto;
+        min-width: 60px;
+        max-width: 136px;
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+    //    名字放不下一行时折成两行(词间断),两行仍放不下才省略号;按钮高 52px 要放下图标 + 两行小字:
+    //    英文图标收到 18px、上下内衬各 1px(中文一行字,图标原大);字名有下伸笔画(g / y / p),行高不能贴字,
+    //    否则被名字格自己的裁切切掉下半截;图标与名字作一组在钮内垂直居中
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bottom-quick-dock .horosa-bottom-quick-button {
+        grid-template-rows: auto auto;
+        align-content: center;
+        gap: 2px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bottom-quick-dock .horosa-bottom-quick-button .horosa-bottom-quick-icon {
+        height: 18px;
+        font-size: var(--horosa-fs-title);
+        line-height: 1;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bottom-quick-dock .horosa-bottom-quick-button span:last-child {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        font-size: var(--horosa-fs-caption);
+        line-height: 1.2;
+        overflow-wrap: break-word;
+    }
+
+    // ⑦ 格局速览连接字(♃ received by ☉ / ☉ & ♃):中文贴字排,英文两侧留词距(行内样式是 0 1px,故加 !important)
+    :root[data-horosa-script='en'] [data-horosa-i18n='aspat'] {
+        margin: 0 0.3em !important;
+    }
+
+    // ⑧ 八字运限条(大运 / 流年 / 流月 / 流日):中文「庚伤 申杀」一行并排,英文拼音 + 十神缩写改上下两行;
+    //    格子顶上的节气 / 年份字放不下时省略号,不压到隔壁格
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-panel-compact .horosa-bazi-flow-pillar {
+        flex-direction: column;
+        gap: 0;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-pillar span {
+        gap: 3px;
+    }
+    //    左端行名(中文「大运」两字竖排 1.2em 宽):英文 Luck Pillars / Annual / Monthly 横排折行,行名列 54px → 76px;「起运」小签放开换行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-row,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-panel-compact .horosa-bazi-flow-row {
+        grid-template-columns: 76px minmax(0, 1fr);
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-label strong {
+        width: auto;
+        max-width: 100%;
+        padding: 0 4px;
+        font-size: var(--horosa-fs-body);
+        line-height: 1.15;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-label span {
+        height: auto;
+        max-width: calc(100% - 6px);
+        padding-top: 1px;
+        padding-bottom: 1px;
+        white-space: normal;
+        line-height: 1.15;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-top,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-sub {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // ⑨ 八字五行力量条:标签列按一个汉字定的 20px,英文 Wood / Earth / Water 加宽到 48px、靠左
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-wuxing-row {
+        grid-template-columns: 48px minmax(0, 1fr) 46px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-wuxing-label {
+        text-align: left;
+    }
+
+    // ⑩ 历法:干支格(天干、地支分两个色块)中文靠字距撑开,英文拼音改成词间空格、去字距;
+    //    (黄历格「宜 …」照中文单行省略:日格高度固定,折两行会把日期数字挤出格);时辰表 / 通书日列的干支列加宽到放得下 Gui Hai
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-nl-cell-gz, .horosa-hl-cell-gz) {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 0.28em;
+        letter-spacing: 0;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-time {
+        grid-template-columns: 7.2em minmax(0, 1fr);
+        row-gap: 2px;
+    }
+    //    吉凶(Auspicious)比汉字宽:排两行 —— 干支 | 吉凶、时段 | 宜字
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-time-range { order: 1; white-space: nowrap; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-time-yi { order: 2; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-huangli-time-gz, .horosa-tongshu-dayrow-gz) {
+        white-space: nowrap;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshu-dayrow-gz {
+        flex-basis: 64px;
+    }
+
+    // ⑪ 紫微大限按钮(三列,中文「丙申限」三字一行):英文 Bing Shen Limit 放开换行,按钮高度随行数(行内定高 50px,故 !important)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-ziwei-direction-button.ant-btn {
+        height: auto !important;
+        min-height: 50px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        white-space: normal;
+        line-height: 1.2;
+    }
+
+    // ⑫ 左栏一行两格的设置(标签 + 下拉):两格都放得下照旧两列;标签或选中项放不下半行的那一格自动独占一行。
+    //    做法:每格按自身文字的自然宽起算、下限半行 —— 超过半行的与谁都凑不成一行,换行后撑满。
+    //    纯样式,选项一换当场重排;中文界面仍是固定两列。
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-setting-flow,
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(
+        .horosa-field-grid,
+        .horosa-guazhan-select-grid,
+        .horosa-taiyi-select-grid,
+        .horosa-dunjia-select-grid,
+        .horosa-liureng-select-grid,
+        .horosa-sanshi-select-grid,
+        .horosa-guolao-select-grid,
+        .horosa-ziwei-select-grid,
+        .horosa-india-select-grid,
+        .horosa-india-variant-group,
+        .horosa-huangji-select-grid,
+        .horosa-jinkou-field-grid2,
+        .horosa-tarot-field-grid
+    ) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        row-gap: 10px;
+        & > * {
+            box-sizing: border-box;
+            flex: 1 1 max-content;
+            min-width: calc(50% - 6px);
+            max-width: 100%;
+        }
+        & > :is(.is-wide, .horosa-tarot-field-full, .horosa-india-variant-group-title) { flex-basis: 100%; }
+        .ant-select { width: 100%; min-width: 0; }
+    }
+    //    独占一行仍放不下的长选项(带传本名的)折成两行,框高不变(36px 的框正好两行);两行仍放不下才省略号
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .ant-select-single:not(.ant-select-sm) .ant-select-selector.ant-select-selector .ant-select-selection-item,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .horosa-field-grid .ant-select-single .ant-select-selector.ant-select-selector .ant-select-selection-item,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-india-select-field .ant-select-single .ant-select-selector.ant-select-selector .ant-select-selection-item,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .horosa-field-block .ant-select-single .ant-select-selector.ant-select-selector .ant-select-selection-item {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        align-self: center;
+        height: auto;
+        max-height: 2.7em;
+        padding-right: 2px;
+        font-size: var(--horosa-fs-body);
+        line-height: 1.28;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .horosa-field-block .ant-select-single .ant-select-selector.ant-select-selector .ant-select-selection-item { padding-right: 16px; }
+    //    中点盘参数(半行格):「Astronomical Signs」小一号字正好放下
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-midpoint-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
+    //    六爻逐爻四态的六个下拉:英文一行两个;逐掷录入的「Line 1」不拆成两行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-toss-yao { width: auto; white-space: nowrap; }
+    //   「0 backs」四个按钮各自不折行;一行放不下时整组按钮折到爻名下一行(行本身可折,见 22b),每个按钮够宽
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-toss-btn { white-space: nowrap; padding: 0 6px; }
+    //    字占 / 声占 / 方位:「Form Hexagram」比「成卦」宽,一行三格会把两个输入框挤没 —— 输入框各半行,按钮落到下一行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-row { flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-row > * { flex: 1 1 40%; min-width: 0; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-row > .ant-btn { flex-basis: 100%; }
+
+    // ⑬ 古典卡片标题:中文名那格(恒不换行)在英文档里也是英文,放开换行、可收缩,整行允许折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-classical-card-title {
+        flex-wrap: wrap;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-classical-zh {
+        flex: 0 1 auto;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    // ⑲ 「中文名 + 英文小注」(寿命格局 Length of Life):英文档里中文名已译成同一个英文词,小注不再重复
+    :root[data-horosa-script='en'] .horosa-en-gloss {
+        display: none;
+    }
+
+    // ⑱ 分段单选放不下(要折成两列 / 一项一行)→ 整组换成单选下拉(XQSegmented 的 select 档):
+    //    各项仍按单行自然宽隐藏排在组里(量「什么时候又放得下」用),不占位、不可点、不进 Tab 顺序
+    :root[data-horosa-script='en'] .xq-segmented.xq-segmented-select-mode {
+        position: relative;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+        padding: 0;
+    }
+    :root[data-horosa-script='en'] .xq-segmented.xq-segmented-select-mode > .ant-radio-button-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        visibility: hidden;
+        pointer-events: none;
+        white-space: nowrap;
+        max-width: none;
+    }
+    :root[data-horosa-script='en'] .xq-segmented.xq-segmented-select-mode > .xq-segmented-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    // ⑥ 天文馆图层小片(一行三片):英文换成两片一行
+    :root[data-horosa-script='en'] .planetarium-layer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    // ⑭ 黄历月历日格「宜 / 忌」:中文列前两项(嫁娶·开市),英文一项就占满一行 —— 只留第一项(点日期看全部),
+    //    标记字用短词(Do / Avoid,见 hlmark 分区)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-hl-cell-item + .horosa-hl-cell-item {
+        display: none;
+    }
+
+    // ⑯ 灵棋经「注家显示」勾选项(一行三格,中文两字):英文 Chen Expl. / Cast Verdict 改一行两格、可折行
+    :root[data-horosa-script='en'] .horosa-lingqi-zhu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-lingqi-zhu-grid .ant-checkbox-wrapper {
+        min-width: 0;
+        white-space: normal;
+    }
+
+    // ⑰ 卜 · 拜表(「大安 拜 三清」一格):英文神名长,一格放到两列宽、格内可折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cnx-baitable {
+        grid-template-columns: repeat(auto-fit, minmax(~"max(150px, calc((100% - 6px) / 2))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cnx-baitable-row {
+        flex-wrap: wrap;
+        text-align: center;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cnx-baitable-row :is(span, b) {
+        white-space: normal;
+    }
+
+    // ⑱ 小成图宫卡头(宫名 · 方位 · 月):英文方位与月份名长,头行允许折行,不再省略
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-xct-gong-head {
+        flex-wrap: wrap;
+        row-gap: 2px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-xct-gong-meta {
+        white-space: normal;
+    }
+
+    // ⑲ 节气四柱卡(一行四柱:干支 / 纳音):英文拼音与纳音名在窄格里词间折行、字号略收
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jieqi-pillar-row .ant-col {
+        line-height: 1.25;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jieqi-pillar-row.is-nayin .ant-col {
+        font-size: 0.82em;
+    }
+
+    // ⑳ 占星 / 辅盘左栏四个设置钮(一行两钮,图标 + 五字名,高 44px):英文名放到钮内两行,两行仍放不下才省略号
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-input-nav-stack .ant-btn > span:not(.anticon) {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        height: auto;
+        line-height: 1.15;
+        white-space: normal;
+        text-align: left;
+    }
+
+    // ㉑ 六壬资料卡的名—值行(两列:中文名两字宽):卡窄时英文名(Moving Year)把值挤成一字宽 —— 英文改名上值下
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-liureng-tabs .horosa-liureng-meta-row {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+    }
+
+    // ㉒ 黄道释放基点单选(两列:符号 + 名称):中文只在组宽 < 160px 时折行;英文名(Aquarius / Lot of Fortune)更长,
+    //    英文档一律放开、放不下才折(行内 style 定高,故 !important)
+    :root[data-horosa-script='en'] .horosa-zr-base-radio.ant-radio-wrapper {
+        height: auto !important;
+        min-height: 28px;
+        line-height: 18px !important;
+        white-space: normal !important;
+        padding: 5px 0;
+    }
+
+    // ㉓ 策天神煞的「地支徽 + 星名」对:中文两三字一格 96px;英文星名(Yang Ren (Goat Blade))要更宽 —— 格宽加到 150px、
+    //    星名可折行、地支徽不被压扁
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cetian-pair-grid {
+        grid-template-columns: repeat(auto-fill, minmax(~"min(150px, 100%)", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cetian-star-pair { align-items: flex-start; min-width: 0; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cetian-star-pair .horosa-cetian-branch-chip { flex: 0 0 auto; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-cetian-star-name { white-space: normal; min-width: 0; line-height: 1.3; }
+
+    // ㉔ 带字分隔线(antd 默认整行不折):中文小标题短;英文标题(Removing the Favorable Doubles…)在窄栏里会越出 —— 英文允许折行,
+    //    左右两段线照旧按剩余宽度收
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-divider-horizontal.ant-divider-with-text { white-space: normal; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-divider-with-text .ant-divider-inner-text {
+        white-space: normal;
+        line-height: 1.35;
+        flex-shrink: 0;   // 不随两段线等比收(否则放得下一行的标题也被压折);只在超过 86% 栏宽时折
+        max-width: 86%;
+    }
+
+    // ㉕ 皇极卦卡 / 干支卡:中文卦名标签(本卦 / 世卦)两字不折;英文(Principal Hexagram)比 64px 的卡宽 —— 英文标签可折行、
+    //    卦卡最窄 96px(栏宽够时仍按原列数均分)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-gua-card span,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-ganzhi-item em {
+        white-space: normal;
+        flex-shrink: 1;
+        min-width: 0;
+        line-height: 1.25;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-gua-grid {
+        grid-template-columns: repeat(auto-fill, minmax(~"max(96px, calc((100% - 32px) / 5 - 1px))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-gua-grid.is-macro {
+        grid-template-columns: repeat(auto-fill, minmax(~"max(96px, calc((100% - 24px) / 4 - 1px))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-gua-grid.is-xinyi {
+        grid-template-columns: repeat(auto-fill, minmax(~"max(96px, calc((100% - 16px) / 3 - 1px))", 1fr));
+    }
+
+    // ㉖ 神易数角色 / 神煞卡(四列):中文值两字 22px;英文值(Yang Ren (Goat Blade))四列放不下 —— 英文卡最窄 120px 自动退列、
+    //    值字号收一档、按词折行(不在词中断开);标签可折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-shensha-grid {
+        grid-template-columns: repeat(auto-fill, minmax(~"max(120px, calc((100% - 24px) / 4 - 1px))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-role-card strong,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-shensha-card strong {
+        font-size: var(--horosa-fs-subtitle);
+        line-height: 1.25;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-role-card span,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-shensha-card span,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-pillar-card em,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shenyishu-role-card em {
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    // ㉗ 天文馆图层开关钮(两列网格,整行不折):英文名(Constellation Lines)比钮宽 —— 英文允许钮内折行、高度随内容
+    :root[data-horosa-script='en'] .planetarium-layer-grid .planetarium-chip {
+        white-space: normal;
+        line-height: 1.2;
+        padding: 4px;
+        height: auto;
+    }
+
+    // ㉘ 合盘「请选择盘 A / B」提示(按钮旁单行省略):英文句子长 —— 允许两行,两行仍放不下才省略
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-relative-empty-hint {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        line-height: 1.3;
+    }
+
+    // ㉙ 黄历日格宜忌 / 干支行:中文两三字一行;英文(Sacrifice · Wedding)在日格里单行被截 —— 英文允许在格内按词折行、不省略
+    //    (日格本身有悬停详情卡,不另挂悬停全文)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-hl-cell-row {
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-hl-cell-yi,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-hl-cell-ji {
+        white-space: normal;
+        overflow-wrap: break-word;
+        text-overflow: clip;
+    }
+    // 黄历当日卡宜忌词条 / 标签:中文短词整条不折;英文长词组在窄栏越出 —— 英文可折
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-yiji-item {
+        white-space: normal;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-tag {
+        white-space: normal;
+        max-width: 100%;
+    }
+    // 日子排行干支列:中文两字 40px;英文干支(Jia Zi)比 40px 宽、折成两行压到下一列 —— 英文按内容宽、不折
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-rizi-rank-gz {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    // ㉚ 三式合一神煞键值格:中文标签两字、78px 一格;英文标签(Heavenly Horse)不收缩 → 压到值上、或被挤成逐字竖排 ——
+    //    英文一格最窄 150px、标签可收缩可按词折
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-sanshi-kv-grid {
+        grid-template-columns: repeat(auto-fill, minmax(~"min(150px, 100%)", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-sanshi-kv-grid span {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    // ㉛ 黄道释放基点组(左右两半各占一列):组宽窄时英文长名挤不下 —— 窄组改上下排(组件按宽度打 data-zr-cramped)
+    :root[data-horosa-script='en'] .horosa-workspace-shell [data-zr-cramped] > .ant-row > .ant-col-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    // 法达星限释义 / 六爻爻位象表:英文长词在窄格里越出 —— 按词折、实在放不下再在词中断
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-firdaria-interp,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-yaowei-table div {
+        overflow-wrap: break-word;
+    }
+
+    // ㉜ 推运表单的文字钮(按本地重算 …):中文四字一行;英文句子比钮宽 —— 英文钮高随内容、可折两行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-direction-form .ant-btn:not(.ant-btn-icon-only),
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-direction-form .ant-btn:not(.ant-btn-icon-only) > span {
+        height: auto;
+        white-space: normal;
+        line-height: 1.25;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-direction-form .ant-btn:not(.ant-btn-icon-only) {
+        padding-top: 3px;
+        padding-bottom: 3px;
+    }
+
+    // ㉝ 塔罗牌阵表:牌名列原为整格不折(中文四五字);英文牌名(Queen of Pentacles)把表撑出栏 —— 英文各格可折
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tarot-table th,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tarot-table td {
+        white-space: normal !important;
+    }
+    //    放大档窄栏里牌义 / 对应格的长词(overdefensiveness、Sagittarius)把表的最小宽撑出栏外:只这两列格内长词允许断开
+    //    (牌名、正逆、尊位短列不放 —— 否则自动表宽会把短列挤成逐字断开)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tarot-table td.horosa-tarot-td-corr,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tarot-table td:last-child {
+        word-break: break-word;
+    }
+
+    // ㉞ 左栏分节标题带附加控件时:英文标题与控件同挤一行,标题被压到只剩几个字 —— 英文标题至少留 6.5em,不够时控件换到下一行。
+    //    换行按 6.5em 的基准宽判(不按标题全长):没有附加控件的节头照旧一行、标题伸展后放不下仍出省略号,折叠箭头不会被单独挤下去
+    :root[data-horosa-script='en'] .xq-side-section-header {
+        flex-wrap: wrap;
+    }
+    :root[data-horosa-script='en'] .xq-side-section-toggle {
+        flex: 1 1 6.5em;
+        min-width: 6.5em;
+    }
+
+    // ㉟ 巴比伦年历图下两行说明(图内 foreignObject,高 39):中文各一行;英文各折两行 → 收字号、去上内衬,四行仍落在图内
+    :root[data-horosa-script='en'] .horosa-babylon-caption {
+        padding-top: 0;
+        line-height: 1.12;
+    }
+    :root[data-horosa-script='en'] .horosa-babylon-caption > div {
+        font-size: 8px;
+        margin-top: 1px;
+    }
+
+    // ㊱ 农历月格最紧一档(收行已到全横流、格仍矮):中文节气两字一行;英文节气名(Winter Solstice)折两行把格顶日号挤出格外 ——
+    //    英文这一档节气 / 农历日名单行省略(节气格有悬停全文)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-m4 .horosa-lunar-day-name {
+        display: block;
+        overflow: hidden;
+        max-width: 100%;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // ㊲ 左栏两列导航钮(显示星体 / 宫位与黄道 …):中文一行;英文折两行后 44px 定高装不下(上下被裁)—— 英文钮高随内容、最矮 44px
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-input-nav-stack .ant-btn,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-astro-redesign .horosa-input-nav-stack .xq-button.ant-btn {
+        height: auto;
+        min-height: 44px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-input-nav-stack .ant-btn > span:not(.anticon) {
+        height: auto;
+        line-height: 1.2;
+    }
+
+    // ㊳ 择日 / 卜卦判断卡、古典卡:英文长词组与长串在窄栏里把卡撑出栏外 —— 卡内按词折,行内弹性子项可收缩;
+    //    评分条标签(中文定宽 128px 不收缩)英文可收到 7em 并折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-divi-card,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-classical-card {
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-divi-card *,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-classical-card .ant-col {
+        min-width: 0;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-divi-barrow .lbl {
+        flex-shrink: 1;
+        min-width: 7em;
+        white-space: normal;
+    }
+
+    // ㊴ 世俗盘左栏两两成对的下拉:英文长选项名把字段格撑过栏宽(标签被裁)—— 字段格列宽不随内容撑开、标签可折
+    //    (左栏外层本身就是字段格:列宽按里面两两成对的下拉内容撑开,要连它一起收)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-field-block.horosa-mundane-left,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-mundane-left .horosa-field-block {
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-mundane-left .horosa-field-label {
+        white-space: normal;
+    }
+
+    // ㊵ 术数特征卡(三张三列):中文窄栏三列仍是一字一行可读;英文词被挤成一两个字母一行 —— 英文一列最窄 9em,放不下就退列;
+    //    栏宽够时仍是三列等分(每列至少三分之一行宽,不多开空轨);分经页那组是设计好的两列,不动
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-kinastro-feature-grid:not(.horosa-kinastro-fendjing-feature-grid) {
+        grid-template-columns: repeat(auto-fit, minmax(~"min(100%, max(9em, calc((100% - 20px) / 3)))", 1fr));
+    }
+
+    // ㊶ 农历 / 老黄历月格:收到最紧一档(全横流)英文仍高过格子(放大档窄格,日号被挤出格外)时,
+    //    富信息行收成一行、末尾省略;全文在格子的详情卡里(中文单字最紧一档一定放得下,不会进这一档)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en :is(.horosa-huangli-cellrich, .horosa-nongli-cellrich) {
+        display: block;
+        overflow: hidden;
+        max-width: 100%;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en :is(.horosa-huangli-cellrich, .horosa-nongli-cellrich) > * {
+        display: inline;
+        margin-right: 0.35em;
+    }
+    //    宜忌等子项英文另有「可折行」的规则:收行档里一律不折,行高贴字(整格只占一行)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en :is(.horosa-huangli-cellrich, .horosa-nongli-cellrich) * {
+        white-space: nowrap;
+        line-height: 1.25;
+    }
+    //    干支两字、建除 · 黄黑 · 宿名一行本来靠弹性间距分开,收成行内后间距失效(GengShen 粘连)—— 行内补字距
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en :is(.horosa-hl-cell-gz, .horosa-nl-cell-gz, .horosa-hl-cell-row) > * + * {
+        margin-left: 0.28em;
+    }
+
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en :is(.horosa-hl-cell-gz, .horosa-nl-cell-gz) { letter-spacing: -0.04em; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en :is(.horosa-hl-cell-gz, .horosa-nl-cell-gz) > * + * { margin-left: 0.14em; }
+    //    农历格同一档:交节时刻与干支同挤一行放不下,收起(点开日卡有完整时刻)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en .horosa-nl-cell-jieqi { display: none; }
+    //    老黄历格这一档窄到只放得下干支:建除 / 黄黑道 / 宿 / 星 / 宜忌切成半截没有意义,整段收起(点开日卡全有)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lunar-calendar.horosa-cal-clamp-en .horosa-huangli-cellrich > :not(.horosa-hl-cell-gz) {
+        display: none;
+    }
+
+    // ㊷ 八字细盘大字干支:中文一字 37px 落在 46px 字形格里;英文拼音四字母(Geng / Shen)按原字号比格子宽一截被裁 ——
+    //    英文按「四字母放进字形最小宽」收字号(细盘 46px → 22px,简盘 36px → 17px)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-fine-glyph {
+        font-size: 22px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-fine-chart-simple .horosa-bazi-fine-glyph {
+        font-size: 17px;
+    }
+    // 神煞格里英文名折成两行,整盘比中文高一截;放大档下盘框高度有限,让盘自己能滚,不裁掉最后一行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-fine-chart {
+        overflow-y: auto;
+    }
+
+    // ㊸ 八字摘要行的时刻段(真太阳时 / 钟表时各段整段不折,行内样式):英文段长,放大档比摘要栏宽 —— 英文段内可在词间折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-summary-copy > span {
+        white-space: normal !important;
+    }
+
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-summary-style-actions { gap: 10px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-summary-style-button {
+        min-width: 0;
+        padding: 0 10px;
+        font-size: var(--horosa-fs-body);
+    }
+
+    // ㊹ 金口诀神煞格(四列、名称不折):中文名两三字;英文名(Heavenly Horse)不折,四列放不下把右侧格挤出卡外 ——
+    //    英文一格最窄 9em,放不下就退列(宽栏仍四列等分);名称可在词间折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-shensha-grid {
+        grid-template-columns: repeat(auto-fit, minmax(~"min(100%, max(9em, calc((100% - 30px) / 4 - 1px)))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-shensha-cell__name {
+        min-width: 0;
+        white-space: normal;
+    }
+
+    // ㊺ 五兆:设置栏标题(单行省略)英文可折两行;兆图 / 卡片切换钮所在的标题行放不下时整组换到下一行(不压缩钮内字);
+    //    干支五格英文值(Ding Chou)可在词间折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-panel-head .horosa-side-panel-title {
+        white-space: normal;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-board .horosa-huangji-board-header {
+        flex-wrap: wrap;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-view-switch {
+        flex-shrink: 0;
+    }
+    //    (这一族页面里按钮默认通栏 width:100%,切换钮要按字宽)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-view-switch .ant-btn {
+        flex: 0 0 auto;
+        width: auto;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-ganzhi-item strong {
+        display: block;
+        white-space: normal;
+    }
+
+    //    五宫环盘:神煞 / 行神小标译名长(Heavenly Doctor),在格内折行、不伸出格外;外环两列放宽一档;干支五格收窄内距
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-grid {
+        grid-template-columns: minmax(~"min(64px, 16%)", 0.8fr) repeat(3, minmax(120px, 1fr)) minmax(~"min(64px, 16%)", 0.8fr);
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-ring-badges em,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-tag {
+        max-width: 100%;
+        box-sizing: border-box;
+        line-height: 1.3;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-ring-badges em {
+        text-align: center;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-meta-grid .horosa-huangji-ganzhi-grid {
+        gap: 4px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-meta-grid .horosa-huangji-ganzhi-item {
+        padding: 6px 3px;
+        text-align: center;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-meta-grid .horosa-huangji-ganzhi-item > * {
+        font-size: var(--horosa-fs-caption);
+    }
+
+    // 风水快捷条:流派下拉中文居中绝对定位;英文按钮更长会被它压住 → 回到正常排布,放不下就换行。卡片里的长按钮可折行,不伸出卡片
+    :root[data-horosa-script='en'] .horosa-fengshui-quickbar .horosa-fengshui-quickbar-center {
+        position: static;
+        transform: none;
+    }
+    :root[data-horosa-script='en'] .horosa-fengshui-card .ant-btn {
+        max-width: 100%;
+        height: auto;
+        min-height: 30px;
+        white-space: normal;
+    }
+    :root[data-horosa-script='en'] .horosa-fengshui-card .ant-btn > span {
+        min-width: 0;
+        white-space: normal;
+    }
+
+    // 左栏分区标题(右侧还有问号与箭头):放不下折成两行,不省略
+    :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-title {
+        white-space: normal;
+        line-height: 1.3;
+    }
+
+    //    纳甲条(一旬十干 + 空亡):英文一条放不下,折行铺开,不靠横滚
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-najia-band {
+        align-items: flex-start;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-wuzhao-najia-list {
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+    // 荆诀三分:标签 / 余数按字宽,不再定宽截断
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row {
+        grid-template-columns: minmax(58px, auto) minmax(0, 1fr) auto;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row :is(span, strong, em) {
+        min-width: 0;
+        white-space: normal;
+    }
+    // 通摄法:五友方牌 / 世应圆牌里的英文词比汉字宽,改成按字宽的小牌
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-relation-row {
+        grid-template-columns: 72px minmax(0, 1fr);
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-relation-badge {
+        width: 100%;
+        height: auto;
+        min-height: 30px;
+        padding: 2px 4px;
+        align-self: start;
+        text-align: center;
+        font-size: var(--horosa-fs-caption);
+        line-height: 1.25;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-round-mark {
+        width: auto;
+        min-width: 20px;
+        padding: 0 7px;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+
+    // ㊻ 太玄四位爻画(等宽方块串):英文左侧标签译名更长,放大档爻画列比中文窄一截被省略 —— 英文爻画字号下限收到 12px
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-taixuan-line-row strong {
+        font-size: clamp(12px, calc(1.2 * var(--horosa-lvw, 1vw)), 23px);
+    }
+
+    // ㊼ 量化盘(盘在中、设置栏在左那一种布局):左设置栏占六分之一,放大档只剩百来 px —— 中文单字放得下,
+    //    英文选项名(Secondary Progressions / Modulus Dial)一词一行仍被裁:英文左栏最窄 12.5em,让出的宽度从盘那一列收
+    //    (盘的边长按盘所在列实测,自动跟着变);只认左栏在首位的布局,其余中点盘页(盘在左)不动
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-midpoint-layout > .horosa-midpoint-side-col:first-child {
+        flex: 0 0 ~"max(16.667%, 12.5em)";
+        max-width: none;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-midpoint-layout > .horosa-midpoint-side-col:first-child + .horosa-midpoint-chart-col {
+        flex: 1 1 0;
+        max-width: none;
+        min-width: 0;
+    }
+
+    // ㊽ 太玄 / 荆诀信息卡(三列):中文值两三字;英文值(Auspicious)在放大档三列里比格子宽、压到右边那格 ——
+    //    英文一格最窄 8em,放不下就退列(宽栏仍三列等分);长串值按词折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-taixuan-meta-grid, .horosa-jingjue-meta-grid, .horosa-kinastro-meta-grid) {
+        grid-template-columns: repeat(auto-fit, minmax(~"min(100%, max(8em, calc((100% - 16px) / 3 - 1px)))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-taixuan-meta-grid, .horosa-jingjue-meta-grid, .horosa-kinastro-meta-grid) strong {
+        overflow-wrap: break-word;
+    }
+
+    // ㊾ 星盘信息卡的连接字行(♃ & ♄ antiscia / A & B enclose C / ♃ besieged by …):星名与连接字之间是不断行空格,
+    //    英文整行比中文长,放大档会把整行顶出卡片 —— 卡内放不下的长串允许断开
+    :root[data-horosa-script='en'] .horosa-astro-info-scroll .horosa-info-card {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
+    }
+
+    // ㊿ 金口诀四位表的位名 + 干支小字:中文「用神 甲寅」一行;英文位名长(Useful God),干支被挤成一字宽两行 ——
+    //    放不下时干支整体换到下一行,不在词中间断
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-pos {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-pos em {
+        white-space: nowrap;
+    }
+
+    // 灵棋爻位行:「Minister / Center」比「臣 / 中」宽,去掉中文的字距,行名不伸到棋子上
+    :root[data-horosa-script='en'] .horosa-lingqi-layer-label b,
+    :root[data-horosa-script='en'] .horosa-lingqi-layer-label em {
+        letter-spacing: 0;
+    }
+    // 三层标签同宽,三行棋子上下对齐(Ministers · Humanity 比 Ruler · Heaven 宽)
+    :root[data-horosa-script='en'] .horosa-lingqi-layer-label {
+        min-width: 92px;
+    }
+    :root[data-horosa-script='en'] .horosa-lingqi-layer-label b {
+        font-size: var(--horosa-fs-title);
+    }
+
+    // 灵棋经三才结构:位名 / 角色在中文是单字方框加两字,英文改按内容定宽
+    :root[data-horosa-script='en'] .horosa-lingqi-sancai-pos { width: auto; min-width: 24px; padding: 0 7px; font-size: var(--horosa-fs-body); }
+    :root[data-horosa-script='en'] .horosa-lingqi-sancai-row .horosa-lingqi-sancai-role { width: auto; }
+    :root[data-horosa-script='en'] .horosa-lingqi-sancai-row .horosa-lingqi-sancai-val { white-space: nowrap; text-align: right; }
+
+    // 黄历格:建除 / 黄黑道 / 值宿英文一行放不下时折行,不裁
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-cellrich {
+        max-width: 100%;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-hl-cell-row {
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+        row-gap: 1px;
+        line-height: 1.15;
+    }
+
+    // 七政右栏各表:首列按中文两字定宽(28–40px),英文宫名 / 星名被拆成「Wealt h」;首列放得下「Appearance」「Mercury」,
+    // 其余列可折行,但只在词间折
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guolao-moira-table-row > * {
+        word-break: normal;
+        overflow-wrap: break-word;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guolao-moira-yearsign-table .horosa-guolao-moira-table-row > span:nth-child(n) {
+        white-space: normal;
+    }
+    // 列宽按栏宽算:一列最窄 64px(五列表 52px),栏窄到排不下(放大档)就退成每行两三格,不把后几列压成一字一行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guolao-moira-table-row,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guolao-moira-yearsign-merged .horosa-guolao-moira-table-row,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guolao-moira-stellar-table .horosa-guolao-moira-table-row {
+        grid-template-columns: repeat(auto-fit, minmax(~"max(64px, 21%)", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guolao-moira-table-5col .horosa-guolao-moira-table-row {
+        grid-template-columns: repeat(auto-fit, minmax(~"max(52px, 17%)", 1fr));
+    }
+
+    // 八字格局行:中文标签两字 32px;英文「Structure」压到后面的格名上 —— 标签按自身宽,说明另起一行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-geju-row {
+        flex-wrap: wrap;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-geju-row > span {
+        flex: none;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-geju-row > em {
+        flex: 1 1 100%;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-chengbai {
+        margin-left: 0;
+    }
+
+    // 八字主星行:六列细盘在放大档每列只剩六七十像素,「Direct Resource」收一档字号、词间折行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-fine-main-star-row .horosa-bazi-fine-cell strong {
+        min-width: 0;
+        font-size: var(--horosa-fs-body-lg);
+        line-height: 1.15;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    // 七政快览「相位」表:两列星名略宽、收小间距与字号(拼音星名与误差值各占一行)
+    :root[data-horosa-script='en'] .horosa-guolao-quick-aspect-table .horosa-guolao-quick-table-row {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(62px, 1.1fr) minmax(0, 0.75fr);
+        gap: 4px;
+        padding-right: 6px;
+        padding-left: 6px;
+        font-size: var(--horosa-fs-small);
+    }
+    :root[data-horosa-script='en'] .horosa-guolao-quick-aspect-table .horosa-guolao-quick-table-row strong {
+        font-size: var(--horosa-fs-small);
+    }
+
+    // 地占护盾盘:行组名(Four Mothers)竖排时字母横躺成词,不逐字母直立;位名不加字距
+    :root[data-horosa-script='en'] .horosa-geomancy-shield-grouplab {
+        text-orientation: mixed;
+        transform: rotate(180deg);
+        letter-spacing: 0;
+        white-space: nowrap;
+        border-right: 0;
+        border-left: 1px dashed var(--horosa-border);
+        padding-right: 0;
+        padding-left: 2px;
+    }
+    :root[data-horosa-script='en'] .horosa-geomancy-shield-slot { flex: 0 1 auto; min-width: 0; letter-spacing: 0; text-align: center; }
+    //    拉丁图名(Coniunctio / Acquisitio)整词不拆:格内左右留白收窄、字号降一档
+    :root[data-horosa-script='en'] .horosa-geomancy-shield-rowcells { gap: 6px; }
+    :root[data-horosa-script='en'] .horosa-geomancy-shield-cell { padding-left: 1px; padding-right: 1px; }
+    :root[data-horosa-script='en'] .horosa-geomancy-shield-name strong { font-size: var(--horosa-fs-caption); letter-spacing: -0.01em; }
+    :root[data-horosa-script='en'] .horosa-geomancy-shield-slot { font-size: var(--horosa-fs-micro); }
+    //    矮宿主(大缩放档)里格子只剩四十来 px 宽:再降一档字、收窄间距,最长的 Coniunctio / Acquisitio 也放得下
+    :root[data-horosa-script='en'] .horosa-huangji-board-host[data-host-short] .horosa-geomancy-shield-rowcells { gap: 4px; }
+    :root[data-horosa-script='en'] .horosa-huangji-board-host[data-host-short] .horosa-geomancy-shield-rowgroup { gap: 3px; }
+    :root[data-horosa-script='en'] .horosa-huangji-board-host[data-host-short] .horosa-geomancy-shield-name strong { font-size: var(--horosa-fs-micro); letter-spacing: -0.02em; }
+    // 判读流程:右栏窄、英文步骤名占去大半行,结论挤成四五行 —— 结论整条换到步骤名下面
+    :root[data-horosa-script='en'] .horosa-geomancy-flow-step > .horosa-geomancy-flow-label { flex: 1 1 0; white-space: normal; }
+    :root[data-horosa-script='en'] .horosa-geomancy-flow-step > .horosa-geomancy-flow-val { order: 2; flex: 1 0 100%; box-sizing: border-box; padding-left: 27px; }
+    // 种子行:按钮英文长,放不下就换到下一行
+    :root[data-horosa-script='en'] .horosa-geomancy-seed-row { flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-lingqi-actions-row { flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-lingqi-actions-row .ant-btn { flex: 1 1 auto; }
+
+    // 宫格角标:放不下时折到下一行
+    :root[data-horosa-script='en'] .horosa-xct-cell .horosa-cnx-cell-seqs { flex-wrap: wrap; }
+
+    // 通摄法:四象选择框标签在上、下拉占满整列
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-pick { flex-direction: column; align-items: stretch; gap: 2px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-pick .ant-select { flex: 0 0 auto; width: 100%; }
+
+    // 「小标签 + 说明」:标签长时说明换到下一行,不挤成竖条
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-kv-tagline { flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-kv-tagline > span:last-child { flex: 1 1 10em; }
+
+    // 3D 星盘标题行:操作提示可折行,按钮留整
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-stage-actions { flex-wrap: wrap; justify-content: flex-end; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-hint { white-space: normal; }
+
+    // 月历格:干支拼音自带空格,不再加字距;窄格里交节时刻收一档
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-hl-cell-gz,
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-nl-cell-gz { letter-spacing: 0; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-nongli-cellrich { max-width: 100%; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-nl-cell-jieqi { max-width: 100%; white-space: normal; overflow-wrap: break-word; text-align: center; font-size: ~"min(calc(11px * var(--hl-cell-scale, 1)), 11px)"; letter-spacing: -0.02em; }
+
+    // 小成图标题:两个卦名带上下象,一行放不下就折行,卦画留在左边
+    :root[data-horosa-script='en'] .horosa-xct-board .horosa-cnx-board-header { min-width: 0; flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-xct-board .horosa-cnx-board-title { white-space: normal; letter-spacing: 0; font-size: var(--horosa-fs-title); }
+
+    // 地占图卡的断语关键词:英文长,折行显示全
+    :root[data-horosa-script='en'] .horosa-geomancy-figure-meta small { white-space: normal; overflow: visible; text-overflow: clip; }
+
+    // 八字运限条顶上的节气名(Clear and Bright / Start of Summer):折两行写全,同排各格统一留两行高
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-top {
+        white-space: normal;
+        overflow-wrap: break-word;
+        font-size: var(--horosa-fs-small);
+        line-height: 1.25;
+        max-height: 2.5em;
+    }
+
+    // 金口诀四象表:表头「Heaven / Earth」「Office / Rank / Wealth」按词折行,列宽照最长一词留足(表本身可横滑)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-row { grid-template-columns: 92px repeat(6, minmax(78px, 1fr)); gap: 8px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-table.is-cols4 .horosa-jinkou-sixiang-row { grid-template-columns: 92px repeat(4, minmax(78px, 1fr)); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-table.is-cols3 .horosa-jinkou-sixiang-row { grid-template-columns: 92px repeat(3, minmax(78px, 1fr)); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-row > * { min-width: 0; overflow-wrap: break-word; line-height: 1.3; }
+
+    // 择日左栏成对的字段名:英文放不下就折行,同排两格的控件下沿对齐
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-election-opts .horosa-field-label { white-space: normal; line-height: 1.25; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-election-opts .horosa-field-block { min-width: 0; align-content: end; }
+
+    // 地占十六图卡:结构小字自成一行
+    :root[data-horosa-script='en'] .horosa-geomancy-catalog-struct { display: block; line-height: 1.35; }
+
+    // 世俗盘判读骨架的行名(Ascendant / Government):行名列按最长英文词留宽
+    :root[data-horosa-script='en'] .horosa-mundane-row-label { width: 88px; flex-basis: 88px; }
+
+    // 七政格局条目的吉 / 忌圆点:中文一字放进 22px 圆;英文是整词,改成胶囊
+    :root[data-horosa-script='en'] .horosa-guolao-moira-pattern-head span,
+    :root[data-horosa-script='en'] .horosa-guolao-quick-pattern-group-head span { width: auto; padding: 0 8px; border-radius: 999px; }
+    :root[data-horosa-script='en'] .horosa-guolao-moira-pattern-head { flex-wrap: wrap; row-gap: 3px; }
+
+    // 太玄四重:「Department 1」比「一部」宽,行名列加宽;放大档一行放不下时画落到下一行,不裁
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-taixuan-line-row { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-taixuan-line-row > span { flex: 0 0 82px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-taixuan-line-row > strong { flex: 1 0 auto; max-width: 100%; }
+
+    // 奇门神煞清单:中文一行四项;英文「神煞名-落支」长,一行两项
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shensha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-shensha-grid > div { min-width: 0; line-height: 1.5; }
+
+    // 三式盘键值卡的小标签(格局名):英文长,框内折行,不伸出卡片
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-sanshi-kv-chip { vertical-align: top; margin-top: 2px; max-width: 100%; box-sizing: border-box; white-space: normal; line-height: 1.4; padding-top: 1px; padding-bottom: 1px; }
+
+    // 地占亲缘三元:英文行名与图名都长,算式放不下就落到下一行
+    :root[data-horosa-script='en'] .horosa-geomancy-triad-row { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+    :root[data-horosa-script='en'] .horosa-geomancy-triad-row .horosa-geomancy-triad-label { flex: 0 1 auto; }
+    :root[data-horosa-script='en'] .horosa-geomancy-triad-row .horosa-geomancy-triad-expr { flex: 0 1 auto; max-width: 100%; overflow-wrap: break-word; }
+
+    // 法庭三角三格:英文图名 + 吉凶放不下时自动退列,吉凶词另起一行不压框
+    :root[data-horosa-script='en'] .horosa-geomancy-court-row { flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-geomancy-court-row .horosa-geomancy-court-cell { flex: 1 1 88px; }
+    :root[data-horosa-script='en'] .horosa-geomancy-court-cell .horosa-geomancy-court-fig em { display: inline-block; }
+
+    // 地占十六图卡的吉凶小标签:整块折行,不从词中间断开压到另一枚
+    :root[data-horosa-script='en'] .horosa-geomancy-catalog-card .horosa-geomancy-catalog-tone { display: inline-block; max-width: 100%; box-sizing: border-box; line-height: 1.5; }
+    :root[data-horosa-script='en'] .horosa-geomancy-catalog-card .horosa-geomancy-catalog-tone + .horosa-geomancy-catalog-tone { margin-left: 6px; }
+
+    // 典籍书目表:英文门类名 / 完整程度 / 字数都比中文长,各列照英文最长一项留宽,书名与作者分剩下的
+    :root[data-horosa-script='en'] .dianji-table .is-c-title { width: 27%; }
+    :root[data-horosa-script='en'] .dianji-table .is-c-cat { width: 13.5em; }
+    :root[data-horosa-script='en'] .dianji-table .is-c-comp { width: 14em; }
+    :root[data-horosa-script='en'] .dianji-table .is-c-chars { width: 9em; }
+    :root[data-horosa-script='en'] .dianji-table .is-c-vol { width: 7em; }
+    :root[data-horosa-script='en'] .dianji-table.is-tight .is-c-title { width: 36%; }
+    :root[data-horosa-script='en'] .dianji-table.is-tighter .is-c-title { width: 48%; }
+    // 书封底行:完整程度与字数卷数一行放不下时字数落到下一行
+    :root[data-horosa-script='en'] .dianji-cover-foot { flex-wrap: wrap; gap: 2px var(--horosa-space-4); }
+
+    // 玄学史检索的分面行:行名(Divination Arts)比「术类」长,行名列按英文留宽,不压到右边的小签
+    :root[data-horosa-script='en'] .xuanshi-facet-row { --xuanshi-facet-cols: 96px minmax(0, 1fr); }
+    :root[data-horosa-script='en'] .xuanshi-facet-key { letter-spacing: 0; }
+
+    // 走页量出仍被截的几处:地名换行;3D 盘的三个下拉改两列;荆诀余数列放宽
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-place-field:not(.horosa-place-field-compact) strong { white-space: normal; overflow-wrap: anywhere; @supports not (overflow-wrap: anywhere) { overflow-wrap: break-word; word-wrap: break-word; } }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row { grid-template-columns: 64px minmax(0, 1fr) 76px; }
+    // ⑳ 英文版面细查(逐页截图核对):
+    //    a. 按钮 / 页签 / 勾选框 / 分段本来就会折行的,折成两行时均分(「Random / Line 1」不再剩一个数字孤行);
+    //       长词实在放不下时按英文音节加连字符断(Correspon-dences),不在任意字母处硬断。旧内核不认这两条时照旧
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.ant-btn, button, .ant-tabs-tab-btn, .ant-checkbox-wrapper, .ant-radio-wrapper, .ant-radio-button-wrapper, .ant-segmented-item-label, .ant-tag, .ant-form-item-label > label, th) {
+        // 只用长写 text-wrap-style:简写 text-wrap 会把换行模式一并重置成「可折行」,盖掉页签 / 钮原有的 nowrap
+        text-wrap-style: balance;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.ant-btn, button, .ant-tabs-tab-btn, .ant-checkbox-wrapper, .ant-radio-wrapper, .ant-radio-button-wrapper, .ant-segmented-item-label, .ant-tag, th) {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+        // 只断长词:断点前后各至少 4 个字母(Remedy / Formulas 这类短词整词换行,不断成 Rem-edy)
+        -webkit-hyphenate-limit-before: 4;
+        -webkit-hyphenate-limit-after: 4;
+        hyphenate-limit-chars: 9 4 4;
+    }
+    //    b. 勾选芯片栅格:中文三列(每格放两三个字);英文每格至少 118px,放不下就自动退成两列,塔罗的长名开关一行一个
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guazhan-toggle-grid {
+        grid-template-columns: repeat(auto-fill, minmax(~"max(118px, calc((100% - 16px) / 3 - 1px))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guazhan-toggle-grid.horosa-guazhan-toggle-grid-2 {
+        grid-template-columns: repeat(auto-fill, minmax(~"max(118px, calc((100% - 8px) / 2 - 1px))", 1fr));
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-guazhan-toggle-grid.horosa-tarot-toggle-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    //    c. 竖排页签:两行的名字上下各留 4px,前后两个页签之间看得出分界(单行的仍是 38px)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-tabs:is(.ant-tabs-right, .ant-tabs-left):not(.mainRootTabs) > .ant-tabs-nav .ant-tabs-tab {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        min-height: 38px;
+    }
+    //    d. 信息卡「标签 | 取值」:标签列 84px 按「命主星」三个字定;英文 House System / Right Ascension 一行放得下要 104px
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-info-row {
+        grid-template-columns: 104px minmax(0, 1fr);
+    }
+    //    e. 八字运限条的干支两行:行高按拼音的上下伸笔画放,不叠在一起
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-flow-panel-compact .horosa-bazi-flow-pillar b {
+        line-height: 1.06;
+    }
+    //    f. 塔罗牌阵标题:中文字距 0.12em 撑开的是方块字;英文长标题用常规字距
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tarot-stage-title { letter-spacing: 0.02em; }
+    //    g. 宿占宿度制下拉:选项名长(Xun Shuang Determinatives (’19 Survey)),英文占整行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-suzhan-su28-col { flex: 0 0 100%; max-width: 100%; }
+    //    h. 3D 星盘的显示开关 / 颜色:中文四五个字两列放得下;英文开关名(Hide 28 Mansion Determinative Stars)两列要折三四行 → 每格至少 220px,侧栏常规宽度下一行一个
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-a3ds-switchgrid, .horosa-a3ds-colorgrid) {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    //    i. 3D 星盘滑杆名(Camera Celestial Longitude)与八字用神表的流派名(Climate-Adjustment School):标签列按四五个汉字定,英文放宽到两行放得下
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-a3ds-sliderrow:not(.is-select) {
+        grid-template-columns: 116px minmax(0, 1fr) 36px;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-a3ds-sliderrow.is-select {
+        grid-template-columns: 116px minmax(0, 1fr);
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-bazi-yong-thead, .horosa-bazi-yong-trow) {
+        grid-template-columns: 112px minmax(0, 1fr) minmax(0, 0.7fr);
+    }
+    //    j. 小六壬掌诀格右上角的「二传 / 三传」:英文 Stage 2 / Stage 3 并排放不下会竖叠、压住「Middle Finger · Joint 1」→ 回到文档流,格顶居中一行(同窄盘做法)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-xlr-page .horosa-cnx-cell-sq .horosa-cnx-cell-seqs {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    //    k. 奇门盘头「阳遁一局上元 值符:天芮 值使:死门」中文靠空格分段;英文一串拼音分不清段 → 「值符 / 值使」前加分隔点
+    :root[data-horosa-script='en'] .horosa-dunjia-hd-key::before { content: '· '; color: var(--horosa-muted); }
+    //    l. 节气盘右侧导轨的名字最长(Summer Solstice Mansion Chart):140px 折成四行 → 这一页放到 176px,两行放得下
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-tabs.horosa-jieqi-tabs:is(.ant-tabs-right):not(.mainRootTabs) > .ant-tabs-nav {
+        min-width: 176px;
+    }
+    //    m. 其余「标签 | 取值」两列(逐页量出英文标签折三行以上的):标签列按两三个汉字定,英文放宽到两行放得下
+    //       印占数据行(Unreduced · full-term school)· 东亚策天星曜表(Mao Tou (Yin Star · Zi, yin palace))·
+    //       三式 / 奇门窄栏键值(Wonders & Instruments in Tomb)· 黄历键值(Three Killings Direction)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-india-data-row {
+        grid-template-columns: minmax(~"min(108px, 40%)", 0.42fr) minmax(0, 1fr);
+    }
+    //       问事的 KP 子主表是四列表格,沿用原列宽
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-india-prashna-csl .horosa-india-data-row {
+        grid-template-columns: 44px 76px 1fr 1fr;
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangji-info-row {
+        grid-template-columns: minmax(~"min(124px, 46%)", 40%) minmax(0, 1fr);
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell :is(.horosa-sanshi-kv-host, .horosa-kv-narrow) :is(.horosa-taiyi-info-row, .horosa-taiyi-palace-row) {
+        grid-template-columns: 112px minmax(0, 1fr);
+    }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-huangli-kv-label { flex: 0 0 104px; }
+    //       六爻「日辰 · 月建对六爻的引动」行首标签(组件内联宽读这个变量)
+    :root[data-horosa-script='en'] { --horosa-ly-riyue-label-w: 112px; --horosa-ly-row-label-w: 156px; }
+    //       行星卡标题「☉ Sun」:中文写「☉(太阳)」;英文去掉括号,与符号之间空一点(标题行是弹性布局,文本里的前导空格会被吞)
+    :root[data-horosa-script='en'] .horosa-astropt-name { margin-left: 0.3em; }
+    //       六爻「开局信息」三层卡:英文副标题(Lord of the Year)另起一行,不再用中点紧贴在层名后
+    :root[data-horosa-script='en'] .horosa-ly-tier-sub { display: block; }
+    :root[data-horosa-script='en'] .horosa-ly-tier-dot { display: none; }
+    // 换回中文后让表格重新量高(标记由 utils/scriptMode.js 加上、量完即撤;平时不生效)
+    :root[data-horosa-relayout][data-horosa-relayout] table { padding-bottom: 1px; }
+    // 术数盘的卡片自带滚动条,内核按「先前有没有滚动条」排版;从头排一次才与没切过时相同
+    :root[data-horosa-relayout][data-horosa-relayout] .horosa-workspace-shell .horosa-kinastro-board { display: none; }
+}

@@ -1,8 +1,9 @@
 import { Component } from 'react';
 
-import { XQSelect as Select, XQSpin } from '../xq-ui';
+import { XQSelect as Select, XQSpin, XQSideNote } from '../xq-ui';
 import request from '../../utils/request';
 import * as Constants from '../../utils/constants';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { unwrapResult, chartParams, chartRequestKey, astroSymbol } from './AstroExtraCommon';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 // [YB] 三段补厚共享 helper(起盘信息/当前时点/方法说明)。namespace import + typeof 守卫:
@@ -119,6 +120,7 @@ class AstroExtraReturns extends Component{
 	}
 
 	componentDidMount(){
+		this.offUiScript = subscribeUiScript(()=>this.forceUpdate());
 		this._mounted = true;
 		this.load();
 		this.saveAISnapshot();
@@ -130,6 +132,7 @@ class AstroExtraReturns extends Component{
 	}
 
 	componentWillUnmount(){
+		if(this.offUiScript){ this.offUiScript(); }
 		this._mounted = false;
 		if(typeof window !== 'undefined'){ window.removeEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest); }
 	}
@@ -179,7 +182,7 @@ class AstroExtraReturns extends Component{
 				{/* 与界推运等表页同一套头卡(标题 · 副标题 · 说明 · 控件) */}
 				<div className="horosa-balbillus-head">
 				<div className="horosa-balbillus-title">多重回归<span className="horosa-balbillus-sub">行星回到本命黄经的时刻 · 人生周期标记</span></div>
-				<div className="horosa-balbillus-desc" style={{ marginBottom: 10 }}>第 n 回 = 该星从出生起走满 n 圈、回到本命黄经那一次；逆行年份同一回会经过本命黄经三次，逐次列出。常用：土返≈29.5 年（成熟/责任/结构转折）、木返≈12 年（扩展/机遇）、月交返≈18.6 年（关系/方向循环）。</div>
+				<XQSideNote>第 n 回 = 该星从出生起走满 n 圈、回到本命黄经那一次；逆行年份同一回会经过本命黄经三次，逐次列出。常用：土返≈29.5 年（成熟/责任/结构转折）、木返≈12 年（扩展/机遇）、月交返≈18.6 年（关系/方向循环）。</XQSideNote>
 				<div style={{ display: 'flex', gap: 8, marginBottom: 12, maxWidth: 360 }}>
 					<Select value={this.state.body} onChange={this.changeBody} style={{ flex: 1 }}>
 						{BODIES.map((b) => <Option key={b.key} value={b.key}>{b.cn}（{b.period}）</Option>)}
@@ -197,7 +200,7 @@ class AstroExtraReturns extends Component{
 									return (
 										<div key={i} style={{ borderTop: i ? '1px solid rgba(128,128,128,0.06)' : 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', fontSize: 12.5 }}>
 											<span style={{ fontSize: 16 }}>{astroSymbol(meta.glyph)}</span>
-											<span style={{ width: 48, whiteSpace: 'nowrap', color: 'var(--horosa-text-secondary)' }}>第 {x.which} 回</span>
+											<span style={{ width: isUiEnglish() ? 64 : 48, whiteSpace: 'nowrap', color: 'var(--horosa-text-secondary)' }}>第 {x.which} 回</span>
 											<span style={{ flex: 1, color: 'var(--horosa-text-secondary)' }}>范围内未找到（星历范围外）</span>
 										</div>
 									);
@@ -208,13 +211,13 @@ class AstroExtraReturns extends Component{
 								<div key={i} style={{ borderTop: i ? '1px solid rgba(128,128,128,0.06)' : 'none' }}>
 									<div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', fontSize: 12.5 }}>
 										<span style={{ fontSize: 16 }}>{astroSymbol(meta.glyph)}</span>
-										<span style={{ width: 48, whiteSpace: 'nowrap', color: 'var(--horosa-text-secondary)' }}>第 {x.which} 回</span>
+										<span style={{ width: isUiEnglish() ? 64 : 48, whiteSpace: 'nowrap', color: 'var(--horosa-text-secondary)' }}>第 {x.which} 回</span>
 										<span style={{ flex: 1, fontWeight: 600 }}>{x.date}{passes ? <span style={{ fontWeight: 400, color: 'var(--horosa-text-secondary)', marginLeft: 6 }}>（共 {passes.length} 过 · 首过）</span> : null}</span>
 										<span style={{ color: 'var(--horosa-text-secondary)' }}>{x.time || ''}</span>
 									</div>
 									{passes ? passes.map((pp, j) => (
 										<div key={j} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '2px 12px 6px 70px', fontSize: 12, opacity: 0.8 }}>
-											<span style={{ width: 52, whiteSpace: 'nowrap' }}>第 {pp.pass} 过{pp.retrograde ? '（逆）' : ''}</span>
+											<span style={{ width: isUiEnglish() ? 118 : 52, whiteSpace: 'nowrap' }}>第 {pp.pass} 过{pp.retrograde ? '（逆）' : ''}</span>
 											<span style={{ flex: 1 }}>{pp.date}</span>
 											<span style={{ color: 'var(--horosa-text-secondary)' }}>{pp.time || ''}</span>
 										</div>

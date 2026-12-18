@@ -22,6 +22,13 @@ describe('天象日期历法归属', () => {
 		expect(celestialCalendarLabel(afterReform)).toBe('公历');
 	});
 
+	it('只有显示串(年 / 年月 / 前若干年)也按改历前后分', () => {
+		expect(celestialCalendarLabel({ modern_date: '前139年3月' })).toBe('儒略历');
+		expect(celestialCalendarLabel({ modern_date: '1164年6月' })).toBe('儒略历');
+		expect(celestialCalendarLabel({ modern_date: '229年' })).toBe('儒略历');
+		expect(celestialCalendarLabel({ modern_date: '1604年10月' })).toBe('公历');
+	});
+
 	it('无日期 → 空标签、空显示串', () => {
 		expect(celestialCalendarLabel({})).toBe('');
 		expect(celestialDateWithCalendar({})).toBe('');

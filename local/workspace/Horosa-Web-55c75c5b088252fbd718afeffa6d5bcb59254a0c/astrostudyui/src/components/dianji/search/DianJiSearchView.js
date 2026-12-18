@@ -7,6 +7,7 @@ import { rareSafeText } from '../../../utils/rareChars';
 import useEntityIndex from '../reader/useEntityIndex';
 import DianJiSearchCharts from './DianJiSearchCharts';
 import DianJiGraph from './DianJiGraph';
+import BookByline from '../BookByline';
 
 // 全文检索(D4 版式):上面是「分布即筛选」(按门类 / 按时代 / 按书,点一条只看它、可多选),下面一条一行「摘录 + 出处」,
 // 右栏是关系图谱(同段出现的人名 / 书名 / 术语 + 出自的书;点节点出实体卡,与阅读器同一个部件)。
@@ -174,7 +175,7 @@ export default function DianJiSearchView({ catalog, state, keep, narrow, width =
 						<React.Fragment>
 							<h2 className="dianji-search-sec">书名或作者里有「{q}」</h2>
 							{!titleHits.length ? <p className="dianji-side-hint">没有书名或作者含这几个字的书。</p> : (
-								<ul className="dianji-hitbooks">{titleHits.map((b)=><li key={b.id}><button type="button" onClick={()=>onOpenBook(b.id)}><b className="horosa-script-keep">{b.title}</b><span className="horosa-script-keep">{[b.dynasty, b.author].filter(Boolean).join(' · ') || '佚名'}</span><i>{b.category}</i></button></li>)}</ul>
+								<ul className="dianji-hitbooks">{titleHits.map((b)=><li key={b.id}><button type="button" onClick={()=>onOpenBook(b.id)}><b className="horosa-script-keep">{b.title}</b><span><BookByline book={b} /></span><i>{b.category}</i></button></li>)}</ul>
 							)}
 							{f.book.length ? <h2 className="dianji-search-sec">正文里出现「{q}」的书 <i>{f.book.length} 本</i></h2> : null}
 							<ul className="dianji-hitbooks">{f.book.map((b)=><li key={b.id}><button type="button" onClick={()=>set({ tab: 'text', books: [b.id] })}><b className="horosa-script-keep">{b.title}</b><span>{b.count} 段 · 只看这本</span></button></li>)}</ul>

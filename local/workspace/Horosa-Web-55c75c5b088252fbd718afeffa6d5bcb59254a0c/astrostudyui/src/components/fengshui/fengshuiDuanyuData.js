@@ -16,7 +16,7 @@ export const DUANYU_SOURCES = [
 export const DUANYU_MISSING_NOTE = '《飞星赋》与《玄机赋》《玄空秘旨》并称玄空三经，'
 	+ '本册只述其名而未收全文，故本库不含《飞星赋》；需用者请另据所宗善本自校。';
 export const DUANYU_INDEX_NOTE = '本库检索只认赋文自身写出的星名与卦名。'
-	+ '条目 stars／guas 为空者，是原文本就未写星卦名（多为总纲、体用、形势之论），不是漏标。';
+	+ '没有标出星名、卦名的条目，是原文本就未写（多为总纲、体用、形势之论），不是漏标。';
 
 export const XUANKONG_DUANYU = [
 	{ src: '玄机赋', no: 1, text: '大哉！居乎成败所系；危哉！葬也兴废攸关', stars: [], guas: [] },

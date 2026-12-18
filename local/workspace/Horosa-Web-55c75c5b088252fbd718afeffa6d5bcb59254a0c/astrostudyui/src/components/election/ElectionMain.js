@@ -418,13 +418,13 @@ class ElectionMain extends Component{
 			<XQSideSection iconName="sliders" title={n ? `流派口径 ·（已自定义 ${n} 项）` : '流派口径'}
 				storageKey="election.calibre" collapsible defaultCollapsed className="horosa-side-input-section horosa-election-calibre">
 				{/* 一行两个:两列栅格(下拉面板按内容自适应宽,不受半宽格子限制) */}
-				<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 8, rowGap: 8, marginTop: 4 }}>
+				<div className="horosa-field-grid" style={{ columnGap: 8, rowGap: 8, marginTop: 4 }}>
 					{ELECTION_PARAM_SPEC.map((spec) => {
 						const cur = (ov[spec.key] === undefined || ov[spec.key] === null) ? '' : ov[spec.key];
 						const followVal = effPreview[spec.key];
 						const followLabel = (spec.options.find((o) => o.value === followVal) || {}).label || String(followVal);
 						return (
-							<div key={spec.key} style={{ minWidth: 0 }}>
+							<div key={spec.key}>
 								<div className="horosa-field-label" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={spec.hint || spec.label}>{spec.label}</div>
 								{/* 收起态只显示剥括号短名(「随流派（Dorotheus 三主（含共主））」在半宽格里要溢出 149px),
 								    展开面板与 hover title 仍给完整口径 —— 括号里正是「当前流派绑定的实际值」,不能丢,只是不该占着窄栏。 */}
@@ -590,7 +590,7 @@ class ElectionMain extends Component{
 							<div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, padding: '4px 6px 4px 9px', borderRadius: 8, background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', border: '1px solid var(--horosa-border-soft, rgba(184,134,11,0.18))' }}
 								title={`${this.state.natalRec.name || '本命'} · ${this.state.natalRec.birth}`}>
 								<span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{this.state.natalRec.name || '本命'}</span>
-								<XQButton size="small" iconName="delete" title="清除" onClick={this.clearNatal} />
+								<XQButton size="small" iconName="delete" title="清除本命合参" onClick={this.clearNatal} />
 							</div>
 						) : (
 							<ChartSearchModal onOk={this.selectNatal}>
@@ -604,7 +604,7 @@ class ElectionMain extends Component{
 							<div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, padding: '4px 6px 4px 9px', borderRadius: 8, background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', border: '1px solid var(--horosa-border-soft, rgba(184,134,11,0.18))' }}
 								title="已拉时势盘（入宫 / 新满月 / 食）">
 								<span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>已拉时势盘</span>
-								<XQButton size="small" iconName="delete" title="清除" onClick={this.clearMundane} />
+								<XQButton size="small" iconName="delete" title="清除时势合参" onClick={this.clearMundane} />
 							</div>
 						) : (
 							<XQButton size="small" style={{ width: '100%' }} loading={this.state.mundaneLoading} onClick={this.fetchMundaneSet}>拉时势盘</XQButton>
@@ -656,7 +656,7 @@ class ElectionMain extends Component{
 	renderScanModal(){
 		const r = this.state.scanResults;
 		return (
-			<Modal
+			<Modal data-agent-ok="1"
 				title={this.state.scanMode === 'hours' ? '本日逐时择优（6:00–22:00）' : '未来 14 日同时刻择优'}
 				open={this.state.scanOpen}
 				onCancel={() => this.setState({ scanOpen: false })}

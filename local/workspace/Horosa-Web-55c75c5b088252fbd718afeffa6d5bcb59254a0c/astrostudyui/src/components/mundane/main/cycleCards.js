@@ -312,7 +312,7 @@ export const cycleCardMethods = {
 			body = (
 				<div>
 					<div style={{ width: '100%', overflow: 'hidden' }}>
-						<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} xmlns="http://www.w3.org/2000/svg">
+						<svg role="group" aria-label="周期指数曲线" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} xmlns="http://www.w3.org/2000/svg">
 							<defs>
 								<linearGradient id="bbFill" x1="0" y1="0" x2="0" y2="1">
 									<stop offset="0%" stopColor={ACC} stopOpacity="0.26" />

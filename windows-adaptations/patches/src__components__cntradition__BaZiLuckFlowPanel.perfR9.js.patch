@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js b/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
-index c9d630cf..766583ee 100644
+index e5212e05..ca14a227 100644
 --- a/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
 +++ b/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
 @@ -1,4 +1,5 @@
@@ -8,7 +8,7 @@ index c9d630cf..766583ee 100644
  import { parseYearFromDateStr, addDisplayYears, displayYearDiff, parseDateParts } from '../../utils/dateStrSafe';
  import { civilLocalDate, civilYmdOfLocalDate } from '../../utils/civilCalendar';
  import { julianDayIndex } from '../../utils/julianDayIndex';
-@@ -441,9 +442,55 @@ function buildDayItems(monthItem, dayStem){
+@@ -444,9 +445,55 @@ function buildDayItems(monthItem, dayStem){
  	});
  }
  
@@ -64,7 +64,7 @@ index c9d630cf..766583ee 100644
  		this.state = {
  			luckId: '',
  			yearId: '',
-@@ -456,6 +503,27 @@ class BaZiLuckFlowPanel extends Component{
+@@ -459,6 +506,27 @@ class BaZiLuckFlowPanel extends Component{
  		this.emitSelection = this.emitSelection.bind(this);
  	}
  
@@ -92,7 +92,7 @@ index c9d630cf..766583ee 100644
  	componentDidMount(){
  		if(!this.props.fullValue && this.props.onLoad){
  			this.props.onLoad();
-@@ -493,7 +561,7 @@ class BaZiLuckFlowPanel extends Component{
+@@ -496,7 +564,7 @@ class BaZiLuckFlowPanel extends Component{
  
  	resetSelection(value){
  		const dayStem = this.getDayStem(value);
@@ -101,7 +101,7 @@ index c9d630cf..766583ee 100644
  		// 「今天」按本盘时区的钟面(不在本盘时区的电脑上,本机日期可能已差一天)
  		const zone = this.props.jieqiParams && this.props.jieqiParams.zone;
  		const now = DateTime.wallClockForChart(zone);
-@@ -506,11 +574,11 @@ class BaZiLuckFlowPanel extends Component{
+@@ -509,11 +577,11 @@ class BaZiLuckFlowPanel extends Component{
  			}
  			return flowYear >= item.startYear && flowYear < addDisplayYears(item.startYear, 10);
  		}) || luckItems[0];
@@ -116,7 +116,7 @@ index c9d630cf..766583ee 100644
  		const day = days.find((item)=>item.date && item.date.getFullYear() === now.getFullYear() && item.date.getMonth() === now.getMonth() && item.date.getDate() === now.getDate()) || days[0];
  		this.setState({
  			luckId: luck ? luck.id : '',
-@@ -526,18 +594,23 @@ class BaZiLuckFlowPanel extends Component{
+@@ -529,18 +597,23 @@ class BaZiLuckFlowPanel extends Component{
  	}
  
  	emitSelection(){
@@ -144,7 +144,7 @@ index c9d630cf..766583ee 100644
  		const day = dayItems.find((item)=>item.id === this.state.dayId) || dayItems[0];
  		const isSmall = luck && luck.type === 'small';
  		this.props.onSelectionChange({
-@@ -555,15 +628,15 @@ class BaZiLuckFlowPanel extends Component{
+@@ -558,15 +631,15 @@ class BaZiLuckFlowPanel extends Component{
  			yearPillar: year ? ((isSmall && year.liunianPillar) ? year.liunianPillar : year.pillar) : null,
  			monthPillar: month && month.pillar ? month.pillar : null,
  			dayPillar: day && day.pillar ? day.pillar : null,
@@ -163,7 +163,7 @@ index c9d630cf..766583ee 100644
  		const year = yearItems.find((item)=>item.id === this.state.yearId) || yearItems[0];
  		return year && year.year ? year.year : null;
  	}
-@@ -653,6 +726,19 @@ class BaZiLuckFlowPanel extends Component{
+@@ -656,6 +729,19 @@ class BaZiLuckFlowPanel extends Component{
  
  	renderAxis(label, badge, items, selectedId, onClick, className){
  		const hasSelected = items.some((it)=>it.id === selectedId);
@@ -183,7 +183,7 @@ index c9d630cf..766583ee 100644
  		return (
  			<div className={`horosa-bazi-flow-row ${className || ''}`}>
  				<div className="horosa-bazi-flow-label">
-@@ -660,8 +746,8 @@ class BaZiLuckFlowPanel extends Component{
+@@ -663,8 +749,8 @@ class BaZiLuckFlowPanel extends Component{
  					{badge ? <span>{badge}</span> : null}
  				</div>
  				<div className="horosa-bazi-flow-axis" role="radiogroup" aria-label={label}
@@ -194,7 +194,7 @@ index c9d630cf..766583ee 100644
  				</div>
  			</div>
  		);
-@@ -721,13 +807,13 @@ class BaZiLuckFlowPanel extends Component{
+@@ -724,13 +810,13 @@ class BaZiLuckFlowPanel extends Component{
  			);
  		}
  		const dayStem = this.getDayStem(value);
@@ -212,7 +212,7 @@ index c9d630cf..766583ee 100644
  		const day = dayItems.find((item)=>item.id === this.state.dayId) || dayItems[0];
  		return (
  			<div
-@@ -735,9 +821,9 @@ class BaZiLuckFlowPanel extends Component{
+@@ -738,9 +824,9 @@ class BaZiLuckFlowPanel extends Component{
  				style={{ maxHeight: typeof height === 'number' ? height - 22 : undefined }}
  			>
  				{this.renderAxis('大运', '起运', luckItems, luck ? luck.id : '', (item)=>{
@@ -225,7 +225,7 @@ index c9d630cf..766583ee 100644
  					this.setState({
  						luckId: item.id,
  						yearId: years[0] ? years[0].id : '',
-@@ -746,8 +832,8 @@ class BaZiLuckFlowPanel extends Component{
+@@ -749,8 +835,8 @@ class BaZiLuckFlowPanel extends Component{
  					}, this.emitSelection);
  				})}
  				{this.renderAxis('流年', '', yearItems, year ? year.id : '', (item)=>{
@@ -236,7 +236,7 @@ index c9d630cf..766583ee 100644
  					this.setState({
  						yearId: item.id,
  						monthId: months[0] ? months[0].id : '',
-@@ -758,7 +844,7 @@ class BaZiLuckFlowPanel extends Component{
+@@ -761,7 +847,7 @@ class BaZiLuckFlowPanel extends Component{
  					});
  				})}
  				{this.renderAxis('流月', '', monthItems, month ? month.id : '', (item)=>{

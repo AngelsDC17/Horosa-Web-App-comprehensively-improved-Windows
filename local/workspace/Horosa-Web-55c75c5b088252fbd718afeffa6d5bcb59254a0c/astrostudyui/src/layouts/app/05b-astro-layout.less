@@ -615,21 +615,23 @@
     .horosa-workspace-shell .horosa-place-field.horosa-place-field-compact span {
         display: flex;
         flex: 1 1 auto;
+        flex-wrap: wrap;   /* 经纬度放不下时整块落到第二行、被一行高的框裁掉:要么看得全,要么不出现,不留半截 */
         align-items: baseline;
+        height: 1.5em;
+        line-height: 1.5;
         min-width: 0;
-        gap: 6px;
+        overflow: hidden;
+        gap: 0 6px;
     }
 
     .horosa-workspace-shell .horosa-place-field.horosa-place-field-compact strong {
         flex: 0 1 auto;
         min-width: 2em;
+        max-width: 100%;
     }
 
     .horosa-workspace-shell .horosa-place-field.horosa-place-field-compact small {
-        flex: 0 9999 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        flex: 0 0 auto;
         white-space: nowrap;
     }
 

@@ -44,17 +44,18 @@ export default function HuangLiDayCard({ day }) {
 	const l = day.lunar;
 	const yg = day.yearGods;
 
+	// 日卡也嵌在择日页的弹窗里:英文档一律按黄历页的对照(宜忌 / 神煞 / 胎神等黄历词只登记在 calendar 分区)
 	return (
-		<div className='horosa-huangli-card'>
+		<div className='horosa-huangli-card' data-horosa-i18n='calendar'>
 			{/* 头部：公农历干支 */}
 			<div className='horosa-huangli-head'>
-				<div className='horosa-huangli-head-solar'>{day.solar.ymd}　星期{day.solar.week}</div>
+				<div className='horosa-huangli-head-solar'>{day.solar.ymd}　{`星期${day.solar.week}`}</div>
 				<div className='horosa-huangli-head-lunar'>{l.text}</div>
 				<div className='horosa-huangli-head-gz'>
-					<Tag className='horosa-huangli-gz'>{l.yearGZ}年</Tag>
-					<Tag className='horosa-huangli-gz'>{l.monthGZ}月</Tag>
-					<Tag className='horosa-huangli-gz'>{l.dayGZ}日</Tag>
-					<Tag className='horosa-huangli-gz'>属{l.shengxiao}</Tag>
+					<Tag className='horosa-huangli-gz'>{`${l.yearGZ}年`}</Tag>
+					<Tag className='horosa-huangli-gz'>{`${l.monthGZ}月`}</Tag>
+					<Tag className='horosa-huangli-gz'>{`${l.dayGZ}日`}</Tag>
+					<Tag className='horosa-huangli-gz'>{`属${l.shengxiao}`}</Tag>
 				</div>
 				{(l.jieqi || (day.solar.festivals || []).length) ? (
 					<div className='horosa-huangli-head-tags'>

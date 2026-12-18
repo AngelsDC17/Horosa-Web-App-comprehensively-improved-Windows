@@ -138,7 +138,7 @@ class AstroPlanetaryAges extends Component{
 			<ProgPageShell height={height - 10}>
 				<WheelSplit
 					head={(
-						<SidePanelHead title="行星年龄" sub={`托勒密人生七阶${curAge !== null ? ` · 当前约 ${Math.floor(curAge)} 岁` : ''}`}
+						<SidePanelHead title="行星年龄" sub={`托勒密人生七阶${curAge !== null ? ` · 当前约 ${Math.trunc(curAge)} 岁` : ''}`}
 							desc="托勒密把一生分成七阶,依次由月、水、金、日、火、木、土掌管;行星年四档:小年为传统定数(七政小年之和为 129),中年为小年与大年之平均,大年为五星各自所辖界度数之和(日取 120、月取 108),极大年为传统极数。">
 							<SideSection title="行星年四档">
 								<XQSegmented value={this.state.yearBand} options={YEAR_BAND_OPTIONS} onChange={this.handleYearBandChange} />

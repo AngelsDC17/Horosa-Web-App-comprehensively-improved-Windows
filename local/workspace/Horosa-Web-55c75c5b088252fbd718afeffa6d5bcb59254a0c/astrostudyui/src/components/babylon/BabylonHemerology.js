@@ -3,6 +3,7 @@
 // 右栏:月宜忌/逐日吉凶两体系结构 + 诞生月吉凶链 + 医疗吉日链。忠实呈现体系,不虚构逐日条目。
 import { Component } from 'react';
 import { HEMEROLOGY, EAE } from '../../divination/data/babylonianData';
+import { svgFitRef } from '../../utils/svgDesignBox';
 import { MONTHS } from '../../divination/babylon/calendar';
 
 class BabylonHemerology extends Component{
@@ -17,11 +18,11 @@ class BabylonHemerology extends Component{
 		const W = 560, cell = 66, gap = 8, cols = 6;
 		const H = 90 + Math.ceil(30 / cols) * (cell + gap);
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="出生月吉凶日历" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
 				<text x={W / 2} y={24} fontSize="13" fontWeight="600" fill={ink} textAnchor="middle">
 					{bab ? `出生月:${bab.babylonianDate.month.akk}(${bab.babylonianDate.month.cn})· ${monthLen} 日` : '月历(30 日图式)'}
 				</text>
-				<text x={W / 2} y={42} fontSize="9.5" fill={ink} opacity="0.7" textAnchor="middle">月始于日落后新月牙首见;日始于日落;昼夜各三更。</text>
+				<text ref={svgFitRef(W - 24, 7)} x={W / 2} y={42} fontSize="9.5" fill={ink} opacity="0.7" textAnchor="middle">月始于日落后新月牙首见;日始于日落;昼夜各三更。</text>
 				{Array.from({ length: 30 }, (_, i) => {
 					const d = i + 1;
 					const cx = 24 + (i % cols) * (cell + gap);
@@ -36,10 +37,10 @@ class BabylonHemerology extends Component{
 								fill={isBirth ? (dark ? 'rgba(182,147,74,0.25)' : 'rgba(154,106,37,0.14)') : 'transparent'}
 								stroke={isBirth ? gold : 'rgba(122,94,48,0.3)'} strokeWidth={isBirth ? 1.6 : 0.7} />
 							<text x={cx + cell / 2} y={cy + 24} fontSize="15" fill={ink} textAnchor="middle" fontWeight={isBirth ? 700 : 500}>{d}</text>
-							{ideal14 ? <text x={cx + cell / 2} y={cy + 42} fontSize="8.5" fill={gold} textAnchor="middle">理想满月</text> : null}
-							{badFull ? <text x={cx + cell / 2} y={cy + 42} fontSize="8.5" fill={bad} textAnchor="middle">满月落此凶</text> : null}
+							{ideal14 ? <text ref={svgFitRef(cell - 4, 6.5)} x={cx + cell / 2} y={cy + 42} fontSize="8.5" fill={gold} textAnchor="middle">理想满月</text> : null}
+							{badFull ? <text ref={svgFitRef(cell - 4, 6.5)} x={cx + cell / 2} y={cy + 42} fontSize="8.5" fill={bad} textAnchor="middle">满月落此凶</text> : null}
 							{isBirth ? <text x={cx + cell / 2} y={cy + 56} fontSize="8.5" fill={gold} textAnchor="middle">出生日</text> : null}
-							{beyond ? <text x={cx + cell / 2} y={cy + 56} fontSize="8" fill={ink} opacity="0.7" textAnchor="middle">该月缺</text> : null}
+							{beyond ? <text ref={svgFitRef(cell - 4, 6.5)} x={cx + cell / 2} y={cy + 56} fontSize="8" fill={ink} opacity="0.7" textAnchor="middle">该月缺</text> : null}
 						</g>
 					);
 				})}

@@ -142,7 +142,7 @@ class WuZhaoBoard extends Component{
 				className={`horosa-wuzhao-cell ${ELEM_CLASS[xiangElem] || ''}${isZhao ? ' is-zhao' : ''}`}
 				style={{ gridRow: cell.row + 1, gridColumn: cell.col + 1 }}>
 				<div className="horosa-wuzhao-cell-head">
-					<span>{cell.palace}宫</span>
+					<span>{`${cell.palace}宫`}</span>
 					<b>{pos.label || cls.label || ''}</b>
 				</div>
 				<div className="horosa-wuzhao-cell-body">

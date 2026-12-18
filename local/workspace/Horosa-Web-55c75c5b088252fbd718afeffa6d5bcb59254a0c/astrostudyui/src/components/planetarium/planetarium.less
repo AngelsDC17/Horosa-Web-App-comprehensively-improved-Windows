@@ -772,6 +772,30 @@ body.planetarium-time-editing .xq-select-popup .ant-select-item-option-selected:
 }
 
 /* 提示行内的文字按钮(「开启恒星」):与提示同字号,只做下划线链接感 */
+.planetarium-body-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	button {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 10px;
+		width: 100%;
+		padding: 5px 6px;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		font-size: var(--horosa-fs-small);
+		text-align: left;
+		cursor: pointer;
+		b { flex: 1 0 100%; font-size: var(--horosa-fs-body); font-weight: 600; }
+		span { opacity: 0.78; }
+		&:hover { background: var(--horosa-accent-soft); }
+		&:focus-visible { outline: var(--horosa-focus-outline); outline-offset: var(--horosa-focus-offset); }
+	}
+}
 .planetarium-inline-link {
 	background: none;
 	border: 0;

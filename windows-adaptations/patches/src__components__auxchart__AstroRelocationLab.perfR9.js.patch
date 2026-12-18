@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/auxchart/AstroRelocationLab.js b/astrostudyui/src/components/auxchart/AstroRelocationLab.js
-index 91fc8107..b5c8096c 100644
+index 0c675c1c..a5acbe84 100644
 --- a/astrostudyui/src/components/auxchart/AstroRelocationLab.js
 +++ b/astrostudyui/src/components/auxchart/AstroRelocationLab.js
 @@ -24,6 +24,8 @@ import {

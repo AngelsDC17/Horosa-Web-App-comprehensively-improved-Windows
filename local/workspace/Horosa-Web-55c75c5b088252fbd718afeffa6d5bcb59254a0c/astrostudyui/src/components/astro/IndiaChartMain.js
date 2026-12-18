@@ -29,6 +29,7 @@ import { fieldsToParams, requestIndiaChartData } from './IndiaChart';
 import { registerStepPrefetcher } from '../../utils/stepPrefetch';
 import { stepPrefetchEnabled } from '../../utils/perfFlags';
 import { shortOptionLabel } from '../../utils/shortOptionLabel';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 // 对外导出面不变:搬进子模块的导出原样重导出
 export { DASHA_SEED_OPTIONS, INDIA_OPTION_FIELD_STATE_MAP, seedIndiaOptionState } from './indiaMain/optionState';
 
@@ -92,6 +93,7 @@ class IndiaChartMain extends Component{
 			indiaVargaVariantMap: {},                                      // W1-A 分盘变体 {chartnum:variant},{}=全标准
 			indiaKarakaScheme: AstroConst.INDIA_KARAKA_SCHEME_DEFAULT,     // W1-B 卡拉卡方案('8' 默认)
 			indiaYuddhaCriterion: AstroConst.INDIA_YUDDHA_CRITERION_DEFAULT, // W1-C 星曜战判据
+			indiaPanelBasis: AstroConst.INDIA_PANEL_BASIS_DEFAULT,         // 右栏取盘(分盘视图下右栏跟显示盘 / 取本命;仅非 display 下发)
 			indiaNakshatraCount: AstroConst.normalizeIndiaNakshatraCount(indiaSaved.indiaNakshatraCount), // 27/28 宿(纯显示,不下发;跨会话保留)
 			indiaAnnualChartType: AstroConst.INDIA_ANNUAL_CHART_TYPE_DEFAULT, // 年盘口径(仅 tithi 下发)
 			indiaStageMode: AstroConst.normalizeIndiaStageMode(indiaSaved.indiaStageMode), // 中栏盘面(纯前端渲染选择;跨会话保留)
@@ -279,6 +281,7 @@ class IndiaChartMain extends Component{
 			this.changeVargaVariant = this.changeVargaVariant.bind(this);
 			this.changeKarakaScheme = this.changeKarakaScheme.bind(this);
 			this.changeYuddhaCriterion = this.changeYuddhaCriterion.bind(this);
+			this.changePanelBasis = this.changePanelBasis.bind(this);
 			this.changeDashaYearLength = this.changeDashaYearLength.bind(this);
 			this.changeNakshatraCount = this.changeNakshatraCount.bind(this);
 			this.changeAnnualChartType = this.changeAnnualChartType.bind(this);
@@ -419,6 +422,7 @@ class IndiaChartMain extends Component{
 
 	componentDidMount(){
 		this._mounted = true;
+		this._offUiScript = subscribeUiScript(()=>{ if(this._mounted){ this.forceUpdate(); } });   // 大运 / 占问 / 状态各栏的英文整句随语言重出
 		let hook = this.state.hook;
 		if(hook[this.state.currentTab].fun){
 			hook[this.state.currentTab].fun()
@@ -430,6 +434,7 @@ class IndiaChartMain extends Component{
 
 	componentWillUnmount(){
 		this._mounted = false;
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 	}
 
 	componentDidUpdate(prevProps, prevState){
@@ -760,10 +765,13 @@ class IndiaChartMain extends Component{
 										const EXTRA_AFTER = { jaimini: [karakaField], avastha: [yuddhaField] };
 										const groupBox = (key, title, items)=>(
 											<div key={key} className="horosa-india-variant-group">
-												<div className="horosa-india-variant-group-title">{title}<em className="horosa-india-variant-count">{items.length} 项</em></div>
+												<div className="horosa-india-variant-group-title">{title}<em className="horosa-india-variant-count">{`${items.length} 项`}</em></div>
 												{items}
 											</div>
 										);
+										// 右栏取盘:切到分盘时右栏各项跟显示盘(默认)还是取本命 D1;D1 视图三档相同
+										const panelBasisField = field('panelBasis', '右栏取盘', '切到分盘(D9 等)时,右栏各项跟着所显示的分盘算(默认),还是取本命 D1;看 D1 时三档结果相同',
+											sel({ value: this.state.indiaPanelBasis, onChange: this.changePanelBasis }, AstroConst.INDIA_PANEL_BASIS_OPTIONS));
 										const vargaItems = AstroConst.INDIA_VARGA_VARIANT_CHARTS.map((c)=>field(`varga-${c.key}`, `${c.label.split(' ')[0]} ${c.label.split(' ')[1]}`, _deadVarga,
 											sel({ value: (this.state.indiaVargaVariantMap || {})[String(c.chartnum)] || 'standard', onChange: (v)=>this.changeVargaVariant(c.chartnum, v), disabled: !!_deadVarga }, c.options)));
 										return (
@@ -773,7 +781,7 @@ class IndiaChartMain extends Component{
 													...AstroConst.INDIA_DASHA_VARIANT_SPECS.filter((it)=>it.group === grp.key).map(specField),
 													...(EXTRA_AFTER[grp.key] || []),
 												]))}
-												{groupBox('varga', '分盘变体', vargaItems)}
+												{groupBox('varga', '分盘变体', [panelBasisField, ...vargaItems])}
 												{groupBox('display', '显示口径', [nakField])}
 											</div>
 										);

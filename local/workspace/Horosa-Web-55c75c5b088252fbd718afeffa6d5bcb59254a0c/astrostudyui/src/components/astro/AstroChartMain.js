@@ -44,6 +44,7 @@ import { confirmDialog } from '../../utils/confirmDialog';
 import { markPanelReady } from '../../utils/perfMark';
 import { FreezeSubTab } from '../comp/FreezeInactive';
 import QuickDockBar from '../common/QuickDockBar';
+import { userNameClass } from '../../utils/uiEnglish';
 
 const TabPane = XQTabs.TabPane;
 const Option = XQSelect.Option;
@@ -628,6 +629,7 @@ class AstroChartMain extends Component{
 			// 标题优先取当前 fields.name(玄学史等联动跳转会即时写入,排盘前也能立刻显示),
 			// 再退回已排盘结果 params.name,最后默认「本命盘」。正常本命盘 fields.name 为 null → 零回归。
 			title: fieldValue(fields, 'name', '') || params.name || '本命盘',
+			named: !!(fieldValue(fields, 'name', '') || params.name),
 			birth: `${birth}${dayofweek ? ` ${dayofweek}` : ''}`,
 			location,
 			lon,
@@ -672,7 +674,7 @@ class AstroChartMain extends Component{
 				<div className="horosa-panel-head">
 					<div>
 						<div className="horosa-panel-kicker">{relCtx ? '合盘设置' : '命盘设置'}</div>
-						<div className="horosa-panel-title">{relCtx && relCtx.title ? relCtx.title : meta.title}</div>
+						<div className={`horosa-panel-title${!(relCtx && relCtx.title) && meta.named ? ` ${userNameClass(meta.title) || ''}` : ''}`}>{relCtx && relCtx.title ? relCtx.title : meta.title}</div>
 					</div>
 				</div>
 				{relCtx ? (
@@ -707,7 +709,7 @@ class AstroChartMain extends Component{
 							<button type="button" className="horosa-unified-field horosa-place-field">
 								<XQIcon name="locastro" />
 								<span>
-									<strong>{meta.location}</strong>
+									<strong title={typeof meta.location === 'string' ? meta.location : undefined}>{meta.location}</strong>
 									<small>{this.props.fields.lon.value} · {this.props.fields.lat.value}</small>
 								</span>
 								<XQIcon name="globe" />

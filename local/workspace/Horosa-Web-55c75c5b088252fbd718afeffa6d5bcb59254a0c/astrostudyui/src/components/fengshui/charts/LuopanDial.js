@@ -181,7 +181,7 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 	const handleLeave = useCallback(()=>setHover(null), []);
 
 	return (
-		<svg ref={svgRef} viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', cursor: onDegChange ? 'crosshair' : 'default' }}
+		<svg role="group" aria-label="罗盘" ref={svgRef} viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', cursor: onDegChange ? 'crosshair' : 'default' }}
 			className="horosa-fs-luopan" onClick={handleClick} onMouseMove={handleMove} onMouseLeave={handleLeave}>
 			<circle cx={cx} cy={cy} r={R} fill="var(--horosa-surface,rgba(127,140,170,.045))" stroke="none" />
 			{rings}
@@ -215,6 +215,7 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 							fill="var(--horosa-surface-raised,rgba(255,255,255,.96))" stroke="var(--fs-gold,#c0883a)" strokeWidth={1} />
 						<text x={0} y={-6} fontSize={12} textAnchor="middle" fill="var(--fs-muted,#9aa)">{t1}</text>
 						<text x={0} y={12} fontSize={13.5} textAnchor="middle" fontWeight={760}
+							data-horosa-i18n={/^[\u4e00-\u9fff]$/.test(t2) ? 'xiu fengshui' : undefined}
 							fill={hover.cell && hover.cell.jx === 'bad' ? 'var(--fs-bad,#c0392b)' : (hover.cell && hover.cell.jx === 'good' ? 'var(--fs-good,#2e9c5a)' : 'var(--fs-text,#888)')}>{t2}</text>
 						{hover.approx ? <text x={0} y={30} fontSize={10.5} textAnchor="middle" fill="var(--fs-muted,#9aa)">等分示意·非盈缩实度</text> : null}
 					</g>

@@ -4,7 +4,8 @@
 // 两个菜单都按组渲染分组小标题(命令:盘面与分析/会话/模型与协作/技能;@:命盘/事盘/资料/组合/模板/技法/技法段),
 // 尾部脚注给出条数与键位提示;不可用项(缺前提/开关未开/技法不适用当前案例)灰显并写明原因;键盘导航仍走扁平 list(首项不变)。
 import React from 'react';
-import { parseSlashInput, groupCommandItems } from '../../../utils/aiChat/commands';
+import { parseSlashInput, groupCommandItems, typedCommandName } from '../../../utils/aiChat/commands';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { findMentionQuery, insertMentionAtCaret, candidateToken } from '../../../utils/aiChat/mentions';
 
 // 菜单宿主:AI 页全局规则给页内所有 inline `overflow-y: auto` 的滚动区加 `padding-bottom: var(--horosa-scroll-safe-bottom)`(底栏滚动安全区 82px),
@@ -93,8 +94,8 @@ export default function ComposerAssist({ prompt, setPrompt, items, onRun, mentio
 					e.preventDefault(); e.stopPropagation();
 					const it = st.list[st.active] || st.list[0];
 					if(!it){ return; }
-					if(it.argsHint){ st.setPrompt(`/${it.name} `); }
-					else if(typeof st.onRun === 'function'){ st.onRun(`/${it.name}`); }
+					if(it.argsHint){ st.setPrompt(`/${typedCommandName(it, isUiEnglish())} `); }
+					else if(typeof st.onRun === 'function'){ st.onRun(`/${typedCommandName(it, isUiEnglish())}`); }
 					return;
 				}
 				return;
@@ -189,9 +190,9 @@ export default function ComposerAssist({ prompt, setPrompt, items, onRun, mentio
 						{g.group ? <div data-command-group={g.group} style={GROUP_STYLE}>{g.group}</div> : null}
 						{g.rows.map(({ it, i })=>(
 							<div key={`${it.kind}:${it.name}`} role="option" aria-selected={i === active} data-command-item={it.name} data-available={it.available ? '1' : '0'}
-								onMouseDown={(e)=>{ e.preventDefault(); setActive(i); if(it.argsHint){ setPrompt(`/${it.name} `); } else if(typeof onRun === 'function'){ onRun(`/${it.name}`); } }}
+								onMouseDown={(e)=>{ e.preventDefault(); setActive(i); if(it.argsHint){ setPrompt(`/${typedCommandName(it, isUiEnglish())} `); } else if(typeof onRun === 'function'){ onRun(`/${typedCommandName(it, isUiEnglish())}`); } }}
 								style={{ display: 'flex', gap: 8, alignItems: 'baseline', padding: '5px 8px', borderRadius: 6, cursor: 'pointer', scrollMarginTop: 26, background: i === active ? 'var(--horosa-accent-soft, rgba(24,144,255,0.12))' : 'transparent', opacity: it.available ? 1 : 0.55 }}>
-								<span style={{ fontFamily: 'ui-monospace, Menlo, monospace', minWidth: 96 }}>/{it.name}{it.argsHint ? ` ${it.argsHint}` : ''}</span>
+								<span style={{ fontFamily: 'ui-monospace, Menlo, monospace', minWidth: 96 }}><span className={isUiEnglish() ? 'horosa-script-keep' : undefined}>{`/${typedCommandName(it, isUiEnglish())}`}</span>{it.argsHint ? ` ${it.argsHint}` : ''}</span>
 								<span style={{ flex: '1 1 auto', color: 'var(--horosa-text-soft, #8a8f99)' }}>{it.help}{it.available ? '' : ` · ${it.why}`}</span>
 								{it.kind === 'skill' ? <span style={{ fontSize: 11, color: 'var(--horosa-text-soft, #8a8f99)' }}>技能</span> : null}
 							</div>

@@ -30,7 +30,7 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose }) 
 	const list = (buckets[activeCat] && buckets[activeCat].list) || [];
 
 	return (
-		<Modal
+		<Modal data-agent-ok="1"
 			title={`${year} 年度黄道吉日榜`}
 			open={visible}
 			onCancel={onClose}
@@ -58,7 +58,7 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose }) 
 							<div className='horosa-year-auspicious-row'>
 								<div className='horosa-year-auspicious-date'>
 									<span className='horosa-ya-solar'>{d.ymd}</span>
-									<span className='horosa-ya-week'>星期{d.week}</span>
+									<span className='horosa-ya-week'>{`星期${d.week}`}</span>
 									<span className='horosa-ya-lunar'>{d.lunar}</span>
 									<Tag className='horosa-huangli-gz'>{d.ganzhi}</Tag>
 									<Tag className={`horosa-huangli-tag ${d.huangdao === '黄道' ? 'is-good' : 'is-neutral'}`}>{d.jianchu}·{d.huangdao}</Tag>

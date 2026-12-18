@@ -14,7 +14,7 @@ const path = require('path');
 const UI_ROOT = path.resolve(__dirname, '..');
 const BUNDLE = path.join(__dirname, 'dist', 'horosa-runtime.cjs');
 // 无头下没有界面可弹 / 可载入:读当前页、载入工作区、反问用户(反问会弹到本机界面等人作答)
-const HEADLESS_UNAVAILABLE_NAMES = ['read_current_page', 'load_record_into_workspace', 'ask_user', 'set_chat_mount', 'cast_random_case'];   // 软件代摇每次要审批,无头没有审批台   // 对话挂载归 AI 分析页管(只增级,但无头没有那一页)
+const HEADLESS_UNAVAILABLE_NAMES = ['read_current_page', 'load_record_into_workspace', 'ask_user', 'set_chat_mount', 'cast_random_case', 'list_commands', 'list_page_controls', 'operate_page_control'];   // 软件代摇每次要审批,无头没有审批台   // 对话挂载归 AI 分析页管(只增级,但无头没有那一页)
 const UI_UNAVAILABLE_MESSAGE = '这件工具要操作星阙界面,无头模式下不可用(请在桌面 App 里用)';
 const ENV_PROFILE_ID = 'headless-env';   // 环境变量档案:只在内存,落盘钩子与导出都把它剔掉
 const PROVIDER_STORE = 'provider_profiles';

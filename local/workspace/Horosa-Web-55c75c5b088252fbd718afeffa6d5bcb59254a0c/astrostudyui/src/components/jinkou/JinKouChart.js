@@ -1,3 +1,4 @@
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import * as d3 from 'd3';
 import { Component } from 'react';
 import * as AstroConst from '../../constants/AstroConst';
@@ -50,6 +51,7 @@ class JinKouChart extends Component{
 		// 暗黑切换走 redrawForAppearance 双帧重绘:__appearance 指纹变 → 签名必不同 → 那两帧真重画(不被误跳)。
 		const guardOn = chartDrawGuardEnabled();
 		const sig = guardOn ? buildChartDrawSig(this.state.chartid, {
+			uiEnglish: isUiEnglish(),   // 神煞表英文界面另一套排版
 			value: chartobj,
 			fields: this.props.fields,
 			liureng: this.props.liureng,
@@ -102,6 +104,8 @@ class JinKouChart extends Component{
 		// 且可能用旧值覆写(见 AstroChart 注释)。若属性一变就立刻重绘,会读到旧调色板(暗黑下盘底仍白)。
 		// 故跨两帧延后重绘:首帧待 app.js 调色板就位,次帧兜底 index.js 的滞后覆写,确保读到已切换到位的盘底色。
 		// 必须先 forceUpdate 再重画:render 里 <svg style.backgroundColor> 也读调色板,宿主不重渲染时底色停在旧主题。
+		// 切换显示语言:英文界面的神煞表按整词排版,要重画
+		this._offUiScript = subscribeUiScript(()=>{ if(!this._unmounted){ this.redrawForAppearance(); } });
 		this._detachAppearance = watchChartAppearance(()=>{ if(this._unmounted){ return; } this.forceUpdate(()=>{ this.redrawForAppearance(); }); });
 		// 隐藏容器(tab 未选中,svg 0×0)期间数据更新时绘制停旧画面,切回 tab 无 React 更新可触发
 		// 重画 → 表新盘旧;svg 尺寸变化(含 0→非0)时补一次 drawChart(签名守卫防重画风暴)。
@@ -109,6 +113,7 @@ class JinKouChart extends Component{
 	}
 
 	componentWillUnmount() {
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 		this._unmounted = true;
 		d3.select(`#${this.state.tooltipId}`).remove();
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
@@ -128,7 +133,7 @@ class JinKouChart extends Component{
 
 		this.drawChart();
 		return (
-			<svg id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
+			<svg role="group" aria-label="金口诀课盘" id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
 			</svg>
 		);
 	}

@@ -747,3 +747,32 @@
         box-shadow: var(--horosa-shadow);
     }
 
+/* 列表行的操作按钮 / 行文里的文字按钮(XQRowAction · XQTextAction):真按钮,不带边框底色 */
+.xq-row-action,
+.xq-text-action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--horosa-link);
+	font: inherit;
+	cursor: pointer;
+}
+.xq-row-action {
+	width: 26px;
+	height: 26px;
+	line-height: 1;
+	vertical-align: middle;
+	.anticon, svg { font-size: var(--horosa-fs-title); }
+	&.has-text { width: auto; gap: 4px; padding: 0 6px 0 4px; font-size: var(--horosa-fs-body); white-space: nowrap; }
+	&:hover { background: var(--horosa-accent-soft, rgba(184, 134, 11, 0.12)); }
+}
+.xq-text-action.is-danger { color: var(--horosa-danger, #cf1322); }
+.xq-text-action:hover { text-decoration: underline; }
+.xq-row-action:focus-visible,
+.xq-text-action:focus-visible { outline: var(--horosa-focus-outline); outline-offset: var(--horosa-focus-offset); }
+.xq-row-action:disabled,
+.xq-text-action:disabled { opacity: 0.45; cursor: not-allowed; }

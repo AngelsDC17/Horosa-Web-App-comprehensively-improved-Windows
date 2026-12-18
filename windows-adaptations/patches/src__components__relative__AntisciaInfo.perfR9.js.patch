@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/relative/AntisciaInfo.js b/astrostudyui/src/components/relative/AntisciaInfo.js
-index f0f526f7..5e33034f 100644
+index f5ee5cee..28497063 100644
 --- a/astrostudyui/src/components/relative/AntisciaInfo.js
 +++ b/astrostudyui/src/components/relative/AntisciaInfo.js
 @@ -3,11 +3,13 @@ import { Row, Col, Divider, } from 'antd';

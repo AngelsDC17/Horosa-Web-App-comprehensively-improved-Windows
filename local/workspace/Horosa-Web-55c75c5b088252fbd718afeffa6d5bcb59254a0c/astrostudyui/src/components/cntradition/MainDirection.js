@@ -168,7 +168,7 @@ class MainDirection extends Component{
 						</Row>
 						<Divider />
 						{gods}
-						<h4>值年星宿：{starCharger.name || '暂无'}</h4>
+						<h4>值年星宿：<span data-horosa-i18n='xiu cntradition'>{starCharger.name || '暂无'}</span></h4>
 						<div>{starCharger.event || ''}</div>
 					</div>
 				)

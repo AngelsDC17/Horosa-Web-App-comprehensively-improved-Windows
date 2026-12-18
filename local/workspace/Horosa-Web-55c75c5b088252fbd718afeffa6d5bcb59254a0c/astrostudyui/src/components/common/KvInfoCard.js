@@ -1,4 +1,5 @@
 import React from 'react';
+import { XQClamp } from '../xq-ui';
 
 // 右栏「键 / 值」分区卡:一张卡 = 小标题 + 若干「键 弱 / 值 强」行。
 // 独立太乙页、三式合一页、奇门遁甲页的右栏概览共用同一套类
@@ -33,7 +34,7 @@ export function KvInfoNote({ children, soft }){
 	if(children === undefined || children === null || children === ''){
 		return null;
 	}
-	return <div className={`horosa-kv-note${soft ? ' is-soft' : ''}`}>{children}</div>;
+	return <div className={`horosa-kv-note${soft ? ' is-soft' : ''}`}><XQClamp lines={3}>{children}</XQClamp></div>;
 }
 
 export default kvInfoCard;

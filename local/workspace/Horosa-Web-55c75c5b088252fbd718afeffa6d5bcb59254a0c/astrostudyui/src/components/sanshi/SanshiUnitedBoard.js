@@ -13,6 +13,7 @@ import { tianJiangShortAttrs } from '../liureng/LRConst';
 import { buildQimenXiangTipObj } from '../dunjia/QimenXiangDoc';
 import { qimenGlyphScriptAttrs } from '../dunjia/DunJiaCalc';
 import { QimenCellOverlay, QimenJianChuMark } from '../dunjia/QimenCellOverlay';
+import { isUiEnglish } from '../../utils/uiEnglish';
 import { sanshiCellGeometry, sanshiSideGeometry, sanshiCenterGeometry, sanshiCenterMetrics, SANSHI_SIDE_UNITS } from '../dunjia/qimenCellLayout';
 import { jianChuRing } from '../../utils/jianChu';
 import { getDeclaredZoom } from '../../utils/zoomDomain';
@@ -528,7 +529,7 @@ export default function SanshiUnitedBoard(props){
 					tianGanTip
 				)}
 				{wrapWithMeaning(
-					<div className={styles.qmGod} data-meaning-placement="top" style={{ fontSize: qimenFont, lineHeight: `${qimenFont}px` }}>{safe(cell.god, ' ')}</div>,
+					<div className={styles.qmGod} data-meaning-placement="top" {...qimenGlyphScriptAttrs('god', cell.god)} style={{ fontSize: qimenFont, lineHeight: `${qimenFont}px` }}>{safe(cell.god, ' ')}</div>,
 					showMeaning,
 					godTip
 				)}
@@ -694,7 +695,7 @@ export default function SanshiUnitedBoard(props){
 				{/* 奇门中五宫在这张盘上没有自己的格子:排入中五宫的暗干(与落到中宫的推演标记)放在盘心空着的右上 / 左下两块,
 				    与格旁空格同一个展示件、同一套「放不下才收起」的规则 */}
 				{qimenCenterCell && (qimenCenterCell.anGan || (Array.isArray(qimenCenterCell.tuiYanTags) && qimenCenterCell.tuiYanTags.some(Boolean))) ? (
-					<QimenCellOverlay cell={qimenCenterCell} geometry={sanshiCenterGeometry({ boardSize, scale: getDeclaredZoom() * shrink })} />
+					<QimenCellOverlay cell={qimenCenterCell} geometry={sanshiCenterGeometry({ boardSize, scale: getDeclaredZoom() * shrink, en: isUiEnglish() })} />
 				) : null}
 			</div>
 		);
@@ -702,7 +703,7 @@ export default function SanshiUnitedBoard(props){
 
 	function renderBoardSvg(){
 		return (
-			<svg className={styles.boardSvg} viewBox="0 0 1000 1000" preserveAspectRatio="none">
+			<svg role="group" aria-label="三式合一盘" className={styles.boardSvg} viewBox="0 0 1000 1000" preserveAspectRatio="none">
 				<rect x="0" y="0" width="1000" height="1000" className={styles.fillOuterRing} />
 				<rect x="111" y="111" width="778" height="778" className={styles.fillQimenRing} />
 				<rect x="222" y="222" width="556" height="556" className={styles.fillLiurengRing} />
@@ -769,7 +770,7 @@ export default function SanshiUnitedBoard(props){
 			<div className={styles.middleWrap} style={shrink < 1 ? { width: shownSize, height: shownSize, maxWidth: '100%', overflow: 'hidden' } : { width: boardSize, maxWidth: '100%' }}>
 				<div className={styles.middleBoard} style={shrink < 1 ? { width: boardSize, height: boardSize, transform: `scale(${shrink})`, transformOrigin: '0 0' } : { width: boardSize, height: boardSize }}>
 					{renderBoardSvg()}
-					<div className={styles.boardLayer}>
+					<div className={`${styles.boardLayer} horosa-glyph-board`}>
 						{renderOuterMarks(outerData, midFont, boardSize)}
 						{renderLiuRengMarks(lrLayout, midFont, boardSize)}
 						{qmBlocks}

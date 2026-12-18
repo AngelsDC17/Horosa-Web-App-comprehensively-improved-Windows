@@ -379,8 +379,8 @@ describe('trace 回放分级 + 确定性折叠', ()=>{
 // 守则第 9 条按当次目录生成
 describe('agentSystemRulesFor', ()=>{
 	const { agentSystemRulesFor } = require('../aiAgent/protocol');
-	it('两件界面工具都在目录 → 原文;都不在 → 整条去掉;只有一件 → 只点名那一件', ()=>{
-		expect(agentSystemRulesFor(['navigate_to_technique', 'compare_records', 'x'])).toBe(AGENT_SYSTEM_RULES);
+	it('界面工具都在目录 → 原文;都不在 → 整条去掉;缺了几件 → 只点名剩下的', ()=>{
+		expect(agentSystemRulesFor(['navigate_to_technique', 'compare_records', 'run_command', 'list_page_controls', 'operate_page_control', 'x'])).toBe(AGENT_SYSTEM_RULES);
 		const none = agentSystemRulesFor(['list_records']);
 		expect(none).not.toContain('navigate_to_technique');
 		expect(none).not.toContain('9) 界面动作');
@@ -388,5 +388,10 @@ describe('agentSystemRulesFor', ()=>{
 		const one = agentSystemRulesFor(['compare_records']);
 		expect(one).toContain('9) 界面动作(compare_records)');
 		expect(one).not.toContain('navigate_to_technique');
+		expect(one).toContain('只在用户说「合盘」时做');
+		['run_command', 'list_page_controls', 'operate_page_control'].forEach((n)=>expect(one).not.toContain(n));
+		const two = agentSystemRulesFor(['navigate_to_technique', 'compare_records']);
+		expect(two).toContain('9) 界面动作(navigate_to_technique / compare_records)只在用户说「打开/切到/去看/合盘」时做');
+		expect(two).not.toContain('operate_page_control');
 	});
 });

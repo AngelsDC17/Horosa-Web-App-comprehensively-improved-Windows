@@ -1144,4 +1144,33 @@ apply_patch horosa_sg_orbit_compositor_v1    astrostudyui/src/components/common/
 apply_patch horosa_sg_orbit_compositor_v1    astrostudyui/src/pages/document.ejs document.orbitCompositor.ejs.patch
 cp "$OV/files/astrostudyui/src/components/common/__tests__/startupGateOrbitCompositor.test.js" "$WS/astrostudyui/src/components/common/__tests__/startupGateOrbitCompositor.test.js" && ok "startupGateOrbitCompositor.test.js"
 
+echo "== 45. v3.17.0 界面文案 / 字体栈的 Windows 写法(gotcha #121;Windows 独有)=="
+# 产品源的文案按苹果键盘写(「撤销(⌘Z)」「⇧⌘Z 重做」「⌘F 查找」…),英文表里还有「this Mac」「system Keychain」这类系统名;
+# 一批字体栈只写了苹果系统字体,拉丁字在 Windows 上落到 Arial(英文界面里与正文的 Segoe UI 不是一个字)。
+# 打包时统一换(webpack 预处理;源码一字不动,上游改文案自动跟上):规则 = scripts/winPlatformWording.js,
+# 接线在 .umirc.js(与 43 节同一条累积补丁 umirc.bootRouteLoading.js.patch,守卫沿用那一条的 marker)。回退:HOROSA_WIN_WORDING=0。
+cp "$OV/files/astrostudyui/scripts/winPlatformWording.js"          "$WS/astrostudyui/scripts/winPlatformWording.js"          && ok "scripts/winPlatformWording.js"
+cp "$OV/files/astrostudyui/scripts/win-platform-wording-loader.js" "$WS/astrostudyui/scripts/win-platform-wording-loader.js" && ok "scripts/win-platform-wording-loader.js"
+cp "$OV/files/astrostudyui/src/utils/__tests__/winPlatformWording.test.js" "$WS/astrostudyui/src/utils/__tests__/winPlatformWording.test.js" && ok "winPlatformWording.test.js"
+
+echo "== 46. v3.17.0 系统菜单里的十条页面命令:对拍 Electron 壳的菜单表(gotcha #121;Windows 独有)=="
+# 上游的覆盖合同按它的仓库布局读壳的菜单源码(Rust)与文案表,在本仓库读不到。改成:Electron 壳在就对它那张表
+# (desktop_installer_bundle/electron/menu-commands.js + shell-strings.json),同一把尺 —— 命令号在主界面命令表里、快捷键逐条一致、
+# 菜单文案 = 命令名;另核壳自己占着的键不与页面命令撞、菜单文案三种界面语言俱全。
+apply_patch horosa_menu_page_commands_v1    astrostudyui/src/utils/__tests__/commandCoverage.contract.test.js commandCoverage.winShell.test.js.patch
+
+echo "== 47. v3.17.0 英文界面窄控件上的长词:软连字符断点(gotcha #121;Windows 独有)=="
+# 英文版面规定按钮 / 页签 / 勾选框 / 分段 / 标签 / 表头里的长词放不下时按音节加连字符断(21b-english.less:hyphens: auto),
+# 那要靠内核自带的断词词典;Windows 壳的内核没有,规定落空、退回任意字母处硬断(Transformatio / ns)。
+# 界面语言层把译文写进这几类控件时,在看得准的构词边界放软连字符(平时不显示,真在那里折行才画出连字符)。
+# 只在 Windows 壳里开(用例环境与别的平台恒等);不进英文对照表、不进导出 / 复制 / 检索用的文字。
+cp "$OV/files/astrostudyui/src/utils/winEnglishHyphen.js" "$WS/astrostudyui/src/utils/winEnglishHyphen.js" && ok "utils/winEnglishHyphen.js"
+cp "$OV/files/astrostudyui/src/utils/__tests__/winEnglishHyphen.test.js" "$WS/astrostudyui/src/utils/__tests__/winEnglishHyphen.test.js" && ok "winEnglishHyphen.test.js"
+apply_patch horosa_win_english_hyphen_v1    astrostudyui/src/utils/scriptMode.js scriptMode.winEnglishHyphen.js.patch
+
+echo "== 48. v3.17.0 上游新用例按正斜杠比相对路径(gotcha #121;Windows 独有)=="
+# agentDialogs.contract.test.js 用 path.relative 出来的相对路径去比「正斜杠写法」的登记表与目录前缀;Windows 上是反斜杠,
+# 登记表对不上、该排除的目录也没排除(全量跑里唯一的红)。相对路径先写成正斜杠再比。
+apply_patch horosa_win_path_sep_v1    astrostudyui/src/utils/__tests__/agentDialogs.contract.test.js agentDialogs.winPathSep.test.js.patch
+
 echo "== done. Verify: npm run selfcheck (windows-ahead / perf sentinels must all pass). =="

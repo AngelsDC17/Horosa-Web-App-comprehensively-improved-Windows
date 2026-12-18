@@ -88,6 +88,7 @@ class BabylonMicrozodiac extends Component{
 									return (
 										<div key={`${s.n}-${k}`}
 											className={`cell${isSel ? ' hl' : ''}${is13 ? ' hl13' : ''}`}
+											data-horosa-i18n='signabbr babylon auxchart'
 											title={`${s.cn}第 ${k} 段(${from}°–${from + 2.5}°)→ 微宫 ${msInfo ? msInfo.cn : ms}`}
 											{...pressable(() => { this._touched = true; this.setLon(from + 1.25); })}>
 											{msInfo ? msInfo.cn : ms}

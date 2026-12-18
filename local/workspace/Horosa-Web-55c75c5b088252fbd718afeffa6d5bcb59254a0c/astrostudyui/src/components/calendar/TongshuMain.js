@@ -1,3 +1,4 @@
+import { XQClamp } from '../xq-ui';
 import React, { Component } from 'react';
 import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 import { Tag } from 'antd';
@@ -8,6 +9,7 @@ import { yongshiVerdict } from './tongshuData';
 import { loadTongshuSettings, saveTongshuSettings } from './tongshuStore';
 import { buildTongshuSnapshotText } from './tongshuSnapshot';
 import { buildHuangliDay } from './huangliDay';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 import { donggongDay } from './tongshu/donggong';
 import { qimenDieShuDay } from './tongshu/qimenDieShu';
 import { sanyuanLiexiuDay, sanyuanYearPoints } from './tongshu/sanyuanLiexiu';
@@ -112,7 +114,8 @@ function DonggongDetail({ y, m, d, event }) {
 			<div className='horosa-huangli-section'>
 				<div className='horosa-huangli-section-title'>董公断语{hitEvent ? `（含「${event}」）` : ''}</div>
 				<div className='horosa-huangli-section-body'>
-					<div className={`horosa-tongshu-banyu ${hitEvent ? 'is-hit' : ''}`}>{r.text || '（无）'}</div>
+					{/* 董公断语是古书原文:英文档保持原文(与其它典籍原文同口径);没有断语时的「（无）」照常翻译 */}
+					<div className={`horosa-tongshu-banyu ${hitEvent ? 'is-hit' : ''}${r.text ? ` ${EN_KEEP_CLASS}` : ''}`}>{r.text || '（无）'}</div>
 				</div>
 			</div>
 
@@ -195,10 +198,10 @@ function SanyuanPanes({ y, m, d, use = '建宅', onPick }) {
 				{r.hitStars.length ? (
 					r.hitStars.map((s)=> <div key={s.name} className='horosa-tongshu-hitstar'>⭐ {s.name}值日（{s.hitInfo}）· 制煞解厄百事吉</div>)
 				) : (
-					<div className='horosa-tongshu-note-line'>
+					<XQClamp className="horosa-tongshu-note-line" lines={3}>
 						本日非天帝加临。
 						{nearest ? <>最近加临：<b>{nearest.ymd}</b>（{nearest.info}，{nearest.diff === 0 ? '即今日' : (nearest.diff > 0 ? `${nearest.diff}天后` : `${-nearest.diff}天前`)}）。</> : null}
-					</div>
+					</XQClamp>
 				)}
 				<div className='horosa-huangli-section' style={{ marginTop: 10 }}>
 					<div className='horosa-huangli-section-title'>用事类「{useField}」· 吉曜断语（{useStars.length} 曜）</div>
@@ -337,7 +340,7 @@ function XuankongPanes({ y, m, d, mingYear, selHour, onSelHour }) {
 					</div>
 				</div>
 				{full.geju ? <div className='horosa-tongshu-good'>格局：{full.geju.name}——{full.geju.note}</div> : null}
-				<div className='horosa-tongshu-note-line'>五吉（进神）：生入/克入/同旺/生成/合十。上上吉=年月时对日皆五吉；上吉=月时或年时对日五吉；吉=时对日五吉；退神（生出/克出，时泄耗日气）为凶。</div>
+				<XQClamp className="horosa-tongshu-note-line" lines={3}>五吉（进神）：生入/克入/同旺/生成/合十。上上吉=年月时对日皆五吉；上吉=月时或年时对日五吉；吉=时对日五吉；退神（生出/克出，时泄耗日气）为凶。</XQClamp>
 				<div className='horosa-tongshu-note-line'>坐向卦须六十四卦天圆图（源未载 24 山→64 卦，本法从缺）。</div>
 			</div>
 		),

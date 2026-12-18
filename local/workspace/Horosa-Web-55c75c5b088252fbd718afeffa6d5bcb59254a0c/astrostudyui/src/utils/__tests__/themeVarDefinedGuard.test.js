@@ -109,6 +109,7 @@ function usesJs(file, src){
 // 宣纸底 2.4:1)。字色引用的变量必须在根主题块(01-base 各 :root 块 + 02-shell 挂在 :root 上的那组)有定义,
 // 确属作用域局部色板的登记进 SCOPED(变量名前缀 + 理由:它只在哪个作用域里用、作用域外靠什么兜底)。
 const SCOPED = [
+	['--horosa-ly-', '六爻判断页行首标签列宽(日辰 / 月建行、开局信息行):只在英文样式块里调宽,组件内联引用一律带 32px / 108px 兜底(中文即兜底值)'],
 	['--horosa-huangji-', '皇极 / 灵棋 / 五兆等「卜」页的局部色板,定义在 .horosa-huangji-redesign 作用域(亮暗两块);作用域外的引用一律带 var(--horosa-text-secondary) 一类根变量兜底'],
 	['--horosa-ziwei-house-title', '策天 / 演禽紫微盘作用域里覆盖紫微宫名色(11-kinastro 亮暗两块);作用域外的引用带 var(--horosa-ziwei-house-name) 根变量兜底'],
 	['--horosa-lv', '布局视口单位 --horosa-lvw / --horosa-lvh(及工作区地板用的 -raw 两份):运行时由 utils/layoutViewportVars.js 写到 :root(setProperty),引用处都带 1vw / 1vh 兜底'],

@@ -20,10 +20,10 @@ describe('日期专用选择器的步长', () => {
 		const at = SRC.indexOf("if(this.props.showTime === false && !this.props.onlyYear && !this.props.yearMonth){");
 		expect(at).toBeGreaterThan(0);
 		const blk = SRC.slice(at, at + 700);
-		expect(blk).toContain("<Option value='d'>天</Option>");
+		expect(blk).toContain("<Option value='d'>{stepUnit('天')}</Option>");
 		const { jsxNodes } = require('../../../utils/__tests__/helpers/jsxProps');
 		const sel = jsxNodes(SRC, 'Select').filter((e) => e.start > at).sort((a, b) => a.start - b.start)[0];
-		const options = jsxNodes(sel.source, 'Option').map((o) => `${o.attrs.value}:${o.children}`);
+		const options = jsxNodes(sel.source, 'Option').map((o) => `${o.attrs.value}:${String(o.children).replace(/^\{stepUnit\('(.+)'\)\}$/, '$1')}`);
 		expect(options).toEqual(['y:年', 'M:月', 'd:天']);
 	});
 	test('通书择日用的是日期专用选择器', () => {

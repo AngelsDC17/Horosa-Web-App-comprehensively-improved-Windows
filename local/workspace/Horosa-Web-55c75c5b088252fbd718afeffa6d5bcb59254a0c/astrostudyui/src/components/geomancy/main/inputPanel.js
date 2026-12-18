@@ -4,7 +4,7 @@
 import QuickDockBar from '../../common/QuickDockBar';
 import React from 'react';
 import { Input, message } from 'antd';
-import { XQButton as Button, XQSelect as Select, XQSideSection, XQCheckbox } from '../../xq-ui';
+import { XQButton as Button, XQSelect as Select, XQSideSection, XQCheckbox, XQSideNote } from '../../xq-ui';
 import SpaceTimePanel, { buildDateTimeFromFields } from '../../comp/SpaceTimePanel';
 import { sideSectionIcon } from '../../../constants/sideSectionIcons';
 import { QUESITED_HOUSE_OPTIONS, PCHART_ZODIAC_OPTIONS } from '../geomancyOptions';
@@ -158,9 +158,9 @@ export const inputPanelMethods = {
 					<XQCheckbox className="horosa-geomancy-uni-toggle"
 						checked={!!this.state.showUnicodeGlyph}
 						onChange={(e)=>{ GEOMANCY_PAGE_SETTINGS.save({ showUnicodeGlyph: e.target.checked }); this.setState({ showUnicodeGlyph: e.target.checked }); }}>并显 Unicode 字形(需系统装有对应字体,缺字会显方框)</XQCheckbox>
-					<div className="horosa-geomancy-granular-hint">
+					<XQSideNote>
 						未改动的项跟随所选流派预设;换预设即清空全部改写。改动只影响判读,不重新揲卦。
-					</div>
+					</XQSideNote>
 				</XQSideSection>
 				{/* [行星地占盘] 自成一盘:以首图定上升、七政各以报数落宫。与盾牌落星正交并存(详解见帮助手册) */}
 				<XQSideSection iconName="target" title="行星地占盘" storageKey="geomancy.pchart" className="horosa-huangji-input-section">

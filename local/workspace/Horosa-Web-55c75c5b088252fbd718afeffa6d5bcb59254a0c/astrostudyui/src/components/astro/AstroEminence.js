@@ -61,7 +61,7 @@ class AstroEminence extends Component{
 					{...pressable(() => this.setState({ open: !open }), { role: false })}>
 					<span style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 }}>
 						<span className="horosa-classical-zh">显赫程度</span>
-						<span className="horosa-classical-en">Eminence</span>
+						<span className="horosa-classical-en horosa-en-gloss">Eminence</span>
 					</span>
 					<span style={{ color: MUTED, fontSize: 12, flex: '0 0 auto', whiteSpace: 'nowrap' }}>
 						{data.ok ? <span style={{ color: data.levelColor, fontWeight: 600, marginRight: 8 }}>{data.level}　{data.total}/10</span> : null}

@@ -26,7 +26,7 @@ import {
 	XQSettingRow,
 	XQToolbar, XQInputNumber, XQDropdown } from '../xq-ui';
 import XQIcon from '../xq-icons';
-import { SCRIPT_HANT, SCRIPT_APPLIED_EVENT, currentScriptMode, setScriptMode } from '../../utils/scriptMode';
+import { SCRIPT_HANT, UI_EN, SCRIPT_KEEP_CLASS, SCRIPT_APPLIED_EVENT, currentScriptMode, setScriptMode } from '../../utils/scriptMode';
 import { normalizeDayBoundary, DAY_BOUNDARY_AFTER23, DAY_BOUNDARY_AFTER24, normalizeLateZiHourMode, LATE_ZI_HOUR_NEXT_DAY, LATE_ZI_HOUR_TODAY, announceDayBoundaryChange, announceLateZiHourChange } from '../../utils/dayBoundary';
 import { normalizeZeriSnapshotMaxRows, normalizeZeriSnapshotExplainRows, ZERI_SNAPSHOT_MAX_ROWS_MIN, ZERI_SNAPSHOT_MAX_ROWS_MAX, ZERI_SNAPSHOT_EXPLAIN_ROWS_MIN, ZERI_SNAPSHOT_EXPLAIN_ROWS_MAX } from '../../utils/zeriSnapshotPrefs';
 import { openExternalUrl, hasTauriInvoke, invokeDesktopCommand } from '../../utils/aiAnalysisDesktop';
@@ -35,7 +35,13 @@ import { attachHeaderDensity } from '../../utils/headerDensity';
 import { HOROSA_OFFICIAL_REPO, HOROSA_LEGAL_URL, HOROSA_RELEASES_URL } from '../../utils/horosaLinks';   // 外链单源
 import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
 import { focusIsLost, focusSoft } from '../../utils/focusReturn';
+import { registerCommands, runCommand } from '../../utils/commands/registry';
+import { formatKeys, ariaKeys } from '../../utils/commands/shortcuts';
 import { getLayoutViewportWidth } from '../../utils/shellZoom';
+
+// 界面文字切换:请求序号(加载期间连点只认最后一次)/ 切英文之前用的中文档
+let uiScriptSeq = 0;
+let lastChineseScript = null;
 
 // 操作手册正文懒加载:手册注册表连带全部技法手册,打开弹窗才拉(不进首屏)
 // 加载态占住手册成品的高度(HelpBook 缺省 72% 布局视口)+ 骨架:此前先出一个 190px 的「加载中」小框,分包到了再跳到全高
@@ -156,13 +162,17 @@ function PageHeader(props){
 		setScriptModeState(currentScriptMode());
 		return ()=>window.removeEventListener(SCRIPT_APPLIED_EVENT, onApplied);
 	}, []);
-	function toggleScript(){
-		const want = currentScriptMode() === SCRIPT_HANT ? 'hans' : SCRIPT_HANT;
+	function applyUiScript(want){
+		const seq = (uiScriptSeq += 1);
 		setScriptMode(want).then(({ mode: actual, persisted })=>{
+			if(seq !== uiScriptSeq){ return; }   // 加载期间又换了档:以后一次为准,这次的结果不报
 			setScriptModeState(actual);
-			if(actual !== want){ message.error('繁体字库加载失败,界面保持简体'); }
+			if(actual !== want){ message.error(want === UI_EN ? '英文对照加载失败,界面保持中文' : '繁体字库加载失败,界面保持简体'); }
 			else if(!persisted){ message.warning('设置没能保存(本机存储写不进去),重启后会恢复原样'); }
 		});
+	}
+	function toggleScript(){
+		applyUiScript(currentScriptMode() === SCRIPT_HANT ? 'hans' : SCRIPT_HANT);
 	}
 	// 下一档按页面上实际生效的那档算(组件 state 可能是旧的:别的窗口改过 / 恢复备份后还没刷新)
 	React.useEffect(()=>{
@@ -460,10 +470,17 @@ function PageHeader(props){
 	},{
 		key: 'globalsettings',
 		label: menuLabel('settings', '全局设置')
-	},{
+	}].concat(scriptMode === UI_EN ? [{
+		// 语言名按惯例用它自己的文字写(英文界面下也显示「中文」):整项不进英文对照
+		key: 'uiChinese',
+		label: menuLabel('script', <span className={SCRIPT_KEEP_CLASS}>中文</span>)
+	}] : [{
 		key: 'toggleScript',
 		label: menuLabel('script', scriptMode === SCRIPT_HANT ? '切换简体' : '切换繁体')
-	}].concat(hasUpdateBridge() ? [{
+	},{
+		key: 'uiEnglish',
+		label: menuLabel('script', 'English')
+	}]).concat(hasUpdateBridge() ? [{
 		key: 'checkUpdate',
 		label: menuLabel('sync', '检查更新')
 	}] : []).concat(hasDesktopBridge() ? [{
@@ -482,6 +499,16 @@ function PageHeader(props){
 	function handleAstroSettingsKey({key}){
 		if(key === 'toggleScript'){
 			toggleScript();
+			return;
+		}
+		if(key === 'uiEnglish'){
+			const cur = currentScriptMode();
+			if(cur !== UI_EN){ lastChineseScript = cur; }
+			applyUiScript(UI_EN);
+			return;
+		}
+		if(key === 'uiChinese'){
+			applyUiScript(lastChineseScript || 'hans');   // 回到切英文之前的简 / 繁(本次运行内记得;重开后回简体)
 			return;
 		}
 		if(key === 'globalsettings'){
@@ -546,6 +573,46 @@ function PageHeader(props){
 		openDrawer(key);
 	}
 
+	// 页头的动作登记进全软件命令表(命令面板 / 快捷键 / 系统菜单 / AI 工具同取):就是上面那几个函数,不另写一份
+	const headerCommandsRef = React.useRef(null);
+	headerCommandsRef.current = ()=>{
+		const set = (id, title, key, icon, keywords, more)=>({ id, group: '设置', title, icon, keywords, agent: 'ui', run: ()=>handleAstroSettingsKey({ key }), ...more });
+		const out = (id, title, key, keywords, more)=>({ id, group: '导出', title, icon: 'aiExport', keywords, agent: 'user', run: ()=>{ onAIExportClick({ key }); }, ...more });
+		const english = scriptMode === UI_EN;
+		return [
+			{ id: 'chart.new', group: '命盘与事盘', title: '新命盘', icon: 'newChart', keywords: '此刻 新建 起盘 new chart', keys: 'mod+n', agent: 'write', run: newChart },
+			{ id: 'chart.recalc', group: '命盘与事盘', title: '重算当前', icon: 'newChart', keywords: '重排 刷新 recalculate', agent: 'ui', run: recalcChart },
+			{ id: 'chart.save', group: '命盘与事盘', title: '存为命盘', icon: 'save', keywords: '保存 另存 save', keys: 'mod+s', agent: 'write', run: ()=>handleAstroNewChartKey({ key: 'chartadd' }) },
+			{ id: 'charts.list', group: '命盘与事盘', title: '命盘列表', icon: 'folder', keywords: '管理命盘 打开 载入 open charts', keys: 'mod+o', agent: 'ui', run: ()=>openDrawer('chartlist') },
+			{ id: 'cases.list', group: '命盘与事盘', title: '事盘列表', icon: 'inbox', keywords: '管理事盘 打开 载入 open cases', keys: 'mod+shift+o', agent: 'ui', run: ()=>openDrawer('caselist') },
+			{ id: 'charts.add', group: '命盘与事盘', title: '新增命盘', icon: 'newChart', keywords: '录入 登记 add', agent: 'write', run: ()=>openDrawer('chartadd') },
+			{ id: 'charts.map', group: '命盘与事盘', title: '命盘分布', icon: 'locastro', keywords: '地图 map', agent: 'ui', run: ()=>openDrawer('chartsgps') },
+			{ id: 'nav.modules', group: '前往', title: '打开导航', icon: 'sideSwitch', keywords: '全部技法 模块 modules', agent: 'ui', run: ()=>openDrawer('homepage') },
+			out('export.copy', '复制AI纯文字', 'copy', '剪贴板 copy', { keys: 'mod+shift+c' }),
+			out('export.all', '一键复制+导出全部', 'all', '全部 all'),
+			out('export.txt', '导出TXT', 'txt', '文本 text'),
+			out('export.word', '导出Word', 'word', 'docx 文档'),
+			out('export.pdf', '导出PDF', 'pdf', '文档'),
+			set('settings.chart', '星盘设置', 'selectchartdisplay', 'chartPanel', '显示 chart settings'),
+			set('settings.planets', '显示星体', 'selectplanet', 'sidePlanets', '行星 虚点 planets'),
+			set('settings.aspects', '相位设置', 'selectasp', 'aspectGeo', 'aspects'),
+			set('settings.orbs', '容许度', 'selectorb', 'orbRange', 'orbs'),
+			set('settings.export', 'AI导出设置', 'aiExportSettings', 'ai', '分段 export settings'),
+			set('settings.global', '全局设置', 'globalsettings', 'settings', '日界点 时间算法 晚子时 preferences'),
+			{ id: 'view.theme', group: '界面', title: '切换昼夜模式', icon: 'theme', keywords: '主题 深色 浅色 暗色 亮色 dark light theme', keys: 'mod+shift+l', agent: 'ui', run: cycleAppearanceMode },
+			...((props.resolvedAppearance || props.appearanceMode) !== 'dark' ? [{ id: 'view.flavor', group: '界面', title: '切换配色', icon: 'sideStyle', keywords: '宣纸 白色 paper', agent: 'ui', run: cycleLightFlavor }] : []),
+			...(english ? [set('view.chinese', '中文', 'uiChinese', 'script', '语言 chinese language', { group: '界面', agent: 'ui' })] : [
+				set('view.hant', scriptMode === SCRIPT_HANT ? '切换简体' : '切换繁体', 'toggleScript', 'script', '简繁 简体 繁体', { group: '界面' }),
+				set('view.english', 'English', 'uiEnglish', 'script', '英文 语言 language', { group: '界面' }),
+			]),
+			{ id: 'help.page', group: '帮助', title: '操作手册', icon: 'help', keywords: '帮助 说明 教程 help manual', keys: 'mod+shift+/', agent: 'ui', run: ()=>setAstroHelpVisible(true) },
+			set('help.about', '关于星阙', 'about', 'help', '版本 about version', { group: '帮助' }),
+			...(hasUpdateBridge() ? [set('help.update', '检查更新', 'checkUpdate', 'sync', '新版本 update', { group: '帮助', agent: 'user' })] : []),
+			...(hasDesktopBridge() ? [set('help.diagnostics', '诊断报告', 'diagnostics', 'diagnostics', '日志 diagnostics', { group: '帮助', agent: 'user' })] : []),
+		];
+	};
+	React.useEffect(()=>registerCommands('header', ()=>(headerCommandsRef.current ? headerCommandsRef.current() : [])), []);
+
 	return (
 		<div ref={headerBoxRef} className={`${styles.userbox} ${styles.astroUserbox}`} data-density={headerDensity}>
 				<div className={styles.astroBrand}>
@@ -576,6 +643,7 @@ function PageHeader(props){
 				    当前模块落在正中且永远不与两侧相压(两侧内容比半宽长时那一列按内容宽撑开、模块随之偏一点,而不是盖上去) */}
 				<div className={styles.astroRightGroup}>
 				<div className={styles.astroCommandCenter}>
+					<XQButton className={styles.astroHeaderCommand} size="small" iconName="search" aria-label="搜索" aria-haspopup="dialog" aria-keyshortcuts={ariaKeys('mod+k')} title={`搜索技法、动作、设置与档案（${formatKeys('mod+k')}）`} onClick={()=>runCommand('palette.open')}>搜索</XQButton>
 					<XQDropdown menu={{items: aiExportMenu, onClick: onAIExportMenuClick}} placement="bottom" trigger={['click']} autoFocus>
 						<XQButton ref={aiExportBtnRef} className={styles.astroHeaderCommand} size="small" iconName="aiExport" aria-haspopup="menu" aria-label="AI导出" title={headerDensity >= 1 ? 'AI导出' : undefined}>AI导出</XQButton>
 					</XQDropdown>
@@ -618,7 +686,7 @@ function PageHeader(props){
 					</XQDropdown>
 				</div>
 				</div>
-				<XQModal
+				<XQModal data-agent-ok="1"
 					title={`${currentPageLabel} · 操作手册`}
 					open={astroHelpVisible}
 					centered   /* 窗口矮时整框居中,页脚「知道了」不落到窗口下面 */
@@ -639,7 +707,7 @@ function PageHeader(props){
 				{aiSettingMounted ? (
 					<AIExportSettingsModal open={aiSettingVisible} openSeq={aiSettingOpenSeq} onClose={()=>setAiSettingVisible(false)} onAfterClose={refocusSettingsButton} wrapClassName={SETTINGS_RETURN_WRAP} />
 				) : null}
-				<XQModal
+				<XQModal data-agent-ok="1"
 					title="全局设置"
 					open={globalSettingVisible}
 					afterClose={refocusSettingsButton}
@@ -733,7 +801,7 @@ function PageHeader(props){
 						</XQSettingGroup>
 					</div>
 				</XQModal>
-				<XQModal
+				<XQModal data-agent-ok="1"
 					title="关于星阙"
 					open={aboutVisible}
 					afterClose={refocusSettingsButton}

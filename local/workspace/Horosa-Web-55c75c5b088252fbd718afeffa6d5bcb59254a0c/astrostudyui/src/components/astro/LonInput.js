@@ -144,10 +144,10 @@ class LonInput extends Component{
 					<InputNumber min={0} max={180}  step={1} value={deg} size={size}
 						onChange={this.onDegreeChange} 
 						style={{width:70}}
-					/><span className="horosa-geo-unit">度</span>
+					/><span className="horosa-geo-unit" data-horosa-i18n="geounit">度</span>
 					<Select onChange={this.onDegreeMinChange} value={degmin} size={size} style={{width: 60}}>
 						{lonmindom}
-					</Select><span className="horosa-geo-unit">分</span>
+					</Select><span className="horosa-geo-unit" data-horosa-i18n="geounit">分</span>
 				</div>
 			</div>
 		);

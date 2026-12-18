@@ -10,7 +10,7 @@ import { astroSymbol, cardStyle, SmallTable, chartParams, chartRequestKey, unwra
 import { XQTabs, XQSectionTitle, XQSelect } from '../xq-ui';
 import { SIGNS, SIGN_ORDER } from '../../divination/data/signs';
 import {
-	TAROT_SUIT_CN, TAROT_SUIT_ELEMENT,
+	TAROT_SUIT_CN, TAROT_SUIT_ELEMENT, ZODIAC_MELOTHESIA,
 	EGYPT_PLANET_NAMES, EGYPT_STAR_NAMES,
 	EGYPT_EPAGOMENAL, SOTHIC_CYCLE_YEARS, egyptCivilMonths,
 	starClockStar,
@@ -26,6 +26,7 @@ import { EGYPT_GODS, egyptianGodSegmentText, egyptianGodSign, EGYPT_GODS_DISCLAI
 import { paransForDegree, circumpolarSplit, PARAN_KINDS, PARAN_ORB_DEFAULT, PARAN_NOTE } from '../../divination/data/egyptianParans';
 import { decanImageAt, DECAN_IMAGE_NOTE, EXTRA_ZODIAC_FIGURES, EXTRA_ZODIAC_NOTE } from '../../divination/data/egyptianDecanImages';
 import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 
 // jest partial-mock 防御:本文件因 buildEgyptSectionLines 被 astroAiSnapshot 引入更多测试模块链,
 // 个别套件对 xq-ui 做部分 mock(XQTabs=undefined)→ 顶层取值炸整链。可选链兜底:mock 环境只调
@@ -39,6 +40,22 @@ const sg = (s) => astroSymbol(sgKey(s));
 
 const POINT_IDS = ['Asc', 'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'MC'];
 const POINT_CN = { Asc: '上升', Sun: '日', Moon: '月', Mercury: '水', Venus: '金', Mars: '火', Jupiter: '木', Saturn: '土', MC: '中天' };
+// 显示用点名(AI 快照的文字行照旧用 POINT_CN):英文档全名 / 旬环格子里用西方通行的两字母缩写(Su Mo Me Ve Ma Ju Sa · Asc MC)
+const POINT_EN = { Asc: 'Ascendant', Sun: 'Sun', Moon: 'Moon', Mercury: 'Mercury', Venus: 'Venus', Mars: 'Mars', Jupiter: 'Jupiter', Saturn: 'Saturn', MC: 'Midheaven' };
+const POINT_EN_ABBR = { Asc: 'Asc', Sun: 'Su', Moon: 'Mo', Mercury: 'Me', Venus: 'Ve', Mars: 'Ma', Jupiter: 'Ju', Saturn: 'Sa', MC: 'MC' };
+const pointName = (id) => (isUiEnglish() ? POINT_EN[id] : POINT_CN[id]) || id;
+const pointAbbr = (id) => (isUiEnglish() ? POINT_EN_ABBR[id] : POINT_CN[id]) || id;
+// 小阿卡那:英文按 RWS 通行写法「2 of Wands」,元素 Fire / Water / Air / Earth
+const SUIT_EN = { wands: 'Wands', cups: 'Cups', swords: 'Swords', coins: 'Pentacles' };
+const SUIT_ELEMENT_EN = { wands: 'Fire', cups: 'Water', swords: 'Air', coins: 'Earth' };
+const tarotCardText = (suit, pip) => (isUiEnglish()
+	? `${pip} of ${SUIT_EN[suit] || suit} (${SUIT_ELEMENT_EN[suit] || ''})`
+	: `${TAROT_SUIT_CN[suit]}${pip}(${TAROT_SUIT_ELEMENT[suit]})`);
+// 护符所御:只有第 12 旬有传世实物记载(Chnoumis 护符),其余按座的部位推定
+const BodyEn = ({ text }) => <span data-horosa-i18n="bodypart">{text}</span>;
+const diseaseEn = (greek, signId) => (greek === 12
+	? 'stomach / digestion (Chnoumis lion-headed serpent amulet, the best-attested surviving type)'
+	: <><BodyEn text={ZODIAC_MELOTHESIA[signId] || '待核'} /> (inferred from the sign’s melothesia)</>);
 // 度质代码(后端 classical_tables.degree_quality 产出 B/D/E/S)
 const DEGREE_QUALITY_CN = { B: '明度', D: '暗度', E: '空度', S: '烟度' };
 
@@ -122,9 +139,13 @@ class AstroEgypt extends Component {
 		this._mounted = false;
 	}
 
-	componentDidMount(){ this._mounted = true; }
+	componentDidMount(){
+		this._mounted = true;
+		// 英文档的点名 / 上升旬一行按英文出,切显示语言要重画
+		this._offUiScript = subscribeUiScript(()=>{ if(this._mounted){ this.forceUpdate(); } });
+	}
 
-	componentWillUnmount(){ this._mounted = false; }
+	componentWillUnmount(){ this._mounted = false; if(this._offUiScript){ this._offUiScript(); } }
 
 	/* 天狼偕日升由 Python 在 /astroextra/analysis 内算(不在 chartObj 里),此处按需惰性取一次。
 	 * 与 AstroAnalysisLab / MundaneMain / aiAnalysisContext 同一既有端点与请求形状,零后端改动;
@@ -254,7 +275,7 @@ class AstroEgypt extends Component {
 						const has = pmap[d.greek];
 						return (
 							<div key={d.greek}
-								title={`${sn(d.signId)}${d.decanInSign} ${d.range} · ${d.primaryName} · 主星${POINT_CN[d.ruler] || d.ruler}`}
+								title={`${sn(d.signId)}${d.decanInSign} ${d.range} · ${d.primaryName} · 主星${pointName(d.ruler)}`}
 								style={{
 									border: '1px solid var(--horosa-border-soft, rgba(148,163,184,.3))',
 									borderRadius: 4,
@@ -271,7 +292,7 @@ class AstroEgypt extends Component {
 								<div style={{ fontSize: 13, lineHeight: 1.2, overflow: 'hidden' }}>{sg(d.signId)}</div>
 								<div style={{ lineHeight: 1.2, overflow: 'hidden' }}>{astroSymbol(d.ruler)}</div>
 								<div style={{ minHeight: 14, lineHeight: 1.2, color: 'var(--horosa-accent, #f59e0b)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-									{has ? has.map((id) => POINT_CN[id]).join('') : ''}
+									{has ? has.map((id) => pointAbbr(id)).join(isUiEnglish() ? ' ' : '') : ''}
 								</div>
 							</div>
 						);
@@ -330,15 +351,20 @@ class AstroEgypt extends Component {
 						{ key: 'number', title: '#', render: (val) => val },
 						{ key: 'signId', title: '旬', render: (_v, r) => `${sn(r.signId)}${r.decanInSign}` },
 						{ key: 'ruler', title: '旬主', render: (val) => astroSymbol(val) },
-						{ key: 'tarotSuit', title: '塔罗', render: (_v, r) => `${TAROT_SUIT_CN[r.tarotSuit]}${r.tarotPip}(${TAROT_SUIT_ELEMENT[r.tarotSuit]})` },
+						{ key: 'tarotSuit', title: '塔罗', render: (_v, r) => tarotCardText(r.tarotSuit, r.tarotPip) },
 						{ key: 'tarotTitle', title: '牌题', render: (v) => v },
 						{ key: 'tarotMeaning', title: '含义', render: (v) => v },
-						{ key: 'pts', title: '本盘', render: (_v, r) => (pmap[r.greek] ? pmap[r.greek].map((id) => POINT_CN[id]).join('') : '') },
+						{ key: 'pts', title: '本盘', render: (_v, r) => (pmap[r.greek] ? pmap[r.greek].map((id) => pointAbbr(id)).join(isUiEnglish() ? ' ' : '') : '') },
 					]}
 				/>
 				<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 6 }}>
+					{isUiEnglish() ? <>
+					The minor arcana 2–10 (9 cards) × 4 suits = 36, one card per decan; each card’s “planet in sign” follows the Chaldean order, i.e. the decan’s face ruler
+					{v.school.decanRuler === 'chaldean' ? ' (the system now in use).' : ' (the decan rulers are now set to the triplicity system, so the ruler column no longer matches the planets printed on the cards).'}
+					</> : <>
 					小阿卡那每花色 2–10(9 张)× 4 花色 = 36,与 36 旬双射;牌之「行星入座」按迦勒底制即该旬面主
 					{v.school.decanRuler === 'chaldean' ? '(当前正是此制)' : '(当前旬主星制为三分性制,故「旬主」列与塔罗牌面的行星标注不再一致)'}。
+					</>}
 				</div>
 			</div>
 		);
@@ -370,6 +396,20 @@ class AstroEgypt extends Component {
 					background: 'var(--horosa-surface, rgba(255,255,255,.45))',
 				}}>
 					<div style={{ fontWeight: 600, marginBottom: 2 }}>本盘择时</div>
+					{isUiEnglish() ? <>
+					{v.ascDecan ? (
+						<div>
+							The Ascendant is now in <b>decan {v.ascDecan.number}</b> ({sn(v.ascDecan.signId)} {v.ascDecan.decanInSign})
+							{ascTal ? <span> → the time to make the “{ascTal.secretName}” talisman, for the <BodyEn text={ascTal.bodyPart} />; guards against ailments of the {diseaseEn(v.ascDecan.greek, v.ascDecan.signId)}.</span> : null}
+						</div>
+					) : <div style={{ color: 'var(--horosa-text-secondary)' }}>No Ascendant data, so the “decan rising” moment cannot be judged.</div>}
+					{moonDecan ? (
+						<div>
+							The Moon is in <b>decan {moonDecan.number}</b> ({sn(moonDecan.signId)} {moonDecan.decanInSign})
+							{moonTal ? <span> → also suits the “{moonTal.secretName}” talisman, for the <BodyEn text={moonTal.bodyPart} />.</span> : null}
+						</div>
+					) : null}
+					</> : <>
 					{v.ascDecan ? (
 						<div>
 							上升正当<b>第 {v.ascDecan.number} 旬</b>（{sn(v.ascDecan.signId)}{v.ascDecan.decanInSign}）
@@ -382,6 +422,7 @@ class AstroEgypt extends Component {
 							{moonTal ? <span> → 兼合「{moonTal.secretName}」之候，主 {moonTal.bodyPart}。</span> : null}
 						</div>
 					) : null}
+					</>}
 					{v.ascDecan && decanImageAt(v.ascDecan.greek) ? (
 						<div style={{ marginTop: 2 }}>
 							所升之象：{decanImageAt(v.ascDecan.greek).image}
@@ -405,6 +446,19 @@ class AstroEgypt extends Component {
 								border: '1px solid var(--horosa-border-soft, rgba(148,163,184,.28))',
 								background: r.greek === ascIdx ? 'var(--horosa-accent-soft, rgba(245,158,11,.16))' : 'transparent',
 							}}>
+								{isUiEnglish() ? <>
+								<div style={{ fontWeight: 600 }}>
+									Decan {r.number} · {sn(r.signId)} {r.decanInSign}
+									<span style={{ opacity: 0.7, fontWeight: 400 }}> · secret name {r.secretName}</span>
+								</div>
+								<div style={{ wordBreak: 'break-word' }}>Image: {r.image || '—'}</div>
+								<div style={{ wordBreak: 'break-word', opacity: r.effect ? 1 : 0.55 }}>
+									Effect: {r.effect || '(not given in the source)'}
+								</div>
+								<div style={{ wordBreak: 'break-word', opacity: 0.82 }}>
+									Protects: <BodyEn text={r.bodyPart} /> · guards against: {diseaseEn(r.greek, r.signId)}
+								</div>
+								</> : <>
 								<div style={{ fontWeight: 600 }}>
 									第 {r.number} 旬 · {sn(r.signId)}{r.decanInSign}
 									<span style={{ opacity: 0.7, fontWeight: 400 }}> · 秘名 {r.secretName}</span>
@@ -416,12 +470,13 @@ class AstroEgypt extends Component {
 								<div style={{ wordBreak: 'break-word', opacity: 0.82 }}>
 									护：{r.bodyPart} · 御 {r.disease}
 								</div>
+								</>}
 							</div>
 						))}
 					</div>
 					<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 6, lineHeight: 1.7 }}>
 						秘名刻于护符,佩戴以护对应身体部位、御对应疾病;逐旬载体抄本差异大,多标「待核」。
-						<br />{DECAN_IMAGE_NOTE}
+						<br /><span data-horosa-i18n="egypt">{DECAN_IMAGE_NOTE}</span>
 					</div>
 				</div>
 				<div style={{ marginTop: 12 }}>
@@ -430,7 +485,7 @@ class AstroEgypt extends Component {
 						rowKey={(r) => r.en}
 						rows={EXTRA_ZODIAC_FIGURES}
 						columns={[
-							{ key: 'cn', title: '星座', render: (val, r) => <span>{val} <span style={{ color: 'var(--horosa-text-secondary)' }}>{r.en}</span></span> },
+							{ key: 'cn', title: '星座', render: (val, r) => (isUiEnglish() ? <span>{r.en}</span> : <span>{val} <span style={{ color: 'var(--horosa-text-secondary)' }}>{r.en}</span></span>) },
 							{ key: 'effect', title: '效验', render: (val) => val },
 						]}
 					/>
@@ -489,9 +544,15 @@ class AstroEgypt extends Component {
 					</table>
 				</div>
 				<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 6, lineHeight: 1.7 }}>
+					{isUiEnglish() ? <>
+					Each number = the ancient star number of the decan star “{clock.column}” for that decade column and night hour.
+					{hereCol ? ` Orange column = the decade column of this chart’s birth date (column ${hereCol}, epoch: ` : ''}{hereCol ? <span>{v.anchor.label}</span> : null}{hereCol ? ').' : ''}
+					{ascAncient ? ` Blue cells = where this chart’s rising decan (ancient no. ${ascAncient}) appears.` : ''}
+					</> : <>
 					格内数=该旬列该夜时「{clock.column}」的旬星古代恒星序号。
 					{hereCol ? `橙列=本盘出生日所在旬列(第 ${hereCol} 列,按${v.anchor.label}锚点)。` : ''}
 					{ascAncient ? `蓝格=本盘上升旬(古代序第 ${ascAncient})出现之处。` : ''}
+					</>}
 					<br />{clock.note}
 				</div>
 			</div>
@@ -518,13 +579,13 @@ class AstroEgypt extends Component {
 					<span style={{ fontSize: 12 }}>太阴月日:</span>
 					<Input size="small" type="number" style={{ width: 70 }} value={lunarDay}
 						onChange={(e) => this.setState({ lunarDay: e.target.value })} />
-					<span style={{ fontSize: 12, opacity: 0.7 }}>模:mod {petosirisMod}(改档见本页最末「设置」页 · Petosiris 模数)</span>
+					<span style={{ fontSize: 'var(--horosa-fs-small)', opacity: 0.7 }}>{isUiEnglish() ? `Modulus: mod ${petosirisMod} (change it under Settings at the end of this page · Petosiris modulus)` : `模:mod ${petosirisMod}(改档见本页最末「设置」页 · Petosiris 模数)`}</span>
 				</div>
 				<div style={{ fontSize: 13, lineHeight: 1.9 }}>
 					<div>名字数值 N(isopsephy)= <b>{N}</b></div>
-					<div>Petosiris:R =(N+D)mod {petosirisMod} = <b>{R}</b> → <b>{verdict.label}</b></div>
+					<div>Petosiris: R = (N+D) mod {petosirisMod} = <b>{R}</b> → <b data-horosa-i18n="egypt">{verdict.label}</b></div>
 					<div>Democritus 位根 pythmen(N+D)= <b>{root}</b></div>
-					<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 4 }}>{verdict.note}</div>
+					<div data-horosa-i18n="egypt" style={{ fontSize: 'var(--horosa-fs-caption)', color: 'var(--horosa-text-secondary)', marginTop: 4 }}>{verdict.note}</div>
 				</div>
 				<div style={{ marginTop: 10 }}>
 					<div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>希腊字母数值表(isopsephy)</div>
@@ -547,10 +608,10 @@ class AstroEgypt extends Component {
 			<div style={cardStyle}>
 				<XQSectionTitle>吉凶日历(E8)</XQSectionTitle>
 				<div style={{ fontSize: 13, lineHeight: 1.9 }}>
-					<div>每民用日分 <b>{HEMEROLOGY_PARTS.join(' / ')}</b> 三段,各标:
-						<span style={{ marginLeft: 6 }}>{HEMEROLOGY_MARKS.good}</span> ·
-						<span style={{ marginLeft: 6 }}>{HEMEROLOGY_MARKS.neutral}</span> ·
-						<span style={{ marginLeft: 6 }}>{HEMEROLOGY_MARKS.bad}</span>
+					<div>{isUiEnglish() ? <>Each civil day is divided into three parts, <b>morning / midday / evening</b>, each marked: </> : <>每民用日分 <b>{HEMEROLOGY_PARTS.join(' / ')}</b> 三段,各标:</>}
+						<span data-horosa-i18n="egypt" style={{ marginLeft: 6 }}>{HEMEROLOGY_MARKS.good}</span> ·
+						<span data-horosa-i18n="egypt" style={{ marginLeft: 6 }}>{HEMEROLOGY_MARKS.neutral}</span> ·
+						<span data-horosa-i18n="egypt" style={{ marginLeft: 6 }}>{HEMEROLOGY_MARKS.bad}</span>
 					</div>
 				</div>
 				<div style={{ marginTop: 8 }}>
@@ -559,12 +620,12 @@ class AstroEgypt extends Component {
 						rowKey={(r) => r.day}
 						rows={EGYPT_EPAGOMENAL}
 						columns={[
-							{ key: 'day', title: '闰余日', render: (v) => `第 ${v} 日` },
+							{ key: 'day', title: '闰余日', render: (v) => (isUiEnglish() ? `Day ${v}` : `第 ${v} 日`) },
 							{ key: 'deity', title: '神诞', render: (v) => v },
 						]}
 					/>
 				</div>
-				<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 6 }}>{HEMEROLOGY_NOTE}</div>
+				<div data-horosa-i18n="egypt" style={{ fontSize: 'var(--horosa-fs-caption)', color: 'var(--horosa-text-secondary)', marginTop: 6 }}>{HEMEROLOGY_NOTE}</div>
 			</div>
 		);
 	}
@@ -578,10 +639,10 @@ class AstroEgypt extends Component {
 					rowKey={(r) => r.id || r.cn}
 					rows={EGYPT_PLANET_NAMES}
 					columns={[
-						{ key: 'id', title: '星', render: (v, r) => <span>{astroSymbol(v)} {r.cn}</span> },
+						{ key: 'id', title: isUiEnglish() ? 'Planet' : '星', render: (v, r) => <span>{astroSymbol(v)} {isUiEnglish() ? pointName(v) : r.cn}</span> },
 						{ key: 'egyptName', title: '埃及名', render: (v) => v },
-						{ key: 'literal', title: '字面义', render: (v) => v },
-						{ key: 'note', title: '备注', render: (v) => v },
+						{ key: 'literal', title: '字面义', render: (v) => <span data-horosa-i18n="egypt">{v}</span> },
+						{ key: 'note', title: '备注', render: (v) => <span data-horosa-i18n="egypt">{v}</span> },
 					]}
 				/>
 				<div style={{ height: 10 }} />
@@ -591,8 +652,8 @@ class AstroEgypt extends Component {
 					columns={[
 						{ key: 'cn', title: '恒星', render: (v) => v },
 						{ key: 'egyptName', title: '埃及名', render: (v) => v },
-						{ key: 'literal', title: '字面义', render: (v) => v },
-						{ key: 'note', title: '备注', render: (v) => v },
+						{ key: 'literal', title: '字面义', render: (v) => <span data-horosa-i18n="egypt">{v}</span> },
+						{ key: 'note', title: '备注', render: (v) => <span data-horosa-i18n="egypt">{v}</span> },
 					]}
 				/>
 				<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 6 }}>火/木/土均以「荷鲁斯+修饰」命名,是埃及行星命名的显著特征。</div>
@@ -612,23 +673,33 @@ class AstroEgypt extends Component {
 				{v.civil ? (
 					<div style={cell}>
 						<div>
-							埃及民用日：<b>{v.civil.text}</b>
-							{v.civil.decade === null ? '（闰余日不属任何旬列）' : ` · 第 ${v.civil.decade + 1} 旬列 · 年内第 ${v.civil.dayOfYear} 日`}
+							埃及民用日：<b data-horosa-i18n="egypt">{v.civil.text}</b>
+							{isUiEnglish()
+								? (v.civil.decade === null ? ' (an epagomenal day, outside the decade columns)' : ` · decade column ${v.civil.decade + 1} · day ${v.civil.dayOfYear} of the year`)
+								: (v.civil.decade === null ? '（闰余日不属任何旬列）' : ` · 第 ${v.civil.decade + 1} 旬列 · 年内第 ${v.civil.dayOfYear} 日`)}
 						</div>
 						<div>
 							纪元锚点：<b>{v.anchor.label}</b>（{v.anchor.civilYearLabel} {v.civil.year} 年）
 						</div>
 						{v.sothic ? (
 							<div>
+								{isUiEnglish() ? <>
+								{`Sothic position: year `}<b>{v.sothic.position.toFixed(1)}</b>
+								{` of ${SOTHIC_CYCLE_YEARS} (${v.sothic.percent.toFixed(1)}%, cycle ${v.sothic.cycleIndex + 1}) · civil calendar has drifted `}
+								<b>{v.sothic.driftDays.toFixed(1)}</b>{` days from the epoch`}
+								</> : <>
 								{`Sothic 定位：周期内 `}<b>{v.sothic.position.toFixed(1)}</b>
 								{` / ${SOTHIC_CYCLE_YEARS} 年（${v.sothic.percent.toFixed(1)}%，第 ${v.sothic.cycleIndex + 1} 轮）· 民用历较锚点已漂 `}
 								<b>{v.sothic.driftDays.toFixed(1)}</b>{` 日`}
+								</>}
 							</div>
 						) : null}
 						{v.sirius.date ? (
 							<div>
 								天狼偕日升：<b>{v.sirius.date}</b>
-								{v.sirius.deltaDays === null ? '' : `（本盘生日${v.sirius.deltaDays === 0 ? '恰为该日' : (v.sirius.deltaDays > 0 ? `在其后 ${v.sirius.deltaDays} 日` : `在其前 ${-v.sirius.deltaDays} 日`)}）`}
+								{v.sirius.deltaDays === null ? '' : (isUiEnglish()
+									? ` (birth ${v.sirius.deltaDays === 0 ? 'falls on that day' : (v.sirius.deltaDays > 0 ? `${v.sirius.deltaDays} days after it` : `${-v.sirius.deltaDays} days before it`)})`
+									: `（本盘生日${v.sirius.deltaDays === 0 ? '恰为该日' : (v.sirius.deltaDays > 0 ? `在其后 ${v.sirius.deltaDays} 日` : `在其前 ${-v.sirius.deltaDays} 日`)}）`)}
 							</div>
 						) : null}
 						<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 4, lineHeight: 1.7 }}>
@@ -699,11 +770,11 @@ class AstroEgypt extends Component {
 						rowKey={(r) => r.id}
 						rows={rows}
 						columns={[
-							{ key: 'id', title: '点', render: (val) => <span>{astroSymbol(val)} {POINT_CN[val] || val}</span> },
+							{ key: 'id', title: '点', render: (val) => <span>{astroSymbol(val)} {pointName(val)}</span> },
 							{ key: 'decan', title: '所落旬', render: (val) => (val ? `第${val.number}旬 ${sn(val.signId)}${val.decanInSign}` : '—') },
 							{ key: 'decan2', title: '旬主', render: (_val, r) => (r.decan ? astroSymbol(r.decan.ruler) : '—') },
-							{ key: 'darijan', title: '十度分(Darijan)', render: (val) => (val ? <span>{astroSymbol(val)} {POINT_CN[val] || val}</span> : '—') },
-							{ key: 'monomoiria', title: '单度主星', render: (val) => (val ? <span>{astroSymbol(val)} {POINT_CN[val] || val}</span> : '—') },
+							{ key: 'darijan', title: '十度分(Darijan)', render: (val) => (val ? <span>{astroSymbol(val)} {pointName(val)}</span> : '—') },
+							{ key: 'monomoiria', title: '单度主星', render: (val) => (val ? <span>{astroSymbol(val)} {pointName(val)}</span> : '—') },
 							{ key: 'degreeQuality', title: '度质', render: (val) => DEGREE_QUALITY_CN[val] || (val ? `${val}度` : '—') },
 							{
 								key: 'pitted',
@@ -766,17 +837,19 @@ class AstroEgypt extends Component {
 						onChange={(val) => this.setState({ paranOrb: Number(val) })}>
 						{[0.5, 1, 1.5, 2, 3].map((o) => (<Select.Option key={`${o}`} value={o}>{o}°</Select.Option>))}
 					</XQSelect>
-					<span style={{ color: 'var(--horosa-text-secondary)' }}>命中 {rows.length} 条</span>
+					<span style={{ color: 'var(--horosa-text-secondary)' }}>{isUiEnglish() ? `${rows.length} hit${rows.length === 1 ? '' : 's'}` : `命中 ${rows.length} 条`}</span>
 				</div>
 				{rows.length ? (
 					<SmallTable scrollX
 						rowKey={(r) => r.key}
 						rows={rows}
 						columns={[
-							{ key: 'point', title: '点', render: (val) => <span>{astroSymbol(val)} {POINT_CN[val] || val}</span> },
+							{ key: 'point', title: '点', render: (val) => <span>{astroSymbol(val)} {pointName(val)}</span> },
 							{ key: 'decan', title: '所落旬', render: (val) => (val ? `第${val.number}旬` : '—') },
 							{ key: 'kind', title: '关系', render: (val) => kindCn[val] || val },
-							{ key: 'star', title: '恒星', render: (s) => <span>{s.name_cn}{s.isRoyal ? ' ★' : ''} <span style={{ color: 'var(--horosa-text-secondary)' }}>{s.name_en}</span></span> },
+							{ key: 'star', title: '恒星', render: (s) => (isUiEnglish()
+								? <span>{s.name_en || s.name_cn}{s.isRoyal ? ' ★' : ''}</span>
+								: <span>{s.name_cn}{s.isRoyal ? ' ★' : ''} <span style={{ color: 'var(--horosa-text-secondary)' }}>{s.name_en}</span></span>) },
 							{ key: 'star2', title: '星等', render: (_val, r) => (r.star.magnitude != null ? r.star.magnitude.toFixed(1) : '—') },
 							{ key: 'delta', title: '差', render: (val) => `${val >= 0 ? '+' : ''}${val.toFixed(2)}°` },
 						]}
@@ -855,8 +928,8 @@ class AstroEgypt extends Component {
 		const pts = pointsFrom(this.props.value);
 		const rows = SIGN_ORDER.map((s) => {
 			const q = CHOROGRAPHY_QUARTERS.find((qq) => qq.signs.indexOf(s) >= 0) || {};
-			const here = pts.filter((p) => SIGN_ORDER[Math.floor(p.lon / 30)] === s).map((p) => POINT_CN[p.id]);
-			return { signId: s, element: q.element, quarter: q.quarter, region: CHOROGRAPHY_REGIONS[s], here: here.join('') };
+			const here = pts.filter((p) => SIGN_ORDER[Math.floor(p.lon / 30)] === s).map((p) => pointAbbr(p.id));
+			return { signId: s, element: q.element, quarter: q.quarter, region: CHOROGRAPHY_REGIONS[s], here: here.join(isUiEnglish() ? ' ' : '') };
 		});
 		return (
 			<div style={cardStyle}>
@@ -867,7 +940,7 @@ class AstroEgypt extends Component {
 					rowStyle={(r) => (r.here ? { background: 'var(--horosa-accent-soft, rgba(245,158,11,.14))' } : undefined)}
 					columns={[
 						{ key: 'signId', title: '座', render: (v) => <span>{sg(v)} {sn(v)}</span> },
-						{ key: 'element', title: '三分性', render: (v) => v },
+						{ key: 'element', title: '三分性', render: (v) => (isUiEnglish() ? ({ 火: 'Fire', 土: 'Earth', 风: 'Air', 水: 'Water' })[v] || v : v) },
 						{ key: 'quarter', title: '象限', render: (v) => v },
 						{ key: 'region', title: '代表地域(举要)', render: (v) => v },
 						{ key: 'here', title: '本盘', render: (v) => v },
@@ -891,12 +964,21 @@ class AstroEgypt extends Component {
 					<div style={{ ...cardStyle, marginBottom: 10 }}>
 						<XQSectionTitle>当前上升旬</XQSectionTitle>
 						{ascDecan ? (
-							<div style={{ fontSize: 13, lineHeight: 1.9 }}>
+							isUiEnglish() ? (
+							<div style={{ fontSize: 'var(--horosa-fs-body)', lineHeight: 1.9 }}>
+								Decan <b>{ascDecan.number}</b> · {sn(ascDecan.signId)} {ascDecan.decanInSign} ({ascDecan.range})
+								· ruler {astroSymbol(ascDecan.ruler)} · name <b>{ascDecan.primaryName}</b>
+								· tarot {({ wands: 'Wands', cups: 'Cups', swords: 'Swords', coins: 'Pentacles' })[ascDecan.tarotSuit] || ascDecan.tarotSuit} {ascDecan.tarotPip} “{ascDecan.tarotTitle}”
+								· body <span data-horosa-i18n="bodypart">{decanBodyPart(ascDecan.signId, ascDecan.decanInSign)}</span>
+							</div>
+							) : (
+							<div style={{ fontSize: 'var(--horosa-fs-body)', lineHeight: 1.9 }}>
 								第 <b>{ascDecan.number}</b> 旬 · {sn(ascDecan.signId)}{ascDecan.decanInSign}({ascDecan.range})
 								· 旬主 {astroSymbol(ascDecan.ruler)} · 旬名 <b>{ascDecan.primaryName}</b>
 								· 塔罗 {TAROT_SUIT_CN[ascDecan.tarotSuit]}{ascDecan.tarotPip}「{ascDecan.tarotTitle}」
 								· 身体部位 {decanBodyPart(ascDecan.signId, ascDecan.decanInSign)}
 							</div>
+							)
 						) : <div style={{ fontSize: 12, color: 'var(--horosa-text-secondary)' }}>无上升数据。</div>}
 					</div>
 				) : (

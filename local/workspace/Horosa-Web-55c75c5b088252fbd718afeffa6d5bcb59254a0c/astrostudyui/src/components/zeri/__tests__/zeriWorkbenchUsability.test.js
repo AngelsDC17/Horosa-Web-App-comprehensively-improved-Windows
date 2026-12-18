@@ -3,7 +3,8 @@
 //   解析失败明说;时段预设按工作台地点的「今天」;结果表可按列排序、导出 CSV、标出当前盘所在行;
 //   键盘与读屏:已选条件行是「选中」按钮 + 删除按钮(不再按钮套按钮)、选中状态读得出、参数控件有读屏名、
 //   概览浮窗是对话框且打开接焦点、关掉交回。
-jest.mock('../../../utils/fileSave', ()=>({ saveBlobSmart: jest.fn(()=>'saved') }));
+// 只替换存文件本身;其余(存后提示用的 describeSaveResult 等)用真实现,否则存后提示在异步回调里抛错、整个测试进程退出
+jest.mock('../../../utils/fileSave', ()=>({ ...jest.requireActual('../../../utils/fileSave'), saveBlobSmart: jest.fn(()=>'saved') }));
 
 import React from 'react';
 import ReactDOM from 'react-dom';

@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/sanshi/main/inputPanel.js b/astrostudyui/src/components/sanshi/main/inputPanel.js
-index f2e55e13..98da6005 100644
+index 05ce1a06..4a71f04f 100644
 --- a/astrostudyui/src/components/sanshi/main/inputPanel.js
 +++ b/astrostudyui/src/components/sanshi/main/inputPanel.js
 @@ -15,12 +15,31 @@ import { zeriLockProps } from '../../../divination/zeri/zeriPageCalibre';
@@ -419,7 +419,7 @@ index f2e55e13..98da6005 100644
  								placeholder="生年天干(如 甲,丙):必护天干用"
  								style={{ width: '100%', padding: '4px 8px', borderRadius: 6, border: '1px solid var(--horosa-border, rgba(255,255,255,0.18))', background: 'transparent', color: 'var(--horosa-text, inherit)' }}
  							/>
-@@ -406,27 +432,27 @@ export const inputPanelMethods = {
+@@ -406,40 +432,40 @@ export const inputPanelMethods = {
  						{/* 盘式 / 古法公式:原只活在右栏 display:none 块里(不可达),现移到此处可见。
  						    与独立太乙页同一常量源(TAIYI_STYLE_OPTIONS / TAIYI_ACCUM_OPTIONS),缺省 3 / 0 不变。
  						    命法(style=5)不列:合一盘式不承载命法盘,独立页另有。 */}
@@ -438,6 +438,21 @@ index f2e55e13..98da6005 100644
  								{TAIYI_ACCUM_OPTIONS.map((item)=><Option key={`ty_acc_${item.value}`} value={item.value}>{item.label}</Option>)}
  							</Select>
  						</label>
+ 						{/* 年月计交界 / 日计积日:与独立太乙页同源两项(三式同步) */}
+ 						<label className="horosa-sanshi-select-field" title="年计、月计的积数随四柱（立春换年、交节换月）还是按农历（正月初一换年、农历月）；五福、游神、阳九、百六同用这一年">
+ 							<span>年月计交界</span>
+-							<Select size="small" dropdownMatchSelectWidth={false} value={opt.taiyiYearBound || 'pillar'} onChange={(v)=>this.onOptionChange('taiyiYearBound', v)}>
++							<Select size="small" dropdownMatchSelectWidth={false} value={opt.taiyiYearBound || 'pillar'} onChange={(v)=>this.props.onOptionChange('taiyiYearBound', v)}>
+ 								{TAIYI_YEAR_BOUND_OPTIONS.map((item)=><Option key={`ty_yb_${item.value}`} value={item.value}>{item.label}</Option>)}
+ 							</Select>
+ 						</label>
+ 						<label className="horosa-sanshi-select-field" title="日计积日：与日辰同步（统宗、淘金歌取金镜积日）或各派原常数（统宗、金镜、淘金歌照原常数推）；太乙局两档都以书中实例为锚">
+ 							<span>日计积日</span>
+-							<Select size="small" dropdownMatchSelectWidth={false} value={opt.taiyiDayConst || 'sync'} onChange={(v)=>this.onOptionChange('taiyiDayConst', v)}>
++							<Select size="small" dropdownMatchSelectWidth={false} value={opt.taiyiDayConst || 'sync'} onChange={(v)=>this.props.onOptionChange('taiyiDayConst', v)}>
+ 								{TAIYI_DAY_CONST_OPTIONS.map((item)=><Option key={`ty_dc_${item.value}`} value={item.value}>{item.label}</Option>)}
+ 							</Select>
+ 						</label>
 -						<label className="horosa-sanshi-select-field" title={zeriLockProps(this.props.zeriLocked, 'taiyiTimeBasis', opt.taiyiTimeBasis || 'direct', this._zeriRestoredLocks).title}>{/* 与独立太乙页同源的「时间基准」控件 */}
 +						<label className="horosa-sanshi-select-field" title={zeriLockProps(this.props.zeriLocked, 'taiyiTimeBasis', opt.taiyiTimeBasis || 'direct', this.props.zeriRestoredLocks).title}>{/* 与独立太乙页同源的「时间基准」控件 */}
  							<span>时间基准</span>
@@ -454,7 +469,7 @@ index f2e55e13..98da6005 100644
  								<Option value={0}>关闭</Option>
  								<Option value={1}>开启</Option>
  							</Select>
-@@ -435,7 +461,7 @@ export const inputPanelMethods = {
+@@ -448,7 +474,7 @@ export const inputPanelMethods = {
  						{[['jishen', '计神方向'], ['wenchang', '文昌重留'], ['keJianChen', '客算间辰'], ['sanji', '三基起宫'], ['youshen', '游神方向']].map(([k, label])=>(
  							<label className="horosa-sanshi-select-field" key={`ty-school-${k}`}>
  								<span>{label}</span>
@@ -463,7 +478,7 @@ index f2e55e13..98da6005 100644
  									{TAIYI_SCHOOL_OPTIONS[k].map((it)=><Option key={it.value} value={it.value}>{it.label}</Option>)}
  								</Select>
  							</label>
-@@ -449,50 +475,50 @@ export const inputPanelMethods = {
+@@ -462,50 +488,50 @@ export const inputPanelMethods = {
  					<div className="horosa-sanshi-select-grid">
  						<label className="horosa-sanshi-select-field">
  							<span>换将</span>
@@ -522,7 +537,7 @@ index f2e55e13..98da6005 100644
  								{LR_TUWANG_OPTIONS.map((item)=><Option key={item.value} value={item.value}>{item.label}</Option>)}
  							</Select>
  						</label>
-@@ -500,10 +526,47 @@ export const inputPanelMethods = {
+@@ -513,10 +539,47 @@ export const inputPanelMethods = {
  				</XQSideSection>
  
  				<div className="horosa-sanshi-action-row">

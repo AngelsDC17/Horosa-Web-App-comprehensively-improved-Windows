@@ -24,7 +24,10 @@ export function gregYearShort(y) {
 // `julian_date` 列已整列置空(此前带该列的 8,349 行,其 julian_date 是「儒略日期再减去儒略−格里差」的错列,起盘早 3~7 天,
 // 而 modern_date 按儒略历读的干支日与所载干支 100% 吻合)。下面的 julian_date 分支只为旧载荷兼容保留,库内不再命中。
 function beforeGregorianReform(md) {
-	const m = /^(-?\d{1,5})-(\d{1,2})-(\d{1,2})/.exec(`${md || ''}`);
+	const text = `${md || ''}`;
+	// 微年表只下发显示串(「前139年3月」「1164年6月」「229年」),同样要判:只给年月时按当月 / 当年 1 月起算
+	const cn = /^(前)?(\d{1,5})年(?:(\d{1,2})月)?(?:(\d{1,2})日)?/.exec(text);
+	const m = cn ? [text, cn[1] ? `-${cn[2]}` : cn[2], cn[3] || '1', cn[4] || '1'] : /^(-?\d{1,5})-(\d{1,2})-(\d{1,2})/.exec(text);
 	if (!m) { return false; }
 	const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
 	return y < 1582 || (y === 1582 && (mo < 10 || (mo === 10 && d < 15)));

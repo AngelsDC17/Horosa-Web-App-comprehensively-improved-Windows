@@ -793,7 +793,7 @@ class AstroPDSphere extends Component{
 		}
 
 		return (
-			<svg
+			<svg role="group" aria-label="主限时间轴"
 				width={contentW}
 				height={TIMELINE_H - 6}
 				style={{ display: 'block', touchAction: 'none', cursor: rows.length ? 'ew-resize' : 'default' }}
@@ -925,7 +925,7 @@ class AstroPDSphere extends Component{
 		const timeKeyLabel = getPdTimeKeyLabel(this.props.pdTimeKey);
 
 		return (
-			<div className="horosa-pdsphere-chrome" style={{ height, maxHeight: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', background: '#05080f' }}>
+			<div className="horosa-pdsphere-chrome" style={{ height, maxHeight: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflowX: 'hidden', overflowY: 'auto', background: '#05080f' }}>
 				{/* 工具条:方法/换算 + 选中行摘要 + 播放/复位。flexWrap+auto 高:窄容器下选项换行,
 				    绝不被右缘裁掉(旧固定 40px 单行,相位点/映点/界/播完回位在星运页被右栏挤出=「选项被遮挡」)。 */}
 				<div style={{
@@ -1062,10 +1062,10 @@ class AstroPDSphere extends Component{
 					</span>
 				</div>
 
-				{/* 3D 天球画布宿主 */}
+				{/* 3D 天球画布宿主:最小 210px(引擎 < 200 不建 / 不重设尺寸)—— 工具条折行占高时整块滚动,画布不被裁 */}
 				<div
 					ref={(el)=>{ this.hostRef = el; }}
-					style={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden' }}
+					style={{ flex: '1 0 210px', minHeight: 210, position: 'relative', overflow: 'hidden' }}
 				>
 					{/* 图例 HUD:方向/框架圈/黄道/赤道 一眼可查 */}
 					<div style={{

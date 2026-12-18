@@ -51,6 +51,8 @@ export const setupViewMethods = {
 		// pixelRatio 封顶 2:Retina 3x 的 2.25 倍渲染面积是无感知税(WS-0 同口径)
 		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 		this.renderer.setClearColor(PD_COLOR.background);
+		this.renderer.domElement.setAttribute('role', 'img');
+		this.renderer.domElement.setAttribute('aria-label', '主限天球立体画面；各点的位置列在右栏');
 		this.dom.appendChild(this.renderer.domElement);
 
 		// WebGL 上下文丢失自愈(Astro3D WS-0 同口径):lost 须 preventDefault 否则永不 restore

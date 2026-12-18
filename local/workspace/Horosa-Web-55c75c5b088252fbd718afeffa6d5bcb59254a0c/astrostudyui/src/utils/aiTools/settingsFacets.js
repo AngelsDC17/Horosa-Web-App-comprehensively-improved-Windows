@@ -263,7 +263,7 @@ export function appPrefSpec(){
 		{ key: 'zeriSnapshotMaxRows', label: '择日快照命中清单上限(行)', type: 'number', min: ZERI_SNAPSHOT_MAX_ROWS_MIN, max: ZERI_SNAPSHOT_MAX_ROWS_MAX, normalize: (v)=>normalizeZeriSnapshotMaxRows(v) },
 		{ key: 'zeriSnapshotExplainRows', label: '择日快照附判读树行数', type: 'number', min: ZERI_SNAPSHOT_EXPLAIN_ROWS_MIN, max: ZERI_SNAPSHOT_EXPLAIN_ROWS_MAX, normalize: (v)=>normalizeZeriSnapshotExplainRows(v) },
 		// 本机显示项(各有自己的存储;见 APP_PREF_LOCAL)
-		{ key: 'scriptMode', label: '界面简繁(hans 简体 / hant 繁体)', type: 'select', options: [{ value: 'hans', label: '简体' }, { value: 'hant', label: '繁体' }] },
+		{ key: 'scriptMode', label: '界面文字(hans 简体 / hant 繁体 / en 英文)', type: 'select', options: [{ value: 'hans', label: '简体' }, { value: 'hant', label: '繁体' }, { value: 'en', label: '英文' }] },
 		{ key: 'lightFlavor', label: '亮色配色档(paper 古典宣纸 / classic 经典白色;只在浅色外观下生效)', type: 'select', options: [{ value: LIGHT_FLAVOR_PAPER, label: '古典宣纸' }, { value: LIGHT_FLAVOR_CLASSIC, label: '经典白色' }] },
 	].concat(appDisplayArraySpec());
 }

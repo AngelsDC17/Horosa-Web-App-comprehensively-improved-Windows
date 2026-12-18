@@ -161,6 +161,18 @@ describe('models/user', ()=>{
 		expect(saveAs.orbScale.value).toBe(1.5);
 	});
 
+	test('🔴 刚开机没动过时间:日期格停在 0 点,「存为命盘」仍带上时间格里的时刻(不能存成 0:00)', ()=>{
+		const DateTime = require('../../components/comp/DateTime').default;
+		const now = new DateTime(); now.setTime(11, 48, 22);
+		const v = (x)=>({ value: x });
+		const fld = { date: { value: now.startOf('date') }, time: { value: now.clone() }, zone: v('+08:00'), lat: v('31n38'), lon: v('118e27'), group: v(null), memo74: v(null), memoAstro: v(null), memoBaZi: v(null), memoZiWei: v(null), memoGua: v(null), memoLiuReng: v(null), memoQiMeng: v(null), memoSuZhan: v(null) };
+		const gen = userModel.effects.newCurrentChart.call(userModel, { payload: { fromCurrent: true } }, { put: (a)=>a, select: ()=>null, call: ()=>null });
+		gen.next();
+		let st = gen.next({ fields: fld });
+		while(!st.done && !(st.value && st.value.type === 'save')){ st = gen.next(); }
+		expect(st.value.payload.currentChart.birth.value.format('HH:mm:ss')).toBe('11:48:22');
+	});
+
 	test('界面外改了档案(采纳提案):刷新列表;当前载入的正是这条 → 按库重设;只改名字不重排、只补显示字段', ()=>{
 		const { upsertLocalChart } = require('../localcharts');
 		upsertLocalChart({ cid: 'local-1-x', name: '改后', birth: '1990-01-01 08:00:00', zone: '+08:00' });

@@ -15,6 +15,7 @@ const HUMAN_FIELD_LABELS = {
 	category: '类别',
 	group: '分组',
 	condition: '条件',
+	meaning: '含义',
 	stars: '星曜',
 	star: '星曜',
 	ganzhi: '干支',
@@ -105,6 +106,12 @@ function labelForKey(key){
 	return key;
 }
 
+// 同一条说明的英文副本(meaning / meaning_en 并存):中文那份已在,不再多显示一行
+function isEnglishTwin(key, obj){
+	const m = /^(.+)_en$/.exec(key);
+	return !!(m && !isBlank(obj[m[1]]));
+}
+
 function formatReadableRecord(value){
 	if(!value || typeof value !== 'object' || value instanceof Array){
 		return '';
@@ -178,7 +185,7 @@ export function formatHumanValue(value){
 			return readable;
 		}
 		const text = Object.keys(value).map((key)=>{
-			if(INTERNAL_EMPTY_KEYS.has(key)){
+			if(INTERNAL_EMPTY_KEYS.has(key) || isEnglishTwin(key, value)){
 				return '';
 			}
 			const val = formatHumanValue(value[key]);

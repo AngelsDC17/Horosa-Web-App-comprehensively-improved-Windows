@@ -1,5 +1,14 @@
 import { cloneElement, isValidElement, useCallback, useMemo, } from 'react';
 import { Popover } from 'antd';
+import { currentScriptMode, toDisplayScript, UI_EN } from '../../utils/scriptMode';
+
+// 英文档:释义长文在渲染前整行换(渲染后一行会拆成粗体 / 正文几个节点,逐节点就对不上整行的译文);
+// 没有整行译文的行原样交给页面的逐节点转换。数据本身不动(导出 / AI 仍是中文)。
+const MEANING_SCOPE = 'astromeaning';
+function displayLine(line){
+	if(currentScriptMode() !== UI_EN){ return line; }
+	return toDisplayScript(line, MEANING_SCOPE);
+}
 
 function normalizeTip(tip){
 	if(!tip){
@@ -64,7 +73,8 @@ function renderInlineBold(text, keyPrefix = 'txt'){
 }
 
 export function renderMeaningContent(tip){
-	const normalizedTip = normalizeTip(tip);
+	const rawTip = normalizeTip(tip);
+	const normalizedTip = rawTip ? { ...rawTip, title: displayLine(rawTip.title), tips: rawTip.tips.map(displayLine) } : null;
 	if(!normalizedTip){
 		return null;
 	}

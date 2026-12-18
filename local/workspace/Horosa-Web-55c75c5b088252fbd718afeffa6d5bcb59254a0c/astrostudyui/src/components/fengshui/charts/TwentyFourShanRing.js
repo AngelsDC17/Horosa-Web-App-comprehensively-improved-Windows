@@ -50,7 +50,7 @@ export default function TwentyFourShanRing({ ring = null, zuoShan = null, xiangS
 	});
 
 	return (
-		<svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-ring">
+		<svg role="group" aria-label="二十四山图" viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-ring">
 			{/* 长生阶所在中间环底(有长生阶时) */}
 			<circle cx={cx} cy={cy} r={rShanIn} fill="var(--fs-tile, rgba(127,140,170,.06))" stroke="none" />
 			{/* 中心圆(坐向) */}

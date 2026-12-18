@@ -207,18 +207,18 @@ class HuangLiMain extends Component {
 				</span>
 				<span className='horosa-hl-cell-row'>
 					<span className={`horosa-hl-cell-jc ${jcCls}`}>{jc.name}</span>
-					<span className={`horosa-hl-cell-dao ${isHuang ? 'is-huangdao' : 'is-heidao'}`}>{isHuang ? '黄' : '黑'}</span>
-					<span className='horosa-hl-cell-xiu'>{hd.xiu.name}</span>
+					<span className={`horosa-hl-cell-dao ${isHuang ? 'is-huangdao' : 'is-heidao'}`} data-horosa-i18n='hldao calendar'>{isHuang ? '黄' : '黑'}</span>
+					<span className='horosa-hl-cell-xiu' data-horosa-i18n='xiu'>{hd.xiu.name}</span>
 				</span>
 				{wt ? (
-					<span className={`horosa-hl-cell-wutu ${wt.jx === 'good' ? 'is-good' : 'is-bad'}`}>
+					<span className={`horosa-hl-cell-wutu ${wt.jx === 'good' ? 'is-good' : 'is-bad'}`} data-horosa-i18n='hlwutu calendar'>
 						{wt.star}{wt.isSun ? '☀' : (wt.isMoon ? '☾' : '')}
 					</span>
 				) : null}
 				{(hd.yi && hd.yi.length) ? (
-					<span className='horosa-hl-cell-yi'>宜 {hd.yi.slice(0, 2).join('·')}</span>
+					<span className='horosa-hl-cell-yi'><span data-horosa-i18n='hlmark'>宜</span> {hd.yi.slice(0, 2).map((x, i)=>(<span key={x} className='horosa-hl-cell-item'>{i ? '·' : ''}{x}</span>))}</span>
 				) : ((hd.ji && hd.ji.length) ? (
-					<span className='horosa-hl-cell-ji'>忌 {hd.ji.slice(0, 2).join('·')}</span>
+					<span className='horosa-hl-cell-ji'><span data-horosa-i18n='hlmark'>忌</span> {hd.ji.slice(0, 2).map((x, i)=>(<span key={x} className='horosa-hl-cell-item'>{i ? '·' : ''}{x}</span>))}</span>
 				) : null)}
 			</span>
 		);

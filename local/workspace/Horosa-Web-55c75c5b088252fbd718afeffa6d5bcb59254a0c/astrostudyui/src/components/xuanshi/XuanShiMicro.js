@@ -8,7 +8,7 @@ import { pressable } from '../../utils/pressable';
 // 本页渲染上限(与后端 celestial.MICRO_LIST_LIMIT 同值):列表只画前 N 条,超出时提示「仅显示前 300 条」。
 const MICRO_RENDER_LIMIT = 300;
 import { fixedPopupFrame } from '../../utils/zoomDomain';
-import { collapseSoftBreaks, celestialCalendarLabel, celestialDateWithCalendar } from './xuanshiDate';   // 日期按来源标历法
+import { collapseSoftBreaks, gregYearLabel, celestialCalendarLabel, celestialDateWithCalendar } from './xuanshiDate';   // 日期按来源标历法
 import { matchesUserQuery } from '../../utils/scriptMode';
 
 // 天象微年表 —— 对齐标准版 参考天象微年表页:十年期事件密度柱状图(点柱筛选)+ 左栏按史书/按征兆类型
@@ -150,7 +150,7 @@ export default class XuanShiMicro extends React.Component {
 									<div className="xuanshi-evrow" key={`mev-${i}`} style={{ cursor: 'help' }}
 										onMouseEnter={(ev) => this.showHover(ev, e)} onMouseLeave={() => this.hideHover()}>
 										<div className="xuanshi-evrow-chips">
-											{e.year != null ? <span className="xuanshi-chip is-vermilion" style={{ fontVariantNumeric: 'tabular-nums' }}>公元 {e.year}</span> : null}
+											{e.year != null ? <span className="xuanshi-chip is-vermilion" style={{ fontVariantNumeric: 'tabular-nums' }}>{gregYearLabel(e.year)}</span> : null}
 											{e.modern_date_disp ? <span className="xuanshi-chip is-gold" title={celestialCalendarLabel(e) === '儒略历' ? '史料所载儒略历日期(1582-10-15 改历之前);带儒略日的条目才是格里历' : undefined}>{celestialDateWithCalendar(e)}</span> : (e.era ? <span className="xuanshi-chip is-gold">{e.era}</span> : null)}
 											{e.omen ? <span className="xuanshi-chip is-jade">{e.omen}</span> : null}
 											{e.history ? <span className="xuanshi-chip is-ink">《{e.history}》{e.volume_no ? `卷${e.volume_no}` : ''}</span> : null}

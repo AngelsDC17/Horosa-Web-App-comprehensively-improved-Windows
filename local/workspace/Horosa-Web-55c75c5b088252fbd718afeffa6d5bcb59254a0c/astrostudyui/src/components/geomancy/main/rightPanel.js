@@ -4,7 +4,7 @@
 import React from 'react';
 import { XQTabs as Tabs } from '../../xq-ui';
 import { AstroFont } from '../../../constants/AstroConst';
-import { signGlyph, GRANULAR_FIELDS, CATALOG_DOMAINS, questionTypeText, ZODIAC_SYSTEM_OPTIONS, COURT_VERDICT_ZH, TONE_CLASS_ZH, VALIDITY_RULES_ZH, STABILITY_ZH, PARITY_VIEW_ZH, QUADRANT_SYSTEM_ZH, fmtDegMin } from './tables';
+import { figureAltName, signGlyph, GRANULAR_FIELDS, CATALOG_DOMAINS, questionTypeText, ZODIAC_SYSTEM_OPTIONS, COURT_VERDICT_ZH, TONE_CLASS_ZH, VALIDITY_RULES_ZH, STABILITY_ZH, PARITY_VIEW_ZH, QUADRANT_SYSTEM_ZH, fmtDegMin } from './tables';
 const { TabPane } = Tabs;
 
 export const rightPanelMethods = {
@@ -23,7 +23,7 @@ export const rightPanelMethods = {
 				<div className="horosa-geomancy-figure-meta">
 					<span className="horosa-geomancy-figure-role">{role}</span>
 					<strong>{fig.nameZh || fig.nameEn}
-						{fig.displayName ? <span className="horosa-geomancy-figure-alt">{fig.displayName}</span> : null}
+						{figureAltName(fig) ? <span className="horosa-geomancy-figure-alt">{figureAltName(fig)}</span> : null}
 					</strong>
 					<em>{[fig.planetZh, fig.elementZh, fig.signZh].filter(Boolean).join(' · ')}</em>
 					{fig.keywordsZh ? <small>{fig.keywordsZh}</small> : null}
@@ -273,8 +273,8 @@ export const rightPanelMethods = {
 										<span className="horosa-geomancy-house-figure" data-tone={fig.tone || ''}>
 											{fig.nameZh || fig.nameEn}
 										</span>
-										{fig.displayName ? (
-											<em className="horosa-geomancy-house-figure-alt">{fig.displayName}</em>
+										{figureAltName(fig) ? (
+											<em className="horosa-geomancy-house-figure-alt">{figureAltName(fig)}</em>
 										) : null}
 										{roles.length ? (
 											<span className="horosa-geomancy-house-roles">
@@ -425,7 +425,7 @@ export const rightPanelMethods = {
 									<span className="horosa-geomancy-catalog-tone is-book" title="传本普遍吉凶性(与本仓固有口径相异者并显)">{`传${toneBook}`}</span>
 								) : null}
 							</strong>
-							<em>{f.displayName || f.nameEn}{f.points ? ` · ${f.points}点` : ''}</em>
+							<em>{figureAltName(f)}{f.points ? ` · ${f.points}点` : ''}</em>
 							{line2 ? <small>{line2}</small> : null}
 							{line3 ? <small className="horosa-geomancy-catalog-astro">{line3}</small> : null}
 							{line4 ? <small className="horosa-geomancy-catalog-corr">{line4}</small> : null}

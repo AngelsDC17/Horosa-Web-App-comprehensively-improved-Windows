@@ -120,7 +120,7 @@ export default function EightPalaceDisk({ palaces = [], centerLabel = '', size =
 	// 外层 div 负责量测(它按 CSS 撑满可用区),svg 按量到的边长居中铺开。
 	return (
 		<div ref={boxRef} className="horosa-fs-disk-box">
-			<svg viewBox={`0 0 ${size} ${size}`} width={rendered} height={rendered}
+			<svg role="group" aria-label="八宫盘" viewBox={`0 0 ${size} ${size}`} width={rendered} height={rendered}
 				style={{ maxWidth: '100%', maxHeight: '100%', display: 'block', margin: '0 auto' }}
 				preserveAspectRatio="xMidYMid meet" className="horosa-fs-disk">
 				{cells}

@@ -9,7 +9,7 @@ import DateTime from '../comp/DateTime';
 import SpaceTimePanel, { buildDateTimeFromFields, formatSpaceTime } from '../comp/SpaceTimePanel';
 import { subscribeRemoteNongli, geoPatchFromRec } from '../../utils/divinationTimeDraft';
 import XQIcon from '../xq-icons';
-import { XQButton as Button, XQSelect as Select, XQTabs as Tabs, XQSideSection, SIDE_COLLAPSE_STORE_KEY, XQInputNumber, XQSpin } from '../xq-ui';
+import { XQButton as Button, XQSelect as Select, XQTabs as Tabs, XQSideSection, SIDE_COLLAPSE_STORE_KEY, XQInputNumber, XQSpin, XQSideNote } from '../xq-ui';
 import { safeJsonParseFromStorage, safeJsonStringifyToStorage } from '../../utils/safeStorage';
 import { definePageSettings } from '../../utils/pageSettingsStore';
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot, clearModuleAISnapshot } from '../../utils/moduleAiSnapshot';
@@ -831,11 +831,9 @@ class WuZhaoMain extends Component{
 							</label>
 						</div>
 					) : null}
-					<div className="horosa-wuzhao-split-note">
-						{this.state.mode === 'ganzhi'
-							? '报数取五为模：相差 5 的报数得同一盘（0≡5、1≡6、2≡7、3≡8、4≡9），十个取值实出五盘。'
-							: '本起盘方式不吃报数（仅干支起盘参算），故报数框置灰。'}
-					</div>
+					{this.state.mode === 'ganzhi'
+						? <XQSideNote>报数取五为模：相差 5 的报数得同一盘（0≡5、1≡6、2≡7、3≡8、4≡9），十个取值实出五盘。</XQSideNote>
+						: <div className="horosa-wuzhao-split-note">本起盘方式不吃报数（仅干支起盘参算），故报数框置灰。</div>}
 				</XQSideSection>
 				{this.state.mode === 'qian' ? (
 					<XQSideSection iconName="quickComposite" title="掷钱六次" storageKey="wuzhao.qian" className="horosa-huangji-input-section">
@@ -855,7 +853,7 @@ class WuZhaoMain extends Component{
 								{this.state.qianAuto ? '每次起盘重掷' : '用上列定数'}
 							</Button>
 						</div>
-						<div className="horosa-wuzhao-split-note">四钱一掷记阳面数，阳面多寡定撒币五行，取克之者为成卦五行。</div>
+						<XQSideNote>四钱一掷记阳面数，阳面多寡定撒币五行，取克之者为成卦五行。</XQSideNote>
 					</XQSideSection>
 				) : null}
 				{this.state.mode === 'zhushu' ? (
@@ -870,7 +868,7 @@ class WuZhaoMain extends Component{
 								</label>
 							))}
 						</div>
-						<div className="horosa-wuzhao-split-note">线下实占所得六数直录：一水、二火、三木、四金、五土。</div>
+						<XQSideNote>线下实占所得六数直录：一水、二火、三木、四金、五土。</XQSideNote>
 					</XQSideSection>
 				) : null}
 				{canUseManualSplits ? (
@@ -889,9 +887,9 @@ class WuZhaoMain extends Component{
 								</label>
 							))}
 						</div>
-						<div className="horosa-wuzhao-split-note">
+						<XQSideNote>
 							手动复现只在选择“手动复现”后参与日干、时干、分干与唐代正法计算。
-						</div>
+						</XQSideNote>
 					</XQSideSection>
 				) : null}
 				{/* 选项一律半宽两列排布;闭合态用 optionLabelProp 显短标签防截断,
@@ -936,7 +934,7 @@ class WuZhaoMain extends Component{
 							</Select>
 						</label>
 					</div>
-					<div className="horosa-wuzhao-split-note">类占门类只改右栏所示之门，不重排盘；年命支与性别用于行年、年立与官禄位诸法，不填则该类条目留空不臆断。</div>
+					<XQSideNote>类占门类只改右栏所示之门，不重排盘；年命支与性别用于行年、年立与官禄位诸法，不填则该类条目留空不臆断。</XQSideNote>
 				</XQSideSection>
 				<div className="horosa-huangji-action-row">
 					<Button type="primary" onClick={this.clickPlot}>起盘</Button>
@@ -1400,7 +1398,7 @@ class WuZhaoMain extends Component{
 			pageStyle = { height, minHeight: height, overflow: 'hidden' };
 		}
 		return (
-			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign horosa-wuzhao-redesign${embedded ? ' horosa-huangji-embedded' : ''}${this.state.panelWide ? ' is-panel-wide' : ''}`} style={pageStyle}>
+			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign horosa-wuzhao-redesign${embedded ? ' horosa-huangji-embedded' : ''}${this.state.panelWide ? ' is-panel-wide' : ''}`} style={pageStyle} data-horosa-i18n='wuzhao cnyibu'>
 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-huangji-redesign-layout">
 					<XQSpin spinning={this.state.loading}>
 						<div className="horosa-astro-redesign-grid horosa-huangji-redesign-grid">

@@ -5,6 +5,7 @@ import * as Su28Helper from './Su28Helper';
 import HouseSu from './HouseSu';
 import { fillTextFromStroke, drawPath} from '../graph/GraphHelper';
 import {randomStr, genHtml} from '../../utils/helper';
+import { isUiEnglish } from '../../utils/uiEnglish';
 import { formatZoneLabel } from '../../utils/zoneText';   // 时区一律 UTC±HH:MM
 
 class HouseSuCenter extends HouseSu{
@@ -53,6 +54,17 @@ class HouseSuCenter extends HouseSu{
 			'农历:' + nonglistr,
 			'四柱:' + baziganzi,
 		];
+		const en = isUiEnglish();
+		if(en){
+			// 英文整行约是中文的三倍长:行数与中文相同,去掉看得出来的栏名、四柱折两行,字号才不会被压小
+			data = [
+				formatZoneLabel(this.fields.zone.value) || `${this.fields.zone.value}`,
+				`${this.fields.lat.value}, ${this.fields.lon.value}`,
+				'真太阳时', `${realtm[0]} ${realtm[1] || ''}`.trim(),
+				`${leap}${nongli.month}${nongli.day}`,
+				`${bazi.year.ganzi},${bazi.month.ganzi}`, `${bazi.day.ganzi},${bazi.time.ganzi}`,
+			];
+		}
 		if(this.fields.name.value && this.fields.name.value !== ''){
 			data.push('姓名：' + this.fields.name.value)
 		}
@@ -75,7 +87,8 @@ class HouseSuCenter extends HouseSu{
 		// 宽度也要放得下:最长的一行(含左右各一字的边距)不出框 —— 此前只按高度定字号,「四柱:…时」一行在窄框里越过框线
 		if(this.width > 0){
 			const longest = data.reduce((m, t)=>Math.max(m, `${t}`.length), 1);
-			const evlw = this.width / (longest + 2) / 0.95;
+			// 英文最长的一行是「日期 时刻」(19 个字符,约 10.3 字宽),连左右边距按 12 字宽算
+			const evlw = en ? this.width / 12 : this.width / (longest + 2) / 0.95;
 			if(evlw < fz){ fz = evlw; }
 		}
 		let x = this.x + fz;
@@ -95,7 +108,7 @@ class HouseSuCenter extends HouseSu{
 				.attr('x', x).attr('y', y)
 				.text(txt).call(fillTextFromStroke);
 
-			if(txt.indexOf('四柱') >= 0){
+			if(txt.indexOf('四柱') >= 0 || (en && (i === 5 || i === 6))){
 				this.genTooltipByTips(txtgrp[i], zutips)
 			}
 			y = y + h;

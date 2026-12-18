@@ -745,3 +745,25 @@
     font-size: var(--horosa-fs-title-sm);
   }
 }
+
+// 英文界面:信息条各标签按两个汉字定宽,英文词组放不下 —— 加宽标签格、收一档字号、居中折行;柱签不再套在圆圈里
+:global(:root[data-horosa-script='en']) {
+  .dateRow { grid-template-columns: 78px minmax(0, 1fr); }
+  .dateLabel { font-size: var(--horosa-fs-small); line-height: 1.15; text-align: center; padding: 0 4px; }
+  .pillarTagDot { width: auto; padding: 0 4px; border-color: transparent; background: transparent; font-size: var(--horosa-fs-body); }
+  .metaTitle { font-size: var(--horosa-fs-small); line-height: 1.15; text-align: center; padding: 0 2px; }
+  .ssItem { font-size: var(--horosa-fs-caption); line-height: 1.1; text-align: center; padding: 0 3px; }
+  .bottomCell { gap: 8px; font-size: var(--horosa-fs-body-lg); line-height: 1.15; }
+  .bottomCell span { flex: none; font-size: var(--horosa-fs-body); }
+  .bottomCell b { min-width: 0; text-align: right; }
+  .bottomRight { font-size: var(--horosa-fs-title-sm); }
+  // 盘心四课三传:干支译成拼音后比一个汉字宽两三倍 —— 干支小一号、列宽随字,神将仍是单字;列宽与 qimenCellLayout 的 SANSHI_CENTER_EN 一致
+  .centerKe,
+  .centerChuan { --sanshi-en-gz: 0.64em; --sanshi-en-god: 0.85em; }
+  .centerKe { gap: 3px; }
+  .centerKeMain { font-size: var(--sanshi-en-gz); }
+  .centerChuanRow { grid-template-columns: 1.6em 1.5em 0.9em; column-gap: 0.1em; }
+  .centerChuanMain,
+  .centerChuanGray { font-size: var(--sanshi-en-gz); }
+  .centerChuanRow > :last-child { font-size: var(--sanshi-en-god); }
+}

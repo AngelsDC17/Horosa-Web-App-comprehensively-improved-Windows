@@ -3,6 +3,7 @@
 // 铁律:不画宫位线、不画相位线、不画上升点——巴比伦星盘是数据清单,盘面仅呈现黄道坐标系本身。
 // 右栏:位置清单(固定序 月日木金水土火/已没 ŠÚ)+ Lunar Three + 分至/天狼星 + 「位」三法 + 行星-神-吉凶。
 import { Component } from 'react';
+import { svgFitRef } from '../../utils/svgDesignBox';
 import * as AstroConst from '../../constants/AstroConst';
 import * as AstroText from '../../constants/AstroText';
 import {
@@ -80,20 +81,23 @@ class BabylonHoroscope extends Component{
 
 		// 七曜角向防重叠:同/邻宫多曜按黄经排序后保证 ≥8° 显示间隔(单向推挤,保持相对序)
 		const placed = rows.slice().sort((a, b) => a.lon - b.lon).map((r) => ({ ...r, dispLon: r.lon }));
+		const sepOf = (a, b) => (a.combust || b.combust ? 14 : 8);   // 度数后带「ŠÚ」(已没)的字长近一倍,多让一点
 		for(let pass = 0; pass < 3; pass++){
 			for(let i = 1; i < placed.length; i++){
 				const gap = placed[i].dispLon - placed[i - 1].dispLon;
-				if(gap < 8){ placed[i].dispLon = placed[i - 1].dispLon + 8; }
+				const need = sepOf(placed[i - 1], placed[i]);
+				if(gap < need){ placed[i].dispLon = placed[i - 1].dispLon + need; }
 			}
 			// 首尾环缝
 			if(placed.length > 1){
 				const wrapGap = placed[0].dispLon + 360 - placed[placed.length - 1].dispLon;
-				if(wrapGap < 8){ placed[0].dispLon += (8 - wrapGap); }
+				const need = sepOf(placed[placed.length - 1], placed[0]);
+				if(wrapGap < need){ placed[0].dispLon += (need - wrapGap); }
 			}
 		}
 
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${VB} ${VB}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="巴比伦星盘" className="horosa-plain-text-board" viewBox={`0 0 ${VB} ${VB}`} style={{ width: '100%', height: '100%' }}>
 				<defs>
 					<radialGradient id="bab-core-glow" cx="50%" cy="50%" r="50%">
 						<stop offset="0%" stopColor={dark ? 'rgba(194,163,92,0.10)' : 'rgba(154,106,37,0.07)'} />
@@ -124,7 +128,7 @@ class BabylonHoroscope extends Component{
 								x2={ang(from, R_NS)[0]} y2={ang(from, R_NS)[1]}
 								stroke={soft} strokeWidth="0.9" />
 							<g transform={`translate(${nx},${ny}) rotate(${rot})`}>
-								<text fontSize="15" fill={ink} textAnchor="middle" fontWeight="600" letterSpacing="2">{s.cn}</text>
+								<text ref={svgFitRef(104, 10)} fontSize="15" fill={ink} textAnchor="middle" fontWeight="600" letterSpacing="2">{s.cn}</text>
 							</g>
 							<g transform={`translate(${cx2},${cy2}) rotate(${rot})`}>
 								<text fontSize="7.2" fill={softInk} textAnchor="middle" letterSpacing="0.5" fontStyle="italic">{cuneShort}</text>
@@ -178,7 +182,7 @@ class BabylonHoroscope extends Component{
 							<rect x={mx - 3} y={my - 3} width="6" height="6" fill="none" stroke={gold} strokeWidth="0.9"
 								transform={`rotate(45 ${mx} ${my})`} />
 							<g transform={`translate(${tx},${ty}) rotate(${rot})`}>
-								<text fontSize="8.6" fill={gold} textAnchor="middle" fontWeight="600" letterSpacing="1.5">{m.t}</text>
+								<text ref={svgFitRef(52, 6.5)} fontSize="8.6" fill={gold} textAnchor="middle" fontWeight="600" letterSpacing="1.5">{m.t}</text>
 							</g>
 						</g>
 					);
@@ -285,7 +289,7 @@ class BabylonHoroscope extends Component{
 					) : (
 						<div key={r.key} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '3px 0' }}>
 							<span style={{ fontFamily: AstroConst.AstroFont, fontSize: 15, color: PLANET_COLOR[r.key], width: 18, textAlign: 'center' }}>{glyph(r.key)}</span>
-							<span style={{ width: 44 }}>{r.cn}</span>
+							<span style={{ width: 44, minWidth: 'max-content' }}>{r.cn}</span>
 							<span style={{ flex: 1 }}>
 								{r.signInfo ? r.signInfo.cn : ''} {degMin(r.deg)}
 								<span style={{ color: 'var(--horosa-text-secondary)', marginLeft: 5, fontSize: 11 }}>{r.signInfo ? r.signInfo.cune : ''}</span>

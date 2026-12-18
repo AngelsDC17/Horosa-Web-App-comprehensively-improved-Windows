@@ -392,12 +392,13 @@ export default class LiurengZeriMain extends Component{
 
 	// 工作台参数改动(含载入方案 / 历史):其中的页面口径键回写内嵌页(方案里的页面口径 = 存方案时内嵌页的值),
 	// 其余进工作台参数 —— 页面键不住在工作台参数里(住了会压住内嵌页左栏当前值)。
-	// 载入的方案一个页面键都没带(页面口径进方案之前存的):那时扫描恒按出厂页面口径 → 页面键回出厂值,不沿用内嵌页现值
+	// 载入方案时方案里缺的页面键逐键回出厂值(那时扫描按出厂页面口径),不沿用内嵌页现值
 	onWorkbenchOptionsChange(options, meta){
 		const split = splitPageKeys(options || {}, LIURENG_PAGE_SCAN_KEYS);
 		const rest = split.rest;
-		const page = (meta && meta.source === 'scheme' && !Object.keys(split.page).length)
-			? pickKeys(LIURENG_PAGE_SETTINGS.defaults(), LIURENG_PAGE_SCAN_KEYS) : split.page;
+		// 载入方案:方案里缺的页面键逐键回出厂值(与八字择日同一规则;曾只在「一个都没带」时才整体复位)
+		const page = (meta && meta.source === 'scheme')
+			? { ...pickKeys(LIURENG_PAGE_SETTINGS.defaults(), LIURENG_PAGE_SCAN_KEYS), ...split.page } : split.page;
 		const h = this.liurengHook;
 		if(Object.keys(page).length && h && typeof h.applyCastFields === 'function'){
 			// 回写后按新口径重排内嵌盘(与左栏亲手改同效:左栏显示的口径 = 盘)
@@ -523,7 +524,8 @@ export default class LiurengZeriMain extends Component{
 		return (
 			// rail tabpane flex 宿主显式撑满(奇门/黄历同律)。
 			<div className="horosa-zeri-liureng-host" style={{ height: '100%', width: '100%', flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-				<div style={{ flex: 1, minHeight: 0 }}>
+				{/* 内嵌整页:英文界面按来源页取分区(与该技法自己那页同一套译法) */}
+				<div style={{ flex: 1, minHeight: 0 }} data-horosa-i18n='liureng zeri'>
 					<LiuRengMain
 						onPageCalibreChange={this.onPageCalibreChange}   /* 内嵌页口径变了 → 重算「结果已过期」 */
 						value={castChartFor(this.state.chartValue, embedFields)}   /* 底盘只在与内嵌页起课时刻地点一致时交下去(取失败 / 在途时是上一刻的) */

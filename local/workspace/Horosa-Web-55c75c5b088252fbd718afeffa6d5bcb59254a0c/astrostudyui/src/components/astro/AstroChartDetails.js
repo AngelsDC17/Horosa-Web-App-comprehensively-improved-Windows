@@ -7,9 +7,24 @@ import * as Constants from '../../utils/constants';
 import { unwrapResult, chartParams, chartRequestKey, SmallTable, cardStyle, parkLoadFailure, clearLoadFailure, loadParked, LOAD_RETRY_PARK_MS } from './AstroExtraCommon';
 import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
 import {
-	CHART_DETAIL_OPTIONS, CHART_DETAIL_SETTINGS, CHART_DETAIL_TABLES, notifyChartDetailSettingsChanged, chartDetailFields, chartDetailRequestFields, detailBeamsName, detailMotionName, detailPairs, detailPointList,
-	detailPointName, detailSacredName, detailAspectName, detailStarName, HOUR_ASPECT_NAMES, STAT_GROUPS,
+	CHART_DETAIL_OPTIONS, CHART_DETAIL_SETTINGS, CHART_DETAIL_TABLES, notifyChartDetailSettingsChanged, chartDetailFields, chartDetailRequestFields, detailBeamsName, detailMotionName, detailPairs as zhPairs, detailPointList as zhPointList,
+	detailPointName as zhPointName, detailSacredName, detailAspectName, detailStarName, HOUR_ASPECT_NAMES, STAT_GROUPS,
 } from '../../utils/chartDetails';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
+
+// 星点名:中文档照共享口径(AI 快照同源);英文档写西方通行全名,窄的分数表表头用两字母缩写(Su Mo Me Ve Ma Ju Sa)
+const POINT_EN = { Asc: 'Ascendant', MC: 'Midheaven', 'North Node': 'North Node', 'South Node': 'South Node', 'Pars Fortuna': 'Lot of Fortune', Syzygy: 'Prenatal Syzygy' };
+const POINT_EN_ABBR = { Sun: 'Su', Moon: 'Mo', Mercury: 'Me', Venus: 'Ve', Mars: 'Ma', Jupiter: 'Ju', Saturn: 'Sa' };
+const detailPointName = (id)=>{
+	if(!isUiEnglish()){ return zhPointName(id); }
+	if(id === null || id === undefined || id === ''){ return 'none'; }
+	return POINT_EN[id] || `${id}`;
+};
+const detailPointAbbr = (id)=>(isUiEnglish() ? (POINT_EN_ABBR[id] || detailPointName(id)) : zhPointName(id));
+const detailPointList = (ids)=>(isUiEnglish() ? (ids || []).map(detailPointName).join(', ') : zhPointList(ids));
+const detailPairs = (items)=>(isUiEnglish()
+	? (items || []).map((item)=>(Array.isArray(item) ? item.map(detailPointName).join(' → ') : detailPointName(item))).join(', ')
+	: zhPairs(items));
 
 const { Option } = Select;
 const MUTED = { color: 'var(--horosa-muted, #999)', fontSize: 12 };
@@ -53,6 +68,7 @@ class AstroChartDetails extends Component{
 
 	componentDidMount(){
 		this._mounted = true;
+		this._offUiScript = subscribeUiScript(()=>{ if(this._mounted){ this.forceUpdate(); } });
 		this.load();
 	}
 
@@ -63,6 +79,7 @@ class AstroChartDetails extends Component{
 
 	componentWillUnmount(){
 		this._mounted = false;
+		if(this._offUiScript){ this._offUiScript(); }
 		clearTimeout(this._retryTimer);
 	}
 
@@ -113,7 +130,7 @@ class AstroChartDetails extends Component{
 			return (
 				<SmallTable rows={r.topics} scrollX columns={[
 					{ key: 'topic', title: '专题' },
-					...SEVEN.map((name)=>({ key: name, title: detailPointName(name), align: 'right', render: (v, row)=>row.scores[name] })),
+					...SEVEN.map((name)=>({ key: name, title: detailPointAbbr(name), align: 'right', render: (v, row)=>row.scores[name] })),
 					{ key: 'winners', title: '主星', render: (v)=><span style={GOLD}>{detailPointList(v)}</span> },
 				]} />
 			);
@@ -379,7 +396,7 @@ class AstroChartDetails extends Component{
 					{ key: 'ra', title: '赤经', align: 'right', render: (v)=>deg(v) },
 					{ key: 'decl', title: '赤纬', align: 'right', render: (v)=>deg(v) },
 					{ key: 'speed', title: '日速', align: 'right', render: (v)=>fixed(v, 4) },
-					{ key: 'accelerating', title: '增减', render: (v)=>(v ? '加速' : '减速') },
+					{ key: 'accelerating', title: '增减', render: (v)=><span data-horosa-i18n="astrodetail">{v ? '加速' : '减速'}</span> },
 					{ key: 'speedPct', title: '速度比', align: 'right', render: (v)=>`${fixed(v, 1)}%` },
 					{ key: 'speedMeanPct', title: '比均速', align: 'right', render: (v)=>`${fixed(v, 1)}%` },
 				]} />
@@ -450,7 +467,7 @@ class AstroChartDetails extends Component{
 			});
 			return (
 				<SmallTable rows={rows} columns={[
-					{ key: 'group', title: '类' }, { key: 'item', title: '项' }, { key: 'count', title: '数', align: 'right' },
+					{ key: 'group', title: '类' }, { key: 'item', title: '项', render: (v, row)=>(row.id.indexOf('element-') === 0 ? <span data-horosa-i18n='elemshort'>{v}</span> : v) }, { key: 'count', title: '数', align: 'right' },
 					{ key: 'points', title: '点', render: (v)=>detailPointList(v) || <span style={MUTED}>无</span> },
 				]} />
 			);
@@ -487,8 +504,8 @@ class AstroChartDetails extends Component{
 		const note = this.statusNote(r);
 		return (
 			<div style={{ height: this.props.height, overflowY: 'auto', overflowX: 'hidden', padding: '0 2px' }}>
-				<div style={{ display: 'grid', gridTemplateColumns: `minmax(0, 2fr)${' minmax(0, 1fr)'.repeat(fields.length)}`, gap: 6, marginBottom: 6 }}>
-					<Select style={{ width: '100%' }} value={this.state.detailTable} onChange={(v)=>this.save('detailTable', v)}>
+				<div style={{ display: 'grid', gridTemplateColumns: isUiEnglish() && fields.length > 1 ? `repeat(${fields.length}, minmax(0, 1fr))` : `minmax(0, 2fr)${' minmax(0, 1fr)'.repeat(fields.length)}`, gap: 6, marginBottom: 6 }}>
+					<Select style={{ width: '100%', gridColumn: isUiEnglish() && fields.length > 1 ? '1 / -1' : undefined }} value={this.state.detailTable} onChange={(v)=>this.save('detailTable', v)}>
 						{CHART_DETAIL_TABLES.map((item)=>(<Option key={item.value} value={item.value}>{item.label}</Option>))}
 					</Select>
 					{fields.map((field)=>(

@@ -149,8 +149,9 @@ describe('放大档 / 窄栏自适应 · 源码闸', () => {
 	test('⑤ 按像素绘制的 svg 盘走设计下限;盘头单行缩到行宽', () => {
 		expect(read('components/guazhan/GZChart.js')).toMatch(/const \{ width, height \} = fitSvgDesignBox\(svgdom, GZ_DESIGN_MIN_W, GZ_DESIGN_MIN_H\);/);
 		expect(read('components/suzhan/SZChart.js')).toMatch(/const \{ width, height \} = fitSvgDesignBox\(svgdom, SZ_DESIGN_MIN, SZ_DESIGN_MIN\);/);
-		expect(read('components/lrzhan/RengChart.js')).toMatch(/fitSvgTextWidth\(summaryNode && summaryNode\.node \? summaryNode\.node\(\) : null, cord\.w - 8, 9\);/);
-		expect((read('components/guazhan/GZChart.js').match(/fitLast\(\);/g) || []).length).toBe(3);
+		expect(read('components/lrzhan/RengChart.js')).toMatch(/fitSvgTextWidth\(summaryNode && summaryNode\.node \? summaryNode\.node\(\) : null, summaryMaxW, 9\);/);
+		expect(read('components/lrzhan/RengChart.js')).toMatch(/const summaryMaxW = isUiEnglish\(\) \? [^:]+ : cord\.w - 8;/);
+		expect((read('components/guazhan/GZChart.js').match(/fitLast\(\);/g) || []).length).toBe(4);   // 题头行 / 四柱行 / 设置行(英文分行各一次,中文整行一次)
 		expect(read('components/ziwei/ZWChart.js')).toMatch(/const \{ width, height \} = fitSvgDesignBox\(svgdom, ZW_DESIGN_MIN, ZW_DESIGN_MIN\);/);
 		expect(read('components/lrzhan/RengChart.js')).toMatch(/const designK = this\.compactPreview \? 1 : Math\.max\(1, RENG_DESIGN_MIN_W \/ realW\);/);
 	});

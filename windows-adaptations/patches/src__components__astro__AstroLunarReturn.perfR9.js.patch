@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/astro/AstroLunarReturn.js b/astrostudyui/src/components/astro/AstroLunarReturn.js
-index 594df348..5bd538ee 100644
+index b87568d7..dc9437e9 100644
 --- a/astrostudyui/src/components/astro/AstroLunarReturn.js
 +++ b/astrostudyui/src/components/astro/AstroLunarReturn.js
 @@ -23,6 +23,7 @@ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';

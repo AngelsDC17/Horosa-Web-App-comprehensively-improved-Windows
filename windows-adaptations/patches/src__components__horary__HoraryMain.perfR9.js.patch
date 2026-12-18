@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/horary/HoraryMain.js b/astrostudyui/src/components/horary/HoraryMain.js
-index 2c112537..2551609d 100644
+index 5c8bf1ba..9e46dbc7 100644
 --- a/astrostudyui/src/components/horary/HoraryMain.js
 +++ b/astrostudyui/src/components/horary/HoraryMain.js
 @@ -1,4 +1,5 @@
@@ -8,7 +8,7 @@ index 2c112537..2551609d 100644
  import { Input, Popover } from 'antd';   // Input 仅供 TextArea(所问之事)解构
  import PlusMinusTime from '../astro/PlusMinusTime';
  import TimeFieldTrigger from '../comp/QuickTimeField';
-@@ -523,6 +524,13 @@ class HoraryMain extends Component{
+@@ -524,6 +525,13 @@ class HoraryMain extends Component{
  	}
  
  	renderRight({ chart, extra, fields }){

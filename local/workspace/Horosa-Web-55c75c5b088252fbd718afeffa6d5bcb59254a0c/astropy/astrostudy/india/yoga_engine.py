@@ -713,7 +713,7 @@ class YogaEngine:
                         base = 42
                     elif any(h in {3} for h in houses):
                         category = 'Parivartana'
-                        name = 'Kahala Parivartana Yoga'
+                        name = 'Khala Parivartana Yoga'
                         zh = '努力交换瑜伽'
                         base = 50
                     else:
@@ -939,7 +939,7 @@ class YogaEngine:
                 ['axis', 'pair'])
         elif occ in adjacent_kendra_pairs:
             # 全部落于两个相邻角宫（如 4&7 或 10&1）。
-            add('aakriti_gada', 'Gada Yoga', '杵瑜伽', occ,
+            add('aakriti_gada', 'Gada Yoga', '棒瑜伽', occ,
                 '主有财富、黄金与珍宝，行祭祀之礼，通晓经论与歌乐。Gada 意为杵或棍棒。',
                 ['kendra', 'pair'])
 

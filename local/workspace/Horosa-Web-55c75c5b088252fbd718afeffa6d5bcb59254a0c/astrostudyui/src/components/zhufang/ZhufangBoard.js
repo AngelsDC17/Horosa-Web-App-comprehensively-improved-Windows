@@ -304,7 +304,7 @@ export default class ZhufangBoard extends React.Component {
 		const view = hd ? '0 0 600 700' : '0 0 600 600';
 		const body = tab === 'dreamspell' ? dreamspellBoard(local, pal) : (tab === 'hd' ? hdBoard(remote, pal) : (tab === 'spirit' ? spiritBoard(remote, pal) : mayanBoard(local, pal)));
 		return (
-			<svg className="horosa-plain-text-board" viewBox={view} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
+			<svg role="group" aria-label="诸方盘" className="horosa-plain-text-board" viewBox={view} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
 				{body}
 			</svg>
 		);

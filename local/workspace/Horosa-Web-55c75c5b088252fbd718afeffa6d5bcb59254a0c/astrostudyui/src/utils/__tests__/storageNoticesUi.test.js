@@ -85,7 +85,7 @@ describe('② 删除日志面板', ()=>{
 		});
 		const rows = host.querySelectorAll('[data-deleted-log-row]');
 		expect(rows.length).toBe(1);
-		act(()=>{ rows[0].querySelector('a').click(); });
+		act(()=>{ rows[0].querySelector('button').click(); });
 		expect(onRestore).toHaveBeenCalledTimes(1);
 		expect(onRestore.mock.calls[0][0].record.cid).toBe('c11');
 	});

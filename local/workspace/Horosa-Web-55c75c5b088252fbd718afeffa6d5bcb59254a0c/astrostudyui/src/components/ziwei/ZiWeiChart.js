@@ -1,5 +1,6 @@
 import * as d3 from 'd3';
-import { watchChartAppearance } from '../../utils/chartDrawGuard';
+import { watchChartAppearance, watchChartScript } from '../../utils/chartDrawGuard';
+import { currentScriptMode } from '../../utils/scriptMode';
 import React, { Component } from 'react';
 import {randomStr, setupFloatingTooltip} from '../../utils/helper';
 import * as AstroConst from '../../constants/AstroConst';
@@ -198,6 +199,7 @@ class ZiWeiChart extends Component{
 				//    于是 localStorage 明明写了 0、盘上杂曜纹丝不动。签名口径是「draw 实际消费的全部输入」,
 				//    localStorage 也是输入,只是没走 props 而已(2026-07-31 运行时死开关审计实证)。
 				zwDisplayRev: this.props.zwDisplayRev || 0,
+				script: currentScriptMode(), // 界面语言:英文档宫名 / 四化徽字按译文收字号(ZWHouse),切语言必重画,否则字号停在上一种语言
 				w: svgdom ? svgdom.clientWidth : 0,
 				h: svgdom ? svgdom.clientHeight : 0,
 			};
@@ -214,6 +216,7 @@ class ZiWeiChart extends Component{
 				&& last.kinastroBorrowed === sig.kinastroBorrowed
 				&& last.onCenterInfoClick === sig.onCenterInfoClick
 				&& last.zwDisplayRev === sig.zwDisplayRev
+				&& last.script === sig.script
 				&& last.w === sig.w
 				&& last.h === sig.h){
 				this._lastDrawnSig = sig;   // 记住最新的引用:下次引用没变就不用再比内容
@@ -301,6 +304,7 @@ class ZiWeiChart extends Component{
 		// 主题(明暗)切换只改 <html data-horosa-appearance>；盘底等烘焙色不重绘则停在旧主题(切明暗紫微盘不变·很丑)。
 		// 经 watchChartAppearance(单源订阅)主动重绘(重绘签名已含 appearance，故确实重画)。仿 AstroChart 同款修法。
 		this._detachAppearance = watchChartAppearance(()=>{ this.scheduleDrawChart(); });
+		this._detachScript = watchChartScript(()=>{ this.scheduleDrawChart(); });
 		this.scheduleDrawChart();
 	}
 
@@ -319,6 +323,7 @@ class ZiWeiChart extends Component{
 			this.resizeObserver = null;
 		}
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 		d3.select('#' + this.state.tooltipId).remove();
 	}
 
@@ -336,7 +341,7 @@ class ZiWeiChart extends Component{
 		this.zwchart.rules = this.props.rules;
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="紫微命盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

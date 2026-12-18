@@ -48,16 +48,16 @@ export const BUILTIN_COMMANDS = [
 
 // /择日 参数 → 择日子页签键(与 constants/SubTabRegistry.ZERI_SUBTABS 同键集,合同测试锁全等;本模块保持零 import 故手抄)
 export const ZERI_SUBTAB_ALIASES = {
-	tianxing: ['天星', '天星择日', '西洋', 'tianxing', 'election'],
-	qimenzeri: ['奇门', '奇门择日', 'qimen', 'qimenzeri'],
-	huanglizeri: ['黄历', '黄历择日', '通书', 'huangli', 'huanglizeri'],
+	tianxing: ['天星', '天星择日', '西洋', 'tianxing', 'celestial', 'election'],
+	qimenzeri: ['奇门', '奇门择日', 'qimen', 'qi men', 'qimenzeri'],
+	huanglizeri: ['黄历', '黄历择日', '通书', 'huangli', 'almanac', 'huanglizeri'],
 	bazizeri: ['八字', '八字择日', 'bazi', 'bazizeri'],
-	taiyizeri: ['太乙', '太乙择日', 'taiyi', 'taiyizeri'],
-	ziweizeri: ['紫微', '紫微择日', '紫微斗数', 'ziwei', 'ziweizeri'],
-	liurengzeri: ['六壬', '六壬择日', '大六壬', 'liureng', 'liurengzeri'],
-	sanshizeri: ['三式', '三式择日', '三式合一', 'sanshi', 'sanshizeri'],
-	qizhengzeri: ['七政', '七政择日', '七政四余', 'qizheng', 'qizhengzeri'],
-	indiazeri: ['印度', '印度择日', '印占', 'india', 'indiazeri'],
+	taiyizeri: ['太乙', '太乙择日', 'taiyi', 'tai yi', 'taiyizeri'],
+	ziweizeri: ['紫微', '紫微择日', '紫微斗数', 'ziwei', 'zi wei', 'ziweizeri'],
+	liurengzeri: ['六壬', '六壬择日', '大六壬', 'liureng', 'liu ren', 'liurengzeri'],
+	sanshizeri: ['三式', '三式择日', '三式合一', 'sanshi', 'san shi', 'sanshizeri'],
+	qizhengzeri: ['七政', '七政择日', '七政四余', 'qizheng', 'qi zheng', 'qizhengzeri'],
+	indiazeri: ['印度', '印度择日', '印占', 'india', 'vedic', 'indiazeri'],
 };
 export function resolveZeriSubTab(argsText){
 	const q = nameKey(argsText);
@@ -78,6 +78,14 @@ export function parseSlashInput(text){
 	const name = m[1].trim();
 	if(!name || /[/\\]/.test(name)){ return null; }
 	return { name, argsText: `${m[2] || ''}`.trim(), raw: s };
+}
+
+// 给人看、也给人照着打的命令名:英文界面下中文名的命令写它的英文别名(/多模型 → /bestof)——
+// 若把中文名拿去翻译(/Multi-model),照着打是认不出来的。没有英文别名的(自建技能包)写原名。
+export function typedCommandName(cmd, english){
+	const name = `${(cmd && cmd.name) || ''}`;
+	if(!english || /^[\x21-\x7e]+$/.test(name)){ return name; }
+	return ((cmd && cmd.aliases) || []).filter((a)=>/^[a-z]/i.test(a)).slice(-1)[0] || name;
 }
 
 export function commandMatches(cmd, name){
@@ -208,15 +216,15 @@ export function listCommandArgItems({ cmd, argsText, ctx } = {}){
 	}else if(cmd.argType === 'zeri'){
 		items = Object.keys(ZERI_SUBTAB_ALIASES).map((k)=>ZERI_SUBTAB_ALIASES[k])
 			.filter((al)=>!q || al.some((a)=>startsName(a, lower)))
-			.map((al)=>({ value: al[0], label: al[0], hint: al[1] || '' }));
+			.map((al)=>({ value: (c.english && al.find((a)=>/^[a-z]+$/.test(a))) || al[0], label: al[0], hint: al[1] || '' }));
 	}else if(cmd.argType === 'profile'){
 		items = (c.profiles || []).map((n)=>`${n}`).concat(['现状'])
 			.filter((n)=>!q || startsName(n, lower))
-			.map((n)=>({ value: n, label: n, hint: n === '现状' ? '退出方案标记' : '' }));
+			.map((n)=>({ value: c.english && n === '现状' ? 'none' : n, label: n, hint: n === '现状' ? '退出方案标记' : '' }));
 	}else if(cmd.argType === 'command'){
 		items = BUILTIN_COMMANDS.filter((x)=>x.name !== cmd.name)
 			.filter((x)=>!q || commandMatches(x, q) || startsName(x.name, lower) || (x.aliases || []).some((a)=>startsName(a, lower)))
-			.map((x)=>({ value: x.name, label: `/${x.name}`, hint: x.label || '' }));
+			.map((x)=>({ value: typedCommandName(x, c.english), label: `/${typedCommandName(x, c.english)}`, hint: x.label || '' }));
 	}
 	return { items: items.slice(0, ARG_ITEMS_MAX) };
 }

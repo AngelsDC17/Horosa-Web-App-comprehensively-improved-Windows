@@ -1,9 +1,14 @@
 import React, { Component } from 'react';
 import { Row, Col } from 'antd';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select } from '../xq-ui';
 
 // 年月日四列各需 ≈67px("2026"+内衬+箭头),小于 270px 的行折成两列;zoom=1 的 276px 侧栏仍四列、零改动。
 const NARROW_ROW_WIDTH = 270;
+// 英文的月份 / 时区 / 时分秒(Dec (12)、UTC+8、52 min)比中文长:一行四格要更宽才放得下
+const NARROW_ROW_WIDTH_EN = 400;
+// 时区 / 时 / 分 / 秒与步进行比年月日更挤(「41分」「四分钟」),中文不足 320px 就先折这两行
+const NARROW_TIME_ROW_WIDTH = 320;
 
 import DateTime from './DateTime';
 import { fireStepSelectPrefetch } from '../../utils/stepPrefetch';
@@ -47,6 +52,9 @@ function addUnit(dt, unit, n){
 	return dt;
 }
 
+// 步进单位下拉(年 / 月 / 天)的单字挂专属译名分区:下拉列表浮在 body 上、取不到页签分区,而「月」在占星页是月亮
+const stepUnit = (ch)=>(<span data-horosa-i18n='stepunit'>{ch}</span>);
+
 class DateTimeSelector extends Component{
 	constructor(props) {
 		super(props);
@@ -65,6 +73,7 @@ class DateTimeSelector extends Component{
 		this.syncNarrow = this.syncNarrow.bind(this);
 		this.state = {
 			narrow: false,
+			narrowTime: false,
 			timeType: tmType,
 			tik: 0,
 			// 年份输入草稿:输入期间不提交(旧行为每键立即重排盘,4/5 位年被打断截半,
@@ -552,7 +561,7 @@ class DateTimeSelector extends Component{
 		let opts = []
 		for(let i=0; i<60; i++){
 			let opt = (
-				<Option value={i} key={i}>{i}分</Option>
+				<Option value={i} key={i}><span data-horosa-i18n='dtminute'>{`${i}分`}</span></Option>
 			);
 			opts.push(opt);
 		}
@@ -563,7 +572,8 @@ class DateTimeSelector extends Component{
 				placeholder='分' showSearch
 				value={this.datetime.minute} 
 				onChange={this.changeMinute} 
-				filterOption={this.filterOption}
+				// 分钟项的文字包在标记层里(按分钟译),搜索按数值配
+				filterOption={(input, option)=>matchesUserQuery(`${option.props.value}分`, input)}
 			>
 				{opts}
 			</Select>
@@ -650,9 +660,12 @@ class DateTimeSelector extends Component{
 			}catch(e){ this._narrowRO = null; }
 		}
 		this.syncNarrow();
+		// 中英的折行宽度不同:换语言时行宽没变,尺寸观察不触发,得自己再判一次
+		this._offUiScript = subscribeUiScript(this.syncNarrow);
 	}
 
 	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 		if(this._narrowRO){ try{ this._narrowRO.disconnect(); }catch(e){ /* ignore */ } this._narrowRO = null; }
 		this._unmounted = true;
 		this.scrubDetach();
@@ -772,8 +785,9 @@ class DateTimeSelector extends Component{
 		const el = this.rootRef ? this.rootRef.current : null;
 		if(!el){ return; }
 		const w = el.clientWidth;
-		const narrow = w > 0 && w < NARROW_ROW_WIDTH;
-		if(narrow !== this.state.narrow){ this.setState({ narrow }); }
+		const narrow = w > 0 && w < (isUiEnglish() ? NARROW_ROW_WIDTH_EN : NARROW_ROW_WIDTH);
+		const narrowTime = narrow || (w > 0 && w < NARROW_TIME_ROW_WIDTH);
+		if(narrow !== this.state.narrow || narrowTime !== this.state.narrowTime){ this.setState({ narrow, narrowTime }); }
 	}
 
 	genMdDom(){
@@ -833,10 +847,10 @@ class DateTimeSelector extends Component{
 		const showZone = this.props.showZone !== false;
 		const showSeconds = this.props.showSeconds !== false;
 		const count = 2 + (showZone ? 1 : 0) + (showSeconds ? 1 : 0);
-		const xl = this.state.narrow ? 12 : Math.floor(24 / count);
+		const xl = this.state.narrowTime ? 12 : Math.floor(24 / count);
 		// 时那一格写成「10点巳」比「0分」「0秒」长:四格并排时时格多给一点(6 / 8 / 5 / 5),免得被截成「10…」;三格时 10 / 7 / 7
 		const SPANS = { 4: { zone: 6, hour: 8, minute: 5, second: 5 }, 3: showZone ? { zone: 7, hour: 10, minute: 7, second: 7 } : { hour: 10, minute: 7, second: 7 } };
-		const span = (k)=>(this.state.narrow ? 12 : ((SPANS[count] && SPANS[count][k]) || xl));
+		const span = (k)=>(this.state.narrowTime ? 12 : ((SPANS[count] && SPANS[count][k]) || xl));
 
 		let zn = this.genZone();
 		let zone = (
@@ -880,9 +894,9 @@ class DateTimeSelector extends Component{
 				value={this.state.timeType} 
 				size='small' 
 				onChange={this.changeTimeType}>
-				<Option value='y'>年</Option>
-				<Option value='M'>月</Option>
-				<Option value='d'>天</Option>
+				<Option value='y'>{stepUnit('年')}</Option>
+				<Option value='M'>{stepUnit('月')}</Option>
+				<Option value='d'>{stepUnit('天')}</Option>
 				<Option value='h'>小时</Option>
 				<Option value='m'>四分钟</Option>
 			</Select>
@@ -894,9 +908,9 @@ class DateTimeSelector extends Component{
 					value={['y', 'M', 'd'].indexOf(this.state.timeType) >= 0 ? this.state.timeType : 'd'}
 					size='small'
 					onChange={this.changeTimeType}>
-					<Option value='y'>年</Option>
-					<Option value='M'>月</Option>
-					<Option value='d'>天</Option>
+					<Option value='y'>{stepUnit('年')}</Option>
+					<Option value='M'>{stepUnit('月')}</Option>
+					<Option value='d'>{stepUnit('天')}</Option>
 				</Select>
 			);
 		}
@@ -906,7 +920,7 @@ class DateTimeSelector extends Component{
 					value={this.state.timeType} 
 					size='small' 
 					onChange={this.changeTimeType}>
-					<Option value='y'>年</Option>
+					<Option value='y'>{stepUnit('年')}</Option>
 				</Select>
 			);
 		}else if(this.props.onlyMonthAdjust || this.props.yearMonth){
@@ -915,8 +929,8 @@ class DateTimeSelector extends Component{
 					value={this.state.timeType} 
 					size='small' 
 					onChange={this.changeTimeType}>
-					<Option value='y'>年</Option>
-					<Option value='M'>月</Option>
+					<Option value='y'>{stepUnit('年')}</Option>
+					<Option value='M'>{stepUnit('月')}</Option>
 				</Select>
 			);
 		}
@@ -926,18 +940,18 @@ class DateTimeSelector extends Component{
 
 	genAdjustDom(){
 		// 行宽 <270 时 ⊖/选择/⊕ 一行、此刻/确定 折第二行(span 总和 >24 antd 自动换行),选择框才放得下「四分钟」。
-		const narrow = !!(this.state && this.state.narrow);
+		const narrow = !!(this.state && this.state.narrowTime);
 		let timetypedom = this.genTimeTypeDom();
 		let row = (
 			<Row>
 				<Col span={narrow ? 4 : 4}>
-					<Button iconName='minus' onClick={this.clickMinus} style={{width: '100%'}} />
+					<Button iconName='minus' title="时间往前拨一步" onClick={this.clickMinus} style={{width: '100%'}} />
 				</Col>
 				<Col span={narrow ? 10 : 6}>
 					{timetypedom}
 				</Col>
 				<Col span={narrow ? 4 : 4}>
-					<Button iconName='plus' onClick={this.clickPlus} style={{width: '100%'}} />
+					<Button iconName='plus' title="时间往后拨一步" onClick={this.clickPlus} style={{width: '100%'}} />
 				</Col>
 				<Col span={narrow ? 12 : 5}>
 					<Button onClick={this.clickNow} style={{width: '100%'}}>
@@ -960,13 +974,13 @@ class DateTimeSelector extends Component{
 			row = (
 				<Row>
 					<Col span={5}>
-						<Button iconName='minus' onClick={this.clickMinus} style={{width: '100%'}} />
+						<Button iconName='minus' title="时间往前拨一步" onClick={this.clickMinus} style={{width: '100%'}} />
 					</Col>
 					<Col span={6}>
 						{timetypedom}
 					</Col>
 					<Col span={5}>
-						<Button iconName='plus' onClick={this.clickPlus} style={{width: '100%'}} />
+						<Button iconName='plus' title="时间往后拨一步" onClick={this.clickPlus} style={{width: '100%'}} />
 					</Col>
 					<Col span={8}>
 						<Button onClick={this.clickOk} style={{width: '100%'}}>
@@ -983,13 +997,13 @@ class DateTimeSelector extends Component{
 						{zone}
 					</Col>
 					<Col span={3}>
-						<Button iconName='minus' onClick={this.clickMinus} style={{width: '100%'}} />
+						<Button iconName='minus' title="时间往前拨一步" onClick={this.clickMinus} style={{width: '100%'}} />
 					</Col>
 					<Col span={6}>
 						{timetypedom}
 					</Col>
 					<Col span={3}>
-						<Button iconName='plus' onClick={this.clickPlus} style={{width: '100%'}} />
+						<Button iconName='plus' title="时间往后拨一步" onClick={this.clickPlus} style={{width: '100%'}} />
 					</Col>
 					<Col span={4}>
 						<Button onClick={this.clickOk} style={{width: '100%'}}>
@@ -1060,7 +1074,7 @@ class DateTimeSelector extends Component{
 		}
 
 		return (
-			<Row ref={this.rootRef}>
+			<Row ref={this.rootRef} className="xq-datetime-grid">
 				<Col span={24}>
 					<Row>
 						<Col lg={adspan} xl={adspanLg}>

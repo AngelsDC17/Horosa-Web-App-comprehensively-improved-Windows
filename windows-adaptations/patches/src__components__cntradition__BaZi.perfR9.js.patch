@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/cntradition/BaZi.js b/astrostudyui/src/components/cntradition/BaZi.js
-index dc6a0548..65c94632 100644
+index c414d7d1..41fb8ad3 100644
 --- a/astrostudyui/src/components/cntradition/BaZi.js
 +++ b/astrostudyui/src/components/cntradition/BaZi.js
 @@ -6,6 +6,8 @@ import { recordNewChartSeeds } from '../../utils/newChartSeeds';
@@ -11,7 +11,7 @@ index dc6a0548..65c94632 100644
  import { safeLocalStorageSet } from '../../utils/safeStorage';
  import { XQTabs as Tabs, XQState } from '../xq-ui';
  import CnTraditionInput from './CnTraditionInput';
-@@ -1130,10 +1132,11 @@ class BaZi extends Component{
+@@ -905,10 +907,11 @@ class BaZi extends Component{
  		});
  	}
  
@@ -25,7 +25,7 @@ index dc6a0548..65c94632 100644
  	}
  
  	genParams(fields){
-@@ -1213,7 +1216,8 @@ class BaZi extends Component{
+@@ -993,7 +996,8 @@ class BaZi extends Component{
  			flowSelection: this.state.currentBaziKey === currentBaziKey ? this.state.flowSelection : null,
  		};
  
@@ -35,7 +35,7 @@ index dc6a0548..65c94632 100644
  		this.saveBaziSnapshot(params, result);
  	}
  
-@@ -1382,11 +1386,11 @@ class BaZi extends Component{
+@@ -1160,11 +1164,11 @@ class BaZi extends Component{
  		}
  		let tabHeight = height - 20;
  
@@ -50,7 +50,7 @@ index dc6a0548..65c94632 100644
  		const isFineChart = this.state.chartStyle === 'fine' || this.state.chartStyle === 'ancient';
  		const isLegacyUi = this.state.baziOpt && this.state.baziOpt.uiMode === 'legacy';
  		// 盘槽高度只由主栈的网格行决定(样式单源),盘的滚动盒一律 100% 贴槽 —— 此前 JS 另按「工作区高 × 0.62」给滚动盒 px 高,
-@@ -1401,7 +1405,7 @@ class BaZi extends Component{
+@@ -1179,7 +1183,7 @@ class BaZi extends Component{
  						<div className="horosa-astro-context-panel horosa-astro-input-panel horosa-bazi-input-panel">
  							{/* [择日宿主] 左栏插槽:择日入口板块(主八字页不传=零渲染) */}
  							{typeof this.props.renderLeftExtra === 'function' ? this.props.renderLeftExtra() : null}
@@ -59,7 +59,7 @@ index dc6a0548..65c94632 100644
  								fields={this.effFields()}
  								baziOpt={this.state.baziOpt}
  								chartStyle={this.state.chartStyle}   /* 左栏据此判「古法盘下这项不画」 */
-@@ -1431,7 +1435,7 @@ class BaZi extends Component{
+@@ -1209,7 +1213,7 @@ class BaZi extends Component{
  										/>
  									</div>
  									<div className="horosa-bazi-main-flow-slot">

@@ -66,7 +66,7 @@ export default function LuoshuGrid({ palaces = [], mode = 'xuankong', highlightY
 		);
 	}
 	return (
-		<svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-luoshu">
+		<svg role="group" aria-label="九宫飞星图" viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-luoshu">
 			{cells}
 		</svg>
 	);

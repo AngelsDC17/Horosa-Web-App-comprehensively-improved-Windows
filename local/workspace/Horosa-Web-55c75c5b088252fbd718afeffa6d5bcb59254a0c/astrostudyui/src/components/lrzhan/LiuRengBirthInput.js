@@ -134,8 +134,8 @@ class LiuRengBirthInput extends Component{
 				onTimeChange={this.onTimeChanged}
 				onGeoChange={this.changeGeo}
 			/>
-			<Row>
-				<Col lg={12} xl={8}>
+			<Row gutter={8} style={{ marginTop: 8 }}>
+				<Col span={12}>
 					<Select value={fields.gender.value} onChange={this.onGenderChange} size='small' style={{width:'100%'}}>
 						<Option value={-1}>未知</Option>
 						<Option value={0}>女</Option>

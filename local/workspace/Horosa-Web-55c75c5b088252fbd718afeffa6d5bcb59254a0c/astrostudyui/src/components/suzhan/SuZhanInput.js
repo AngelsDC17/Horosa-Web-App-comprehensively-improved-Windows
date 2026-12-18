@@ -268,7 +268,7 @@ class SuZhanInput extends Component{
 						<Option value={SZConst.SZChart_Square}>方形盘</Option>
 					</Select>
 				</Col>
-				<Col lg={12} xl={8}>
+				<Col lg={12} xl={8} className='horosa-suzhan-su28-col'>
 					{/* 宿法与七政/挂载共写全局 doubingSu28 九档键:此前只列 0/1 两档,进过七政页被写成其它档后下拉显裸值、快照标错;改用同源全档。 */}
 					<Select value={fields.doubingSu28.value} onChange={this.onDoubingSu28Change} size='small' style={{width:'100%'}}>
 						{SU28_MODE_GROUPS.map((g)=>(

@@ -82,7 +82,7 @@ export default function SixtyFourGuaCircle({ deg = null, heShiOf = null, size = 
 	}
 
 	return (
-		<svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-gua64circle">
+		<svg role="group" aria-label="六十四卦圆图" viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-gua64circle">
 			<circle cx={cx} cy={cy} r={R} fill="var(--horosa-surface,rgba(127,140,170,.045))" />
 			{/* 八宫底色（先天八卦各辖三山 45°） */}
 			{['乾', '兑', '离', '震', '巽', '坎', '艮', '坤'].map((g, i)=>{

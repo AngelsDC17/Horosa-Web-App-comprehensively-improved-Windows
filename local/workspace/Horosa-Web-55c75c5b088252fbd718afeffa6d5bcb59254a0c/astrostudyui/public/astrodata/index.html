@@ -281,6 +281,8 @@ const I18N={
 let db=null,lang='zh',page=0,pageSize=24,total=0,selectedCats=[],PERSONS=0;
 let VOCAB={},CATZH={};   // 中文封闭词表(关系/事件/来源/时间精度…)+ 分类(en->zh);仅中文模式用,数据随库
 const EMBEDDED=(window.parent&&window.parent!==window);
+// 内嵌时界面语言跟宿主:宿主英文界面 → 直接用库里的英文原列(姓名 / 地点 / 传记),不逐字翻中文译名。URL 初值 + postMessage 换档
+let WANT_LANG=(EMBEDDED&&new URLSearchParams(location.search).get('lang')==='en')?'en':'zh';
 const isZh=()=>lang==='zh';
 function vmap(kind,en){return (isZh()&&VOCAB[kind]&&VOCAB[kind][en])||en;}
 function catDisp(en){return isZh()?(CATZH[en]||en):en;}
@@ -321,7 +323,7 @@ async function boot(buf){
   const g=(k)=>+one("SELECT value FROM meta WHERE key=?",[k]);
   PERSONS=g('persons')||0;   // 人数取库内计数(不写死)
   animateCount($('s1'),g('persons'));animateCount($('s2'),g('with_wikipedia'));animateCount($('s3'),g('categories'));
-  buildSunPick();buildLegend();wireEvents();setLang('zh');renderFacet();search();
+  buildSunPick();buildLegend();wireEvents();setLang(WANT_LANG);renderFacet();search();
 }
 function fetchDb(u){return fetch(u).then(r=>{if(!r.ok)throw 0;$('loadmsg').textContent='正在解析…';return r.arrayBuffer();});}
 function tryLoad(){fetchDb('astrodata-aa.sqlite.gz').then(boot).catch(()=>fetchDb('astrodata-aa.sqlite').then(boot)).catch(()=>{$('loadmsg').textContent='';$('picker').style.display='block';});}
@@ -617,6 +619,7 @@ function wireEvents(){
   }
   var z0=url.get('zoom');if(z0)applyZoom(z0);
   window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.type==='astrodata:setZoom')applyZoom(d.zoom);});
+  window.addEventListener('message',function(e){if(e.source&&e.source!==window.parent)return;var d=e&&e.data;if(!(d&&d.type==='astrodata:setLang'&&(d.lang==='zh'||d.lang==='en')))return;WANT_LANG=d.lang;if(db&&lang!==d.lang)setLang(d.lang);});
   window.addEventListener('resize',publishLV);
   if(document.body)publishLV();else document.addEventListener('DOMContentLoaded',publishLV);
 })();

@@ -80,6 +80,8 @@ import { saveCustomCalibreTool } from './tools/saveCustomCalibre';
 // 模型清单 / 在已有对话里续问(落库带来源标记,私人内容门控)
 import { listModelsTool, chatInConversationTool, startConversationTool } from './tools/chatTools';
 import { listAssistantConfigTool } from './tools/listAssistantConfig';
+// 操作整个界面:命令表(与命令面板 ⌘K 同一份)与眼前这一页的控件
+import { listCommandsTool, runCommandTool, listPageControlsTool, operatePageControlTool } from './tools/pageCommands';
 
 export const BUILTIN_TOOL_DEFS = [
 	resolvePlace, listRecords, getCurrentContext, describeSettings, getSettingsTool,
@@ -96,6 +98,7 @@ export const BUILTIN_TOOL_DEFS = [
 	listTechniques, browseXuanshiTool, searchRizi, castFengshui, getDiagnostics, getReference, skyAt, castAcg, rectifyIndia, controlTask, addMaterialNoteTool, proposeMemoryTool, listMemoriesTool, proposeTemplateTool, proposeSkillPackTool, proposePersonaTextTool, saveDocument, castRandomCase, listModelsTool, chatInConversationTool, checkNewVersion, scanElectionMoments, getLunarMonth, listRecordRevisionsTool, copyRecordTool, findDuplicateRecordsTool, listZeriSchemes, startConversationTool, listAssistantConfigTool, saveZeriSchemeTool,
 	listClassicsTool, searchClassicsTool, readClassicTool, saveCustomCalibreTool,
 	saveZeriCaseTool,
+	listCommandsTool, runCommandTool, listPageControlsTool, operatePageControlTool,
 ];
 
 export function registerBuiltinTools(){

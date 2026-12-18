@@ -214,7 +214,7 @@ export default function DianJiMeipi({ boxRef, items, fs, bandPx, onOpen, onHot, 
 						<i className="dianji-mei-lead is-v" aria-hidden="true" style={{ left: p.gx, top: d.y, height: Math.max(0, p.y - d.y - 2) }} />
 					</React.Fragment>
 				) : <i className="dianji-mei-lead is-v" aria-hidden="true" style={{ left: p.gx, top: ly, height: Math.max(0, p.y - ly - 2) }} />}
-				<button type="button" className="dianji-mei" tabIndex={-1} data-skip="1" data-mei={p.id} aria-hidden="true"
+				<button type="button" className="dianji-mei horosa-script-keep" tabIndex={-1} data-skip="1" data-mei={p.id} aria-hidden="true"
 					style={{ left: p.left, top: p.top, width: p.w, height: p.h, fontSize: fpx }}
 					title={`${p.note}\n—— 批在「${p.quote}」上;点开看这条批注`}
 					onClick={()=>onOpen(p.id)}

@@ -10,6 +10,7 @@ import { QIMEN_HARM_COLOR, tint } from './qimenHarmColors';
 import { QimenCellOverlay, QimenJianChuRing } from './QimenCellOverlay';
 import { dunjiaCellGeometry, dunjiaCenterGeometry, dunjiaCellInsets, qimenCellHasOverlay, dunjiaRingFit, DUNJIA_RING } from './qimenCellLayout';
 import { getDeclaredZoom } from '../../utils/zoomDomain';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { XQToggle } from '../xq-ui';
 
 // 遁甲盘子组件(根因 E/fan-out):此前 DunJiaMain.renderBoard 把九宫×每宫约5个 Popover(共 ~45 个)+ 表头悬浮
@@ -111,6 +112,15 @@ export function getBoardTimeInfo(pan){
 const DUNJIA_BOARD_SCU_KEYS = ['pan', 'boardScale'];
 
 class DunJiaBoard extends Component{
+	componentDidMount(){
+		// 切换显示语言:表头与中宫的英文排版不同,要重画
+		this._detachScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
+	}
+
 	shouldComponentUpdate(nextProps){
 		if(!chartSCUEnabled()){
 			return true; // kill-switch:回到无条件重渲
@@ -288,7 +298,7 @@ class DunJiaBoard extends Component{
 			centerItems.push({ text: centerGan, color: centerMinorColor });
 		}
 		if(centerHeGan){
-			centerItems.push({ text: `五合${centerHeGan}`, color: centerMinorColor });
+			centerItems.push({ text: `五合${centerHeGan}`, color: centerMinorColor, caption: isUiEnglish() });
 		}
 
 		// 转盘中宫无神(仅天盘干+五合);飞盘九星九神含中宫(天禽/九地飞入)→ 走常规格(无门)显示。
@@ -322,10 +332,11 @@ class DunJiaBoard extends Component{
 							<div
 								key={`center_item_${idx}`}
 								style={{
-									fontSize: 32,
+									fontSize: item.caption ? 18 : 32,
 									lineHeight: '32px',
 									fontWeight: 700,
 									color: item.color,
+									whiteSpace: 'nowrap',
 								}}
 							>
 								{item.text}
@@ -469,7 +480,7 @@ class DunJiaBoard extends Component{
 		const gridStyle = { display: 'grid', gridTemplateColumns: `repeat(3, ${cellSize}px)`, gap: boardGap, ...(pan.isJinhan ? { gridAutoRows: `${cellSize}px` } : {}) };
 		if(!pan.jianChu){
 			return (
-				<div className="horosa-dunjia-grid-wrap" style={{ position: 'relative', width: boardWidth, maxWidth: '100%' }}>
+				<div className="horosa-dunjia-grid-wrap horosa-glyph-board" style={{ position: 'relative', width: boardWidth, maxWidth: '100%' }}>
 					<div style={gridStyle}>
 						{pan.cells.map((cell)=>this.renderCell(cell, 1, roomy))}
 					</div>
@@ -480,7 +491,7 @@ class DunJiaBoard extends Component{
 		const { outer, k } = dunjiaRingFit({ cellSize, gap: boardGap });
 		const M = DUNJIA_RING.margin;
 		return (
-			<div className="horosa-dunjia-grid-wrap has-ring" style={{ position: 'relative', width: boardWidth, height: boardWidth, maxWidth: '100%' }}>
+			<div className="horosa-dunjia-grid-wrap horosa-glyph-board has-ring" style={{ position: 'relative', width: boardWidth, height: boardWidth, maxWidth: '100%' }}>
 				<div className="horosa-qimen-ring-stage" style={{ position: 'absolute', left: 0, top: 0, width: outer, height: outer, transform: `scale(${k})`, transformOrigin: '0 0' }}>
 					<QimenJianChuRing ring={pan.jianChu} />
 					<div style={{ position: 'absolute', left: M, top: M, width: boardWidth, height: boardWidth }}>
@@ -564,8 +575,8 @@ class DunJiaBoard extends Component{
 								maxWidth: '100%',
 							}}
 						>
-							<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-									<div style={{ display: 'flex', alignItems: 'baseline', minWidth: 0 }}>
+							<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: isUiEnglish() ? 'wrap' : 'nowrap' }}>
+									<div style={{ display: 'flex', alignItems: 'baseline', minWidth: 0, whiteSpace: isUiEnglish() ? 'nowrap' : undefined }}>
 										<span style={{ fontSize: 18, lineHeight: '22px', fontWeight: 700, color: 'var(--horosa-text, #222)' }}>
 											{dateTitle}
 										</span>
@@ -636,7 +647,7 @@ class DunJiaBoard extends Component{
 								</div>
 							) : (
 								<div style={{ marginTop: 6, fontSize: 16, lineHeight: '20px', fontWeight: 700, color: 'var(--horosa-text, #202020)' }}>
-									{pan.juText} 值符:{this.renderQimenHoverInline('star', pan.zhiFu, <span>{pan.zhiFu}</span>, 'qimen_hd_zhifu')} 值使:{this.renderQimenHoverInline('door', pan.zhiShi, <span>{pan.zhiShi}</span>, 'qimen_hd_zhishi')}
+									{pan.juText} <span className='horosa-dunjia-hd-key'>值符:</span>{this.renderQimenHoverInline('star', pan.zhiFu, <span>{pan.zhiFu}</span>, 'qimen_hd_zhifu')} <span className='horosa-dunjia-hd-key'>值使:</span>{this.renderQimenHoverInline('door', pan.zhiShi, <span>{pan.zhiShi}</span>, 'qimen_hd_zhishi')}
 								</div>
 							)}
 							{pan.isJinhan && pan.jinhan ? (

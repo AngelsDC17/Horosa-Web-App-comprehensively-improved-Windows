@@ -34,7 +34,7 @@ const CaseList = makeLazyBoundary(()=>import(/* webpackChunkName: "record-lists"
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderChartAddDrawer = ({ closeDrawer, drawerVisible, currentChart, arychartflds, dispatch })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    // 页头「新命盘 ▾ → 存为命盘」打开时标题与入口同名;其余入口是录另一张盘
 	    title={currentChart && currentChart.fromCurrent && currentChart.fromCurrent.value ? '存为命盘' : '添加命盘'}
 	    width={700}
@@ -89,7 +89,7 @@ export const renderChartEditDrawer = ({ closeDrawer, drawerVisible, currentChart
 export const renderChartListDrawer = ({
 	closeDrawer, drawerVisible, height, userInfo, charts, pageSize, pageIndex, total, dispatch,
 })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='命盘列表'   /* 与入口「命盘列表」同名(此前抽屉写「星盘列表」) */
 	    width={950}
 	    placement="left"
@@ -118,7 +118,7 @@ export const renderChartListDrawer = ({
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderCaseAddDrawer = ({ closeDrawer, drawerVisible, currentCase, arycaseflds, dispatch })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='添加事盘'
 	    width={700}
 	    placement="left"
@@ -173,7 +173,7 @@ export const renderCaseListDrawer = ({
 	closeDrawer, drawerVisible, height, userInfo, cases, casePageSize, casePageIndex, caseTotal,
 	dispatch,
 })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='事盘列表'
 	    width={950}
 	    placement="left"
@@ -202,7 +202,7 @@ export const renderCaseListDrawer = ({
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderSelectAspectDrawer = ({ closeDrawer, drawerVisible, aspects, dispatch })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='相位选择'
 	    width={340}
 	    placement="left"
@@ -227,7 +227,7 @@ export const renderSelectAspectDrawer = ({ closeDrawer, drawerVisible, aspects, 
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderSelectOrbDrawer = ({ closeDrawer, drawerVisible, fields, chartObj, dispatch })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='容许度设置'
 	    width={380}
 	    placement="left"
@@ -253,7 +253,7 @@ export const renderSelectOrbDrawer = ({ closeDrawer, drawerVisible, fields, char
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderSelectPlanetDrawer = ({ closeDrawer, drawerVisible, planetDisplay, lotsDisplay, dispatch })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='显示星体'
 	    width={400}
 	    placement="left"
@@ -281,7 +281,7 @@ export const renderChartDisplayDrawer = ({
 	closeDrawer, drawerVisible, chartDisplay, fields, showPdBounds, showPlanetHouseInfo,
 	showAstroMeaning, showOnlyRulExaltReception, wheelArt, app, voidClassical, dispatch,
 })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='星盘设置'
 	    className='horosa-chart-settings-drawer'
 	    width={940}
@@ -316,7 +316,7 @@ export const renderChartDisplayDrawer = ({
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderChartsGpsDrawer = ({ closeDrawer, drawerVisible, height, charts, userInfo, dispatch })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='我的命盘分布'   /* 与公共菜单「命盘分布」同词;数据源=本机命盘库 */
 	    width={900}
 	    placement="left"
@@ -375,7 +375,7 @@ export const renderMemoDrawer = ({
 
 // AstroIndex 渲染树里的一段(门面原位置换成调用它的表达式,渲染出的元素树不变)
 export const renderCommToolsDrawer = ({ closeDrawer, drawerVisible, CommToolsMain, fields, dispatch, loading })=>(
-	<Drawer
+	<Drawer data-agent-ok="1"
 	    title='小工具'
 	    width={960}
 	    placement="left"
@@ -441,7 +441,7 @@ export const renderChartDeepLearnDrawer = ({
 export const renderHomepageModal = ({
 	drawerVisible, closeDrawer, dispatch, loading, navigationPages, activeMainTab, changeTab, openDrawer,
 })=>(
-	<XQModal
+	<XQModal data-agent-ok="1"
 	    title={null}
 	    footer={null}
 	    centered

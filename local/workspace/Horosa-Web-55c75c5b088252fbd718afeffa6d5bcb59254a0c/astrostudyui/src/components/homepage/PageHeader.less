@@ -477,6 +477,23 @@
   transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 }
 
+// 当前页名整行不折:折了它自己变窄、页头量不出「放不下」,逐级收紧(data-density)就不会触发 ——
+// 英文页名(Number Arts)在放大档被折成上下两行、越出页头;不折时内容变宽,页头先把右侧命令收成图标
+.astroCurrentModule > span {
+  white-space: nowrap;
+}
+
+// 最紧一档仍放不下(放大档 + 窄窗 + 长页名):页名自己省略,不把右侧命令 / 账户钮挤出窗外(点开的导航抽屉里是全名)
+.astroUserbox[data-density='3'] .astroCurrentModule {
+  max-width: 15em;   // 用 em 不用 vw:根上 CSS zoom 时 vw 按物理视口算
+}
+
+.astroUserbox[data-density='3'] .astroCurrentModule > span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
 .astroCurrentModule :global(.xq-icon) {
   color: #d8b16b;
   font-size: var(--horosa-fs-title);

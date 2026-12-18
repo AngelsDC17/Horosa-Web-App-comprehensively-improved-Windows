@@ -212,7 +212,7 @@ export function renderHistoryPane({
 										<Button size="small" type="primary" onClick={()=>openConversation(record)}>打开</Button>
 										<Button size="small" onClick={()=>handleRenameConversation(record)}>重命名</Button>
 										<Button size="small" onClick={()=>handleDuplicateConversation(record)}>复制</Button>
-										<Tooltip title={record.favorite ? '取消收藏' : '收藏'}><Button size="small" onClick={()=>handleToggleConversationFlag(record, 'favorite')} icon={<XQIcon name="star" />} /></Tooltip>
+										<Tooltip title={record.favorite ? '取消收藏' : '收藏'}><Button aria-label={record.favorite ? '取消收藏' : '收藏'} aria-pressed={!!record.favorite} size="small" onClick={()=>handleToggleConversationFlag(record, 'favorite')} icon={<XQIcon name="star" />} /></Tooltip>
 										<Button size="small" onClick={()=>handleToggleConversationFlag(record, 'archived')}>{record.archived ? '取消归档' : '归档'}</Button>
 										<XQDropdown
 											trigger={['click']}
@@ -228,7 +228,7 @@ export function renderHistoryPane({
 											<Button size="small">导出 ▾</Button>
 										</XQDropdown>
 										<XQPopconfirm title="确定删除这段历史吗？" onConfirm={()=>handleDeleteConversation(record.id)}>
-											<Button size="small" danger icon={<XQIcon name="delete" />} />
+											<Button size="small" danger icon={<XQIcon name="delete" />}>删除</Button>
 										</XQPopconfirm>
 									</Space>
 								),
@@ -356,7 +356,7 @@ export function renderMaterialsPane({
 								{ title: '更新时间', width: 150, render: (_, it)=>buildTimestampLabel(it.updatedAt) },
 								{ title: '操作', width: 380, render: (_, it)=>(
 									<Space size={4} wrap>
-										<Button size="small" onClick={()=>openMaterialEditor(it)} icon={<XQIcon name="edit" />} />
+										<Button size="small" onClick={()=>openMaterialEditor(it)} icon={<XQIcon name="edit" />}>编辑</Button>
 										<Button size="small" onClick={()=>setReferenceIds((prev)=>uniqueTextList(prev.concat(`material:${it.id}`)))}>加参考</Button>
 										<XQDropdown trigger={['click']} menu={{
 											items: [
@@ -380,7 +380,7 @@ export function renderMaterialsPane({
 											<Button size="small">替换</Button>
 										</Upload>
 										<XQPopconfirm title="确定删除这份资料吗？" onConfirm={()=>deleteMaterial(it.id)}>
-											<Button size="small" danger icon={<XQIcon name="delete" />} />
+											<Button size="small" danger icon={<XQIcon name="delete" />}>删除</Button>
 										</XQPopconfirm>
 									</Space>
 								) },

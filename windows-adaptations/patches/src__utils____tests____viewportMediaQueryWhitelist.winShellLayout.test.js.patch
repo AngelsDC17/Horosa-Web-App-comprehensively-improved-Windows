@@ -1,8 +1,8 @@
 diff --git a/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js b/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
-index 40156aa8..019e57e7 100644
+index 5d19a565..5213a916 100644
 --- a/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
 +++ b/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
-@@ -156,14 +156,27 @@ describe('antd 栅格视口断点白名单(同病:按物理视口 matchMedia)',
+@@ -154,14 +154,27 @@ describe('antd 栅格视口断点白名单(同病:按物理视口 matchMedia)',
  // 这三页一处视口宽高媒体查询都不许有(空白名单)。
  describe('壳内三页零视口宽高媒体查询', ()=>{
  	const WEB = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/web');

@@ -378,7 +378,7 @@ class UpdateNotifier extends React.Component {
 				<React.Fragment>
 					<div className={styles.titleRow}>
 						<div className={styles.title}>正在下载更新 v{latestVersion}{badge}</div>
-						<button type="button" className={styles.iconBtn} onClick={()=>this.setState({ minimized: true })} title="最小化,继续使用">—</button>
+						<button type="button" className={styles.iconBtn} onClick={()=>this.setState({ minimized: true })} title="最小化,继续使用" aria-label="最小化,继续使用">—</button>
 					</div>
 					<div className={styles.progressTrack}>
 						<div className={styles.progressFill} style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} />

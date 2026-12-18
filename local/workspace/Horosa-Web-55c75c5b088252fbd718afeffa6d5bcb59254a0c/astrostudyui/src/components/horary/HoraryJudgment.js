@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { XQPolarityMark } from '../xq-icons';
-import { XQTabs, XQSelect } from '../xq-ui';
+import { XQTabs, XQSelect, XQClamp } from '../xq-ui';
 import { runHorary, ASPECT_CN } from '../../divination/horary/horaryEngine';
 import { THIRDS_SHARED_NOTE } from '../../divination/engine/perfection';
 import { groundingVerdict, CONSIDERATIONS_MODE_CN, CONSIDERATIONS_MODE_DESC } from '../../divination/engine/radicality';
@@ -27,6 +27,7 @@ const CHALDEAN_SEQ = ['saturn', 'jupiter', 'mars', 'sun', 'venus', 'mercury', 'm
 // 映点表实现收编至 divination/horary/antisciaTable.js(快照/UI 单源,orb 同吃 opts.antisciaOrb)。
 
 const TabPane = XQTabs.TabPane;
+// 「完成」(成局与否)、「时空」(应期与方位)在卜卦里另有所指:页签字标英文档分区 horary,不跟全站的「完成 / 时空(时柱旬空)」
 // 古典·接纳/互容（卜卦右栏「古典」tab）：直接读排盘引擎已算的后端 chart.receptions / chart.mutuals，
 // 与「占星·古典」同一套成熟数据（正/邪接纳、正/邪互容、庙旺三分界面尊贵 + 拒绝），不再用前端近似引擎。
 const RECEPTION_REFUSE_TOKENS = ['exile', 'fall'];
@@ -184,7 +185,7 @@ class HoraryJudgment extends Component{
 		try{ j = chart ? runHorary(chart, category, opts) : null; }catch(e){ err = e; console.error('runHorary failed', e); }
 		this._j = j;
 		if(!chart) return <div className="horosa-divi-judge"><div className="horosa-divi-note">排盘中…</div></div>;
-		if(err || !j) return <div className="horosa-divi-judge"><div className="horosa-divi-note">判断生成失败：{String((err && err.message) || err || '无结果')}</div></div>;
+		if(err || !j) return <div className="horosa-divi-judge"><XQClamp className="horosa-divi-note" lines={3}>判断生成失败：{String((err && err.message) || err || '无结果')}</XQClamp></div>;
 
 		const sig = j.significators;
 		const rad = j.radicality;
@@ -331,7 +332,7 @@ class HoraryJudgment extends Component{
 								<XQSelect size="small" style={{ width: 108 }} value={this.state.turnP} onChange={(v)=>this.setState({ turnP: v })}>
 									{[1,2,3,4,5,6,7,8,9,10,11,12].map((h)=>(<XQOption key={h} value={h}>{h} 宫人物</XQOption>))}
 								</XQSelect>
-								<span>的</span>
+								<span data-horosa-i18n="houseof">的</span>
 								<XQSelect size="small" style={{ width: 108 }} value={this.state.turnT} onChange={(v)=>this.setState({ turnT: v })}>
 									{[1,2,3,4,5,6,7,8,9,10,11,12].map((h)=>(<XQOption key={h} value={h}>第 {h} 宫事</XQOption>))}
 								</XQSelect>
@@ -397,7 +398,7 @@ class HoraryJudgment extends Component{
 					</div>
 				</TabPane>
 
-				<TabPane tab="完成" key="perfection">
+				<TabPane tab={<span data-horosa-i18n='horary'>完成</span>} key="perfection">
 					<div className="horosa-divi-judge">
 						<div className="horosa-divi-legend">「完成法」＝两颗征象星怎样接通：① <b>入相位</b>（直接成相）；② <b>光线传递</b>（第三颗星先离开 A、再去接 B，当中间人）；③ <b>光线汇集</b>（两星都去接同一颗较重星）；④ <b>落位</b>。接不上 / 被抢先 / 燃烧 / 刚出相＝难成。下面把所有线索摆出，供你自行判断。</div>
 						<div className="horosa-divi-card">
@@ -407,13 +408,13 @@ class HoraryJudgment extends Component{
 						<div className="horosa-divi-card">
 							<div className="horosa-divi-card-head">月亮的故事（过去 → 未来）</div>
 							<div className="horosa-divi-legend">月亮刚离开的星＝事情来由/已过；接下来要会的星＝事情走向/将发生（卜卦最重要的线索之一）。</div>
-							{moonStory.separating.slice(0, 2).map((a, i) => <div key={'sep' + i} className="horosa-divi-testi"><span className="dot">↤</span><span>月 刚离开 {cn(a.other)}（{ASPECT_CN[a.angle]}，已过 {a.orb.toFixed(1)}°）</span></div>)}
-							{moonStory.applying.length ? moonStory.applying.slice(0, 3).map((a, i) => <div key={'app' + i} className={'horosa-divi-testi ' + (a.nature === 'positive' ? 'is-pos' : (a.nature === 'negative' ? 'is-neg' : ''))}><span className="dot">↦</span><span>月 接下来会 {cn(a.other)}（{ASPECT_CN[a.angle]}，还差 {a.orb.toFixed(1)}°）</span></div>) : moonStoryNoApplyingLines(j).map((t, i) => <div key={'noapp' + i} className="horosa-divi-line">{t}</div>)}
+							{moonStory.separating.slice(0, 2).map((a, i) => <div key={'sep' + i} className="horosa-divi-testi"><span className="dot">↤</span><span>{`月 刚离开 ${cn(a.other)}（${ASPECT_CN[a.angle]}，已过 ${a.orb.toFixed(1)}°）`}</span></div>)}
+							{moonStory.applying.length ? moonStory.applying.slice(0, 3).map((a, i) => <div key={'app' + i} className={'horosa-divi-testi ' + (a.nature === 'positive' ? 'is-pos' : (a.nature === 'negative' ? 'is-neg' : ''))}><span className="dot">↦</span><span>{`月 接下来会 ${cn(a.other)}（${ASPECT_CN[a.angle]}，还差 ${a.orb.toFixed(1)}°）`}</span></div>) : moonStoryNoApplyingLines(j).map((t, i) => <div key={'noapp' + i} className="horosa-divi-line">{t}</div>)}
 							{(moonStory.immediate && moonStory.immediate.length) ? (
 								<div className="horosa-divi-kv" style={{ opacity: 0.8, marginTop: 6 }}>后端实测（按紧密度序·权威）：{moonStory.immediate.slice(0, 4).map((a) => `${cn(a.other)} ${ASPECT_CN[a.angle]} 差${a.orb.toFixed(1)}°`).join('；')}</div>
 							) : null}
 							{j.moonFinal ? (
-								<div className={'horosa-divi-testi ' + (j.moonFinal.angle === 90 || j.moonFinal.angle === 180 ? 'is-neg' : 'is-pos')}><span className="dot">◑</span><span>本座终局相位：与 {cn(j.moonFinal.other)} 成{ASPECT_CN[j.moonFinal.angle]}（约 {j.moonFinal.tDays} 天后精确）→ 事之收尾{j.moonFinal.angle === 90 || j.moonFinal.angle === 180 ? '偏凶' : '偏吉'}。</span></div>
+								<div className={'horosa-divi-testi ' + (j.moonFinal.angle === 90 || j.moonFinal.angle === 180 ? 'is-neg' : 'is-pos')}><span className="dot">◑</span><span>{`本座终局相位：与 ${cn(j.moonFinal.other)} 成${ASPECT_CN[j.moonFinal.angle]}（约 ${j.moonFinal.tDays} 天后精确）→ 事之收尾${j.moonFinal.angle === 90 || j.moonFinal.angle === 180 ? '偏凶' : '偏吉'}。`}</span></div>
 							) : null}
 						</div>
 						<div className="horosa-divi-card">
@@ -422,7 +423,7 @@ class HoraryJudgment extends Component{
 							{allAspects.length ? allAspects.map((a, i) => (
 								<div key={i} className={'horosa-divi-testi ' + (a.nature === 'positive' ? 'is-pos' : (a.nature === 'negative' ? 'is-neg' : ''))}>
 									<span className="dot">{a.applying ? '↦' : '↤'}</span>
-									<span>{cn(a.a)} {ASPECT_CN[a.angle]} {cn(a.b)} · {a.applying ? '入相' : '出相'} · 差 {a.orb.toFixed(1)}°{a.exact ? ' · 正相位！' : ''}</span>
+									<span>{`${cn(a.a)} ${ASPECT_CN[a.angle]} ${cn(a.b)} · ${a.applying ? '入相' : '出相'} · 差 ${a.orb.toFixed(1)}°${a.exact ? ' · 正相位！' : ''}`}</span>
 								</div>
 							)) : <div className="horosa-divi-line">七政之间暂无成相。</div>}
 						</div>
@@ -468,14 +469,14 @@ class HoraryJudgment extends Component{
 									...cls.recNormal.map((it, i) => (
 										<div key={'rn' + i} className="horosa-divi-testi is-pos">
 											<span className="dot">✦</span>
-											<span>{gly(it.beneficiary)} 被 {gly(it.supplier)} 接纳（{dignCn(it.supplierRulerShip)}）{hasRefuse(it.supplierRulerShip) ? <span style={{ color: 'var(--horosa-cinnabar, #b71c1c)' }}> · 拒绝</span> : null}</span>
+											<span>{gly(it.beneficiary)}<span data-horosa-i18n="asprec"> 被 </span>{gly(it.supplier)}<span data-horosa-i18n="aspattail"> 接纳</span><span>{`（${dignCn(it.supplierRulerShip)}）`}</span>{hasRefuse(it.supplierRulerShip) ? <span data-horosa-i18n="aspnote" style={{ color: 'var(--horosa-cinnabar, #b71c1c)' }}> · 拒绝</span> : null}</span>
 										</div>
 									)),
 									(cls.recAbnormal.length ? <div key="rah" className="horosa-divi-line" style={{ fontWeight: 600, marginTop: 4 }}>邪接纳（借次尊贵 / 弱位）</div> : null),
 									...cls.recAbnormal.map((it, i) => (
 										<div key={'ra' + i} className="horosa-divi-testi">
 											<span className="dot">◦</span>
-											<span>{gly(it.beneficiary)} 被 {gly(it.supplier)} 接纳（{dignCn(it.supplierRulerShip)}）{hasRefuse(it.supplierRulerShip) ? <span style={{ color: 'var(--horosa-cinnabar, #b71c1c)' }}> · 拒绝</span> : null}</span>
+											<span>{gly(it.beneficiary)}<span data-horosa-i18n="asprec"> 被 </span>{gly(it.supplier)}<span data-horosa-i18n="aspattail"> 接纳</span><span>{`（${dignCn(it.supplierRulerShip)}）`}</span>{hasRefuse(it.supplierRulerShip) ? <span data-horosa-i18n="aspnote" style={{ color: 'var(--horosa-cinnabar, #b71c1c)' }}> · 拒绝</span> : null}</span>
 										</div>
 									)),
 								] : <div className="horosa-divi-line">七政之间暂无接纳关系。</div>}
@@ -487,14 +488,14 @@ class HoraryJudgment extends Component{
 									...cls.mutNormal.map((m, i) => (
 										<div key={'mn' + i} className="horosa-divi-testi is-pos">
 											<span className="dot">⇄</span>
-											<span>{gly((m.planetA||{}).id)}（{dignCn((m.planetA||{}).rulerShip)}） 与 {gly((m.planetB||{}).id)}（{dignCn((m.planetB||{}).rulerShip)}） 互容</span>
+											<span>{gly((m.planetA||{}).id)}<span>{`（${dignCn((m.planetA||{}).rulerShip)}）`}</span><span data-horosa-i18n="aspmut"> 与 </span>{gly((m.planetB||{}).id)}<span>{`（${dignCn((m.planetB||{}).rulerShip)}）`}</span><span data-horosa-i18n="aspattail"> 互容</span></span>
 										</div>
 									)),
 									(cls.mutAbnormal.length ? <div key="mah" className="horosa-divi-line" style={{ fontWeight: 600, marginTop: 4 }}>邪互容</div> : null),
 									...cls.mutAbnormal.map((m, i) => (
 										<div key={'ma' + i} className="horosa-divi-testi">
 											<span className="dot">⇄</span>
-											<span>{gly((m.planetA||{}).id)}（{dignCn((m.planetA||{}).rulerShip)}） 与 {gly((m.planetB||{}).id)}（{dignCn((m.planetB||{}).rulerShip)}） 互容</span>
+											<span>{gly((m.planetA||{}).id)}<span>{`（${dignCn((m.planetA||{}).rulerShip)}）`}</span><span data-horosa-i18n="aspmut"> 与 </span>{gly((m.planetB||{}).id)}<span>{`（${dignCn((m.planetB||{}).rulerShip)}）`}</span><span data-horosa-i18n="aspattail"> 互容</span></span>
 										</div>
 									)),
 								] : <div className="horosa-divi-line">无互容。</div>}
@@ -544,7 +545,7 @@ class HoraryJudgment extends Component{
 						</div>
 					</TabPane>
 
-					<TabPane tab="时空" key="timing">
+					<TabPane tab={<span data-horosa-i18n='horary'>时空</span>} key="timing">
 					<div className="horosa-divi-judge">
 						<div className="horosa-divi-card">
 							<div className="horosa-divi-card-head">何时（应期）</div>

@@ -248,14 +248,14 @@ export default class EastAsiaBoard extends React.Component {
 		if(!model){
 			// 排不出时中栏也写原因(与右栏同一句),不留整块空白
 			return emptyReason ? (
-				<svg className="horosa-plain-text-board" viewBox={`0 0 ${VIEW} ${VIEW}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
+				<svg role="group" aria-label="东亚术数盘" className="horosa-plain-text-board" viewBox={`0 0 ${VIEW} ${VIEW}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
 					<text x={C} y={C} textAnchor="middle" fontSize={16} fill={pal.ink}>{emptyReason}</text>
 				</svg>
 			) : null;
 		}
 		const draw = BOARDS[tab] || BOARDS.tibetan;
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${VIEW} ${VIEW}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
+			<svg role="group" aria-label="东亚术数盘" className="horosa-plain-text-board" viewBox={`0 0 ${VIEW} ${VIEW}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
 				{draw(model, pal)}
 			</svg>
 		);

@@ -17,7 +17,8 @@ jest.mock('../../../divination/zeri/sanshiZeriScanEngine', ()=>({
 	...jest.requireActual('../../../divination/zeri/sanshiZeriScanEngine'),
 	scanSanshi: jest.fn(async ()=>({ intervals: [], truncated: false })),
 }));
-jest.mock('../../../utils/fileSave', ()=>({ saveBlobSmart: jest.fn(()=>'saved') }));
+// 只替换存文件本身;其余(存后提示用的 describeSaveResult 等)用真实现,否则存后提示在异步回调里抛错、整个测试进程退出
+jest.mock('../../../utils/fileSave', ()=>({ ...jest.requireActual('../../../utils/fileSave'), saveBlobSmart: jest.fn(()=>'saved') }));
 jest.mock('../../amap/GeoCoordModal', ()=>{
 	const R = require('react');
 	const calls = [];

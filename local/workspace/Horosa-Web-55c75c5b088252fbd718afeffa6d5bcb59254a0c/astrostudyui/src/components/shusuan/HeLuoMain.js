@@ -260,7 +260,7 @@ class HeLuoMain extends Component {
 			const nj = (najia || []).find((x) => x.yao === p) || {};
 			rows.push(
 				<div key={p} className={`horosa-heluo-yaorow${p === gua.yuan ? ' is-yuan' : ''}`}>
-					<span className="horosa-heluo-najia">{nj.liuqin}{nj.ganzhi}{nj.shiYing ? <em className="horosa-heluo-shiying"> {nj.shiYing}</em> : ''}</span>
+					<span className="horosa-heluo-najia">{`${nj.liuqin || ''}${nj.ganzhi || ''}`}{nj.shiYing ? <em className="horosa-heluo-shiying"> {nj.shiYing}</em> : ''}</span>
 					<span className="horosa-heluo-bar-wrap">
 						{yang ? <span className="horosa-heluo-bar yang" /> : <span className="horosa-heluo-bar yin"><i /><i /></span>}
 					</span>
@@ -286,7 +286,7 @@ class HeLuoMain extends Component {
 					<div className="horosa-heluo-guameta">
 						<div className="horosa-heluo-guaname">{gua.name}<span className="horosa-heluo-verdict">{info.verdict}</span></div>
 						<div className="horosa-heluo-yuanyao">元堂 · {yaoName(gua.lines, gua.yuan)}</div>
-						{ws ? <div className="horosa-heluo-wangshuai">卦气 · 内{ws.low.wuxing}{ws.low.state}／外{ws.up.wuxing}{ws.up.state}</div> : null}
+						{ws ? <div className="horosa-heluo-wangshuai">{`卦气 · 内${ws.low.wuxing}${ws.low.state}／外${ws.up.wuxing}${ws.up.state}`}</div> : null}
 						<div className="horosa-heluo-gist">{info.gist}</div>
 						<div className="horosa-heluo-dui">互卦 {dui.hu} · 覆卦 {dui.fu}</div>
 						<div className="horosa-heluo-tags">{this.renderLiShu(gua.lines, jg)}</div>

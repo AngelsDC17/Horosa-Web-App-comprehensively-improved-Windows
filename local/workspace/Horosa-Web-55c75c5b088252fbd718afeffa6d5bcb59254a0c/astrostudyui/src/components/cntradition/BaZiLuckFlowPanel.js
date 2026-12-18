@@ -128,6 +128,9 @@ function relation(dayStem, targetStem){
 	return '';
 }
 
+// 十神单字简称 → 全称(格子里的单字悬停时给全称;英文界面单字显示为通行缩写 DO / 7K …,全称译作 Direct Officer …)
+const REL_FULL_NAME = { 比: '比肩', 劫: '劫财', 食: '食神', 伤: '伤官', 才: '偏财', 财: '正财', 杀: '七杀', 官: '正官', 枭: '偏印', 印: '正印' };
+
 function normalizePillar(pillar, dayStem){
 	const ganzi = getGanzi(pillar);
 	const pair = splitGanzi(ganzi);
@@ -769,16 +772,16 @@ class BaZiLuckFlowPanel extends Component{
 				onClick={onClick}
 			>
 				<span className="horosa-bazi-flow-cap" />
-				<span className="horosa-bazi-flow-top">{item.top}</span>
+				<span className="horosa-bazi-flow-top" data-horosa-i18n='bzflow bazi' title={typeof item.top === 'string' ? item.top : undefined}>{item.top}</span>
 				{item.sub ? <span className="horosa-bazi-flow-sub">{item.sub}</span> : null}
 				{labelOnly ? (
-					<span className="horosa-bazi-flow-label-only">
+					<span className="horosa-bazi-flow-label-only" data-horosa-i18n='bzsmall bazi'>
 						{labelOnly.map((line)=><b key={line}>{line}</b>)}
 					</span>
 				) : (
 					<span className="horosa-bazi-flow-pillar">
-						<span><b style={stemStyle}>{pillar.stem || ''}</b><em>{pillar.stemRel || ''}</em></span>
-						<span><b style={branchStyle}>{pillar.branch || ''}</b><em>{pillar.branchRel || ''}</em></span>
+						<span><b style={stemStyle}>{pillar.stem || ''}</b><em data-horosa-i18n='bzrel bazi' title={REL_FULL_NAME[pillar.stemRel] || undefined}>{pillar.stemRel || ''}</em></span>
+						<span><b style={branchStyle}>{pillar.branch || ''}</b><em data-horosa-i18n='bzrel bazi' title={REL_FULL_NAME[pillar.branchRel] || undefined}>{pillar.branchRel || ''}</em></span>
 					</span>
 				)}
 				{item.foot ? <span className="horosa-bazi-flow-foot">{item.foot}</span> : null}

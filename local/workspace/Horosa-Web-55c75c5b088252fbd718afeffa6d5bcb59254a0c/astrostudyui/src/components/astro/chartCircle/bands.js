@@ -460,6 +460,7 @@ export const bandMethods = {
 					.attr('stroke', AstroConst.AstroColor.Stroke)
 					.attr("text-anchor", "middle")
 					.attr('font-size', 16).attr('font-weight', 100)
+					.attr('data-horosa-i18n', 'xiu')   // 宿名单字(女 / 牛 / 鬼)走宿名分区:英文档里不被页上「性别 女」等同字译名吃掉
 					.text(termtxt);
 			let txtang = -(term['lon'] + delta/2);
 			let txtrot = 'rotate(' + txtang + ')';

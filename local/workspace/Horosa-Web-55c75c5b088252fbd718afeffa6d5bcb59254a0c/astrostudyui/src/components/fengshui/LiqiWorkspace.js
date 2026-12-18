@@ -3,7 +3,7 @@
 // 组件在这里;模块级助手按职责拆在 liqiWorkspace/ 下:options(选项表、吉凶配色、缺省状态) → compute(按流派分派重算、罗盘读数、坐山流年查验)
 //   → snapshot(AI 快照正文、流派中文名)。读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { XQSelect, XQSegmented, XQInputNumber } from '../xq-ui';
+import { XQSelect, XQSegmented, XQInputNumber, XQClamp } from '../xq-ui';
 import { XQCurrentMark } from '../xq-icons';
 import CompactTimeField from '../comp/CompactTimeField';
 import DateTime from '../comp/DateTime';
@@ -25,6 +25,7 @@ import { XINGSHI_TABLES } from './xingshi';
 import { XUANKONG_SCHOOLS, JIAN_BOUNDARY_NOTE, LUOPAN_LAYERS, LUOPAN_DEFAULT_LAYERS, SHAN_CENTER_DEG } from './fengshuiData';
 import { implOf } from './liqi/registry';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
+import { useUiEnglish } from '../../utils/uiEnglish';
 import { renderInlineBold, deepInlineBold } from './fengshuiRichText';   // 条文 `**要点**` 行内加粗
 
 import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
@@ -36,6 +37,7 @@ export { liqiDefaultState } from './liqiWorkspace/options';
 export { LIQI_UNAVAILABLE_HINT, computeLiqi, luopanReading, zuoShanYearCheck } from './liqiWorkspace/compute';
 export { buildSnapshot, SCHOOL_CN } from './liqiWorkspace/snapshot';
 export default function LiqiWorkspace({ school, geo = null, active = true }) {
+	useUiEnglish();   // 切换显示语言后重画(带加粗的条文在渲染时先换整句)
 	// 中栏可用面积量测:综合罗经按 min(宽,高) 打满可视区(不超屏、不留大片空白)。
 	const chartBoxRef = useRef(null);
 	const [chartBox, setChartBox] = useState({ w: 0, h: 0 });
@@ -642,7 +644,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 		const card = (title, children)=>(<div className="horosa-fengshui-liqi-card"><div className="horosa-fengshui-liqi-card-title">{title}</div>{deepInlineBold(children, 'card')}</div>);
 		// k 兼作默认 key；同一列表内 k 可能重复（如一柱既生扶又冲克）→ 传 rk 显式指定。
 		// v 走行内加粗解析:各派条文数据用 `**要点**` 标重点,直出 JSX 会把星号原样画出来。
-		const row = (k, v, jx, rk)=>(<div className="horosa-fengshui-liqi-row" key={rk || k}><span>{renderInlineBold(k, `k-${rk || k}`)}</span><strong className={JX_CLASS(jx)}>{renderInlineBold(v, `v-${rk || k}`)}</strong></div>);
+		const row = (k, v, jx, rk, i18n)=>(<div className="horosa-fengshui-liqi-row" key={rk || k} data-horosa-i18n={i18n}><span>{renderInlineBold(k, `k-${rk || k}`)}</span><strong className={JX_CLASS(jx)}>{renderInlineBold(v, `v-${rk || k}`)}</strong></div>);
 		// p/patch 亦传右栏：几何自动检测之「采纳此条」须能回写勾选（其余派忽略即可）。
 		if (impl) { return <impl.Panel result={result} ui={{ card, row }} p={regP} patch={regPatch} />; }
 		if (school === 'xuankong') { return renderXuankongPanel(card, row); }
@@ -656,7 +658,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					{result.palaces.map((p)=>row(`${p.gua}方`, p.yingqi.text, p.yingqi.jx === 'neutral' ? '' : p.yingqi.jx))}
 					{result.palaces.filter((p)=>p.yingqi.nextYears.length).slice(0, 1).map((p)=>row('本卦星回宫年', `${p.gua}方 ${p.yingqi.nextYears.join('、')}（九年一循环，余方类推）`))}
 				</>) : null}
-				{result.mixedGuas && result.mixedGuas.length ? <div className="horosa-fengshui-liqi-note">{`三山参差之宫作未定：${result.mixedGuas.join('、')}（本法以宫论得位，一宫内砂水并见者不臆断）`}</div> : null}
+				{result.mixedGuas && result.mixedGuas.length ? <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{`三山参差之宫作未定：${result.mixedGuas.join('、')}（本法以宫论得位，一宫内砂水并见者不臆断）`}</XQClamp> : null}
 				{result.duanjue ? card('断诀（二十四山）', <>
 					{result.duanjue.rows.map((r)=>row(`${r.shan}${r.actual === 'water' ? '水' : '砂'}${r.fang ? `·${r.fang}` : ''}`,
 						r.text, r.deWei ? 'good' : 'bad', `jd-${r.shan}`))}
@@ -667,17 +669,17 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					`${g.gua}宫全${g.side === 'shui' ? '水' : '砂'}`, g.text + (g.extraFired ? `；（${g.extraFired.cond}）${g.extraFired.text}` : ''), '', `jq-${g.gua}-${g.side}`))) : null}
 				{result.duanjue && result.duanjue.kuaGong.length ? card('跨宫组合', result.duanjue.kuaGong.map((k, i)=>row(
 					k.guas.join('') + (k.side === 'shui' ? '·水' : '·砂'), k.text, '', `jk-${i}`))) : null}
-				{result.duanjue ? <div className="horosa-fengshui-liqi-note">{result.duanjue.note}</div> : null}
+				{result.duanjue ? <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.duanjue.note}</XQClamp> : null}
 				{result.remedies.length ? card('化解', result.remedies.map((r, i)=>row(`化解${i + 1}`, r))) : null}</>);
 		}
 		if (school === 'fuxing') {
 			return (<>{card(`辅星水法（${(FROM_OPTS.find((o)=>o.value === result.qiFrom) || {}).label || '向卦'}起${result.startGua || result.benGua}·${result.heFa ? '合法' : '待核'}）`, result.palaces.map((p)=>row(`${p.gua} ${p.youxing}(${p.star})`, p.result, p.verdictJx !== 'neutral' ? p.verdictJx : p.jx)))}
-				<div className="horosa-fengshui-liqi-note">{result.note}</div></>);
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp></>);
 		}
 		if (school === 'jingyin') {
 			return (<>{card('净阴净阳', <>{result.items.map((it)=>row(`${it.key} ${it.shan}`, it.yy || '—', it.yy === '阳' ? '' : (it.yy === '阴' ? '' : '')))}{row('判定', result.verdict.text, result.verdict.jx)}</>)}
-				{result.liuxiu ? card('六秀催官', <div className="horosa-fengshui-liqi-note">{result.liuxiu.list.join('、')}：{result.liuxiu.text}</div>) : null}
-				<div className="horosa-fengshui-liqi-note">{result.note}</div></>);
+				{result.liuxiu ? card('六秀催官', <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.liuxiu.list.join('、')}：{result.liuxiu.text}</XQClamp>) : null}
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp></>);
 		}
 		if (school === 'dagua') { return renderDaguaPanel(card, row); }
 		if (school === 'xingshi') { return renderXingshiPanel(card, row); }
@@ -689,11 +691,11 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				{result.items.filter((it)=>it.detail).map((it)=>(
 					<div className="horosa-fengshui-liqi-card" key={it.key}>
 						<div className="horosa-fengshui-liqi-card-title">{it.name}</div>
-						<div className="horosa-fengshui-liqi-note">{it.detail}</div>
+						<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{it.detail}</XQClamp>
 					</div>
 				))}
 				{card('综断', row('六法合参', result.summary.text, result.summary.jx))}
-				<div className="horosa-fengshui-liqi-note">{result.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp>
 			</>);
 		}
 		if (school === 'mingli') {
@@ -707,7 +709,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					{row('综断', mt.verdict.text, mt.verdict.jx)}</>)}
 				{card('个人吉方（大游年四吉）', result.jiFang.map((f)=>row(`${f.dir} ${f.star}`, `${f.rank}·${f.desc}`, 'good')))}
 				{card('个人凶方（四凶）', result.xiongFang.map((f)=>row(`${f.dir} ${f.star}`, `${f.rank}·${f.desc}`, 'bad')))}
-				<div className="horosa-fengshui-liqi-note">{result.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp>
 			</>);
 		}
 		return null;
@@ -756,7 +758,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					? row('本盘式无此层', `${r.droppedLayers.join('、')}——已从盘面移除（不是隐藏，是本盘式确实没有这些层）`, 'neutral')
 					: row('层集', r.panTypeMeta.has == null ? '综合盘：全部层可选' : '本盘式层集完整')}
 				{row('各派采参', Object.keys(r.paiNeedle).map((k)=>`${SCHOOL_CN[k] || k}：${r.paiNeedle[k].label}`).join('；'))}
-				<div className="horosa-fengshui-liqi-note">{r.panTypeNote}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.panTypeNote}</XQClamp>
 			</>) : null}
 
 			{r.fenjinPick ? card(`分金择优（坐${r.fenjinPick.shan}山 · 百二十分金）`, <>
@@ -764,27 +766,27 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				{r.fenjinPick.rows.map((x)=>row(`${x.ganzhi}（${x.deg0.toFixed(2)}°–${x.deg1.toFixed(2)}°）`,
 					`${x.why}；位置性：${x.positional}`, x.usable ? 'good' : 'bad', `fp-${x.idx}`))}
 				{r.fenjinPick.best ? row('首选', `${r.fenjinPick.best.ganzhi}（中线 ${r.fenjinPick.best.degMid.toFixed(2)}°，距山心最近）`, 'good') : null}
-				<div className="horosa-fengshui-liqi-note">{r.fenjinPick.rule}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.fenjinPick.rule}</XQClamp>
 			</>) : null}
 
 			{r.chuanshanPick ? card(`穿山七十二龙择优（坐${r.chuanshanPick.shan}山）`, <>
 				{row('结论', r.chuanshanPick.verdict.text, r.chuanshanPick.verdict.jx)}
 				{r.chuanshanPick.rows.map((x)=>row(`${x.ganzhi}（${x.deg0.toFixed(2)}°–${x.deg1.toFixed(2)}°）`,
 					`${x.why}；位置性：${x.positional}`, x.usable ? 'good' : 'bad', `cp-${x.idx}`))}
-				<div className="horosa-fengshui-liqi-note">{r.chuanshanPick.rule}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.chuanshanPick.rule}</XQClamp>
 			</>) : null}
 
 			{r.jian ? card(`兼线合法性（坐${r.jian.zuoShan} 兼${r.jian.jianShan} ${r.jian.jianDeg}°）`, <>
 				{row('结论', r.jian.verdict.text, r.jian.verdict.jx)}
 				{r.jian.items.map((x)=>row(x.name, x.text, x.ok ? 'good' : 'bad', `jc-${x.key}`))}
-				<div className="horosa-fengshui-liqi-note">{r.jian.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.jian.note}</XQClamp>
 			</>) : null}
 
 			{r.magnetic ? card('磁偏角换算', <>
 				{row('结论', r.magnetic.verdict.text, r.magnetic.verdict.jx)}
 				{r.magnetic.dec != null ? row('取值', `${r.magnetic.prov ? `${r.magnetic.prov}·` : ''}${r.magnetic.city || '—'} ${r.magnetic.dec}°（${r.magnetic.applyNote}）`) : null}
-				<div className="horosa-fengshui-liqi-note">🔴 {r.magnetic.signNote}</div>
-				<div className="horosa-fengshui-liqi-note">{r.magnetic.epochNote}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>🔴 {r.magnetic.signNote}</XQClamp>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.magnetic.epochNote}</XQClamp>
 			</>) : null}
 
 			{card('立向向导（形势为体·理气为用）', <>
@@ -792,43 +794,43 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				{r.lixiang.steps.map((x)=>row(x.name, x.text, '', `lx-${x.key}`))}
 				{row('三元龙相兼', r.lixiang.jianRules.map((x)=>x.text).join('；'))}
 				{r.lixiang.jianDegRules.map((x)=>row(x.school === 'sanhe' ? '三合度界' : '玄空度界', x.text, '', `ld-${x.school}`))}
-				<div className="horosa-fengshui-liqi-note">{r.lixiang.importance}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.lixiang.importance}</XQClamp>
 			</>)}
 
 			{card('判向向导', <>
 				{r.panxiang.verdict ? row('结论', r.panxiang.verdict.text, r.panxiang.verdict.jx) : null}
 				{r.panxiang.steps.map((x, i)=>row(x.name, x.text, x.jx || '', `px-${i}`))}
 				{r.panxiang.concepts.map((c)=>row(`概念·${c.name}`, c.text, '', `pc-${c.key}`))}
-				<div className="horosa-fengshui-liqi-note">{r.panxiang.conceptNote}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.panxiang.conceptNote}</XQClamp>
 			</>)}
 
 			{card('廿四天星（三吉六秀八贵）', <>
 				{Object.keys(r.tianxing.ji).map((k)=>row(r.tianxing.ji[k].name, r.tianxing.ji[k].shans.join('、') + ' 山', 'good', `tx-${k}`))}
 				{row('八贵合计', r.tianxing.baGui.join('、') + ' 八山所配天星特别吉利', 'good')}
 				{row('用法', r.tianxing.use)}
-				<div className="horosa-fengshui-liqi-note">{r.tianxing.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.tianxing.note}</XQClamp>
 			</>)}
 
 			{card('地母翻卦九星（坐山九星）', <>
 				{row('九星', r.dimu9.stars.join('·'))}
-				<div className="horosa-fengshui-liqi-note">{r.dimu9.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.dimu9.note}</XQClamp>
 			</>)}
 
 			{card('易盘内容（三元盘）', <>
 				{r.yipan.map((y)=>row(y.name, y.text, '', `yp-${y.key}`))}
-				<div className="horosa-fengshui-liqi-note">{r.yao384Note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.yao384Note}</XQClamp>
 			</>)}
 
 			{card('下罗盘的位置（关键）', <>
 				{r.xiaLuopan.nei.map((x)=>row(`内六事·${x.scene}`, x.how, '', `xn-${x.key}`))}
 				{r.xiaLuopan.wai.map((x)=>row(`外六事·${x.scene}`, x.how, '', `xw-${x.key}`))}
-				<div className="horosa-fengshui-liqi-note">🔴 {r.xiaLuopan.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>🔴 {r.xiaLuopan.note}</XQClamp>
 			</>)}
 
 			{card('罗盘使用要求', r.useRules.map((x)=>row(LUOPAN_RULE_LABEL[x.key] || '要求', x.text, LUOPAN_RULE_JX[x.key] || '', `ur-${x.key}`)))}
 			{card('罗盘构成', r.parts.map((x)=>row(x.name, x.text, '', `pt-${x.key}`)))}
-			{card('八煞黄泉盘', <div className="horosa-fengshui-liqi-note">{r.huangquanNote}</div>)}
-			{card('廿四节气两式', <div className="horosa-fengshui-liqi-note">{r.jieqiNote}</div>)}
+			{card('八煞黄泉盘', <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.huangquanNote}</XQClamp>)}
+			{card('廿四节气两式', <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.jieqiNote}</XQClamp>)}
 		</>);
 	}
 
@@ -843,11 +845,11 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				const hits = duanyuByPan(result.palaces);
 				return card(`玄空断语库（${XUANKONG_DUANYU.length} 条 · 按本盘逐宫检索）`, <>
 					{hits.length ? hits.map((h)=>row(`${h.dir || h.gua}（山${h.stars[0]}向${h.stars[1]}运${h.stars[2]}）`,
-						h.hits.map((d)=>`《${d.src}》${d.text}`).join('　｜　'), '', `dy-${h.gong}`))
+						h.hits.map((d)=><div key={`${d.src}-${d.no}`}><span>{`《${d.src}》`}</span><span>{d.text}</span></div>), '', `dy-${h.gong}`))
 						: row('本盘', '本盘诸宫之星卦，赋文中未见明写者——不臆断（详见下条口径）', 'neutral')}
 					{DUANYU_SOURCES.map((x)=>row(x.name, x.note, '', `ds-${x.key}`))}
-					<div className="horosa-fengshui-liqi-note">{DUANYU_INDEX_NOTE}</div>
-					<div className="horosa-fengshui-liqi-note">🔴 {DUANYU_MISSING_NOTE}</div>
+					<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{DUANYU_INDEX_NOTE}</XQClamp>
+					<XQClamp className="horosa-fengshui-liqi-note" lines={3}>🔴 {DUANYU_MISSING_NOTE}</XQClamp>
 				</>);
 			})()}
 			{card('取用口径', <>
@@ -856,8 +858,8 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				{row('兼向度界', `出中 ${result.jianBoundary}°`)}
 				{row('五黄分运', result.wuHuangSplit === 'liangyuan' ? '两元八运（五黄分属二·八）' : '下卦运（五运自成一运）')}
 				{result.wuHuang ? row('本运元属', result.wuHuang.text) : null}
-				{result.school && result.school.desc ? <div className="horosa-fengshui-liqi-note" key="sd">{result.school.desc}</div> : null}
-				<div className="horosa-fengshui-liqi-note" key="jb">{JIAN_BOUNDARY_NOTE}替星方案与度界彼此独立，可任意组合。</div>
+				{result.school && result.school.desc ? <XQClamp className="horosa-fengshui-liqi-note" lines={3} key="sd">{result.school.desc}</XQClamp> : null}
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3} key="jb">{JIAN_BOUNDARY_NOTE}替星方案与度界彼此独立，可任意组合。</XQClamp>
 			</>)}
 			{result.flags.length ? card('结构', result.flags.map((f)=>row(f.label, f.nature === 'good' ? '吉' : (f.nature === 'mild' ? '吉（假打劫·力缓）' : '凶'), f.nature))) : null}
 			{result.gate && result.gate.available ? card('城门诀', <>{result.gate.zheng ? row('正城门', `${result.gate.zheng.name}（向星${result.gate.zheng.xiangStar}·${result.gate.zheng.heShi ? '合十' : '旺'}）`, 'good') : null}{result.gate.fu ? row('副城门', `${result.gate.fu.name}（向星${result.gate.fu.xiangStar}）`, 'good') : null}</>) : null}
@@ -875,7 +877,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				{ss.rows.map((r)=>row(`${r.gua}方(${r.env === 'shan' ? '见山' : r.env === 'gao' ? '高物' : r.env === 'shui' ? '见水' : '空地'})`,
 					r.hits.map((h)=>`${h.ok ? '✓' : '✗'}${h.text}`).join('；'), r.badN === 0 ? 'good' : (r.okN === 0 ? 'bad' : ''), `ss-${r.gong}`))}
 			</>)}
-			<div className="horosa-fengshui-liqi-note">{ss.note}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{ss.note}</XQClamp>
 		</>);
 	}
 
@@ -885,21 +887,21 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 			{row('水势', waterFlow === 'rightToLeft' ? '右水倒左' : '左水倒右')}
 			{result.xiangFa ? row('立向', `${result.xiangFa.type}（${result.xiangFa.shuangshan || ''}）`, 'good') : null}
 			{row('立向取法', autoXf ? '按水势自动（左水倒右→正旺向 / 右水倒左→正生向）' : `显式指定「${sanheDeep.xiangFaType}」（覆盖水势）`)}</>)}
-			{result.xiangFa ? card('收水', <div className="horosa-fengshui-liqi-note">{result.xiangFa.note}</div>) : null}
+			{result.xiangFa ? card('收水', <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.xiangFa.note}</XQClamp>) : null}
 			{result.huangquan ? card('黄泉八煞', <>{result.huangquan.baYao ? row('八曜煞', result.huangquan.baYao.text, 'bad') : null}{result.huangquan.siDa ? result.huangquan.siDa.map((s, i)=>row(`四大黄泉${i + 1}`, s.text, 'bad')) : row('四大黄泉', '本向无', '')}</>) : null}
 			{result.shuiFa13 ? card(`十三水法（${result.shuiFa13.ju}·${result.shuiFa13.source}）`, <>
-				<div className="horosa-fengshui-liqi-note">{result.shuiFa13.head}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.shuiFa13.head}</XQClamp>
 				{result.shuiFa13.rows.map((r)=>row(result.shuiFa13Cur && result.shuiFa13Cur.no === r.no ? <>{`${r.no}. ${r.name}`}<span style={{ marginLeft: 6 }}><XQCurrentMark />当前</span></> : `${r.no}. ${r.name}`,
 					r.text, result.shuiFa13Cur && result.shuiFa13Cur.no === r.no ? (r.jx === 'neutral' ? '' : r.jx) : '', `sf-${r.no}`))}
-				<div className="horosa-fengshui-liqi-note">{result.shuiFa13.ji}　{result.shuiFa13.xiangFaNote}</div>
-				{result.shuiFa13.derived ? <div className="horosa-fengshui-liqi-note">{result.shuiFa13.deriveNote}</div> : null}
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.shuiFa13.ji}　{result.shuiFa13.xiangFaNote}</XQClamp>
+				{result.shuiFa13.derived ? <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.shuiFa13.deriveNote}</XQClamp> : null}
 			</>) : null}
 			{result.geLong ? card('格龙（来龙）', <>{row(result.geLong.laiLong + '龙', result.geLong.text, result.geLong.jx)}
-				<div className="horosa-fengshui-liqi-note">{result.geLong.note}</div></>) : null}
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.geLong.note}</XQClamp></>) : null}
 			{result.bosha ? card(`拨砂五格（我＝${result.bosha.myWuxing}${result.bosha.boshaVariant === 'laigong' ? `·${result.bosha.myShan}山中针${result.bosha.mySub ? `(${result.bosha.mySub})` : ''}` : ''}）`, result.bosha.sands.filter((s)=>s.wuGe).length ? result.bosha.sands.filter((s)=>s.wuGe).map((s)=>row(`${s.gua}砂(${s.shaWuxing})`, `${s.wuGe.ge}·${s.wuGe.zhu}`, s.wuGe.jx === 'mild' ? '' : s.wuGe.jx)) : [<div key="n" className="horosa-fengshui-liqi-note">未登记砂（左栏八方砂设「砂」）</div>]) : null}
-			{result.bosha && result.bosha.note ? <div className="horosa-fengshui-liqi-note">{result.bosha.note}</div> : null}
+			{result.bosha && result.bosha.note ? <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.bosha.note}</XQClamp> : null}
 			{result.xianfa ? card('线法（坐度）', <>{row('穿山72龙', `${result.xianfa.chuanshan.shan}·${result.xianfa.chuanshan.ganzhi}·${result.xianfa.chuanshan.positional}`, result.xianfa.chuanshan.jx)}{row('透地60龙', `${result.xianfa.toudi.ganzhi}${result.xianfa.toudi.kong ? '·空亡' : ''}${result.xianfa.toudi.nayin ? '·' + result.xianfa.toudi.nayin.name : ''}`, result.xianfa.toudi.jx)}{row('120分金', `${result.xianfa.fenjin.ganzhi}·${result.xianfa.fenjin.positional}`, result.xianfa.fenjin.jx)}</>) : null}
-			{result.laosanhe ? card('老三合纳音', <div className="horosa-fengshui-liqi-note">{result.laosanhe.note}</div>) : null}</>);
+			{result.laosanhe ? card('老三合纳音', <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.laosanhe.note}</XQClamp>) : null}</>);
 	}
 	function renderZibaiPanel(card, row) {
 		return (<>
@@ -922,7 +924,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 				{row('门卦', `${sy.menGua || '—'}${sy.menGong ? `（${sy.menGong}宫）` : ''} · ${sy.yun}运`)}
 				{row('游年之用', sy.youNianRole)}
 				{row('兴替反转', sy.fanZhuan, sy.xingTi === 'xing' ? 'good' : 'bad')}
-				<div className="horosa-fengshui-liqi-note">{sy.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{sy.note}</XQClamp>
 			</>) : null}
 			{card('宅命', <>{row('法脉', result.faMai === 'menshang' ? `门上起伏位（伏位卦＝${result.fuweiGua}）` : (result.faMai === 'sanyuan' ? `三元阳宅（伏位卦＝${result.fuweiGua}）` : '坐山起伏位（通行）'), result.faMai === 'zuoshan' ? '' : 'good')}
 			{result.lunMing === false ? row('论命卦', '不论（真八宅只论宅不论命）', 'neutral') : null}
@@ -945,7 +947,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 	function renderQiankunPanel(card, row) {
 		return (<>{card('先后天位', <>{row('先天位(主丁)', result.xianTian, 'good')}{row('后天位(主财)', result.houTian, 'good')}{row('案劫(向首)', result.anJie)}{row('合局', result.heJu ? '丁财两旺·合局' : '未合局', result.heJu ? 'good' : '')}</>)}
 			{card('九大水位来去水', result.positions.map((p)=>row(`${p.name}${p.posName && p.pos ? '·' + p.posName.replace(/[（(].*/, '') : '(依局图)'}`, p.result, p.jx)))}
-			<div className="horosa-fengshui-liqi-note">{result.note}</div></>);
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp></>);
 	}
 	function renderDaguaPanel(card, row) {
 		return (<>{card('六十四卦', <>{row('向卦', `${result.xiang.name}（卦运${result.xiang.yun}·${result.xiang.yuan}）`, result.xiangDeLing ? 'good' : '')}{row('坐卦', `${result.zuo.name}（卦运${result.zuo.yun}·${result.zuo.yuan}）`, result.zuoDeLing ? 'good' : '')}</>)}
@@ -953,7 +955,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 			{card('卦气', result.flags.map((f, i)=>row(`结构${i + 1}`, f.label, f.jx)))}
 			{card('三般卦（天玉经）', result.sanban.map((s)=>row(s.name, s.text)))}
 			{result.deep ? renderDaguaDeep(card, row, result.deep) : null}
-			<div className="horosa-fengshui-liqi-note">{result.note}</div></>);
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp></>);
 	}
 
 	function renderDaguaDeep(card, row, d) {
@@ -983,12 +985,12 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 						`后天卦位：${p.houtian ? p.houtian.name : '—'}`].join('；'),
 					p.okN >= 3 ? 'good' : (p.okN === 0 ? 'bad' : ''), `jt-${p.label}`))}
 				{d.jiaoTong.some((p)=>p.guayun && p.guayun.undefinedGe)
-					? <div className="horosa-fengshui-liqi-note">{d.jiaoTong.find((p)=>p.guayun && p.guayun.undefinedGe).guayun.undefinedGe}</div> : null}
-			</>) : <div className="horosa-fengshui-liqi-note">{d.verdict.text}</div>}
+					? <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.jiaoTong.find((p)=>p.guayun && p.guayun.undefinedGe).guayun.undefinedGe}</XQClamp> : null}
+			</>) : <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.verdict.text}</XQClamp>}
 			{card('五种交通方式', d.jiaoTongKinds.map((j)=>row(j.name, j.ge.join('／'), '', `jk-${j.key}`)))}
-			<div className="horosa-fengshui-liqi-note">{d.note}</div>
-			<div className="horosa-fengshui-liqi-note">{d.luopanNote}</div>
-			<div className="horosa-fengshui-liqi-note">{d.yaoXuNote}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.note}</XQClamp>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.luopanNote}</XQClamp>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.yaoXuNote}</XQClamp>
 		</>);
 	}
 	function renderXingshiPanel(card, row) {
@@ -1024,25 +1026,25 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 			{nine && result.taiji.veto.length ? card('否决条款（古籍明载）', result.taiji.veto.map((t, i)=>row(`否决${i + 1}`, t, 'bad', `veto-${i}`))) : null}
 			{card('综合', <>{row('总分', `${result.total} · ${result.grade.text}`, result.grade.jx)}
 				{nine ? row('贵贱之权', result.weightNote, '') : null}</>)}
-			<div className="horosa-fengshui-liqi-note">{result.note}</div></>);
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{result.note}</XQClamp></>);
 	}
 	function renderZeriDeep(card, row, d) {
 		return (<>
 			{d.yongShi ? card(`用事：${d.yongShi.cls}·${d.yongShi.name}`, <>
 				{row('释义', d.yongShi.text)}
 				{row('轻重', d.yongShi.rank === 1 ? '最重之事' : (d.yongShi.rank === 2 ? '次重' : '其余'))}
-				<div className="horosa-fengshui-liqi-note">{d.yongShiNote}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.yongShiNote}</XQClamp>
 			</>) : null}
 			{card('紫白法 · 四流歌诀', d.zibai.jue4.map((j)=>row(j.name, j.lines.join(''), '', `zj-${j.key}`)))}
 			{d.zibai.combo ? card('紫白 · 组合查检', <>
 				{row(d.zibai.combo.k, d.zibai.combo.text, d.zibai.combo.jx === 'neutral' ? '' : d.zibai.combo.jx)}
-				<div className="horosa-fengshui-liqi-note">{d.zibai.comboNote}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.zibai.comboNote}</XQClamp>
 			</>) : null}
 			{d.zibai.chongFu ? card('紫白 · 冲伏', row(d.zibai.chongFu.kind, d.zibai.chongFu.text,
 				d.zibai.chongFu.jx === 'neutral' ? '' : d.zibai.chongFu.jx)) : null}
 			{d.zibai.huaSha ? card('动象宫 · 化煞选星', <>
 				{row(`宜取 ${d.zibai.huaSha.star} 白／紫`, d.zibai.huaSha.why, 'good')}
-				<div className="horosa-fengshui-liqi-note">{d.zibai.huaSha.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.zibai.huaSha.note}</XQClamp>
 			</>) : null}
 			{card('紫白 · 时间旺衰', d.zibai.shiJian.map((x, i)=>row(`${x.stars.join('·')}星`, `${x.wang}；${x.ke}。${x.note}`, '', `zs-${i}`)))}
 			{card('紫白 · 空间旺衰与冲伏', d.zibai.kongJian.map((x, i)=>row(`${x.stars.join('·')}星`, x.text, '', `zk-${i}`)))}
@@ -1069,15 +1071,15 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 			{card('三步选课 ③ 天地人沟通', d.sanBu.gouTong.map((g)=>row(g.name, g.items.join('；'), '', `zt-${g.key}`)))}
 			{d.douShou ? card(`斗首法（坐${d.douShou.zuoShan} · 斗首五行${d.douShou.myWuxing}）`, <>
 				{d.douShou.rows.map((x, i)=>row(`${x.pillar}柱 ${x.gz}`, `天干${x.gan}化气${x.huaQi || '—'}→${x.liuQin || '—'}（${x.rel || '—'}）；地支正五行${x.zhiWuxing || '—'}`, '', `zd-${i}`))}
-				{d.douShou.checks.map((c)=>row(c.name, `${c.text}　｜　要点：${c.want}`, c.ok === null ? '' : (c.ok ? 'good' : 'bad'), `zc-${c.key}`))}
+				{d.douShou.checks.map((c)=>row(c.name, <><div>{c.text}</div><div>{`要点：${c.want}`}</div></>, c.ok === null ? '' : (c.ok ? 'good' : 'bad'), `zc-${c.key}`))}
 				{row('当令', d.douShou.dangLing)}
-				<div className="horosa-fengshui-liqi-note">{`斗首五行：${d.douShou.jue.shan}`}</div>
-				<div className="horosa-fengshui-liqi-note">{`化气五行：${d.douShou.jue.gan}`}</div>
-				<div className="horosa-fengshui-liqi-note">{`正五行：${d.douShou.jue.zhi}`}</div>
-				<div className="horosa-fengshui-liqi-note">{d.douShou.note}</div>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{`斗首五行：${d.douShou.jue.shan}`}</XQClamp>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{`化气五行：${d.douShou.jue.gan}`}</XQClamp>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{`正五行：${d.douShou.jue.zhi}`}</XQClamp>
+				<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.douShou.note}</XQClamp>
 			</>) : null}
-			<div className="horosa-fengshui-liqi-note">{d.sanBu.note}</div>
-			<div className="horosa-fengshui-liqi-note">{d.note}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.sanBu.note}</XQClamp>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{d.note}</XQClamp>
 		</>);
 	}
 
@@ -1094,7 +1096,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					{row('本年犯忌', chk.text, chk.hits.length ? 'bad' : 'good')}
 				</>);
 			})()}
-			{result.course ? card(`日课（${result.course.dayGanZhi}）`, <>{row('建除', result.course.jianChu.name, result.course.jianChu.jx)}{row('黄黑道', `${result.course.huangHei.shen}·${result.course.huangHei.dao}`, result.course.huangHei.jx)}{row('值宿', `${result.course.xiu.name}宿（${result.course.xiu.xiang}）`, result.course.xiu.jx)}</>) : null}
+			{result.course ? card(`日课（${result.course.dayGanZhi}）`, <>{row('建除', result.course.jianChu.name, result.course.jianChu.jx, undefined, 'jianchu')}{row('黄黑道', `${result.course.huangHei.shen}·${result.course.huangHei.dao}`, result.course.huangHei.jx)}{row('值宿', `${result.course.xiu.name}宿（${result.course.xiu.xiang}）`, result.course.xiu.jx)}</>) : null}
 			{/* 日课与造命都须先启用候选日课并选日期；来龙/主命再决定四纲评几纲。未启用时明说缺什么。 */}
 			{!result.zaoming ? card('日课 / 杨公造命', <>
 				{row('尚缺', '候选日课未启用——在左栏切到启用并选定日期后，出建除·黄黑道·值宿日课与造命四纲评分')}
@@ -1110,7 +1112,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					return (
 						<div className="horosa-fengshui-liqi-subgroup" key={gang}>
 							<div className="horosa-fengshui-liqi-subhead">{gang}{done ? '' : '（未填入参·不评）'}</div>
-							{list.length ? list.map((it, i)=>row(`${it.pillar}柱 ${it.zhi}`, it.effect, it.jx, `${gang}-${i}`)) : <div className="horosa-fengshui-liqi-note" key="none">{done ? '本纲无应' : '—'}</div>}
+							{list.length ? list.map((it, i)=>row(`${it.pillar}柱 ${it.zhi}`, it.effect, it.jx, `${gang}-${i}`)) : <XQClamp className="horosa-fengshui-liqi-note" lines={3} key="none">{done ? '本纲无应' : '—'}</XQClamp>}
 						</div>
 					);
 				})}

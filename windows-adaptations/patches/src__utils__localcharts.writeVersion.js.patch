@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/utils/localcharts.js b/astrostudyui/src/utils/localcharts.js
-index 7c001fc4..f07c6460 100644
+index 8802d5c2..3dbfef1c 100644
 --- a/astrostudyui/src/utils/localcharts.js
 +++ b/astrostudyui/src/utils/localcharts.js
 @@ -27,6 +27,14 @@ export function listLocalCharts(filter){

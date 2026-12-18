@@ -510,6 +510,8 @@ export const setupTeardownMethods = {
 		this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 		let dom = document.getElementById(this.chartId);
+		this.renderer.domElement.setAttribute('role', 'img');
+		this.renderer.domElement.setAttribute('aria-label', '三维星盘画面；各星的位置列在右栏');
 		dom.appendChild(this.renderer.domElement);
 
 		// WS-0:WebGL 上下文丢失自愈(旧代码零监听 → GPU 驱动重置/后台回收后黑屏无解,

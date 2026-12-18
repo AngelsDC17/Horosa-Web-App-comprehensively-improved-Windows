@@ -13,6 +13,7 @@ import DianJiNotebook from './DianJiNotebook';
 import DianJiReader from './DianJiReader';
 import DianJiMine from './DianJiMine';
 import DianJiShelf from './shelf/DianJiShelf';
+import { AuthorName } from './BookByline';
 import DianJiSearchView from './search/DianJiSearchView';
 import { openExternalUrl } from '../../utils/aiAnalysisDesktop';
 import { pushDianjiUndo, undoLastDianji } from '../../utils/dianjiUndo';
@@ -301,12 +302,12 @@ export default function DianJiMain(){
 				<nav className="dianji-rail" aria-label="典籍">
 					<div className="dianji-searchbox">
 						<XQSearch ref={searchRef} allowClear placeholder="搜书名或正文" title="搜书名、作者或正文(按 / 或 ⌘F 聚焦)" value={draft} onChange={(e)=>setDraft(e.target.value)} onSearch={submitSearch} aria-label="搜书名、作者或正文(⌘F)"
-							onKeyDown={(e)=>{ if(e.key === 'Escape' && draft){ e.preventDefault(); e.stopPropagation(); setDraft(''); } }} />
+							onKeyDown={(e)=>{ if((e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229){ return; } if(e.key === 'Escape' && draft){ e.preventDefault(); e.stopPropagation(); setDraft(''); } }} />
 						{!draft ? <kbd className="dianji-searchbox-kbd" aria-hidden="true">⌘F</kbd> : null}
 						{draft.trim() && state.view === 'shelf' ? <p className="dianji-searchbox-tip"><kbd>↵</kbd> 搜正文 · <kbd>esc</kbd> 清空</p> : null}
 						{titleHit.length && draft.trim() && state.view !== 'reader' ? (
 							<ul className="dianji-suggest" aria-label="书名匹配">
-								{titleHit.map((b)=><li key={b.id}><button type="button" className="horosa-script-keep" onClick={()=>{ setDraft(''); go('shelf', { bookId: b.id, category: '', panelOpen: true, query: '' }); }}><b>{b.title}</b><span>{b.author || '佚名'}</span></button></li>)}
+								{titleHit.map((b)=><li key={b.id}><button type="button" onClick={()=>{ setDraft(''); go('shelf', { bookId: b.id, category: '', panelOpen: true, query: '' }); }}><b className="horosa-script-keep">{b.title}</b><AuthorName name={b.author || '佚名'} /></button></li>)}
 							</ul>
 						) : null}
 					</div>

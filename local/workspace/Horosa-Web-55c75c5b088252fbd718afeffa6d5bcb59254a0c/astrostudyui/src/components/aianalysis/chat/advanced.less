@@ -1266,3 +1266,9 @@
 .pane.pane :global(.ant-input-number-input)::placeholder {
 	color: var(--horosa-placeholder);
 }
+
+/* 英文界面:左侧分区名折行写全,不截成「Multi-model Comp…」 */
+:global(html[data-horosa-script='en']) .railItem > span {
+	white-space: normal;
+	overflow: visible;
+}

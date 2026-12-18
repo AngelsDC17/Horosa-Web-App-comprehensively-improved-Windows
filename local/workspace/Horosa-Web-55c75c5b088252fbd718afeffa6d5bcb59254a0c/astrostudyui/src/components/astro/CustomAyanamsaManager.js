@@ -53,7 +53,7 @@ export default class CustomAyanamsaManager extends React.Component {
 		const { slots, current, calcJd } = this.state;
 		const cur = current !== null ? slots[current] : null;
 		return (
-			<XQModal open={open} onCancel={onClose} title="自定义恒星黄道（岁差历元槽位）" width={640} footer={null}>
+			<XQModal data-agent-ok="1" open={open} onCancel={onClose} title="自定义恒星黄道（岁差历元槽位）" width={640} footer={null}>
 				<div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
 					{slots.length === 0 ? (
 						<div className="horosa-field-hint">尚无槽位。「新增槽位」后填参考历元(儒略日 JD)与该历元的 ayanamsa 度值。</div>

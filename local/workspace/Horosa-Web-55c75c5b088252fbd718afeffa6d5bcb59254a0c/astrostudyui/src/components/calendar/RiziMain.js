@@ -43,7 +43,7 @@ const RiziRankingList = React.memo(function RiziRankingList({ list, selectedYmd,
 					<span className='horosa-rizi-rank-week'>周{d.week}</span>
 					<span className='horosa-rizi-rank-gz'>{d.ganzhi}</span>
 					<Tag className={`horosa-huangli-tag ${d.huangdao === '黄道' ? 'is-good' : 'is-neutral'}`}>{d.jianchu}</Tag>
-					<span className={`horosa-rizi-rank-score ${d.score >= 12 ? 'is-hi' : (d.score >= 10 ? 'is-mid' : 'is-lo')}`}>{d.score}分</span>
+					<span className={`horosa-rizi-rank-score ${d.score >= 12 ? 'is-hi' : (d.score >= 10 ? 'is-mid' : 'is-lo')}`} data-horosa-i18n='rizscore'>{`${d.score}分`}</span>
 				</div>
 			))}
 		</>
@@ -59,7 +59,7 @@ const RiziDetail = React.memo(function RiziDetail({ list, selectedYmd }) {
 			<div className='horosa-tongshu-detail-head'>
 				<span className='horosa-tongshu-detail-date'>{d.ymd} {d.lunar}</span>
 				<Tag className='horosa-huangli-gz'>{d.ganzhi}日</Tag>
-				<Tag className='horosa-huangli-tag is-good'>{d.score}分</Tag>
+				<Tag className='horosa-huangli-tag is-good'><span data-horosa-i18n='rizscore'>{`${d.score}分`}</span></Tag>
 			</div>
 			<div className='horosa-huangli-section'>
 				<div className='horosa-huangli-section-title'>为何吉 · 通书</div>

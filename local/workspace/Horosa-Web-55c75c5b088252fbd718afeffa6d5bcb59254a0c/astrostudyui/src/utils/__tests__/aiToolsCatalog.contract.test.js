@@ -2,6 +2,7 @@
 // 这些断言是「哨兵」——绿本身不是证据,所以每组都带判别向量。
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 import Ajv from 'ajv';
 import { registerBuiltinTools, BUILTIN_TOOL_DEFS } from '../aiTools';
 import { exportToolManifest, __resetToolsForTests } from '../aiTools/registry';
@@ -29,6 +30,8 @@ const EXPECTED = ['resolve_place', 'list_records', 'get_current_context', 'descr
 	'browse_xuanshi',
 	// 日子馆个性化择日
 	'search_rizi', 'cast_fengshui', 'get_diagnostics', 'get_reference', 'sky_at', 'cast_acg', 'rectify_india', 'propose_record_unlink', 'propose_record_recover', 'control_task', 'add_material_note', 'propose_memory', 'list_memories', 'propose_template', 'propose_skill_pack', 'propose_persona_text', 'save_document', 'cast_random_case', 'list_models', 'chat_in_conversation', 'check_new_version', 'scan_election_moments', 'get_lunar_month', 'list_record_revisions', 'copy_record', 'find_duplicate_records', 'list_zeri_schemes', 'start_conversation', 'list_assistant_config', 'save_zeri_scheme', 'list_classics', 'search_classics', 'read_classic', 'save_custom_calibre', 'save_zeri_case'];
+// 操作整个界面:命令表与当前页控件
+EXPECTED.push('list_commands', 'run_command', 'list_page_controls', 'operate_page_control');
 const TOOLS_DIR = path.resolve(__dirname, '..', 'aiTools');
 
 function walk(dir, out){
@@ -67,10 +70,10 @@ function forbiddenSchemaHits(d){
 beforeEach(()=>{ __resetToolsForTests(); });
 
 describe('目录形状', ()=>{
-	it('内置八十八件恰好注册,名字集合精确', ()=>{
+	it('内置九十二件恰好注册,名字集合精确', ()=>{
 		const names = registerBuiltinTools().map((t)=>t.name).sort();
 		expect(names).toEqual([...EXPECTED].sort());
-		expect(BUILTIN_TOOL_DEFS.length).toBe(88);
+		expect(BUILTIN_TOOL_DEFS.length).toBe(92);
 	});
 	it('每件:命名正则/level 正向集合/undoKind 集合/描述含引导句/顶层 additionalProperties:false', ()=>{
 		BUILTIN_TOOL_DEFS.forEach((d)=>{
@@ -182,14 +185,16 @@ describe('只增不删·静态层(import 图守卫)', ()=>{
 		expect(fs.readFileSync(path.join(TOOLS_DIR, 'settingsFacets.js'), 'utf8').indexOf('[ai-tools:never-empty-mount-write]')).toBeGreaterThan(0);
 	});
 	it('判别向量:扫描器在人造违规上必须判红', ()=>{
-		const tmp = path.join(TOOLS_DIR, 'tools', '__probe_forbidden__.js');
+		// 人造违规件写系统临时目录,不往真源码树里写(全量并行时别的测试枚举 src 会撞上半途删掉的临时件)
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'horosa-probe-'));
+		const tmp = path.join(dir, '__probe_forbidden__.js');
 		fs.writeFileSync(tmp, "import { purgeTrash } from '../../unifiedBackup';\nlocalStorage.removeItem('x');\nremoveLocalChart('c');\n");
 		try{
 			const c = code(tmp);
 			expect(/localStorage\.(setItem|removeItem|clear)\s*\(/.test(c)).toBe(true);
 			expect(/removeLocal(Chart|Case)\s*\(/.test(c)).toBe(true);
 			expect(/from\s+['"][^'"]*(unifiedBackup)[^'"]*['"]/.test(c)).toBe(true);
-		}finally{ fs.unlinkSync(tmp); }
+		}finally{ fs.rmSync(dir, { recursive: true, force: true }); }
 	});
 });
 

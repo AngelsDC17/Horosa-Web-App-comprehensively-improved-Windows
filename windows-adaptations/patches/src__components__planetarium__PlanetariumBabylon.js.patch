@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/planetarium/PlanetariumBabylon.js b/astrostudyui/src/components/planetarium/PlanetariumBabylon.js
-index 104690df..4c6079d0 100644
+index f7f6741e..0062c2e3 100644
 --- a/astrostudyui/src/components/planetarium/PlanetariumBabylon.js
 +++ b/astrostudyui/src/components/planetarium/PlanetariumBabylon.js
 @@ -2,6 +2,8 @@ import { Component, createRef,  } from 'react';

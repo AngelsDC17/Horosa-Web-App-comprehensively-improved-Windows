@@ -188,6 +188,12 @@ No GPL-licensed source from Stellarium is incorporated; this notice is provided 
 - License: MIT License
 - Use in Horosa: pure-JavaScript, fully offline generation of selectable-text PDF export files (embedding the bundled CJK subset font above); no data leaves the machine.
 
+## OpenCC dictionary data (opencc-js, opencc-python-reimplemented)
+
+- Projects: `opencc-js` (https://github.com/nk2028/opencc-js, MIT License, Copyright (c) 2020-2021 The nk2028 Project); its dictionary data comes from `opencc-data` / OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0); `opencc-python-reimplemented` (Apache License 2.0)
+- License: MIT License (opencc-js code); Apache License 2.0 (OpenCC dictionary data and the Python reimplementation)
+- Use in Horosa: Simplified / Traditional Chinese conversion of the interface and of search terms. The single-character Traditional → Simplified lookup table in `Horosa-Web/astrostudyui/src/utils/scriptConvert/enT2s.js` was generated from OpenCC's dictionary data (a derived work under Apache License 2.0). The Python search helper for the history module uses `opencc-python-reimplemented` when it is installed.
+
 ## TypeSafe SDK for JavaScript (type definitions only)
 
 - Project: `@typesafe-ai/sdk` (typesafe-sdk-js)

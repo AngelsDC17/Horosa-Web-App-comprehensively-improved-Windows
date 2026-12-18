@@ -108,6 +108,7 @@ export function horizontalRingText(text, radius, theta, opt = {}){
 			textAnchor="middle"
 			dominantBaseline="central"
 			transform={opt.upright ? undefined : `rotate(${rotate} ${p.x} ${p.y})`}
+			data-horosa-i18n={opt.i18n || undefined}
 		>
 			{text}
 		</text>

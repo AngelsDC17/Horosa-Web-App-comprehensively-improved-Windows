@@ -7,6 +7,9 @@ import { clamp, observerFromFields } from './skyMath';
 import { formatDeg, formatAzimuth, formatRa, formatHourAngle, valuePresent, bodyName, bodyEnglishName, catalogIdText, detailRowsForItem } from './itemText';
 import { starLimitForMag } from './sceneParams';
 
+// 天体清单的次序:日月、五星、外行星、交点
+const BODY_LIST_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'North Node', 'South Node'];
+
 export const viewControlMethods = {
 	toggleLayer(key){
 		this.setState((prev)=>({
@@ -92,6 +95,43 @@ export const viewControlMethods = {
 			return;
 		}
 		this.setState({ searchMessage: '没有找到匹配天体' });
+	},
+
+	// 画面的文字版:日月五星等的方位、高度与是否在地平线上;点一个 = 镜头转过去并看详情(与搜索定位同一条路)
+	locateBody(item){
+		if(!this.renderer){ return; }
+		const picked = this.renderer.flyTo(item);
+		if(picked && picked !== true){ this.setState({ selected: picked, searchMessage: `已定位：${bodyName(picked)}` }); }
+	},
+
+	renderBodyList(){
+		const src = ((this.state.data && this.state.data.bodies) || []).filter((b)=>b && Number.isFinite(Number(b.altitudeAppa)));
+		if(!src.length){ return null; }
+		// 与详情卡同一套实时重投影(播放时跟着当前时刻走);次序固定,不按高度排 —— 播放时行不跳来跳去
+		const jd = this.state.time.jdn || this.state.time.calcJdn();
+		const obs = observerFromFields(this.getEffectiveFields(), this.state.data);
+		const rank = (b)=>{ const i = BODY_LIST_ORDER.indexOf(`${b.id || b.name}`); return i < 0 ? BODY_LIST_ORDER.length : i; };
+		const rows = src.slice().sort((a, b)=>rank(a) - rank(b)).map((b)=>{
+			const proj = (valuePresent(b.ra) && valuePresent(b.decl)) ? projectedEquatorialItem(b, jd, obs, this.refractionActiveState()) : null;
+			return proj ? { ...b, altitudeAppa: proj.altitudeAppa, azimuth: proj.azimuth } : b;
+		});
+		return (
+			<div className="planetarium-section">
+				<div className="planetarium-section-title">天体清单</div>
+				<ul className="planetarium-body-list" aria-label="天体清单">
+					{rows.map((b)=>(
+						<li key={b.id || b.name}>
+							<button type="button" title="转到这颗星" onClick={()=>this.locateBody(b)}>
+								<b>{bodyName(b)}</b>
+								<span>{Number(b.altitudeAppa) > 0 ? '可见' : '地平线下'}</span>
+								<span>{`高度 ${formatDeg(b.altitudeAppa)}`}</span>
+								<span>{`方位 ${formatAzimuth(b.azimuth)}`}</span>
+							</button>
+						</li>
+					))}
+				</ul>
+			</div>
+		);
 	},
 
 	toggleLeftPanel(){
@@ -213,9 +253,9 @@ export const viewControlMethods = {
 			const rsEvents = this.state.data && this.state.data.events && this.state.data.events.riseSet;
 			const rs = (rsEvents && (rsEvents[item.id] || rsEvents[item.name])) || (item.riseSet); // 优先 state.data 实时升落(播放/改日期/改经纬度后刷新);item.riseSet 是点击时快照仅作兜底
 			if(rs){
-				extra.push(['升', rs.rise && rs.rise.time ? rs.rise.time : '不升']);
-				extra.push(['中天', rs.transit && rs.transit.time ? rs.transit.time : '—']);
-				extra.push(['落', rs.set && rs.set.time ? rs.set.time : '不落']);
+				extra.push(['升起时刻', rs.rise && rs.rise.time ? rs.rise.time : '不升']);
+				extra.push(['过中天时刻', rs.transit && rs.transit.time ? rs.transit.time : '—']);
+				extra.push(['落下时刻', rs.set && rs.set.time ? rs.set.time : '不落']);
 			}else{
 				const rts = riseTransitSet(ra, decl, jd, obs);
 				extra.push(['升/中天/落(估算)', rts.circumpolar ? '恒显' : (rts.neverRises ? '恒隐' : `${this.jdToClock(rts.riseJd)} / ${this.jdToClock(rts.transitJd)} / ${this.jdToClock(rts.setJd)}`)]);

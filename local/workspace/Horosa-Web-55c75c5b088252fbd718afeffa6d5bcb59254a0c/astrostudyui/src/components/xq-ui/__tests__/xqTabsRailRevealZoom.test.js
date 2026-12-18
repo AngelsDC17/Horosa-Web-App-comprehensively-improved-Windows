@@ -8,7 +8,7 @@ import { XQTabs } from '../index';
 
 const { TabPane } = require('antd').Tabs;
 
-const PITCH = 32;        // 每个页签的高度(缩放前)
+let PITCH = 32;        // 每个页签的高度(缩放前)
 const COUNT = 33;
 const WRAP_H = 710;      // 页签条可视高度(缩放前)
 const TAIL = 22;         // 列表末尾留白(避让状态灯)
@@ -138,5 +138,25 @@ describe('矩形差值 → scrollTop 的换算走同一出口', ()=>{
 		});
 		walk(path.join(SRC, 'components'));
 		expect(offenders).toEqual([]);
+	});
+});
+
+// 「还有 N 项」按页签名的实际折行数数:换显示语言后页签条外框高不变、只有里面的列表变高变矮,
+// 只看外框就会留着旧数(内容已放得下还写着「还有 1 项」,或放不下却不提示)。
+describe('「还有 N 项」随页签名的高矮重数', ()=>{
+	test('列表自己的尺寸变了就重数', ()=>{
+		const savedRO = global.ResizeObserver;
+		const watched = [];
+		global.ResizeObserver = class { constructor(cb){ this.cb = cb; } observe(el){ watched.push([el, this.cb]); } disconnect(){} };
+		const m = mount(1, 'k0');
+		const fire = ()=>act(()=>{ watched.filter(([el])=>el.classList && el.classList.contains('ant-tabs-nav-list')).forEach(([, cb])=>cb([])); });
+		const down = ()=>{ const b = m.host.querySelector('.xq-tab-rail-more.is-down'); return b ? b.textContent : ''; };
+		try{
+			expect(down()).toBe('还有 11 项');
+			fire();   // 挂上时的首次回调
+			PITCH = 20;
+			fire();
+			expect(down()).toBe('');
+		}finally{ PITCH = 32; m.cleanup(); global.ResizeObserver = savedRO; }
 	});
 });

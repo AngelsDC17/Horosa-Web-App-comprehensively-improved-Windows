@@ -659,7 +659,7 @@ class AstroAcg extends Component {
 					</Col>
 				</Row>
 
-				<XQDrawer
+				<XQDrawer data-agent-ok="1"
 					title="行星线选择"
 					width={500}
 					placement="left"
@@ -671,7 +671,7 @@ class AstroAcg extends Component {
 					<AstroLinesSelector value={s.lines} onChange={this.changeLines} />
 				</XQDrawer>
 
-				<XQDrawer
+				<XQDrawer data-agent-ok="1"
 					title="图层与设置"
 					className="horosa-acg-drawer"
 					width={440}
@@ -707,10 +707,11 @@ class AstroAcg extends Component {
 							{row('交点', seg(s.nodeType, [
 								{ value: 'mean', label: '平交点' }, { value: 'true', label: '真交点' },
 							], (v) => this.changeCalc({ nodeType: v })))}
-							{row('月孛 / Lilith', seg(s.lilithType, [
+							{/* 这里的「平 / 真」是平均 / 真实月孛,英文档分区 lilith(全站的「平」是另一个意思) */}
+							{row('月孛 / Lilith', <span data-horosa-i18n='lilith' style={{ display: 'contents' }}>{seg(s.lilithType, [
 								{ value: 'mean', label: '平' }, { value: 'true', label: '真' },
 								{ value: 'intp', label: '插值' }, { value: 'body', label: '星体' },
-							], (v) => this.changeCalc({ lilithType: v })))}
+							], (v) => this.changeCalc({ lilithType: v }))}</span>)}
 							{row('龙黄道 Draconic', seg(s.draconic, [
 								{ value: 'off', label: '关' }, { value: 'mean', label: '平交点' }, { value: 'true', label: '真交点' },
 							], (v) => this.changeCalc({ draconic: v })))}

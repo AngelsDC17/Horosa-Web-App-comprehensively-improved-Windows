@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/astro/AstroInfo.js b/astrostudyui/src/components/astro/AstroInfo.js
-index 0a0cff13..3b2a0b3e 100644
+index 0b7e91b8..c7e5edde 100644
 --- a/astrostudyui/src/components/astro/AstroInfo.js
 +++ b/astrostudyui/src/components/astro/AstroInfo.js
 @@ -2,7 +2,6 @@ import { Component } from 'react';
@@ -10,8 +10,8 @@ index 0a0cff13..3b2a0b3e 100644
  import { appendPlanetHouseInfoById, splitPlanetHouseInfoText, } from '../../utils/planetHouseInfo';
  import { derivedWholeSignLabelOf, rulerOfSign, polarMcOf } from '../../utils/wholeSignRulers';
  import { bodyPartsOf, degreePosition, } from '../../divination/data/bodyParts';
-@@ -19,6 +18,9 @@ import { monomoiriaTriplicity } from '../../divination/data/monomoiriaTriplicity
- import { CLASSICAL_GLOBALS_EVENT } from '../../utils/classicalChartGlobals';
+@@ -20,6 +19,9 @@ import { CLASSICAL_GLOBALS_EVENT } from '../../utils/classicalChartGlobals';
+ import { isUiEnglish, subscribeUiScript, enOrdinal, userNameClass } from '../../utils/uiEnglish';
  import { parseZoneHour, formatZoneHour } from '../../utils/zoneText';
  import styles from '../../css/styles.less';
 +// horosa_stable_react_keys_v1(PERF-R9):本文件的 React key 已从 randomStr(8) 改为内容派生的稳定 key。
@@ -20,7 +20,7 @@ index 0a0cff13..3b2a0b3e 100644
  
  // 时区行的显示口径:全站统一「UTC±HH:MM」(utils/zoneText 单一来源);认不出的写法原样显示,不猜。
  function zoneLabel(zone){
-@@ -802,7 +804,7 @@ class AstroInfo extends Component{
+@@ -806,7 +808,7 @@ class AstroInfo extends Component{
  			if(!this.canDisplayPlanet(obj.id)){ return; }
  			let ev = obj.phasisEvent ? `（${PHASIS_EVENT_LABEL[obj.phasisEvent] || obj.phasisEvent}）` : '';
  			rows.push(
@@ -29,7 +29,7 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(obj.id, this.props.value)}&nbsp;{PHASE_LABEL[obj.phase] || obj.phase}
  					{obj.phasisElong != null ? <span style={{color:'var(--horosa-muted, #999)'}}>&nbsp;(距日 {Number(obj.phasisElong).toFixed(1)}°)</span> : null}
  					{ev}
-@@ -820,7 +822,7 @@ class AstroInfo extends Component{
+@@ -824,7 +826,7 @@ class AstroInfo extends Component{
  			if(!obj || !obj.joy){ return; }
  			if(!this.canDisplayPlanet(obj.id)){ return; }
  			rows.push(
@@ -38,7 +38,7 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(obj.id, this.props.value)}&nbsp;喜乐&nbsp;（{obj.joyHouse}宫）
  				</div>
  			);
-@@ -840,16 +842,17 @@ class AstroInfo extends Component{
+@@ -844,16 +846,17 @@ class AstroInfo extends Component{
  			if(!obj || obj.ofSect === undefined || !this.canDisplayPlanet(obj.id)){ return; }
  			(obj.ofSect ? ofSect : contra).push(obj.id);
  		});
@@ -61,7 +61,7 @@ index 0a0cff13..3b2a0b3e 100644
  			line('同宗', ofSect),
  			line('异宗', contra),
  		];
-@@ -863,7 +866,7 @@ class AstroInfo extends Component{
+@@ -867,7 +870,7 @@ class AstroInfo extends Component{
  			let o = objs.find((x)=> x && x.id === id);
  			if(!o || !o.feral || !this.canDisplayPlanet(id)){ return; }
  			rows.push(
@@ -70,16 +70,16 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(id, this.props.value)}&nbsp;野逸
  				</div>
  			);
-@@ -876,7 +879,7 @@ class AstroInfo extends Component{
+@@ -880,7 +883,7 @@ class AstroInfo extends Component{
  		let objs = (perchart && perchart.objects) || [];
  		let find = (id) => objs.find((o)=> o && o.id === id);
  		let line = (label, o) => (o && o.mansion) ? (
 -			<div key={randomStr(8)} style={{marginBottom:2}}>
 +			<div key={label} style={{marginBottom:2}}>
- 				<span style={{color:'var(--horosa-text-secondary)'}}>{label}：</span>第{o.mansion.idx}宿 {o.mansion.cn}<span style={{color:'var(--horosa-text-secondary)'}}>（{o.mansion.nature} · {o.mansion.use}）</span>
+ 				<span style={{color:'var(--horosa-text-secondary)'}}>{label}：</span>{isUiEnglish() ? `Mansion ${o.mansion.idx} · ` : `第${o.mansion.idx}宿 `}<span>{isUiEnglish() ? (o.mansion.name || o.mansion.cn) : o.mansion.cn}</span><span style={{color:'var(--horosa-text-secondary)'}}>（{o.mansion.nature} · {o.mansion.use}）</span>
  			</div>
  		) : null;
-@@ -908,7 +911,7 @@ class AstroInfo extends Component{
+@@ -912,7 +915,7 @@ class AstroInfo extends Component{
  			let o = objs.find((x)=> x && x.id === id);
  			if(!o || !this.canDisplayPlanet(id) || (!o.monomoiria && !o.ninthPart && !o.darijan)){ return; }
  			rows.push(
@@ -88,7 +88,7 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(id, this.props.value)}&emsp;
  					<span style={m}>单度</span>&nbsp;{g(monoOf(o))}&ensp;
  					<span style={m}>九分</span>&nbsp;{g(o.ninthPart)}&ensp;
-@@ -928,7 +931,7 @@ class AstroInfo extends Component{
+@@ -932,7 +935,7 @@ class AstroInfo extends Component{
  			let o = objs.find((x)=> x && x.id === id);
  			if(!o || !o.degreeGender || !this.canDisplayPlanet(id)){ return; }
  			rows.push(
@@ -97,7 +97,7 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(id, this.props.value)}&nbsp;{o.degreeGender === 'masculine' ? '阳性度' : '阴性度'}
  				</div>
  			);
-@@ -948,7 +951,7 @@ class AstroInfo extends Component{
+@@ -952,7 +955,7 @@ class AstroInfo extends Component{
  			if(!o || !o.degreeQuality || !this.canDisplayPlanet(id)){ return; }
  			let gender = o.degreeGender === 'masculine' ? '阳性度' : (o.degreeGender === 'feminine' ? '阴性度' : '');
  			rows.push(
@@ -106,7 +106,7 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(id, this.props.value)}&nbsp;<span style={{color: COL[o.degreeQuality]}}>{Q[o.degreeQuality] || o.degreeQuality}</span>
  					<span style={{color: 'var(--horosa-muted, #999)', marginLeft: 6}}>{TIP[o.degreeQuality] || ''}</span>
  					{gender ? <span style={{color: 'var(--horosa-muted, #999)', marginLeft: 8}}>· {gender}</span> : null}
-@@ -971,7 +974,7 @@ class AstroInfo extends Component{
+@@ -975,7 +978,7 @@ class AstroInfo extends Component{
  			let tags = Object.keys(o.specialDegree).filter((k)=> o.specialDegree[k]);
  			if(!tags.length){ return; }
  			rows.push(
@@ -115,7 +115,7 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(id, this.props.value)}&nbsp;
  					{tags.map((k)=> <span key={k} style={{color: COL[k], marginRight: 8}}>{LBL[k] || k}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11}}>（{TIP[k]}）</span></span>)}
  				</div>
-@@ -992,7 +995,7 @@ class AstroInfo extends Component{
+@@ -996,7 +999,7 @@ class AstroInfo extends Component{
  			if(!o || !o.apogeeDir || !this.canDisplayPlanet(id)){ return; }
  			let m = { color: 'var(--horosa-muted, #999)' };
  			rows.push(
@@ -124,18 +124,18 @@ index 0a0cff13..3b2a0b3e 100644
  					{this.planetLabel(id, this.props.value)}&nbsp;
  					<span style={{color: o.apogeeDir === 'rising' ? 'var(--horosa-gold, #b8860b)' : 'var(--horosa-jade, #3a9a6a)'}}>{DIR[o.apogeeDir] || o.apogeeDir}</span>
  					<span style={{...m, marginLeft: 8}}>{NUM[o.numberTrend] || ''}</span>
-@@ -1014,7 +1017,7 @@ class AstroInfo extends Component{
+@@ -1018,7 +1021,7 @@ class AstroInfo extends Component{
  			if(!parts || !parts.length){ return; }
  			let pos = (o.signlon != null) ? degreePosition(o.signlon) : '';
  			rows.push(
 -				<div key={randomStr(8)} className="horosa-classical-line">
 +				<div key={id} className="horosa-classical-line">
  					{this.planetLabel(id, this.props.value)}&emsp;
- 					{pos ? <span style={{color:'var(--horosa-muted, #999)'}}>{pos}</span> : null}&nbsp;{parts.join('、')}
+ 					{pos ? <span data-horosa-i18n="bodypart" style={{color:'var(--horosa-muted, #999)'}}>{pos}</span> : null}&nbsp;<span data-horosa-i18n="bodypart">{parts.join('、')}</span>
  				</div>
-@@ -1032,7 +1035,7 @@ class AstroInfo extends Component{
- 			if(!this.canDisplayPlanet(obj.id)){ return; }
- 			let modeTxt = (obj.id === 'Moon' && obj.oobMode) ? (obj.oobMode === 'going' ? '（远行）' : '（回归）') : '';
+@@ -1037,7 +1040,7 @@ class AstroInfo extends Component{
+ 			// 月亮出界的去 / 回(英文档分区 oob:这里的「回归」不是回归黄道)
+ 			let modeTxt = (obj.id === 'Moon' && obj.oobMode) ? <span data-horosa-i18n='oob'>{obj.oobMode === 'going' ? '（远行）' : '（回归）'}</span> : '';
  			rows.push(
 -				<div key={randomStr(8)} className="horosa-classical-line">
 +				<div key={obj.id} className="horosa-classical-line">

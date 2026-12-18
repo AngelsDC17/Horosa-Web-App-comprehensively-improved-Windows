@@ -126,6 +126,7 @@ function TodoRows({ approvals, elicits, hasOther }){
 }
 
 // 档案提案:待采纳逐字段「原值 → 新值」+ 采纳 / 拒绝;最近处理的列状态,已采纳的可撤销采纳(落库与冲突判断都在 proposals.js)
+const PROPOSAL_STATUS_COLORS = { pending: 'warning', accepted: 'success', conflict: 'error' };
 export const PROPOSAL_STATUS_LABELS = { pending: '待采纳', accepted: '已采纳', rejected: '已拒绝', conflict: '冲突未采纳', reverted: '已撤销采纳' };
 function fmtProposalVal(v){ return v === undefined || v === null || v === '' ? '(空)' : `${v}`; }
 function ProposalRows({ pending, recent }){
@@ -161,7 +162,7 @@ function ProposalRows({ pending, recent }){
 			{recent.length ? <div style={{ ...soft, marginTop: 2 }}>最近处理的提案</div> : null}
 			{recent.map((p)=>(
 				<div key={p.id} data-proposal-row={p.status} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12 }}>
-					<Tag style={{ margin: 0 }}>{PROPOSAL_STATUS_LABELS[p.status] || p.status}</Tag>
+					<Tag color={PROPOSAL_STATUS_COLORS[p.status] || 'default'} style={{ margin: 0 }}>{PROPOSAL_STATUS_LABELS[p.status] || p.status}</Tag>
 					<span style={{ flex: '1 1 auto' }}>{proposalVerb(p)}「{p.title}」{Array.isArray(p.conflictFields) && p.conflictFields.length ? `(档案已被改过:${p.conflictFields.map((k)=>PROPOSAL_FIELD_LABELS[k] || k).join('、')})` : ''}</span>
 					{p.status === 'accepted' ? <Button size="small" type="link" data-proposal-revert="1" onClick={()=>act(()=>revertProposal(p.id), '已撤销采纳', p.store === 'case' ? 'case' : 'chart')}>撤销采纳</Button> : null}
 				</div>

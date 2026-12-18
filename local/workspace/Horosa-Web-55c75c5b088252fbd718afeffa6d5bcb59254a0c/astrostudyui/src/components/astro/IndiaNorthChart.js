@@ -24,6 +24,7 @@ import {
 import { indiaDiagramBoardRef } from '../../utils/boxSizeVars';
 import '../../css/styles.less';
 import { pressable } from '../../utils/pressable';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 
 const NORTH_HOUSE_LABEL_POSITIONS = {
 	1: [50, 5],
@@ -111,6 +112,15 @@ function signNumberForHouse(houseNumber, ascSignNumber){
 }
 
 class IndiaNorthChart extends Component{
+	// 点位标签随显示语言取中文 / 英文缩写:换语言时数据没变,更新守卫不放行,得自己重画一次
+	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
+	}
+
 	componentDidUpdate(){
 		// 数据 / 显示项变了而盘尺寸没变:行星块重新装进锚区(紧凑版式才有内联量)
 		if(this._idgRef){ this._idgRef.refit(); }

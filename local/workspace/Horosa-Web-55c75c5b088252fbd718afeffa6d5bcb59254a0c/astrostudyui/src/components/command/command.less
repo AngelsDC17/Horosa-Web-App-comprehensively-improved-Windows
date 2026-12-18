@@ -1,0 +1,115 @@
+// 命令面板与快捷键一览。只用全站令牌,亮 / 暗随主题。
+.horosa-palette {
+	.ant-modal-body { padding: 0; }
+	kbd { flex: none; }
+}
+.horosa-palette kbd,
+.horosa-keys-sheet kbd {
+	display: inline-block;
+	padding: 1px 7px;
+	border: 1px solid var(--horosa-border);
+	border-radius: 5px;
+	background: transparent;
+	color: var(--horosa-text-soft);
+	font-family: inherit;
+	font-size: var(--horosa-fs-caption);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+.horosa-palette-input {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 54px;
+	margin: 0;
+	padding: 0 18px;
+	border-bottom: 1px solid var(--horosa-border);
+	color: var(--horosa-muted);
+	input {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--horosa-text);
+		font-size: var(--horosa-fs-subtitle);
+		&::placeholder { color: var(--horosa-muted); }
+	}
+}
+// 高度固定:边打字边变长变短会让眼睛跟丢当前项
+.horosa-palette-list {
+	position: relative;
+	height: ~"min(420px, calc(58 * var(--horosa-lvh, 1vh)))";
+	overflow-y: auto;
+	padding: 6px 8px 10px;
+}
+.horosa-palette-group {
+	padding: 10px 10px 4px;
+	color: var(--horosa-muted);
+	font-size: var(--horosa-fs-caption);
+	font-weight: 600;
+}
+.horosa-palette-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 36px;
+	padding: 5px 10px;
+	border-radius: 6px;
+	color: var(--horosa-text);
+	cursor: pointer;
+	&.is-active { background: var(--horosa-accent-soft); }
+	&.is-disabled { color: var(--horosa-muted); cursor: default; }
+}
+.horosa-palette-title {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+.horosa-palette-hint {
+	flex: 1 1 0;
+	min-width: 0;
+	color: var(--horosa-muted);
+	font-size: var(--horosa-fs-caption);
+	overflow-wrap: break-word;
+}
+.horosa-palette-item kbd { margin-left: auto; }
+.horosa-palette-empty {
+	padding: 48px 16px;
+	color: var(--horosa-muted);
+	text-align: center;
+}
+.horosa-palette-foot {
+	display: flex;
+	gap: 18px;
+	padding: 8px 18px;
+	border-top: 1px solid var(--horosa-border);
+	color: var(--horosa-muted);
+	font-size: var(--horosa-fs-caption);
+	kbd { margin-right: 4px; padding: 0 5px; }
+}
+.horosa-keys-sheet {
+	columns: 2 260px;   // 窄了自动排成一列(按可用宽度,不看窗口)
+	column-gap: 32px;
+	section { margin-bottom: 16px; break-inside: avoid; }
+	h4 {
+		margin: 0 0 4px;
+		color: var(--horosa-muted);
+		font-size: var(--horosa-fs-caption);
+		font-weight: 600;
+	}
+	dl { margin: 0; }
+	dl > div {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 5px 0;
+		border-bottom: 1px solid var(--horosa-border);
+	}
+	dt { min-width: 0; font-weight: 400; overflow-wrap: break-word; }
+	dd { flex: none; margin: 0; }
+}

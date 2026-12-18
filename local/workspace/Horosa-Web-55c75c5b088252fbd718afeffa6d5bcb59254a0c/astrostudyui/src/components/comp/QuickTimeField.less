@@ -2,6 +2,10 @@
 .horosa-workspace-shell .horosa-quick-time-field {
 	user-select: none;
 }
+// 日期时间恒一行:窄左栏 + 放大档下可用宽只差不到 1px 时,折成两行会顶出按钮;多出的部分落在右内边距里
+.horosa-workspace-shell .horosa-quick-time-field > span {
+	white-space: nowrap;
+}
 .horosa-workspace-shell .horosa-unified-field.is-editing {
 	cursor: text;
 	border-color: var(--horosa-astro-line-strong, rgba(231, 190, 119, 0.42));

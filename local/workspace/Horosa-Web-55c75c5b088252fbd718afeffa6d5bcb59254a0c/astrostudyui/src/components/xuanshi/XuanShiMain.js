@@ -309,7 +309,7 @@ export default class XuanShiMain extends React.Component {
 							{figs.slice(0, 6).map((f) => (
 								<div className="xuanshi-card is-link" key={f.slug} style={{ padding: 14 }} {...pressable(() => this.setSubpage('figures'))}>
 									<div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-										<span className="xuanshi-fig-seal" style={{ width: 40, height: 40, flex: '0 0 40px', fontSize: (f.name || '').length >= 3 ? 12 : 15 }}>{f.name}</span>
+										<span className="xuanshi-fig-seal horosa-en-keep" style={{ width: 40, height: 40, flex: '0 0 40px', fontSize: (f.name || '').length >= 3 ? 12 : 15 }}>{f.name}</span>
 										<div style={{ minWidth: 0 }}>
 											<div className="xuanshi-display" style={{ fontSize: 14, color: 'var(--ink)' }}>{f.name}</div>
 											{f.dynasty ? <div className="xuanshi-stat-sub" style={{ fontSize: 10, marginTop: 1 }}>{f.dynasty}</div> : null}

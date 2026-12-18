@@ -23,7 +23,10 @@ describe('单字九星 / 八门经显示层 = 全名转换的对应位', ()=>{
 		Object.keys(DOORS).forEach((c)=>{ expect(qimenGlyphScriptAttrs('door', c)['data-hant-word']).toBe(DOORS[c]); });
 		expect(qimenGlyphScriptAttrs('star', '天冲')).toEqual({});
 		expect(qimenGlyphScriptAttrs('door', '中')).toEqual({});
-		expect(qimenGlyphScriptAttrs('god', '冲')).toEqual({});
+		// 八神单字不挂繁体全名对应位;只挂英文分区(页面分区里的生肖单字「蛇」不把螣蛇换成长词)
+		expect(qimenGlyphScriptAttrs('god', '冲')['data-hant-word']).toBeUndefined();
+		expect(qimenGlyphScriptAttrs('god', '蛇')).toEqual({ 'data-horosa-i18n': 'qmboard' });
+		expect(qimenGlyphScriptAttrs('god', '螣蛇')).toEqual({});
 	});
 
 	test('挂了属性的单字节点在繁体下逐个等于全名转换的那一位(「冲」作「衝」)', async ()=>{

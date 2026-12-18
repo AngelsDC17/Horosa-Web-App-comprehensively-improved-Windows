@@ -8,6 +8,7 @@ import TextTable from '../graph/TextTable';
 import { randYao, setupYao, HourZi, getXunEmpty} from '../gua/GuaConst';
 import { LIUYAO_PRESETS } from '../gua/liuyaoSchools';
 import { fitSvgDesignBox, fitSvgTextWidth } from '../../utils/svgDesignBox';
+import { isUiEnglish } from '../../utils/uiEnglish';
 
 // 主盘绘制坐标的设计下限:盘比它小(放大档 / 窄中栏)时按 viewBox 整体等比缩小,而不是在三百来 px 里硬排四宫格(列宽成负数 → 爻线不画、字互叠)
 export const GZ_DESIGN_MIN_W = 720;
@@ -105,7 +106,7 @@ class GZChart {
 			.attr('y', this.margin)
 			.attr('width', realW).attr('height', realH);
 
-		let titleH = this.analysis ? 76 : 50; // 有断盘多留一行画「流派/卦序/用神/卦身」
+		let titleH = this.analysis ? (isUiEnglish() ? 94 : 76) : 50; // 有断盘多留一行画「流派/卦序/用神/卦身」;英文词长,分两行
 		let w = realW/2;
 		let h = (realH-titleH)/2;
 		let cords = [];
@@ -130,6 +131,25 @@ class GZChart {
 		this.drawTitle(titleords);
 	}
 
+	// 带爻名时一卦占的横向范围:英文词宽,占满格子的九成三
+	namedGuaBox(cord){
+		if(isUiEnglish()){ return { w: cord.w * 0.93, x: cord.x + cord.w * 0.035 }; }
+		const w = cord.w*2/3;
+		return { w, x: cord.x + w/6 };
+	}
+
+	// 卦名 / 「本卦」「之卦」这类题字:中文逐字排,英文整词一条文字(逐字节点对不上译文)
+	drawCaption(data, x, y, len, marg, cord){
+		if(!isUiEnglish()){
+			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			return;
+		}
+		const node = this.svgTopgroup.append('text').attr('x', cord.x + cord.w/2).attr('y', y + (this.fontSize + marg)/2)
+			.attr('dominant-baseline', 'middle').attr('text-anchor', 'middle')
+			.attr('font-size', 16).attr('font-weight', 600).attr('stroke', 'none').attr('fill', this.color).text(data.join(''));
+		fitSvgTextWidth(node.node(), cord.w * 0.9, 9);
+	}
+
 	drawGua1(cord){
 		let w = cord.w/2;
 		let h = cord.h/2;
@@ -137,8 +157,7 @@ class GZChart {
 		let y = cord.y + h/2;
 
 		if(this.showYaoName){
-			w = cord.w*2/3;
-			x = cord.x + w/6;
+			({ w, x } = this.namedGuaBox(cord));
 		}
 
 		let yao = this.yao;
@@ -166,13 +185,13 @@ class GZChart {
 			x = orgx + guasvg.yaoWidth/2 - len/2;
 			y = y + h + this.margin/2;
 			let data = gua.name.split('');
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 
 			len = 2 * (this.fontSize + marg);
 			x = orgx + guasvg.yaoWidth/2 - len/2 + marg;
 			y = cord.y + cord.h/4 - this.fontSize*2;
 			data = ['本', '卦'];
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 		}
 	}
 
@@ -183,8 +202,7 @@ class GZChart {
 		let y = cord.y + h/2;
 
 		if(this.showYaoName){
-			w = cord.w*2/3;
-			x = cord.x + w/6;
+			({ w, x } = this.namedGuaBox(cord));
 		}
 
 		let byao = this.yao;
@@ -238,13 +256,13 @@ class GZChart {
 			x = orgx + guasvg.yaoWidth/2 - len/2;
 			y = y + h + this.margin/2;
 			let data = gua.name.split('');
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 
 			len = 2 * (this.fontSize + marg);
 			x = orgx + guasvg.yaoWidth/2 - len/2 + marg;
 			y = cord.y + cord.h/4 - this.fontSize*2;
 			data = ['之', '卦'];
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 		}
 
 	}
@@ -256,8 +274,7 @@ class GZChart {
 		let y = cord.y + h/2;
 
 		if(this.showYaoName){
-			w = cord.w*2/3;
-			x = cord.x + w/6;
+			({ w, x } = this.namedGuaBox(cord));
 		}
 
 		let byao = this.yao;
@@ -309,13 +326,13 @@ class GZChart {
 			x = orgx + guasvg.yaoWidth/2 - len/2;
 			y = y + h + this.margin/2;
 			let data = gua.name.split('');
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 
 			len = 2 * (this.fontSize + marg);
 			x = orgx + guasvg.yaoWidth/2 - len/2 + marg;
 			y = cord.y + cord.h/4 - this.fontSize*2;
 			data = ['互', '卦'];
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 		}
 
 	}
@@ -332,8 +349,7 @@ class GZChart {
 		let x = cord.x + w/2;
 		let y = cord.y + h/2;
 		if(this.showYaoName){
-			w = cord.w*2/3;
-			x = cord.x + w/6;
+			({ w, x } = this.namedGuaBox(cord));
 		}
 		let hv = house.value.concat(house.value);
 		let yao = hv.map((v)=>({ value: v, change: false }));
@@ -360,13 +376,13 @@ class GZChart {
 			x = orgx + guasvg.yaoWidth/2 - len/2;
 			y = y + h + this.margin/2;
 			let data = gua.name.split('');
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 
 			len = 2 * (this.fontSize + marg);
 			x = orgx + guasvg.yaoWidth/2 - len/2 + marg;
 			y = cord.y + cord.h/4 - this.fontSize*2;
 			data = ['伏', '神'];
-			drawTextH(this.svgTopgroup, data, x, y, len, this.fontSize+marg, marg, this.color);
+			this.drawCaption(data, x, y, len, marg, cord);
 		}
 	}
 
@@ -481,7 +497,19 @@ class GZChart {
 				y = y + h + marg;
 				let str = parts.join('  ');
 				let slen = cord.w;
-				drawTextH(this.svgTopgroup, [str], cord.x + cord.w/2 - slen/2, y, slen, h, marg, this.color);
+				if(isUiEnglish()){
+					// 英文档各段单独成节点(整行拼接串没有整句对照);词长,分两行:流派 + 卦序 / 用神 + 卦身
+					const rowsEn = parts.length > 2 ? [parts.slice(0, 2), parts.slice(2)] : [parts];
+					rowsEn.forEach((ps, ri)=>{
+						const line = this.svgTopgroup.append('g').append('text').attr('x', cord.x + cord.w/2).attr('y', y + h/2 + ri * 18)
+							.attr('dominant-baseline', 'middle').attr('text-anchor', 'middle')
+							.attr('font-size', fontsz).attr('font-weight', 500).attr('stroke', 'none').attr('fill', this.color);
+						ps.forEach((part, i)=>{ line.append('tspan').attr('dx', i ? fontsz * 1.4 : 0).text(part); });
+						fitLast();
+					});
+				}else{
+					drawTextH(this.svgTopgroup, [str], cord.x + cord.w/2 - slen/2, y, slen, h, marg, this.color);
+				}
 				fitLast();
 			}
 			// slen=cord.w 满宽行,右对齐与居中同席位——对齐档只作用于上两行短文本(满宽行天然两档同观)。

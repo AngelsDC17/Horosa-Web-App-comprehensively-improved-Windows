@@ -1,3 +1,4 @@
+import { isUiEnglish } from '../../utils/uiEnglish';
 import { Component, createRef } from 'react';
 import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 import { Row, Col, Collapse, Tooltip } from 'antd';
@@ -406,6 +407,7 @@ class FengShuiMain extends Component {
 				<div className="horosa-fengshui-btn-row">
 					<XQButton onClick={() => this.fileInputRef.current && this.fileInputRef.current.click()}>上传户型图</XQButton>
 					<XQButton variant="ghost" disabled={dis} onClick={() => e.startDrawRect()}>框选房屋</XQButton>
+					<XQButton variant="ghost" disabled={dis} title="整张图就是房屋时用：不用在图上拖" onClick={() => e.frameWholeImage()}>整图作框</XQButton>
 					<XQButton variant="ghost" disabled={dis} onClick={() => e.resetRect()}>重置</XQButton>
 				</div>
 				<div className="horosa-fengshui-field">
@@ -443,11 +445,27 @@ class FengShuiMain extends Component {
 				</div>
 				<div className="horosa-fengshui-btn-row">
 					<XQButton disabled={dis} onClick={() => e.startPlaceMarker()}>放置标记</XQButton>
+					<XQButton variant="ghost" disabled={dis} onClick={() => e.placeMarkerAtCenter()}>放在正中</XQButton>
 					<XQButton variant="ghost" disabled={dis} onClick={() => e.clearMarkers()}>清空标记</XQButton>
 				</div>
-				<div className="horosa-fengshui-helper">点击画布放置，拖动可调整位置。</div>
+				<div className="horosa-fengshui-helper">点击画布放置；拖动、方向键或右栏「挪动」按钮都可调整位置。</div>
 				{this.renderExportSection(vm)}
 			</div>
+		);
+	}
+
+	// 挪动点位的四颗按钮:不用在画布上拖(选中后方向键同效,按住 Shift 细调)
+	renderNudge(id) {
+		const e = this.engine;
+		const move = (dx, dy) => (ev) => { ev.stopPropagation(); e.selectMarker(id); e.nudgeMarker(id, dx, dy, ev.shiftKey); };
+		return (
+			<span className="horosa-fengshui-nudge" role="group" aria-label="挪动">
+				<span>挪动</span>
+				<XQButton size="small" variant="ghost" title="往左挪" onClick={move(-1, 0)}>←</XQButton>
+				<XQButton size="small" variant="ghost" title="往上挪" onClick={move(0, -1)}>↑</XQButton>
+				<XQButton size="small" variant="ghost" title="往下挪" onClick={move(0, 1)}>↓</XQButton>
+				<XQButton size="small" variant="ghost" title="往右挪" onClick={move(1, 0)}>→</XQButton>
+			</span>
 		);
 	}
 
@@ -500,6 +518,7 @@ class FengShuiMain extends Component {
 				<div className="horosa-fengshui-btn-row">
 					<XQButton onClick={() => this.fileInputRef.current && this.fileInputRef.current.click()}>上传户型图</XQButton>
 					<XQButton variant="ghost" disabled={dis} onClick={() => e.startDrawRect()}>框选房屋</XQButton>
+					<XQButton variant="ghost" disabled={dis} title="整张图就是房屋时用：不用在图上拖" onClick={() => e.frameWholeImage()}>整图作框</XQButton>
 					<XQButton variant="ghost" disabled={dis} onClick={() => e.resetRect()}>重置</XQButton>
 				</div>
 				<div className="horosa-fengshui-field">
@@ -560,9 +579,13 @@ class FengShuiMain extends Component {
 
 	renderScoreRing(score, grade) {
 		const deg = Math.max(0, Math.min(360, Math.round(score * 3.6)));
+		const below = isUiEnglish();   // 英文的「Auspicious」比圈宽:放到圈下面
 		return (
-			<div className={`horosa-fengshui-score-ring grade-${grade}`} style={{ background: `conic-gradient(var(--fs-ring) ${deg}deg, var(--fs-ring-track) 0deg)` }}>
-				<div className="ring-inner"><span className="num">{score}</span><span className="lbl">{grade}</span></div>
+			<div className="horosa-fengshui-score-box">
+				<div className={`horosa-fengshui-score-ring grade-${grade}`} style={{ background: `conic-gradient(var(--fs-ring) ${deg}deg, var(--fs-ring-track) 0deg)` }}>
+					<div className="ring-inner"><span className="num">{score}</span>{below ? null : <span className="lbl">{grade}</span>}</div>
+				</div>
+				{below ? <span className="lbl">{grade}</span> : null}
 			</div>
 		);
 	}
@@ -614,6 +637,7 @@ class FengShuiMain extends Component {
 							<div className="horosa-fengshui-marker-actions">
 								{m.type === 'stove' ? <XQButton size="small" variant="ghost" onClick={(ev) => { ev.stopPropagation(); e.startStoveFacing(m.id); }}>画灶口朝向{m.facingAngle != null ? ' ✓' : ''}</XQButton> : null}
 								{['bed', 'desk', 'sofa'].includes(m.type) ? <XQButton size="small" variant="ghost" onClick={(ev) => { ev.stopPropagation(); e.setDiskCenterMode('marker'); e.selectMarker(m.id); }}>以此为盘心</XQButton> : null}
+								{this.renderNudge(m.id)}
 								<XQButton size="small" variant="ghost" danger onClick={(ev) => { ev.stopPropagation(); e.deleteMarker(m.id); }}>删除</XQButton>
 							</div>
 						</div>
@@ -666,8 +690,8 @@ class FengShuiMain extends Component {
 							return (
 								<div className="horosa-fengshui-bagua-card cat-caution" key={m.id}>
 									<div className="bg-head"><strong>{m.role}</strong>（{m.benmingGua}）<span className="bg-tag">待定位</span></div>
-									<div className="bg-row">该标记未落在盘内，请拖动到房间位置。</div>
-									<div className="bg-foot-row"><span className="bg-footer" />
+									<div className="bg-row">该标记未落在盘内，请拖动或用「挪动」移到房间位置。</div>
+									<div className="bg-foot-row"><span className="bg-footer" />{this.renderNudge(m.id)}
 										<XQButton size="small" variant="ghost" danger onClick={() => e.deleteMarker(m.id)}>删除</XQButton>
 									</div>
 								</div>
@@ -694,6 +718,7 @@ class FengShuiMain extends Component {
 								{t.advice ? <div className="bg-row"><b>改运</b>{t.advice}</div> : null}
 								<div className="bg-foot-row">
 									<span className="bg-footer">{t.footer || '需合命盘综合参看。'}</span>
+									{this.renderNudge(m.id)}
 									<XQButton size="small" variant="ghost" danger onClick={() => e.deleteMarker(m.id)}>删除</XQButton>
 								</div>
 							</div>
@@ -708,9 +733,10 @@ class FengShuiMain extends Component {
 								<span className="horosa-fengshui-chip-dot" style={{ background: f.color }} />
 								<span className="ft-name">{f.label}</span>
 								<span className="ft-meta">{f.gua ? `${f.roomDir}（${f.gua}）· ${f.family}` : '未定位'}</span>
+								{this.renderNudge(f.id)}
 								<XQButton size="small" variant="ghost" danger onClick={() => e.deleteMarker(f.id)}>删除</XQButton>
 							</div>
-							<div className="ft-text">{f.judge ? f.judge.text : '该标记未落在盘内，请拖动到对应位置。'}</div>
+							<div className="ft-text">{f.judge ? f.judge.text : '该标记未落在盘内，请拖动或用「挪动」移到对应位置。'}</div>
 						</div>
 					))}
 				</div>
@@ -797,14 +823,14 @@ class FengShuiMain extends Component {
 										<div className="horosa-fengshui-canvas-actions">
 											<XQToggle size="small" active={vm.panMode} disabled={!vm.imgLoaded} onClick={() => e.togglePan()}>拖拽</XQToggle>
 											<XQToggle size="small" active={vm.snapEnabled} disabled={!vm.imgLoaded} onClick={() => e.toggleSnap()}>吸附</XQToggle>
-											<XQButton size="small" variant="ghost" disabled={!vm.imgLoaded} onClick={() => e.zoomOut()}>−</XQButton>
+											<XQButton size="small" variant="ghost" disabled={!vm.imgLoaded} title="缩小" onClick={() => e.zoomOut()}>−</XQButton>
 											<span className="horosa-fengshui-zoom">{vm.zoomPct}%</span>
-											<XQButton size="small" variant="ghost" disabled={!vm.imgLoaded} onClick={() => e.zoomIn()}>＋</XQButton>
+											<XQButton size="small" variant="ghost" disabled={!vm.imgLoaded} title="放大" onClick={() => e.zoomIn()}>＋</XQButton>
 											<XQButton size="small" variant="ghost" disabled={!vm.imgLoaded} onClick={() => e.resetView()}>重置</XQButton>
 										</div>
 									</div>
 									<div className="horosa-fengshui-canvas-host">
-										<canvas ref={this.canvasRef} className="horosa-fengshui-canvas" />
+										<canvas ref={this.canvasRef} className="horosa-fengshui-canvas" role="img" aria-label={`户型图画布，已放 ${(vm.markers || []).length} 个标记；每个标记的方位与判断列在「${isNaqi ? '判定' : '卦象'}」页签`} />
 										{!vm.imgLoaded ? <div className="horosa-fengshui-canvas-hint">上传户型图后开始操作</div> : null}
 									</div>
 								</div>

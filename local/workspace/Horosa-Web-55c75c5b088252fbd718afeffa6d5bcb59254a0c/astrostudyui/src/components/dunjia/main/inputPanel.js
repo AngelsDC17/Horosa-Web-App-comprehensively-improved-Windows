@@ -233,7 +233,7 @@ export const inputPanelMethods = {
 							<span>设置</span>
 							<Button onClick={()=>this.setState({ showSettings: true })}>传本设置</Button>
 						</div>
-						<Modal
+						<Modal data-agent-ok="1"
 							title="奇门·传本设置(手动自定义)"
 							open={!!this.state.showSettings}
 							onOk={()=>this.setState({ showSettings: false })}

@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { XQPolarityMark } from '../xq-icons';
-import { XQTabs, XQSegmented } from '../xq-ui';
+import { XQTabs, XQSegmented, XQClamp } from '../xq-ui';
 import { runElection, ELECTION_TIMING_EMPTY } from '../../divination/election/electionEngine';
 import { judgeLayerOverrides } from '../../utils/judgeLayerOverrides';
 import { CLASSICAL_GLOBALS_EVENT } from '../../utils/classicalChartGlobals';
@@ -209,7 +209,7 @@ class ElectionJudgment extends Component{
 						<span className="dot">{info ? '·' : (it.hit ? '✗' : '✓')}</span>
 						<span>{it.title}{it.detail ? <span style={{ color: 'var(--horosa-text-secondary)' }}>　{it.detail}</span> : null}</span>
 					</summary>
-					<div className="horosa-divi-note" style={{ paddingLeft: 22 }}>{it.meaning}{miss && !info ? '（本盘未命中）' : ''}</div>
+					<XQClamp className="horosa-divi-note" lines={3} style={{ paddingLeft: 22 }}>{it.meaning}{miss && !info ? '（本盘未命中）' : ''}</XQClamp>
 				</details>
 			);
 		};
@@ -318,7 +318,7 @@ class ElectionJudgment extends Component{
 		try{ j = chart ? runElection(chart, topicId, natalFacts, mundaneSet, { westSchool, surgeryPart, crisisBase, ...judgeLayerOverrides(), electionParams: electionParams || null, tradeSide: tradeSide || '', talismanStar: talismanStar || null, surgeryPartOpposite: !!surgeryPartOpposite }) : null; }catch(e){ err = e; console.error('runElection failed', e); }
 		this._j = j;
 		if(!chart) return <div className="horosa-divi-judge"><div className="horosa-divi-note">排盘中…</div></div>;
-		if(err || !j) return <div className="horosa-divi-judge"><div className="horosa-divi-note">判断生成失败：{String((err && err.message) || err || '无结果')}</div></div>;
+		if(err || !j) return <div className="horosa-divi-judge"><XQClamp className="horosa-divi-note" lines={3}>判断生成失败：{String((err && err.message) || err || '无结果')}</XQClamp></div>;
 
 		const o = j.overall;
 		const g = GRADE[o.grade] || GRADE.fair;
@@ -355,7 +355,7 @@ class ElectionJudgment extends Component{
 								</div>
 							))}
 						</div>
-						<div className="horosa-divi-note">{o.no_perfect_chart_note}</div>
+						<XQClamp className="horosa-divi-note" lines={3}>{o.no_perfect_chart_note}</XQClamp>
 					</div>
 				</TabPane>
 
@@ -402,7 +402,7 @@ class ElectionJudgment extends Component{
 										<span><b>{it.kind === 'avoid' ? '忌' : '宜'}</b>：{it.label}</span>
 									</div>
 								)) : <div className="horosa-divi-line">本用事暂无可量化的专属条件。</div>}
-								{tp.notes ? <div className="horosa-divi-note">{tp.notes}</div> : null}
+								{tp.notes ? <XQClamp className="horosa-divi-note" lines={3}>{tp.notes}</XQClamp> : null}
 							</div>
 						) : null}
 					</div>
@@ -462,7 +462,7 @@ class ElectionJudgment extends Component{
 											{j.natal && j.natal.available
 												? (tlNotes.length ? tlNotes.map((n, i) => row(n, i, 't')) : <div className="horosa-divi-line">本命出生数据不足，时主段未解。</div>)
 												: <div className="horosa-divi-line">{HESHEN_GUIDE.timelordEmpty}</div>}
-											<div className="horosa-divi-note">{HESHEN_GUIDE.timelordNote}</div>
+											<XQClamp className="horosa-divi-note" lines={3}>{HESHEN_GUIDE.timelordNote}</XQClamp>
 										</div>
 									</>
 								);
@@ -494,7 +494,7 @@ class ElectionJudgment extends Component{
 												</div>
 											) : <div className="horosa-divi-line" style={{ marginTop: 6 }}>±240 日内无主限命中回传。</div>
 										) : <div className="horosa-divi-line" style={{ marginTop: 6 }}>{HESHEN_GUIDE.pdEmpty}</div>}
-										<div className="horosa-divi-note">{pdTimeKeyNote(j.calibre && j.calibre.eff, !!natalFacts)}</div>
+										<XQClamp className="horosa-divi-note" lines={3}>{pdTimeKeyNote(j.calibre && j.calibre.eff, !!natalFacts)}</XQClamp>
 									</div>
 								);
 							})()}

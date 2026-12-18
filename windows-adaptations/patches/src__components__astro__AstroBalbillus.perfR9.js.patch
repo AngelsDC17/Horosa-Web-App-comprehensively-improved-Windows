@@ -1,9 +1,9 @@
 diff --git a/astrostudyui/src/components/astro/AstroBalbillus.js b/astrostudyui/src/components/astro/AstroBalbillus.js
-index 71bb8e5f..ecad760f 100644
+index 24fd9e56..9bb4d313 100644
 --- a/astrostudyui/src/components/astro/AstroBalbillus.js
 +++ b/astrostudyui/src/components/astro/AstroBalbillus.js
 @@ -12,6 +12,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils
- import { XQSelect as Select } from '../xq-ui';
+ import { XQSelect as Select, XQSideNote } from '../xq-ui';
  import styles from '../../css/styles.less';
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 +import { markPanelReady } from '../../utils/perfMark';

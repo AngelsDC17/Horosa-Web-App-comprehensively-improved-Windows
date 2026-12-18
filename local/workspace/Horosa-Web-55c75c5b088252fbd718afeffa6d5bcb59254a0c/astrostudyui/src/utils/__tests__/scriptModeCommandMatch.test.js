@@ -1,7 +1,7 @@
 // 界面简繁 · 斜杠命令 / @引用:界面繁体时照屏幕输入繁体也认得出(真转换器 + 真归一键)。
 import * as hantConv from '../scriptConvert/hantConverter';
 import { applyScriptMode, SCRIPT_HANT, __resetScriptModeForTest, __setConverterForTest } from '../scriptMode';
-import { BUILTIN_COMMANDS, findCommand, listCommandItems, resolveZeriSubTab, listCommandArgItems } from '../aiChat/commands';
+import { BUILTIN_COMMANDS, findCommand, listCommandItems, resolveZeriSubTab, listCommandArgItems, typedCommandName } from '../aiChat/commands';
 import { filterMentionCandidatesDetailed } from '../aiChat/mentions';
 
 beforeEach(async () => {
@@ -33,6 +33,24 @@ describe('斜杠命令', () => {
 		expect(resolveZeriSubTab('奇門')).toBe('qimenzeri');
 		const zeri = BUILTIN_COMMANDS.find((c)=>c.name === '择日');
 		expect(listCommandArgItems({ cmd: zeri, argsText: '紫微斗數' }).items.map((it)=>it.value)).toContain('紫微');
+	});
+});
+
+describe('英文界面的命令名', () => {
+	it('每个内置命令都有打得出来的英文写法,照着打认得回同一条', () => {
+		BUILTIN_COMMANDS.forEach((cmd)=>{
+			const n = typedCommandName(cmd, true);
+			expect(n).toMatch(/^[a-z]+$/);
+			expect(findCommand(n).name).toBe(cmd.name);
+			expect(typedCommandName(cmd, false)).toBe(cmd.name);
+		});
+	});
+	it('参数候选在英文界面填英文值,且都认得', () => {
+		const zeri = BUILTIN_COMMANDS.find((c)=>c.name === '择日');
+		const items = listCommandArgItems({ cmd: zeri, argsText: 'q', ctx: { english: true } }).items;
+		expect(items.map((it)=>it.value)).toContain('qimen');
+		['Celestial', 'Qi Men', 'Almanac', 'BaZi', 'Tai Yi', 'Zi Wei', 'Liu Ren', 'San Shi', 'Qi Zheng', 'Vedic'].forEach((n)=>expect([n, resolveZeriSubTab(n)]).not.toContain(null));
+		expect(new Set(['Celestial', 'Qi Men', 'Almanac', 'BaZi', 'Tai Yi', 'Zi Wei', 'Liu Ren', 'San Shi', 'Qi Zheng', 'Vedic'].map(resolveZeriSubTab)).size).toBe(10);
 	});
 });
 
