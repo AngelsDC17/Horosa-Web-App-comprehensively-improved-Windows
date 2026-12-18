@@ -326,7 +326,7 @@
 	}
 
 	.xuanshi-facets { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
-	.xuanshi-facet-row { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; }
+	.xuanshi-facet-row { display: grid; grid-template-columns: var(--xuanshi-facet-cols, 54px 1fr); gap: 14px; align-items: start; }
 	.xuanshi-facet-key {
 		font-family: var(--xs-serif); font-size: var(--horosa-fs-body); letter-spacing: .2em;
 		color: var(--ink-muted); padding-top: 7px; text-align: right;
@@ -466,6 +466,7 @@
 		display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
 		padding: 14px 16px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--line-soft);
 	}
+	// 名家印章:朱红方印里是汉字名(书法印鉴图样);英文档也保持汉字(horosa-en-keep),英文名在印旁另起一行
 	.xuanshi-fig-seal {
 		display: inline-flex; align-items: center; justify-content: center; text-align: center;
 		width: 50px; height: 50px; flex: 0 0 50px; border-radius: 8px;

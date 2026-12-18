@@ -2,6 +2,7 @@
 // 中栏:三道带状星空(北/中/南 33/23/15)+ ziqpu 中天环;右栏:偕日升表·月路 17 星·置闰·可见期。
 import { Component } from 'react';
 import { XQSegmented } from '../xq-ui';
+import { svgFitRef } from '../../utils/svgDesignBox';
 import { MULAPIN, BABYLON_ZIQPU, BABYLON_ZIQPU_MULAPIN, NOTES } from '../../divination/data/babylonianData';
 import { MONTHS } from '../../divination/babylon/calendar';
 import { SkyPathsCard, SkyZiqpuCard } from './BabylonSkyCards';
@@ -21,29 +22,33 @@ class BabylonMulApin extends Component{
 			{ key: 'anu', y: 165, h: 120, fill: dark ? 'rgba(154,106,37,0.14)' : 'rgba(154,106,37,0.09)', data: MULAPIN.paths.anu },
 			{ key: 'ea', y: 290, h: 105, fill: dark ? 'rgba(61,143,116,0.12)' : 'rgba(61,143,116,0.08)', data: MULAPIN.paths.ea },
 		];
-		// 伪随机稳定散点(名字 hash → 带内位置)
-		const hash = (s) => { let h = 0; for(let i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) % 9973; } return h / 9973; };
+		// 带内按行错开(同一行的两颗星隔开 rows 个位置,名字写在点旁边互不相压;原文未载高低,位置只示次第)
+		const ROW_H = 11.5;
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
-				{bands.map((b) => (
+			<svg role="group" aria-label="三道星图" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+				{bands.map((b) => {
+					const rows = Math.max(1, Math.floor((b.h - 34) / ROW_H));
+					const step = rows > 4 ? (rows % 2 ? 2 : 3) : 1;
+					return (
 					<g key={b.key}>
 						<rect x={10} y={b.y} width={W - 20} height={b.h} rx={10} fill={b.fill} stroke="rgba(122,94,48,0.28)" strokeWidth="0.8" />
-						<text x={20} y={b.y + 17} fontSize="12.5" fontWeight="600" fill={ink}>{b.data.cn} · {b.data.count} 星(赤纬 {b.data.decl})</text>
+						<text ref={svgFitRef(b.data.caveat ? 330 : W - 44, 8)} x={20} y={b.y + 17} fontSize="12.5" fontWeight="600" fill={ink}>{b.data.cn} · {b.data.count} 星(赤纬 {b.data.decl})</text>
 						{b.data.stars.map((name, i) => {
 							const sx = 24 + ((i + 0.5) / b.data.stars.length) * (W - 60);
-							const sy = b.y + 30 + hash(name) * (b.h - 44);
+							const sy = b.y + 31 + ((i * step) % rows) * ROW_H;
+							const left = sx > W - 130;   // 靠右边的名字写在点左侧,不出带
 							return (
 								<g key={i}>
 									<circle cx={sx} cy={sy} r={2.1} fill={ink} opacity={0.85} />
-									<text x={sx} y={sy + 11} fontSize="7.5" fill={ink} textAnchor="middle" opacity={0.75}>{name.split('(')[0].slice(0, 8)}</text>
+									<text ref={svgFitRef(rows * (W - 60) / b.data.stars.length - 10, 6)} x={left ? sx - 4.5 : sx + 4.5} y={sy + 2.7} fontSize="8" fill={ink} textAnchor={left ? 'end' : 'start'} opacity={0.85}>{name.split('(')[0]}</text>
 									<title>{name}</title>
 								</g>
 							);
 						})}
-						{b.data.caveat ? <text x={W - 18} y={b.y + 15} fontSize="8" fill={ink} opacity="0.55" textAnchor="end">⚠ {b.data.caveat}</text> : null}
+						{b.data.caveat ? <text ref={svgFitRef(W - 44 - 340, 6.5)} x={W - 18} y={b.y + 16} fontSize="8" fill={ink} opacity="0.55" textAnchor="end">⚠ {b.data.caveat}</text> : null}
 					</g>
-				))}
-				<text x={W / 2} y={H - 6} fontSize="9" fill={ink} opacity="0.7" textAnchor="middle">三道以约 ±17° 赤纬为界;五行星行于中道(月路)。{MULAPIN.pathCountCaveat}</text>
+					);
+				})}
 			</svg>
 		);
 	}
@@ -62,7 +67,7 @@ class BabylonMulApin extends Component{
 			return [C + r * Math.cos(t), C - r * Math.sin(t)];
 		};
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="中天星环" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
 				<circle cx={C} cy={C} r={R} fill="none" stroke="rgba(122,94,48,0.35)" strokeWidth="1" />
 				<circle cx={C} cy={C} r={R - 40} fill="none" stroke="rgba(122,94,48,0.18)" strokeWidth="0.7" strokeDasharray="2,4" />
 				{items.map((z, i) => {
@@ -97,6 +102,7 @@ class BabylonMulApin extends Component{
 					<div className="horosa-babylon-svgwrap">
 						{this.state.view === 'paths' ? this.renderPaths() : this.renderZiqpu()}
 					</div>
+					{this.state.view === 'paths' ? <div className="horosa-babylon-caveat">三道以约 ±17° 赤纬为界;五行星行于中道(月路)。{MULAPIN.pathCountCaveat}</div> : null}
 				</div>
 				<div className="horosa-babylon-readout">
 					{this.props.schemePanel}

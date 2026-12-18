@@ -66,12 +66,12 @@ export default function DianJiEntityPanel({ rows, enabled, ready, activeKey, onO
 							const other = r.surfaces.filter((s)=>s !== r.label);
 							return (
 								<li key={r.id}>
-									<button type="button" className={`dianji-ents-row horosa-script-keep${at >= 0 ? ' is-on' : ''}`} aria-current={at >= 0 ? 'true' : undefined}
+									<button type="button" className={`dianji-ents-row${at >= 0 ? ' is-on' : ''}`} aria-current={at >= 0 ? 'true' : undefined}
 										onClick={()=>onOpen(r.at[at >= 0 ? (at + 1) % r.at.length : 0])}
 										title={r.at.length > 1 ? (at >= 0 ? `跳到下一处(本卷标了 ${r.at.length} 处)` : `跳到第一处(本卷标了 ${r.at.length} 处,再点跳到下一处)`) : '跳到这一处,打开说明'}>
 										<span className={`dianji-entcard-kind is-${r.kind}`} aria-hidden="true">{DIANJI_ENTITY_KIND_LABELS[r.kind]}</span>
-										<b>{r.label}</b>
-										{other.length && r.kind !== 'book' ? <em>文中作「{other.join('」「')}」</em> : null}
+										<b className="horosa-script-keep">{r.label}</b>
+										{other.length && r.kind !== 'book' ? <em>文中作「<span className="horosa-script-keep">{other.join('」「')}</span>」</em> : null}
 										<span className="dianji-ents-n">{at >= 0 && r.at.length > 1 ? `第 ${at + 1} / ${r.at.length} 处` : `${r.at.length} 处`}</span>
 									</button>
 								</li>

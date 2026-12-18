@@ -197,7 +197,7 @@ export default class XuanShiPersons extends React.Component {
 					{loading ? <div className="xuanshi-center" style={{ minHeight: 460 }}><XQSpin tip="布局图谱…" /></div> : err ? (
 						<div className="xuanshi-center" style={{ minHeight: 460 }}><XQEmpty description={`载入失败:${err}`} /><span className="xuanshi-link" {...pressable(() => this.load())}>重试</span></div>
 					) : null}
-					<svg ref={this._svgRef} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'calc(75 * var(--horosa-lvh, 1vh))', display: loading || err ? 'none' : 'block', cursor: 'grab', touchAction: 'none' }} />
+					<svg role="group" aria-label="人物关系图" ref={this._svgRef} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'calc(75 * var(--horosa-lvh, 1vh))', display: loading || err ? 'none' : 'block', cursor: 'grab', touchAction: 'none' }} />
 				</div>
 				<div className="xuanshi-stat-sub" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontSize: 12 }}>
 					<span>圆圈大小 = 此人在全库出现频次；线粗 = 两人共现次数。</span>

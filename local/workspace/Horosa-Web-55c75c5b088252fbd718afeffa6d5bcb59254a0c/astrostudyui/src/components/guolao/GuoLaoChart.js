@@ -5,6 +5,7 @@ import * as AstroConst from '../../constants/AstroConst';
 import GLChart, { glChartShape } from './GLChart';
 import { chartDrawGuardEnabled } from '../../utils/perfFlags';
 import { buildChartDrawSig, sameChartDrawSig, watchChartSvgResize, watchChartAppearance } from '../../utils/chartDrawGuard';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 import { visualFloorPx } from '../../utils/zoomDomain';
 import { viewportRemainHeight } from '../../utils/viewportCap';   // 「盘按窗口底封顶」单源(整页可滚时不封顶)
 import * as SZConst from '../suzhan/SZConst';
@@ -219,6 +220,8 @@ class GuoLaoChart extends Component{
 		this._detachSvgResize = watchChartSvgResize(this.state.chartid, this.drawChart);
 		// 主题重画(单源订阅):componentDidUpdate 会 drawChart(签名含主题指纹,必真重画)
 		this._detachAppearance = watchChartAppearance(()=>{ this._lastDrawnSig = null; this.forceUpdate(); });
+		// 中宫文字中 / 英两档行数不同:切换显示语言要重画
+		this._detachScript = subscribeUiScript(()=>{ this._lastDrawnSig = null; this.drawChart(); });
 	}
 
 	componentDidUpdate(){
@@ -238,6 +241,7 @@ class GuoLaoChart extends Component{
 		}
 		if(this._detachSvgResize){ this._detachSvgResize(); this._detachSvgResize = null; }
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 	}
 
 	render(){
@@ -266,7 +270,7 @@ class GuoLaoChart extends Component{
 		}
 
 		return (
-			<svg id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
+			<svg role="group" aria-label="七政四余星盘" id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
 			</svg>
 		)
 	}

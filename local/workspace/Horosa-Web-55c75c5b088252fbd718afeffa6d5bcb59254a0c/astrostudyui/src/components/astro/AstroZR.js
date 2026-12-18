@@ -24,7 +24,8 @@ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource
 import { markPanelReady } from '../../utils/perfMark';
 import { zrIsLoosingNode } from '../../utils/zodiacalReleasingLb';
 
-const zrBaseNarrowVars = (w)=>({ attrs: { 'data-zr-narrow': w < 160 } });
+// data-zr-cramped 只给英文档样式读:英文星座名是不能折的整词(Sagittarius 约 80px),组宽 < 260px 时两列各放不下 → 改一列
+const zrBaseNarrowVars = (w)=>({ attrs: { 'data-zr-narrow': w < 160, 'data-zr-cramped': w < 260 } });
 
 const RadioGroup = XQRadio.Group;
 const Option = Select.Option;

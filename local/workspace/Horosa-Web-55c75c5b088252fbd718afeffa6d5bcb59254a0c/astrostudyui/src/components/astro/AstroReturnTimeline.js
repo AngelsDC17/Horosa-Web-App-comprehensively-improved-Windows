@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { Row, Col } from 'antd';
-import { XQInputNumber, XQSpin } from '../xq-ui';
+import { XQInputNumber, XQSpin, XQSideNote } from '../xq-ui';
 import UpdatingBadge from '../common/UpdatingBadge';
 import styles from '../../css/styles.less';
 import request from '../../utils/request';
@@ -142,9 +142,9 @@ class AstroReturnTimeline extends Component{
 						<div className="horosa-balbillus-title">
 							回归轴<span className="horosa-balbillus-sub">太阳 / 月亮返照时间轴 · {Number(this.state.startYear)} – {Number(this.state.startYear) + Number(this.state.count) - 1} 年</span>
 						</div>
-						<div className="horosa-balbillus-desc">
+						<XQSideNote>
 							逐年列出太阳返照的时刻、该年第一次月亮返照的时刻,以及两张返照盘各自的上升。改起始年或年数即重算。
-						</div>
+						</XQSideNote>
 						<Row gutter={12} className="horosa-balbillus-controls">
 							<Col span={6}>
 								<div className="horosa-balbillus-label">起始年</div>

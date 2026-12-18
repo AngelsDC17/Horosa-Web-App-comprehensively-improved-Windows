@@ -7,7 +7,7 @@ import {
 } from '../../divination/mundane/vedicMundane';
 
 describe('九主与星期主', () => {
-	test('九职齐备且事件锚正确:王=阴历年首、相=入白羊、军帅=入狮子、云主=入井宿区', () => {
+	test('九职齐备且事件锚正确:王=阴历年首、相=入白羊、军帅=入狮子、云主=入参宿区', () => {
 		expect(NAVANAYAKA_OFFICES).toHaveLength(9);
 		expect(NAVANAYAKA_OFFICES.find((o) => o.key === 'raja').event).toBe('lunar_new_year');
 		expect(NAVANAYAKA_OFFICES.find((o) => o.key === 'mantri').event).toBe('ingress_0');
@@ -76,6 +76,16 @@ describe('天气农业与杂项', () => {
 		cols.forEach((c) => expect(c).toHaveLength(4));
 		expect(SAPTA_NADI_COLS[6].key).toBe('amrta');
 		expect(cols[6][0]).toBe(NAKSHATRA_27[8]);   // 蛇行:第 7 个(0-based i=6)落列 6
+	});
+	test('27 宿区按标准对应:觜→参→井(参 = 第 6 宿,起度 66°40′);牛 = 第 28 宿、不在 27 宿内,七潮盘插在斗、女之间', () => {
+		expect(NAKSHATRA_27).toHaveLength(27);
+		expect(NAKSHATRA_27.slice(3, 7)).toEqual(['毕宿区', '觜宿区', '参宿区', '井宿区']);
+		expect(NAKSHATRA_27).not.toContain('牛宿区');
+		expect(NAKSHATRA_27[20]).toBe('斗宿区');
+		expect(NAKSHATRA_27[21]).toBe('女宿区');
+		const names = buildSaptaNadi().flat();
+		expect(names).toContain('第廿八宿');
+		expect(new Set(names).size).toBe(28);
 	});
 	test('Muntha 年进一座;龟形分野只录古籍已给数例(5)', () => {
 		expect(munthaSign('aries', 0)).toBe('aries');

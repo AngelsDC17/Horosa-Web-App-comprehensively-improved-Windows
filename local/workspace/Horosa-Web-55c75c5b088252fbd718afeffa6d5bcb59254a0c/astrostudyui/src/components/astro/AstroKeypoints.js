@@ -6,7 +6,7 @@ import * as AstroConst from '../../constants/AstroConst';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { buildKeypoints, buildKeypointsSnapshotText, RELEASE_MODES, KEYPOINTS_DEFAULT_OPTS } from '../../utils/keypoints120';
 import { symbolWithMeaning } from './AstroExtraCommon';
-import { XQSelect as Select } from '../xq-ui';
+import { XQSelect as Select, XQSideNote } from '../xq-ui';
 import styles from '../../css/styles.less';
 import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 import { markPanelReady } from '../../utils/perfMark';
@@ -83,7 +83,7 @@ class AstroKeypoints extends Component{
 				{/* 与界推运等表页同一套头卡(标题 · 副标题 · 说明 · 控件) */}
 				<div className="horosa-balbillus-head">
 				<div className="horosa-balbillus-title">数字相位推运<span className="horosa-balbillus-sub">120 年关键点 · 小年因数激活</span></div>
-				<div className="horosa-balbillus-desc" style={{ marginBottom: 10 }}>各星与「自释放点起第 k 个星座」挂钩数字 k；凡年龄为 k 或其小年之倍数即激活（过运传递：释放点 → 该星），两端星体组合于该年被引动。</div>
+				<XQSideNote>各星与「自释放点起第 k 个星座」挂钩数字 k；凡年龄为 k 或其小年之倍数即激活（过运传递：释放点 → 该星），两端星体组合于该年被引动。</XQSideNote>
 				<Row gutter={12} style={{ marginBottom: 12 }}>
 					<Col span={12}>
 						<div className="horosa-balbillus-label">释放点</div>
@@ -98,7 +98,7 @@ class AstroKeypoints extends Component{
 						<div style={{ fontWeight: 600, marginBottom: 4 }}>星位挂钩</div>
 						<div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
 							{d.positions.map((x) => (
-								<span key={x.planet}><span style={{ fontFamily: AstroConst.AstroFont }}>{symbolWithMeaning(x.planet, this.props.showAstroMeaning)}</span> 第{x.k}座·小年{x.period}</span>
+								<span key={x.planet}><span style={{ fontFamily: AstroConst.AstroFont }}>{symbolWithMeaning(x.planet, this.props.showAstroMeaning)}</span>{` 第${x.k}座·小年${x.period}`}</span>
 							))}
 						</div>
 					</div>

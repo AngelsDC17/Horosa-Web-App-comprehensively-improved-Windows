@@ -8,7 +8,7 @@ import DateTime from '../comp/DateTime';
 import SpaceTimePanel, { buildDateTimeFromFields, formatSpaceTime } from '../comp/SpaceTimePanel';
 import { subscribeRemoteNongli, geoPatchFromRec } from '../../utils/divinationTimeDraft';
 import XQIcon from '../xq-icons';
-import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin } from '../xq-ui';
+import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin, XQSideNote } from '../xq-ui';
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot, clearModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { castSourceKey, castFailureKeeps } from '../../utils/derivedChartSource';
 import { postKentang } from '../../services/kentangPost';   // 本机优先、失败回落远端(多页共用)
@@ -411,7 +411,7 @@ class JingJueMain extends Component{
 								onChange={(e)=>{ const bad = manualSeedInputProblem(e.target.value); if(bad){ message.warning(bad); return; } this.setState({ seed: parseManualSeedInput(e.target.value, 999999999) }); }} />
 						</label>
 					</div>
-					<div className="horosa-taixuan-note">荆诀本为随机三十算起课。每次「重起」都当场取系统的真随机数来分三堆，并把这段真随机记录存进本课（同一记录再起结果相同）；也可以在「起筮种子」框手填一个数字，得到可重复的一课。</div>
+					<XQSideNote>荆诀本为随机三十算起课。每次「重起」都当场取系统的真随机数来分三堆，并把这段真随机记录存进本课（同一记录再起结果相同）；也可以在「起筮种子」框手填一个数字，得到可重复的一课。</XQSideNote>
 					{this.seedIsTimeDerived() ? <div className="horosa-taixuan-note">「起筮种子」框里现在是按起课时间推出的数（AI 按起课时间建事盘用的就是它），与 AI 分析读到的是同一课；点「重起」换成真随机后，就与 AI 分析读到的不是同一课了。</div> : null}
 				</XQSideSection>
 				<div className="horosa-huangji-action-row">

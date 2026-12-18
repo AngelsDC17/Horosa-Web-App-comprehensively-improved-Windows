@@ -3,7 +3,7 @@
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import { safeLocalStorageSet } from '../../../utils/safeStorage';
 import { Tag } from 'antd';
-import { XQCard as Card, XQTabs as Tabs } from '../../xq-ui';
+import { XQCard as Card, XQClamp, XQTabs as Tabs } from '../../xq-ui';
 import * as LRConst from '../../liureng/LRConst';
 import { liurengWangXiang, judgeKongWang, zhangShengKeyShort } from '../../liureng/LRZhangSheng';
 import { buildXiangContext } from '../../liureng/LRXiangDoc';
@@ -309,13 +309,13 @@ export const rightTabMethods = {
 				<input value={this.state.bifaQuery} onChange={(e)=>this.setState({ bifaQuery: e.target.value })} placeholder='检索法名 / 关键词' style={{ width: '100%', padding: '4px 8px', borderRadius: 6, border: '1px solid var(--horosa-border, rgba(255,255,255,0.18))', background: 'transparent', color: 'var(--horosa-text, inherit)', marginBottom: 8 }} />
 					<Card size='small' style={{ marginBottom: 8, background: 'var(--horosa-panel-soft, rgba(255,255,255,0.03))' }}>
 						<div style={{ fontWeight: 600, marginBottom: 4 }}>异文校勘<Tag color='gold' style={{ marginLeft: 6, transform: 'scale(0.82)' }}>百法</Tag></div>
-						<div style={{ color: 'var(--horosa-text-soft, #595959)', fontSize: 13, lineHeight: '20px' }}>
+						<XQClamp lines={3} style={{ color: 'var(--horosa-text-soft, #595959)', fontSize: 13, lineHeight: '20px' }}>
 							各本于条数（一百）、次第、绝大多数文字高度一致，惟数处异文：<br />
 							· 第 8 法「不正」或作「不专」；<br />
 							· 第 37 法「三等论」或作「三等讼」（以「论」为正）；<br />
 							· 第 38 法「卦体」或作「课体」；<br />
 							· 第 51／52 法各本常误编，正为 51「魁度天门」、52「罡塞鬼户」。
-						</div>
+						</XQClamp>
 					</Card>
 				{all.map((item)=>(
 					<div key={`bf_${item.no}`} style={{ padding: '6px 0', borderBottom: '1px solid var(--horosa-border, rgba(255,255,255,0.06))' }}>

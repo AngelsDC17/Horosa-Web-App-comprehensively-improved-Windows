@@ -1,15 +1,16 @@
 diff --git a/astrostudyui/src/components/cntradition/BaZiAppInfoPanel.js b/astrostudyui/src/components/cntradition/BaZiAppInfoPanel.js
-index 2072793c..674233de 100644
+index c23d32f3..cbbe6151 100644
 --- a/astrostudyui/src/components/cntradition/BaZiAppInfoPanel.js
 +++ b/astrostudyui/src/components/cntradition/BaZiAppInfoPanel.js
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
+ import { XQSideNote } from '../xq-ui';
  import { Component } from 'react';
  import { leapPrefix } from '../../utils/lunarText';
 +import { chartSCUEnabled } from '../../utils/perfFlags';
  import { BaZiMsg } from '../../msg/bazimsg';
  import { calcFlowShenSha, filterShenShaByGroups } from '../../utils/baziShenShaLocal';
  
-@@ -49,7 +50,33 @@ function infoPair(label, value){
+@@ -50,7 +51,33 @@ function infoPair(label, value){
  	);
  }
  
@@ -44,7 +45,7 @@ index 2072793c..674233de 100644
  	renderBasic(bazi, fields){
  		const nongli = bazi.nongli || {};
  		const name = fields && fields.name ? fields.name.value : '';
-@@ -304,6 +331,80 @@ class BaZiAppInfoPanel extends Component{
+@@ -305,6 +332,80 @@ class BaZiAppInfoPanel extends Component{
  		);
  	}
  
@@ -125,7 +126,7 @@ index 2072793c..674233de 100644
  	renderFlowGods(bazi){
  		// 神煞面板显示「当前所选 大运/流年/流月/流日」之神煞（四柱神煞已在细盘呈现，此处不重复）。
  		const four = bazi.fourColumns || {};
-@@ -334,6 +435,19 @@ class BaZiAppInfoPanel extends Component{
+@@ -335,6 +436,19 @@ class BaZiAppInfoPanel extends Component{
  		);
  	}
  
@@ -145,7 +146,7 @@ index 2072793c..674233de 100644
  	renderAux(four){
  		const aux = [
  			['胎元', four.tai],
-@@ -356,66 +470,33 @@ class BaZiAppInfoPanel extends Component{
+@@ -357,66 +471,33 @@ class BaZiAppInfoPanel extends Component{
  		);
  	}
  

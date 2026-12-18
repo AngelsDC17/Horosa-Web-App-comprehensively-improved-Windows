@@ -74,7 +74,7 @@ describe('六壬参考条目卡 · 渲染', ()=>{
 		);
 		expect(html).toContain('class="horosa-lr-ref-name">元首课<');
 		expect(html).toContain('class="horosa-lr-ref-tag">课式命中<');
-		expect(html).toContain('class="horosa-lr-ref-poem"');
+		expect(html).toContain('class="horosa-lr-ref-poem horosa-en-keep"');   // 口诀原文:英文界面保持原文
 		expect(html).toContain('class="horosa-lr-ref-section">荀注<');
 		expect(html).toContain('<strong class="horosa-lr-ref-key">局式</strong>一上克下');
 		expect(html).toContain('<span class="horosa-lr-ref-term">“元首”</span>');

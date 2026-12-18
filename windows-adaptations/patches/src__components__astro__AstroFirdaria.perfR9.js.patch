@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/astro/AstroFirdaria.js b/astrostudyui/src/components/astro/AstroFirdaria.js
-index d9917764..350e9039 100644
+index c77d5feb..4da22678 100644
 --- a/astrostudyui/src/components/astro/AstroFirdaria.js
 +++ b/astrostudyui/src/components/astro/AstroFirdaria.js
 @@ -1,6 +1,5 @@
@@ -11,7 +11,7 @@ index d9917764..350e9039 100644
  import * as AstroHelper from './AstroHelper';
 @@ -10,6 +9,10 @@ import { isMeaningEnabled, wrapWithMeaning, } from './AstroMeaningPopover';
  import styles from '../../css/styles.less';
- import { XQTable as Table } from '../xq-ui';
+ import { XQTable as Table, XQSideNote } from '../xq-ui';
  import { getFirdariaInterp } from '../../utils/firdariaInterp';
 +import { markPanelReady } from '../../utils/perfMark';
 +// horosa_stable_react_keys_v1(PERF-R9):本文件的 React key 已从 randomStr(8) 改为内容派生的稳定 key。

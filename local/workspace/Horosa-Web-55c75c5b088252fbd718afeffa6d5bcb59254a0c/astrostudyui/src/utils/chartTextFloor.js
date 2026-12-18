@@ -16,6 +16,7 @@
 // 真内核判据 wkprobe 的 TINYTEXT 看守同一口径(盘被缩小、或放大档时,svg 字视觉 < 9 px 记红);组件标注的纯装饰刻度
 // [data-tinytext-decor] 两边都不算。
 import { getDeclaredZoom } from './zoomDomain';
+import { SCRIPT_APPLIED_EVENT, UI_EN } from './scriptMode';
 
 export const CHART_TEXT_FLOOR_PX = 9;
 export const CHART_TEXT_FLOOR_TOLERANCE = 0.1;   // 亚像素取整容差:视觉 8.9 以上算够(1 档七政外圈 8.92 不为 0.08 px 去动版面)
@@ -144,6 +145,54 @@ export function measureChartTextFloor(svg){
 	}
 	if(!n){ return null; }
 	return { minW, minH, layoutW: L, layoutH: H, scale: s, minFont, count: texts.length };
+}
+
+// 按半径缩回的圆盘(components/astro/chartCircle 的 fitChartRoot:svg 没有 viewBox,盘位小于最小版面半径时把画盘的 g 等比缩小):
+// svg 上写着「版面半径,半径以外的余量」。返回盘里最小字号(版面坐标)与边长需求;此刻没缩(放得下)返回 null。
+export function fitChartMinSide(layoutR, pad, minFont, z){
+	const zz = (Number(z) > 0) ? Number(z) : 1;
+	if(!(layoutR > 0) || !(minFont > 0) || !(zz > 1.001)){ return 0; }
+	return Math.ceil(2 * (layoutR * Math.min(1, CHART_TEXT_FLOOR_PX / (minFont * zz)) + Math.max(0, pad || 0)));
+}
+function fitChartSpec(svg){
+	const v = String(svg.getAttribute('data-horosa-fit-radius') || '').split(',').map(Number);
+	return (v.length === 2 && v[0] > 0 && v[1] >= 0) ? { layoutR: v[0], pad: v[1] } : null;
+}
+function measureFitChart(svg, spec, z, tr){
+	const L = svg.clientWidth || 0;
+	const H = svg.clientHeight || 0;
+	const root = svg.querySelector('g.horosa-chart-fit');
+	if(!(L > 0 && H > 0)){ return null; }
+	const texts = root ? root.querySelectorAll('text') : [];
+	const same = tr.z === z && tr.minFont > 0;
+	let minFont = same ? tr.minFont : 0;
+	const q = svgFontReadScale();
+	for(let i = 0, n = 0; i < texts.length && n < MAX_TEXTS; i += 1){
+		const t = texts[i];
+		if(!(t.textContent || '').trim() || t.closest('[data-tinytext-decor]') || hiddenish(t)){ continue; }
+		n += 1;
+		const fs = (parseFloat(getComputedStyle(t).fontSize) || 0) * q;
+		if(fs > 0 && (!minFont || fs < minFont)){ minFont = fs; }
+	}
+	if(!minFont){ return null; }
+	const side = fitChartMinSide(spec.layoutR, spec.pad, minFont, z);
+	tr.minFont = minFont;
+	return { need: { width: side, height: side }, layoutW: L, layoutH: H };
+}
+
+// 圆盘的宿主不方时短边就是卡住盘的轴;但它常把自己撑成正方形(宽高都等于短边),看它就分不出 —— 往外找第一层有一条轴还有余地的盒子:
+// 横向有余地 = 高说了算,纵向有余地 = 宽说了算;两条都没余地(或到顶)按宽说了算(与其余盘的缺省一致)
+export function fitChartWidthBinds(svg, stop){
+	const L = svg.clientWidth || 0;
+	const H = svg.clientHeight || 0;
+	// 差 2px 以内才算「自身方的」(取整);栅格列左右各 3px 内距就让宿主窄 6px,那是宽说了算,往外找会误判成高
+	if(Math.abs(L - H) > 2){ return L < H; }
+	for(let a = svg.parentElement, i = 0; a && a !== stop && i < 14; a = a.parentElement, i += 1){
+		const sw = (a.clientWidth || 0) - L;
+		const sh = (a.clientHeight || 0) - H;
+		if(sw >= 24 || sh >= 24){ return sh >= sw; }
+	}
+	return true;
 }
 
 // 祖先链上 transform 的等比缩放积(到 stop 为止,不含 stop):按矩阵行列式开方 ——
@@ -283,11 +332,17 @@ export function runChartTextFloor(){
 		if(!svg.getClientRects().length || hiddenish(svg)){ continue; }
 		if(svg.closest('[data-tinytext-decor]')){ continue; }
 		const tr = unstickIfMoved(track.get(svg) || { stuckW: false, stuckH: false }, svg, z);
-		const m = measureChartTextFloor(svg);
+		const fitSpec = fitChartSpec(svg);
+		const fit = fitSpec ? measureFitChart(svg, fitSpec, z, tr) : null;
+		const m = fit ? null : measureChartTextFloor(svg);
 		let need = null;
 		let L = 0;
 		let H = 0;
-		if(m){
+		if(fit){
+			need = fit.need;
+			L = fit.layoutW;
+			H = fit.layoutH;
+		}else if(m){
 			// 有的盘最小字号随自身尺寸变(紫微:宿主宽过高时设计盒改了横纵比,宫内星列跟着变宽、最小字跟着变大)。
 			// 只按「此刻量到的最小字」反推:加了量字就变大 → 需求跟着变小 → 加量撤回 → 盘缩回去字又变小 → 再加,来回翻
 			//(1.8 档紫微盘约每 800ms 一次,版面一直跳)。同一档位、同一张盘(同一个 svg、字数不变)取见过的最小字号反推,
@@ -308,9 +363,11 @@ export function runChartTextFloor(){
 		if(!need || !(L > 0) || !(H > 0)){ continue; }
 		// 从「开始要加量」那一刻(锚点)算起加了 ≥ 16px,它却几乎没跟着变大(< 累计加量的 10%)= 被别的盒子定死了:那条轴不再参与,免得越加越多。
 		// 按累计、近乎不动判:栅格侧栏按百分比分走一部分加量时中栏只吃到四五成,逐步小量加再遇上取整,单步长得少于三成也正常(曾误判定死、加量撤回)
+		// 圆盘的需求恒正方(两条轴同时「不够」),定死判定只看它真正卡住的那条轴
+		const fitWidthBinds = fit ? fitChartWidthBinds(svg, main) : false;
 		const anchor = stuckAnchor(tr, L, H, extraW, extraH, need);
-		if(canJudgeStuck && extraW >= anchor.ew + 16 && L < anchor.w + Math.max(1, 0.1 * (extraW - anchor.ew)) && need.width > L + 0.5 && !(need.height > H + 0.5)){ tr.stuckW = true; tr.stuckAt = stuckSiteOf(svg, z); }
-		if(canJudgeStuck && extraH >= anchor.eh + 16 && H < anchor.h + Math.max(1, 0.1 * (extraH - anchor.eh)) && need.height > H + 0.5 && !(need.width > L + 0.5)){ tr.stuckH = true; tr.stuckAt = stuckSiteOf(svg, z); }
+		if(canJudgeStuck && extraW >= anchor.ew + 16 && L < anchor.w + Math.max(1, 0.1 * (extraW - anchor.ew)) && need.width > L + 0.5 && (fit ? fitWidthBinds : !(need.height > H + 0.5))){ tr.stuckW = true; tr.stuckAt = stuckSiteOf(svg, z); }
+		if(canJudgeStuck && extraH >= anchor.eh + 16 && H < anchor.h + Math.max(1, 0.1 * (extraH - anchor.eh)) && need.height > H + 0.5 && (fit ? !fitWidthBinds : !(need.width > L + 0.5))){ tr.stuckH = true; tr.stuckAt = stuckSiteOf(svg, z); }
 		track.set(svg, { ...tr, anchor, w: L, h: H, ew: extraW, eh: extraH, need, z });
 		// 只给「说了算」的那条轴提需求:等比盘的比例取两轴较小者,哪条轴更紧由盘的宿主盒定(方盘自身恒正方,看不出来)——
 		// 方盘被宽卡住时,加宽让它连带变高,不能再把这截高度算成「加高的功劳」去托住加高量(否则白加一截纵向滚动)。
@@ -320,7 +377,7 @@ export function runChartTextFloor(){
 		const ph = (par && par.clientHeight) || H;
 		const mw = m ? m.minW : (need.width || 1);
 		const mh = m ? m.minH : (need.height || 1);
-		const widthBinds = (pw / mw) <= (ph / mh);
+		const widthBinds = fit ? fitWidthBinds : (pw / mw) <= (ph / mh);
 		if(!tr.stuckW){ ws.push({ need: widthBinds ? need.width : Math.min(need.width, L), size: L }); }
 		if(!tr.stuckH){ hs.push({ need: widthBinds ? Math.min(need.height, H) : need.height, size: H }); }
 	}
@@ -375,6 +432,21 @@ function schedule(){
 	timer = setTimeout(()=>{ timer = null; lastRun = Date.now(); try{ runChartTextFloor(); }catch(e){ /* 扫描失败不影响页面 */ } }, wait);
 }
 
+// 界面语言换了:盘里的字整套换过(英文字多半更小),「见过的最小字号」与按它加的宽高都作废 ——
+// 留着的话切回中文后盘仍按英文的小字撑着,中文版面与从没切过时不一样。全部清零,等新字落定再从头量。
+// 只认中英之间的切换:简繁字宽相同,整页重绘的补发通知也不算,不为它们动版面。
+let lastEnglish = false;
+export function resetChartTextFloorForScript(e){
+	if(!hasDom()){ return; }
+	const english = !!(e && e.detail && e.detail.mode === UI_EN);
+	if(english === lastEnglish){ return; }
+	lastEnglish = english;
+	track = new WeakMap();
+	applyExtra(0, 0);
+	lastApplyAt = Date.now();
+	schedule();
+}
+
 export function scheduleChartTextFloor(){
 	if(hasDom()){ schedule(); }
 }
@@ -386,6 +458,7 @@ export function installChartTextFloor(){
 	installed = true;
 	const onResize = ()=>schedule();
 	window.addEventListener('resize', onResize);
+	window.addEventListener(SCRIPT_APPLIED_EVENT, resetChartTextFloorForScript);
 	const attach = ()=>{
 		const main = document.getElementById('mainContent');
 		if(!main || mo || typeof MutationObserver !== 'function'){ return !!mo; }
@@ -421,6 +494,7 @@ export function installChartTextFloor(){
 	return ()=>{
 		installed = false;
 		window.removeEventListener('resize', onResize);
+		window.removeEventListener(SCRIPT_APPLIED_EVENT, resetChartTextFloorForScript);
 		if(mo){ try{ mo.disconnect(); }catch(e){ /* ignore */ } mo = null; }
 		if(timer){ clearTimeout(timer); timer = null; }
 	};
@@ -431,6 +505,7 @@ export function __resetChartTextFloorForTests(){
 	extraW = 0;
 	extraH = 0;
 	lastApplyAt = 0;
+	lastEnglish = false;
 	_qKey = null;
 	if(timer){ clearTimeout(timer); timer = null; }
 	if(mo){ try{ mo.disconnect(); }catch(e){ /* ignore */ } mo = null; }

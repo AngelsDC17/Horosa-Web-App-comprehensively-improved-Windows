@@ -52,6 +52,22 @@
     .ant-popover .ant-select-multiple .ant-select-selection-item {
         border-radius: 6px;
     }
+    /* 小号多选的已选 chip:组件库给 16px 高、14px 行高,装不下 14px 字的下伸笔画(Volume Average 的 g 被裁掉一截)。
+       高度加 2px、上下外边距各减 1px,选择框总高不变;三处容器选择器抬一级权重,盖过组件库的小号规则。 */
+    .horosa-workspace-shell .ant-select-multiple.ant-select-sm .ant-select-selection-item,
+    .ant-drawer .ant-select-multiple.ant-select-sm .ant-select-selection-item,
+    .ant-modal-root .ant-select-multiple.ant-select-sm .ant-select-selection-item,
+    .ant-popover .ant-select-multiple.ant-select-sm .ant-select-selection-item {
+        height: 18px;
+        margin-top: 1px;
+        margin-bottom: 1px;
+        line-height: 16px;
+    }
+    /* 字身比行高还高出一点,裁切框向下放 2px 再用负外边距收回:选择框高度不变,g 的尾巴不再被削 */
+    .ant-select-multiple.ant-select-sm .ant-select-selection-item-content {
+        padding-bottom: 2px;
+        margin-bottom: -2px;
+    }
     /* 多选 / tags 模式的已选 chip（rubric / 重点 / 参考流派 等） */
     :root[data-horosa-appearance='dark'] .ant-drawer .ant-select-multiple .ant-select-selection-item,
     :root[data-horosa-appearance='dark'] .ant-modal-root .ant-select-multiple .ant-select-selection-item {

@@ -9,6 +9,8 @@
 import React, { Component } from 'react';
 import { XQSelect as Select } from '../xq-ui';
 import { pointerLocalRatio } from '../../utils/zoomDomain';
+import { isUiEnglish } from '../../utils/uiEnglish';
+import TermGlossary, { hasTerms } from './TermGlossary';
 
 const NAV_W = 212;
 
@@ -33,6 +35,13 @@ export function resolveChapterKey(book, ctx){
 		try{ picked = tryKey(book.resolveActive(c)); }catch(e){ picked = null; }
 	}
 	return picked || tryKey(c.currentSubTab) || tryKey(c.hostTechnique) || chapters[0].key;
+}
+
+// 英文界面专有的一章:译名 ↔ 中文原名。排在最前;不参与「当前技法」的判定,也不进给 AI 的纯文本(那份只读 book)
+function glossaryGroup(ctx){
+	const tab = ctx && ctx.currentTab;
+	if(!tab || !isUiEnglish() || !hasTerms(tab)){ return null; }
+	return { key: '__terms', label: '术语', chapters: [{ key: '__terms', label: '术语中英对照', render: ()=><TermGlossary tab={tab} /> }] };
 }
 
 class HelpBook extends Component{
@@ -117,9 +126,10 @@ class HelpBook extends Component{
 
 	render(){
 		const { book, height } = this.props;
-		const groups = ((book && book.groups) || []).filter((g)=>g && (g.chapters || []).length);
-		const chapters = bookChapters(book);
-		if(!chapters.length){ return null; }
+		if(!bookChapters(book).length){ return null; }
+		const terms = glossaryGroup(this.props.ctx);
+		const groups = [terms, ...((book && book.groups) || [])].filter((g)=>g && (g.chapters || []).length);
+		const chapters = bookChapters({ groups });
 		const idx = Math.max(0, chapters.findIndex((c)=>c.key === this.state.key));
 		const chapter = chapters[idx];
 		const prev = idx > 0 ? chapters[idx - 1] : null;

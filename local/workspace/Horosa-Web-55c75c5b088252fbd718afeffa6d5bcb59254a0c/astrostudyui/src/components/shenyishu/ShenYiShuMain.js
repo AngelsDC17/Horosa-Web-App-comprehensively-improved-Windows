@@ -467,7 +467,7 @@ class ShenYiShuMain extends Component{
 					<div className="horosa-shenyishu-pillar-card" key={item.key}>
 						<span>{item.label}</span>
 						<strong>{fmtValue(item.ganzhi)}</strong>
-						<em>{fmtValue(item.wuxing)}</em>
+						<em data-horosa-i18n='elempair cnyibu'>{fmtValue(item.wuxing)}</em>
 					</div>
 				))}
 			</div>
@@ -555,7 +555,7 @@ class ShenYiShuMain extends Component{
 				{(section.rows || []).map((row, idx)=>(
 					<div className="horosa-huangji-info-row" key={`${section.title}_${row.label}_${idx}`}>
 						<span>{row.label}</span>
-						<strong>{fmtValue(row.value)}</strong>
+						<strong data-horosa-i18n='elempair cnyibu'>{fmtValue(row.value)}</strong>
 					</div>
 				))}
 			</div>

@@ -1,5 +1,6 @@
 // 水龙 · 平洋水法（registry 第二派）。契约见 ./registry.js。
 // 🔴 snapshotLines 只回正文行；段头由 LiqiWorkspace.buildSnapshot 统一冠。
+import { XQClamp } from '../../xq-ui';
 import React from 'react';
 import { shuilong } from '../shuilong';
 import {
@@ -97,7 +98,7 @@ export function Panel({ result, ui }) {
 	return (<>
 		{card('分派', <>{row('地形→龙法', `${r.pai.label}`, r.pai.fa === 'shui' ? 'good' : '')}
 			{row('判据', r.pai.by)}{row('尺度', r.gaocun)}
-			<div className="horosa-fengshui-liqi-note">{r.dixingEquivNote}</div></>)}
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.dixingEquivNote}</XQClamp></>)}
 		{r.items.length ? card('逐项判定', r.items.map((it)=>row(it.name, `${it.verdict}（${it.score > 0 ? '+' : ''}${it.score}）`, it.jx === 'neutral' ? '' : it.jx, `sl-${it.key}`))) : null}
 		{r.ge ? card(`立向建议（${r.ge.name}）`, <>
 			{r.lixiang.map((l, i)=>row(l.when, `${l.how}${l.note ? `——${l.note}` : ''}`, 'good', `lx-${i}`))}
@@ -113,7 +114,7 @@ export function Panel({ result, ui }) {
 			{row('附加', r.zangfa.fujia)}
 		</>)}
 		{card('开面判据', row('平洋开面', r.kaimian, 'neutral'))}
-		<div className="horosa-fengshui-liqi-note">{r.note}</div>
+		<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.note}</XQClamp>
 	</>);
 }
 

@@ -4,6 +4,7 @@ import { getSignSymbol } from '../../astro/IndiaSouthChart';
 import { GEOMANCY_HISTORY_MAX } from '../geomancyHistory';
 import { definePageSettings } from '../../../utils/pageSettingsStore';
 import { PCHART_ZODIAC_OPTIONS } from '../geomancyOptions';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 
 // 英文星座名 → 1-12,取我方 ywastro 星座符(与印度盘同一套 glyph,设计语言统一)。
 const SIGN_EN_TO_NUM = {
@@ -417,3 +418,10 @@ export const GEOMANCY_SQUARE_DESIGN_W = 640;
 export const GEOMANCY_SQUARE_DESIGN_H = GEOMANCY_SQUARE_DESIGN_W + GEOMANCY_BOARD_TITLE_ROW;
 export const GEOMANCY_POLY_DESIGN_W = 680;
 export const GEOMANCY_POLY_DESIGN_H = GEOMANCY_POLY_DESIGN_W + GEOMANCY_BOARD_TITLE_ROW;
+
+// 图形副名(名表体系选定的名字)。英文界面里主名已是拉丁名,副名相同就不重复出
+export function figureAltName(fig){
+	const alt = (fig || {}).displayName || (fig || {}).nameEn || '';
+	const main = `${(fig || {}).nameEn || ''}`;
+	return isUiEnglish() && alt.toLowerCase() === main.toLowerCase() ? '' : alt;
+}

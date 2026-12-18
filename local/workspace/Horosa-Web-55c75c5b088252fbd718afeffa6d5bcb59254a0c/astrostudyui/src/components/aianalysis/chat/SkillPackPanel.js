@@ -9,14 +9,15 @@ import { triggerConflicts } from '../../../utils/aiChat/commands';
 import { listAnalysisTechniqueOptions } from '../../../utils/aiAnalysisContext';
 import { AdvCard, AdvStatus, ADV_SECTION_IDS, advStyles as styles } from './AdvCard';
 import { scriptFilterBy } from '../../../utils/scriptMode';
+import { announceSave } from '../../../utils/saveNotice';
 
 const REQ_LABELS = { chart: '一张命盘', timepoint: '一个时间点', 'two-charts': '两张命盘', any: '任意案例' };
 
-// 单源保存(桌面壳保存桥);失败如实提示,取消不报。
+// 单源保存(桌面壳保存桥);存好 / 取消 / 没存成都有提示。
 function downloadJson(name, obj){
 	try{
 		const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-		return saveBlobSmart(name, blob).then((r)=>{ if(r && !r.ok && !r.cancelled){ message.error(`导出失败：${r.error || ''}`); } return r; });
+		return announceSave(saveBlobSmart(name, blob), '已导出技能包');
 	}catch(e){ message.error('导出失败'); return null; }
 }
 

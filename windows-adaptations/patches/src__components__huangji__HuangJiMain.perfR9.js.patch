@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/huangji/HuangJiMain.js b/astrostudyui/src/components/huangji/HuangJiMain.js
-index 9f3ff6fb..474d0f2b 100644
+index be1cc87f..7620b642 100644
 --- a/astrostudyui/src/components/huangji/HuangJiMain.js
 +++ b/astrostudyui/src/components/huangji/HuangJiMain.js
 @@ -15,6 +15,8 @@ import { postKentang } from '../../services/kentangPost';
@@ -11,7 +11,7 @@ index 9f3ff6fb..474d0f2b 100644
  
  import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
  import { parseFieldsDateTimeWithDayBoundary } from '../../utils/fieldsDateTime';
-@@ -500,6 +502,23 @@ class HuangJiMain extends Component{
+@@ -502,6 +504,23 @@ class HuangJiMain extends Component{
  		});
  	}
  
@@ -35,7 +35,7 @@ index 9f3ff6fb..474d0f2b 100644
  	async fetchPan(fields){
  		const payload = this.buildPanPayload(fields);
  		if(!payload){
-@@ -521,6 +540,8 @@ class HuangJiMain extends Component{
+@@ -523,6 +542,8 @@ class HuangJiMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, xinyi, loading: false }, ()=>{
@@ -44,7 +44,7 @@ index 9f3ff6fb..474d0f2b 100644
  				const snapOpts = { classicSectionIndex: this.state.classicSectionIndex };
  				saveModuleAISnapshotLazy('huangji', ()=>buildSnapshotText(pan, xinyi, snapOpts));
  			});
-@@ -923,23 +944,38 @@ class HuangJiMain extends Component{
+@@ -925,23 +946,38 @@ class HuangJiMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

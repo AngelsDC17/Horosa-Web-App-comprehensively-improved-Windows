@@ -3,6 +3,7 @@ import { Input } from 'antd';
 import { safeLocalStorageGet } from '../../utils/safeStorage';
 import { DELETED_LOG_KEY, DELETED_LOG_CAP } from '../../utils/localRecordStore';
 import { matchesUserQuery } from '../../utils/scriptMode';
+import { XQTextAction } from '../xq-ui/XQRowAction';
 
 // 回收站弹窗底部的「删除日志」(命盘 / 事盘列表共用):彻底删除、清空回收站、回收站满了挤出去的记录都在这里,可以找回。
 // 缺省只列最近几条;「显示全部」列出日志里本库的每一条(可按名字 / 时间搜),不再只露最近 8 条 —— 一次挤出很多条时,
@@ -48,9 +49,9 @@ export default function DeletedLogPanel({ store, describe, onRestore }){
 					{`删除日志（彻底删除后的最后防线，这里共 ${entries.length} 条；命盘、事盘合计最多留 ${DELETED_LOG_CAP} 条，满了最早的会被挤掉）：`}
 				</span>
 				{entries.length > DELETED_LOG_RECENT ? (
-					<a href={null} style={linkStyle} data-deleted-log-toggle="1" onClick={(evt)=>{ if(evt && evt.preventDefault){ evt.preventDefault(); } setShowAll(!showAll); }}>
+					<XQTextAction style={linkStyle} data-deleted-log-toggle="1" onClick={(evt)=>{ if(evt && evt.preventDefault){ evt.preventDefault(); } setShowAll(!showAll); }}>
 						{showAll ? `只看最近 ${DELETED_LOG_RECENT} 条` : `显示全部（${entries.length} 条）`}
-					</a>
+					</XQTextAction>
 				) : null}
 			</div>
 			{showAll ? (
@@ -67,11 +68,11 @@ export default function DeletedLogPanel({ store, describe, onRestore }){
 				{shown.map((e, i)=>(
 					<div key={`${e.record.cid}-${e.purgedAt}-${i}`} data-deleted-log-row="1" style={{ display: 'flex', alignItems: 'center', fontSize: 12, padding: '2px 0' }}>
 						<span style={{ flex: 1, opacity: 0.8 }}>{describe(e)}</span>
-						<a href={null} style={linkStyle} onClick={(evt)=>{
+						<XQTextAction style={linkStyle} onClick={(evt)=>{
 							if(evt && evt.preventDefault){ evt.preventDefault(); }
 							if(typeof onRestore === 'function'){ onRestore(e); }
 							setTick((t)=>t + 1);
-						}}>找回</a>
+						}}>找回</XQTextAction>
 					</div>
 				))}
 				{showAll && !shown.length ? <div style={{ fontSize: 12, color: 'var(--horosa-text-secondary)', padding: '2px 0' }}>没有搜到</div> : null}

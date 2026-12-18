@@ -95,7 +95,7 @@ async function main(){
 	const list = await protocol.handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { rt });
 	const names = list.result.tools.map((t)=>t.name);
 	check('工具清单', names.length >= 25 && names.indexOf('cast_technique') >= 0 && names.indexOf('search_zeri') >= 0, `${names.length} 件`);
-	check('界面类工具不进无头目录', ['navigate_to_technique', 'set_chat_mount', 'compare_records', 'read_current_page', 'ask_user'].every((n)=>names.indexOf(n) < 0));
+	check('界面类工具不进无头目录', ['navigate_to_technique', 'set_chat_mount', 'compare_records', 'read_current_page', 'ask_user', 'list_commands', 'run_command', 'list_page_controls', 'operate_page_control'].every((n)=>names.indexOf(n) < 0));
 	const created = await call('create_chart_record', { name: '自测甲', birth: '1990-01-01 08:00', place: '北京', gender: 'male' });
 	const cid = created.result && created.result.structuredContent && created.result.structuredContent.cid;
 	check('建命盘', !!cid && !created.result.isError, cid);

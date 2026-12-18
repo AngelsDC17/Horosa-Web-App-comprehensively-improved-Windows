@@ -1,6 +1,7 @@
 import * as AstroConst from '../constants/AstroConst';
 import { subscribeAppearance, currentChartThemeKey } from './appearance';
 import { subscribeScriptMode } from './scriptMode';
+import { isUiEnglish } from './uiEnglish';
 import { registerZoomSyncRemeasure, inZoomChangeFrame } from './zoomSyncRemeasure';
 
 // 主题重画订阅(单源):盘面颜色是绘制时从 AstroConst.AstroColor 烘焙进 SVG / canvas 的,切明暗后不重画就停在旧色。
@@ -41,6 +42,8 @@ export function buildChartDrawSig(chartid, inputs){
 		__themeFill: (AstroConst.AstroColor && AstroConst.AstroColor.ChartBackgroud) || '',
 		// 浅色配色档(宣纸 / 经典白)只改 CSS 变量:读 CSS 变量烘焙颜色的盘切档后必重画
 		__themeKey: currentChartThemeKey(),
+		// 有的盘英文档排版不同(中宫行数 / 最小版面半径):切换显示语言后必重画
+		__uiEn: isUiEnglish(),
 		__w: svgdom ? svgdom.clientWidth : 0,
 		__h: svgdom ? svgdom.clientHeight : 0,
 	};

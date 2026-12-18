@@ -4,7 +4,8 @@
 import { isTrumpArcana } from '../engine/arcana';
 import React from 'react';
 import { getDeck, getDeckCards } from '../engine/deckRegistry';
-import { displayNameCn, displayNameEn, cardMeaning, correspondenceCell, correspondenceView } from '../engine/cardSchema';
+import { cardMeaning, correspondenceCell, correspondenceView, shortMeaning } from '../engine/cardSchema';
+import { uiCardName, uiCardNamePair } from './cardName';
 import { SPREADS } from '../engine/spreads';
 import { minorScaleColor } from '../engine/colorScales';
 import { cardImageUrl, deckHasRealArt } from '../engine/cardArt';
@@ -62,14 +63,12 @@ export const spreadViewMethods = {
 		const caps = this.caps();
 		const isTarot = caps.readingMethod === 'tarot';
 		const color = card.suitColor || SUIT_COLOR[card.suit] || SUIT_COLOR.major;
-		const kwArr = String(cardMeaning(card, draw.isReversed, this.state.meaningSystem, this.state.reversalMode) || '').split('、');
-		const kw = kwArr.slice(0, compact ? 2 : 3).join('、');
+		const kw = shortMeaning(cardMeaning(card, draw.isReversed, this.state.meaningSystem, this.state.reversalMode), compact ? 2 : 3);
 		const showCorr = isTarot && this.state.showCorrespondences && !compact;
 		const dignity = draw.dignity;
 		// TP3:色阶点扩展到小牌(数字=辉耀行×四界/宫廷=质点行;大牌仍为路径四阶色)。
 		const scaleSwatches = caps.colorScale ? SCALE_ORDER.map((sk) => ({ sk, meta: SCALE_META[sk], c: isTrumpArcana(card.arcana) ? scaleColor(card, sk) : minorScaleColor(card, sk) })).filter((x) => x.c) : null;
-		const cnName = isTarot ? displayNameCn(card, deck) : card.name_cn;
-		const enName = isTarot ? displayNameEn(card, deck) : (card.playingCard || card.name_en);
+		const { first: cnName, second: enName } = uiCardNamePair(card, deck, isTarot);
 		const imgUrl = this.state.artStyle === 'image' ? cardImageUrl(this.state.deckId, card) : null;
 		return (
 			<div key={`${draw.position.i}-${draw.cardId}`} className="horosa-tarot-card" style={{ borderColor: color, cursor: 'pointer' }} title="点击看牌详情" {...pressable(() => this.setState({ detailCard: card }))}>
@@ -81,7 +80,7 @@ export const spreadViewMethods = {
 						<span className="horosa-tarot-card-symbol" style={imgUrl ? { display: 'none' } : null}>{card.symbol}</span>
 					</div>
 					<span className="horosa-tarot-card-name">{cnName}</span>
-					<span className="horosa-tarot-card-en">{enName}</span>
+					{enName ? <span className="horosa-tarot-card-en">{enName}</span> : null}
 				</div>
 				{caps.reversals !== false ? <div className={`horosa-tarot-card-orient${draw.isReversed ? ' is-reversed' : ''}`}>{this.orientLabel(draw)}</div> : null}
 				{scaleSwatches && scaleSwatches.length ? <div className="horosa-tarot-corr horosa-tarot-scales">{scaleSwatches.map((x) => <span key={x.sk} className="horosa-tarot-scale-dot" title={`${x.meta.label}（${x.meta.world}）${x.c.name}`}><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, background: x.c.hex, verticalAlign: 'middle' }} /></span>)}<span className="horosa-tarot-scale-lbl">四色阶</span></div> : null}
@@ -103,7 +102,7 @@ export const spreadViewMethods = {
 				<div className="horosa-tarot-sig-ribbon">指示牌</div>
 				<div className="horosa-tarot-card-face" style={{ color }}>
 					<span className="horosa-tarot-card-symbol">{card.symbol}</span>
-					<span className="horosa-tarot-card-name">{displayNameCn(card, deck)}</span>
+					<span className="horosa-tarot-card-name">{uiCardName(card, deck)}</span>
 				</div>
 			</div>
 		);
@@ -220,16 +219,16 @@ export const spreadViewMethods = {
 			if(!c){ return null; }
 			const color = c.suitColor || SUIT_COLOR[c.suit] || SUIT_COLOR.major;
 			return (
-				<div key={key} className={`horosa-tarot-ook-mini${isSig ? ' is-sig' : ''}`} style={{ borderColor: color }} title={displayNameCn(c, deck)}>
+				<div key={key} className={`horosa-tarot-ook-mini${isSig ? ' is-sig' : ''}`} style={{ borderColor: color }} title={uiCardName(c, deck)}>
 					<span className="horosa-tarot-ook-mini-sym" style={{ color, transform: item.isReversed ? 'rotate(180deg)' : 'none' }}>{c.symbol}</span>
-					<span className="horosa-tarot-ook-mini-name">{displayNameCn(c, deck)}</span>
+					<span className="horosa-tarot-ook-mini-name">{uiCardName(c, deck)}</span>
 				</div>
 			);
 		};
 		return (
 			<div className="horosa-tarot-stage horosa-tarot-ook-stage">
 				<div className="horosa-tarot-stage-title">{reading.deckTitle} · 开钥五操作（分堆视图）</div>
-				{sig ? <div className="horosa-tarot-ook-sig">指示牌锚点：<b>{displayNameCn(sig, deck)}</b> <span style={{ color: SUIT_COLOR[sig.suit] || SUIT_COLOR.major }}>{sig.symbol}</span></div> : null}
+				{sig ? <div className="horosa-tarot-ook-sig">指示牌锚点：<b>{uiCardName(sig, deck)}</b> <span style={{ color: SUIT_COLOR[sig.suit] || SUIT_COLOR.major }}>{sig.symbol}</span></div> : null}
 				<div className="horosa-tarot-ook-zones">
 					{ook.operations.map((op) => (
 						<div key={op.op} className="horosa-tarot-ook-zone">

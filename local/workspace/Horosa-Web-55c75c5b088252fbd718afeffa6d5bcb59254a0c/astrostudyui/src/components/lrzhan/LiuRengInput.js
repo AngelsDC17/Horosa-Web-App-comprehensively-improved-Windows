@@ -137,8 +137,8 @@ class LiuRengInput extends Component{
 				onGeoChange={this.changeGeo}
 			/>
 			{this.props.hideExtras ? null : (
-			<Row>
-				<Col lg={12} xl={8}>
+			<Row gutter={8} style={{ marginTop: 8 }}>
+				<Col span={12}>
 					<Select value={fields.gender.value} onChange={this.onGenderChange} size='small' style={{width:'100%'}}>
 						<Option value={-1}>未知</Option>
 						<Option value={0}>女</Option>
@@ -146,7 +146,7 @@ class LiuRengInput extends Component{
 					</Select>
 				</Col>
 
-				<Col lg={12} xl={8}>
+				<Col span={12}>
 					<Select value={lrchart} onChange={this.onChartTypeChange} size='small' style={{width:'100%'}}>
 						<Option value={LRConst.LRChart_Square}>方盘</Option>
 						<Option value={LRConst.LRChart_Circle}>圆盘</Option>

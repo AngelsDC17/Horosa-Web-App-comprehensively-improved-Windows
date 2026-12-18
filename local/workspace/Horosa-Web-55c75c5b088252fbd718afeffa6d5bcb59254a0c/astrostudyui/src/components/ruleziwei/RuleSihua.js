@@ -90,7 +90,7 @@ class RuleSihua extends Component{
 		return (
 			<div>
 				<Row key='sihua-header'>
-					<Col span={4}>天干</Col>
+					<Col span={4} style={{ fontSize: 'var(--horosa-fs-small)' }}>天干</Col>
 					<Col span={5} style={ZWConst.SihuaColor[0]}>
 						<Popover content={rules[0]} title={'化' + ZWConst.SiHua.hua[0]}>
 							<span style={{fontSize: 16}}>{ZWConst.SiHua.hua[0]}</span>

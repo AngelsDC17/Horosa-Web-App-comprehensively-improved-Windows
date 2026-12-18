@@ -233,17 +233,6 @@
         overflow-y: auto;
         overflow-x: hidden;
     }
-    .horosa-workspace-shell .horosa-reloc-note {
-        margin: 4px 0 12px;
-        padding: 8px 10px;
-        border-radius: 8px;
-        border: 1px solid var(--horosa-border-soft, rgba(148, 163, 184, .22));
-        background: var(--horosa-surface-sunken, rgba(148, 163, 184, .08));
-        color: var(--horosa-astro-muted, #8fa0b9);
-        font-size: var(--horosa-fs-caption);
-        line-height: 1.6;
-    }
-
     .horosa-workspace-shell .horosa-info-row {
         display: grid;
         // 标签列固定窄宽(原 0.76fr 会涨到约 43% 卡宽,标签与值间留大空位);标签最长「命主星 1R」约 57px,
@@ -554,6 +543,7 @@
         box-sizing: border-box;
     }
     .horosa-workspace-shell .horosa-balbillus-head {
+        position: relative;
         padding: 13px 15px;
         margin-bottom: 10px;
         border: 1px solid var(--horosa-border);
@@ -574,11 +564,18 @@
         font-weight: 400;
         color: var(--horosa-muted, #888);
     }
-    .horosa-workspace-shell .horosa-balbillus-desc {
-        margin: 7px 0 13px;
-        font-size: var(--horosa-fs-small);
-        line-height: 1.65;
-        color: var(--horosa-muted, #888);
+    /* 说明收进标题右侧的「? 说明」钮(XQSideNote),标题下面直接是控件 */
+    .horosa-workspace-shell .horosa-balbillus-head > .xq-side-note-line {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+    }
+    .horosa-workspace-shell .horosa-balbillus-title {
+        padding-right: 84px;
+        margin-bottom: 12px;
+    }
+    .horosa-workspace-shell .horosa-balbillus-title:nth-last-child(2) {
+        margin-bottom: 0;
     }
     /* 控件下方的一句说明(体系含义 / 为何禁用):与说明文同色、小一号 */
     .horosa-workspace-shell .horosa-balbillus-hint {

@@ -449,7 +449,7 @@ class PlanetariumBabylon extends Component{
 					</div>
 				</aside>
 				<main className="planetarium-stage">
-					<canvas ref={this.canvasRef} className="planetarium-canvas" />
+					<canvas ref={this.canvasRef} className="planetarium-canvas" role="img" aria-label="星空画面；画面里的天体与方位列在右栏「天体清单」" />
 					<div className="planetarium-scene-readout">
 						<span>JD<b>{Number(sceneJd).toFixed(3)}</b></span>
 						<span>LST<b>{sceneLst}</b></span>
@@ -491,6 +491,7 @@ class PlanetariumBabylon extends Component{
 						{this.renderSkyReadout()}
 						{this.renderSelected()}
 					</div>
+					{this.renderBodyList()}
 					<div className="planetarium-section planetarium-section-perf">
 						<div className="planetarium-section-title">性能日志</div>
 						<div className="planetarium-perf-log">

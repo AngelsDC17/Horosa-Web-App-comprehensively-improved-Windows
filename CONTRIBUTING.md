@@ -64,6 +64,11 @@ If a change affects provider behavior, storage schema, or backup / restore forma
 - compatibility impact on existing workspaces
 - whether exported backups remain forward / backward compatible
 
+## UI changes
+
+- every UI change must be applied to all three interface languages — Simplified Chinese, Traditional Chinese, and English — and checked in each; new interface text needs an English translation, and English-only layout fixes go in the English-scoped stylesheet so the Chinese layout stays unchanged
+- include screenshots for meaningful UI changes, in each language the change touches
+
 ## Commit style
 
 Small, reviewable commits are preferred. Use imperative commit subjects, for example:

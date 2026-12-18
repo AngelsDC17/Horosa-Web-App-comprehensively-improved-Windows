@@ -1,16 +1,16 @@
 diff --git a/astrostudyui/src/utils/__tests__/layoutDomainStaticGuard.test.js b/astrostudyui/src/utils/__tests__/layoutDomainStaticGuard.test.js
-index 376b6062..5ff321cd 100644
+index fddd2fe2..172c17e2 100644
 --- a/astrostudyui/src/utils/__tests__/layoutDomainStaticGuard.test.js
 +++ b/astrostudyui/src/utils/__tests__/layoutDomainStaticGuard.test.js
-@@ -10,7 +10,6 @@
- // 严禁只为「让测试变绿」而加豁免 —— 理由必须能自证。
- const fs = require('fs');
- const path = require('path');
+@@ -13,7 +13,6 @@ const path = require('path');
+ const os = require('os');
+ // 判别力自证的人造违规件写进系统临时目录、对那个目录扫 —— 不往真源码树里写(全量 jest 并行时别的测试枚举 src 会撞上半途删掉的临时件)
+ const probeDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'horosa-probe-'));
 -const { execSync } = require('child_process');
  const { readSource, isSourceSetPart } = require('./helpers/sourceSet');   // 拆成子模块的大文件按「门面 + 子模块」全集读,其余文件原样读
  
  const SRC = path.resolve(__dirname, '..', '..');
-@@ -21,21 +20,41 @@ const SHELL_WEB = path.resolve(SRC, '..', '..', '..', 'Horosa_Desktop_Installer'
+@@ -24,21 +23,41 @@ const SHELL_WEB = path.resolve(SRC, '..', '..', '..', 'Horosa_Desktop_Installer'
  const EXEMPT = [];
  
  // 「视口读数 ÷ 标识符/调用」。除以数字字面量(如 /2 居中)是正常算术,不在此列。
@@ -64,7 +64,7 @@ index 376b6062..5ff321cd 100644
  }
  
  // 注释行不算违规(踩过两次:哨兵是纯文本 grep,不分代码与注释)
-@@ -197,15 +216,32 @@ const PHYS_EXEMPT = {
+@@ -202,15 +221,32 @@ const PHYS_EXEMPT = {
  };
  const PHYS_PATTERN = 'document\\.documentElement\\.client(Height|Width)';
  

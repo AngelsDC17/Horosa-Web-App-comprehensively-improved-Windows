@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/mundane/main/cycleCards.js b/astrostudyui/src/components/mundane/main/cycleCards.js
-index 0d59d8db..4a41f88d 100644
+index fb83962a..9a80b711 100644
 --- a/astrostudyui/src/components/mundane/main/cycleCards.js
 +++ b/astrostudyui/src/components/mundane/main/cycleCards.js
 @@ -12,6 +12,8 @@ import MundaneCycleTables from '../MundaneCycleTables';

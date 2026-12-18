@@ -1,9 +1,9 @@
 diff --git a/astrostudyui/src/components/astro/AstroYearSystem129.js b/astrostudyui/src/components/astro/AstroYearSystem129.js
-index 1826487e..31e50c1c 100644
+index 5c80ae85..a70fd466 100644
 --- a/astrostudyui/src/components/astro/AstroYearSystem129.js
 +++ b/astrostudyui/src/components/astro/AstroYearSystem129.js
 @@ -12,6 +12,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils
- import { XQSelect as Select } from '../xq-ui';
+ import { XQSelect as Select, XQSideNote } from '../xq-ui';
  import styles from '../../css/styles.less';
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 +import { markPanelReady } from '../../utils/perfMark';

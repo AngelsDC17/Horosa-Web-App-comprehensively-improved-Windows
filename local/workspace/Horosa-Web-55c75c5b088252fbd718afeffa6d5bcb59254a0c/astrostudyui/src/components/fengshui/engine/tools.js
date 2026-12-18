@@ -67,6 +67,43 @@ export const toolMethods = {
 		this.emit();
 	},
 
+	// ── 不用在画布上拖的等价操作(键盘 / 按钮 / AI 都走这里)────────
+	frameWholeImage() {
+		if (!this.imgLoaded) return;
+		this.rect = { x: 0, y: 0, w: this.img.width, h: this.img.height, rotation: 0, active: true };
+		this.mode = 'none';
+		this.canvas.style.cursor = 'default';
+		this.setStatus('已按整张图框选房屋。');
+		this.drawAll();
+		this.pushHistory();
+		this.emit();
+	},
+
+	// 当前选的标记类型直接放在房屋框正中,再用方向键 / 按钮挪到位
+	placeMarkerAtCenter() {
+		if (!this.imgLoaded) return;
+		const at = this.rect.active ? this.getRectCenter() : { x: this.img.width / 2, y: this.img.height / 2 };
+		this.mode = 'none';
+		this.canvas.style.cursor = 'default';
+		this.addMarkerAt(at);
+		this.setStatus('已放在正中,用方向键或「挪动」按钮移到位。');
+		this.emit();
+	},
+
+	// dx / dy:往右、往下各几格;一格 = 房屋框(没框时整张图)宽高的 1/40,fine = 1/200
+	nudgeMarker(id, dx, dy, fine) {
+		const m = this.markers.find((x) => x.id === id);
+		if (!m || !this.imgLoaded) return;
+		const step = fine ? 1 / 200 : 1 / 40;
+		const w = this.rect.active ? this.rect.w : this.img.width;
+		const h = this.rect.active ? this.rect.h : this.img.height;
+		m.x = Math.min(this.img.width, Math.max(0, m.x + dx * step * w));
+		m.y = Math.min(this.img.height, Math.max(0, m.y + dy * step * h));
+		this.drawAll();
+		this.scheduleHistoryPush();
+		this.emit();
+	},
+
 	deleteMarker(id) {
 		this.markers = this.markers.filter((m) => m.id !== id);
 		if (this.selectedMarkerId === id) this.selectedMarkerId = null;

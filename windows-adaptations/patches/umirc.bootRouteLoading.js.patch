@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/.umirc.js b/astrostudyui/.umirc.js
-index 6c8aeb8a..1a6578f0 100644
+index 6c8aeb8a..8106399b 100644
 --- a/astrostudyui/.umirc.js
 +++ b/astrostudyui/.umirc.js
 @@ -37,7 +37,9 @@ export default {
@@ -13,3 +13,24 @@ index 6c8aeb8a..1a6578f0 100644
  	// 性能分包:多个技法路由 chunk 曾各自内联同一批重依赖(three/lunar/kinastro 等被双份
  	// 打进 5.7MB+4.8MB 两个 chunk,双份下载双份解析)。把 ≥2 处引用的重库/重源码提成命名
  	// async vendor chunk;moment 裁掉未用 locale(zh-cn 在 layouts 显式 import 完整路径,
+@@ -147,6 +149,20 @@ export default {
+ 		// 实测破坏中文日期 → 改用 ContextReplacement 精确白名单)
+ 		config.plugin('moment-locale-trim')
+ 			.use(webpack.ContextReplacementPlugin, [/moment[\\/]locale$/, /zh-cn/]);
++		// horosa_win_platform_wording_v1(Windows 版):界面文案里苹果键盘 / 苹果系统的写法(⌘Z、⇧⌘Z、this Mac…)在打包时换成 Windows 的
++		// (Ctrl+Z、Ctrl+Shift+Z、this PC…),只写了苹果系统字体的字体栈补上 Segoe UI。源码一字不动;规则与说明见 scripts/winPlatformWording.js。
++		// 快捷键的现算写法(utils/commands/shortcuts.js)按键盘自己判,不经这里。回退:HOROSA_WIN_WORDING=0。
++		if (process.env.HOROSA_WIN_WORDING !== '0') {
++			config.module.rule('win-platform-wording')
++				.test(/\.(js|jsx|json)$/)
++				.include.add(require('path').resolve(__dirname, 'src')).end()
++				.exclude.add(/[\\/]src[\\/]utils[\\/]commands[\\/]shortcuts\.js$/).add(/[\\/]__tests__[\\/]/).end()
++				.enforce('pre')
++				.use('win-platform-wording')
++				.loader(require.resolve('./scripts/win-platform-wording-loader.js'));
++			// 样式表的字体栈在产物上补(样式之间的 @import 由 less 自己展开,不经上面的预处理)
++			config.plugin('win-font-stacks').use(require('./scripts/winPlatformWording').WinFontStacksPlugin);
++		}
+ 	},
+ 	title: '星阙 - 玄学与星座云平台',
+ }

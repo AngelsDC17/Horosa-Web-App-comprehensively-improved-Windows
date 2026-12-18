@@ -4,12 +4,12 @@ import * as AstroConst from '../../constants/AstroConst';
 import * as AstroText from '../../constants/AstroText';
 import { saveModuleAISnapshot, } from '../../utils/moduleAiSnapshot';
 import {
-	computeYearSystem129, buildYearSystem129SnapshotText, yearSystem129OptionsLine, yearSystem129StartLabel,
+	computeYearSystem129, buildYearSystem129SnapshotText, yearSystem129OptionsLine, yearSystem129Order, yearSystem129StartLabel,
 	YS129_START_OPTIONS, YS129_SECT_START, YS129_ORDERS, YS129_YEAR_TYPES, YS129_SUB_RULES,
 } from '../../utils/yearSystem129';
 import { symbolWithMeaning } from './AstroExtraCommon';
 import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils/planetHouseInfo';
-import { XQSelect as Select } from '../xq-ui';
+import { XQSelect as Select, XQSideNote } from '../xq-ui';
 import styles from '../../css/styles.less';
 import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 import { markPanelReady } from '../../utils/perfMark';
@@ -137,10 +137,13 @@ class AstroYearSystem129 extends Component{
 					<div className="horosa-balbillus-title">
 						129 年系统<span className="horosa-balbillus-sub">七星小年 · 土 30 木 12 火 15 日 19 金 8 水 20 月 25</span>
 					</div>
-					<div className="horosa-balbillus-desc">
+					<XQSideNote>
 						主限长度 = 该星小年 × 年长；七星按所选次序从起始星铺开，一轮 129 年后循环。子限从本主限星起按同一次序；点主限可展开子限。
 						{chartObj && chartObj.chart ? <span>（当前：{yearSystem129OptionsLine(chartObj, this.engineOpts())}）</span> : null}
-					</div>
+					</XQSideNote>
+					{/* 起始星按昼夜自动取时,下拉框里看不出取了哪颗:结果写在明处 */}
+					{this.state.ys129StartPlanet === YS129_SECT_START && chartObj && chartObj.chart
+						? <div className="horosa-field-hint"><span>当前起始星</span>：{planetLabel(yearSystem129Order(chartObj, this.engineOpts())[0])}</div> : null}
 					<Row gutter={12} className="horosa-balbillus-controls">
 						<Col span={6}>
 							<div className="horosa-balbillus-label">起始星</div>

@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/election/ElectionMain.js b/astrostudyui/src/components/election/ElectionMain.js
-index 9f585826..b143cc84 100644
+index 7b733171..1d2bf20c 100644
 --- a/astrostudyui/src/components/election/ElectionMain.js
 +++ b/astrostudyui/src/components/election/ElectionMain.js
 @@ -24,6 +24,7 @@ import { SIGNS, SIGN_ORDER } from '../../divination/data/signs';

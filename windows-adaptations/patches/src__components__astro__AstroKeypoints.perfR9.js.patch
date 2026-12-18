@@ -1,9 +1,9 @@
 diff --git a/astrostudyui/src/components/astro/AstroKeypoints.js b/astrostudyui/src/components/astro/AstroKeypoints.js
-index d4fcb5eb..91912c29 100644
+index 13572d86..a9739f09 100644
 --- a/astrostudyui/src/components/astro/AstroKeypoints.js
 +++ b/astrostudyui/src/components/astro/AstroKeypoints.js
 @@ -9,6 +9,7 @@ import { symbolWithMeaning } from './AstroExtraCommon';
- import { XQSelect as Select } from '../xq-ui';
+ import { XQSelect as Select, XQSideNote } from '../xq-ui';
  import styles from '../../css/styles.less';
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 +import { markPanelReady } from '../../utils/perfMark';

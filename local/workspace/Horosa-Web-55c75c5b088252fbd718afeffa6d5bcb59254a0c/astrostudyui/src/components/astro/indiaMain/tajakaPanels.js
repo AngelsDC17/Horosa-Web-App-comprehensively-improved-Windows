@@ -7,6 +7,7 @@ import { fieldsToParams, indiaTransitEventParams } from '../IndiaChart';
 import IndiaTransitEvents from './IndiaTransitEvents';
 import * as AstroConst from '../../../constants/AstroConst';
 import { XQSegmented as Segmented, XQDatePicker as DatePicker, XQInputNumber as InputNumber } from '../../xq-ui';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { indiaSnapshotScope } from './optionState';
 import { getJyotish, formatDegree, resolveJyotishChartObj, tajikaYearLordViaLabel, gocharaVedhaBlocker } from './jyotishData';
 
@@ -147,7 +148,7 @@ export const tajakaPanelMethods = {
 							{Object.keys(tj.harshaBala).map((p)=>(
 								<div className="horosa-india-data-row" key={`hb_${p}`}>
 									<strong>{pc(p)}</strong>
-									<span>{Number(tj.harshaBala[p].total).toFixed(1)} 分</span>
+									<span>{`${Number(tj.harshaBala[p].total).toFixed(1)} 分`}</span>
 									<em>{(tj.harshaBala[p].sources || []).map((s)=>Number(s).toFixed(0)).join(' / ')}</em>
 								</div>
 							))}
@@ -261,7 +262,7 @@ export const tajakaPanelMethods = {
 		return (
 			<div className="horosa-india-jyotish-panel">
 				<div className="horosa-info-card">
-					<div className="horosa-info-card-title">敌友 复合五分（Pañcadhā Maitrī · 行=本星 / 列=对方 · 非对称{gm.basis === 'd1' ? ' · 临时友敌恒按 D1' : ''}）</div>
+					<div className="horosa-info-card-title">敌友 复合五分（Pañcadhā Maitrī · 行=本星 / 列=对方 · 非对称{gm.basis === 'd1' ? ' · 临时友敌取本命 D1' : ''}）</div>
 					<div className="horosa-india-maitri-wrap">
 						<table className="horosa-india-maitri-table">
 							<thead>
@@ -304,6 +305,8 @@ export const tajakaPanelMethods = {
 					<div className="horosa-info-card-title">星座相位矩阵（Jaimini Rāśi Dṛṣṭi · 行=看方 列=被看 · 每行恰 3 座）</div>
 					{(()=>{
 						const SS = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼'];
+						// 列头单字与本页八分力矩阵同一套(秤 / 蝎 / 瓶 / 鱼 各自区分;取首字会出两个「天」两个「双」)
+						const SS_SHORT = ['白', '金', '双', '巨', '狮', '处', '秤', '蝎', '射', '摩', '瓶', '鱼'];
 						const MOV = [0, 3, 6, 9], FIX = [1, 4, 7, 10];
 						const aspectsOf = (i)=>{
 							if(MOV.indexOf(i) >= 0){ return FIX.filter((f)=>f !== (i + 1) % 12); }
@@ -312,15 +315,15 @@ export const tajakaPanelMethods = {
 						};
 						return (
 							<div className="horosa-india-bav-matrix is-sign-rows">
-								<div className="horosa-india-bav-row horosa-india-bav-head">
+								<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
 									<span className="horosa-india-bav-rowlabel" />
-									{SS.map((x, i)=>(<span className="horosa-india-bav-cell is-head" key={`rh${i}`}>{x[0]}</span>))}
+									{SS_SHORT.map((x, i)=>(<span className="horosa-india-bav-cell is-head" title={SS[i]} key={`rh${i}`}>{x}</span>))}
 								</div>
 								{SS.map((rowName, i)=>{
 									const hits = aspectsOf(i);
 									return (
 										<div className="horosa-india-bav-row" key={`rr${i}`}>
-											<span className="horosa-india-bav-rowlabel">{rowName}</span>
+											<span className="horosa-india-bav-rowlabel" title={rowName}><span data-horosa-i18n='signabbr indiachart'>{rowName}</span></span>
 											{SS.map((_, j)=>(
 												<span className="horosa-india-bav-cell" style={{ '--bav': hits.indexOf(j) >= 0 ? 1 : 0 }} key={`rc${i}_${j}`}>
 													{hits.indexOf(j) >= 0 ? '●' : ''}
@@ -367,7 +370,7 @@ export const tajakaPanelMethods = {
 						{rem.table.map((g)=>(
 							<div className="horosa-india-data-row horosa-india-remedy-row" key={g.planet}>
 								<strong>{g.planetCn || g.planet}</strong>
-								<span>{g.gem}（{g.gemEn}）{g.finger ? ` · ${g.finger}` : ''}</span>
+								<span>{isUiEnglish() ? g.gem : <>{g.gem}（{g.gemEn}）</>}{g.finger ? ` · ${g.finger}` : ''}</span>
 								<em>
 									{g.metal || ''}{g.day ? ` · ${g.day}` : ''}{g.mantraCount ? ` · 诵${g.mantraCount}` : ''}
 									{Array.isArray(g.deity) && g.deity.length ? ` · 守护 ${g.deity.join('/')}` : ''}
@@ -663,7 +666,7 @@ export const tajakaPanelMethods = {
 								<div className="horosa-india-data-row" key={it.key}>
 									<strong>{it.label}</strong>
 									<span>{it.signLabel || it.sign}</span>
-									<em>{it.key === 'induLagna' && it.sumKala ? `Kala和 ${it.sumKala} · 第${it.stepS}座` : (it.key === 'varnadaLagna' && it.step ? `A${it.countLagna}/B${it.countHora} · N${it.step}${it.altDiffers ? ` · V法:${it.altSignLabel || it.altSign}` : ''}` : it.sign)}</em>
+									<em>{it.key === 'induLagna' && it.sumKala ? `Kala和 ${it.sumKala} · 第${it.stepS}座` : (it.key === 'varnadaLagna' && it.step ? `A${it.countLagna}/B${it.countHora} · N${it.step}${it.altDiffers ? ` · V法:${it.altSignLabel || it.altSign}` : ''}` : (isUiEnglish() ? '' : it.sign))}</em>
 								</div>
 							))}
 						</div>

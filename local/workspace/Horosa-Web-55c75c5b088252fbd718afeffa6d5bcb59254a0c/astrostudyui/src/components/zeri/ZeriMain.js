@@ -118,6 +118,7 @@ export default class ZeriMain extends Component{
 		return (
 			<div id={this.state.divId} className="horosa-auxchart-page horosa-zeri-host">
 				<div className="horosa-auxchart-layout">
+					{/* 每家择日一个分区组:先查择日页自己的对照,再查该技法页的(紫微星名 / 奇门宫门 / 印占术语在择日页也同名) */}
 					<Tabs
 						defaultActiveKey={this.state.currentTab}
 						activeKey={this.state.currentTab}
@@ -127,51 +128,71 @@ export default class ZeriMain extends Component{
 						style={{ height: '100%' }}
 					>
 						<TabPane tab="天星择日" key="tianxing">
-							<TianxingElectionMain
-							wheelArt={this.props.wheelArt}
-								fields={this.props.fields}
-								height={childHeight}
-								chartDisplay={this.props.chartDisplay}
-								planetDisplay={this.props.planetDisplay}
-								lotsDisplay={this.props.lotsDisplay}
-								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
-								showAstroMeaning={this.props.showAstroMeaning}
-								showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
-								voidClassical={this.props.voidClassical}
-								dispatch={this.props.dispatch}
-							/>
+							<div data-horosa-i18n='zeri astrochart' style={{ display: 'contents' }}>
+								<TianxingElectionMain
+								wheelArt={this.props.wheelArt}
+									fields={this.props.fields}
+									height={childHeight}
+									chartDisplay={this.props.chartDisplay}
+									planetDisplay={this.props.planetDisplay}
+									lotsDisplay={this.props.lotsDisplay}
+									showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+									showAstroMeaning={this.props.showAstroMeaning}
+									showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
+									voidClassical={this.props.voidClassical}
+									dispatch={this.props.dispatch}
+								/>
+							</div>
 						</TabPane>
 						<TabPane tab="奇门择日" key="qimenzeri" forceRender={this.state.prerenderQimenZeri}>
-							<QimenZeriMain
-								fields={this.props.fields}
-								height={childHeight}
-								chart={this.props.chart}
-								dispatch={this.props.dispatch}
-							/>
+							<div data-horosa-i18n='zeri dunjia' style={{ display: 'contents' }}>
+								<QimenZeriMain
+									fields={this.props.fields}
+									height={childHeight}
+									chart={this.props.chart}
+									dispatch={this.props.dispatch}
+								/>
+							</div>
 						</TabPane>
 						<TabPane tab="黄历择日" key="huanglizeri">
-							<HuangliZeriMain height={childHeight} dispatch={this.props.dispatch} />
+							<div data-horosa-i18n='zeri calendar' style={{ display: 'contents' }}>
+								<HuangliZeriMain height={childHeight} dispatch={this.props.dispatch} />
+							</div>
 						</TabPane>
 						<TabPane tab="八字择日" key="bazizeri">
-							<BaziZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							<div data-horosa-i18n='zeri bazi' style={{ display: 'contents' }}>
+								<BaziZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							</div>
 						</TabPane>
 						<TabPane tab="太乙择日" key="taiyizeri">
-							<TaiyiZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							<div data-horosa-i18n='zeri taiyi' style={{ display: 'contents' }}>
+								<TaiyiZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							</div>
 						</TabPane>
 						<TabPane tab="紫微择日" key="ziweizeri">
-							<ZiweiZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							<div data-horosa-i18n='zeri ziwei' style={{ display: 'contents' }}>
+								<ZiweiZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							</div>
 						</TabPane>
 						<TabPane tab="六壬择日" key="liurengzeri">
-							<LiurengZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							<div data-horosa-i18n='zeri liureng' style={{ display: 'contents' }}>
+								<LiurengZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							</div>
 						</TabPane>
 						<TabPane tab="三式择日" key="sanshizeri">
-							<SanshiZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							<div data-horosa-i18n='zeri sanshiunited' style={{ display: 'contents' }}>
+								<SanshiZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							</div>
 						</TabPane>
 						<TabPane tab="七政择日" key="qizhengzeri">
-							<QizhengZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							<div data-horosa-i18n='zeri guolao' style={{ display: 'contents' }}>
+								<QizhengZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} />
+							</div>
 						</TabPane>
 						<TabPane tab="印度择日" key="indiazeri">
-							<IndiaZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} indiaChartStyle={this.props.indiaChartStyle} />
+							<div data-horosa-i18n='zeri indiachart' style={{ display: 'contents' }}>
+								<IndiaZeriMain height={childHeight} dispatch={this.props.dispatch} fields={this.props.fields} indiaChartStyle={this.props.indiaChartStyle} />
+							</div>
 						</TabPane>
 					</Tabs>
 				</div>

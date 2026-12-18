@@ -2,6 +2,8 @@ import React from 'react';
 import { XQSelect, XQCheckItem, XQInputNumber } from '../xq-ui';
 import { AstroMsgCN } from '../../constants/AstroText';
 import { CONDITION_TYPES, SCAN_BODIES } from '../../divination/zeri/conditionTypes';
+import { zeriOptionEn } from '../../divination/zeri/optionEnglish';
+import { useUiEnglish } from '../../utils/uiEnglish';
 
 const Option = XQSelect.Option;
 // 十个择日工作台都用这份表单、都在弹窗里:下拉挂进弹窗正文,不挂 body(body 门户浮层垂出弹窗底边、悬在遮罩上,点空处会误关工作台)
@@ -12,6 +14,7 @@ const popupInModal = (t) => t.closest('.ant-modal-body') || t.parentElement;
 // [奇门择日] 加性 prop `types`:传入其它条件注册表(如 QIMEN_CONDITION_TYPES)即复用本表单;
 // 缺省仍走天星 CONDITION_TYPES,既有调用零变化。
 export default function ConditionParamsForm({ type, params, onChange, types }){
+	const uiEn = useUiEnglish();
 	const spec = (types || CONDITION_TYPES)[type];
 	if(!spec){
 		return null;
@@ -23,6 +26,8 @@ export default function ConditionParamsForm({ type, params, onChange, types }){
 		const extra = (fld && fld.resetsByValue && fld.resetsByValue[value]) || null;
 		onChange({ ...params, [key]: value, ...(extra || {}) });
 	};
+	// 英文界面:选项按所在的那一组认意思(单字选项离开这一组说不清);认不出的照原文,由显示层换
+	const optionText = (f, o)=>(uiEn && zeriOptionEn(o.label, f.options.map((x)=>x.label), f.label)) || o.label;
 	const cells = [];
 	spec.fields.forEach((f, idx) => {
 		if(typeof f.showIf === 'function' && !f.showIf(params)){
@@ -50,7 +55,7 @@ export default function ConditionParamsForm({ type, params, onChange, types }){
 			control = (
 				<XQSelect size="small" style={{ width: '100%' }} value={params[f.key]} aria-label={a11yName}
 					onChange={(v) => patch(f.key, v)} dropdownMatchSelectWidth={false} getPopupContainer={popupInModal}>
-					{f.options.map((o) => (<Option key={`${o.value}`} value={o.value}>{o.label}</Option>))}
+					{f.options.map((o) => (<Option key={`${o.value}`} value={o.value}>{optionText(f, o)}</Option>))}
 				</XQSelect>
 			);
 		}else if(f.kind === 'multiselect'){
@@ -63,7 +68,7 @@ export default function ConditionParamsForm({ type, params, onChange, types }){
 					getPopupContainer={popupInModal}>
 					{/* 注册表可把「选了也不判别」的档标 disabled:选项仍在(旧方案里的值照常显示),
 					    但不能再被选中 —— 比直接删档不破坏既有方案。 */}
-					{f.options.map((o) => (<Option key={`${o.value}`} value={o.value} disabled={!!o.disabled} title={o.hint || undefined}>{o.label}</Option>))}
+					{f.options.map((o) => (<Option key={`${o.value}`} value={o.value} disabled={!!o.disabled} title={o.hint || undefined}>{optionText(f, o)}</Option>))}
 				</XQSelect>
 			);
 		}else if(f.kind === 'number'){

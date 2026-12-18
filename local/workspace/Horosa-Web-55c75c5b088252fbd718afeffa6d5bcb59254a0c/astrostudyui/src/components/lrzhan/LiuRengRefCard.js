@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { EN_KEEP_CLASS, SCRIPT_APPLIED_EVENT, UI_EN, currentScriptMode } from '../../utils/scriptMode';
+import { XQClamp } from '../xq-ui';
 
 // 六壬右栏参考条目(大格 / 小局 / 参考 / 概览 / 毕法)的统一排版。
 // 文本仍由 buildReferenceDocumentText / buildOverviewReferenceText 产出(AI 快照与导出共用同一份),
@@ -72,12 +74,26 @@ export function parseLiuRengRefText(text){
 	return out;
 }
 
+// 当前是不是英文档;切档后重画一次(英文档要把注解整段放进一个节点,见下)
+function useEnglishUi(){
+	const [en, setEn] = useState(()=>currentScriptMode() === UI_EN);
+	useEffect(()=>{
+		const on = ()=>setEn(currentScriptMode() === UI_EN);
+		window.addEventListener(SCRIPT_APPLIED_EVENT, on);
+		on();   // 首次渲染到挂上监听之间若已切档,补一次
+		return ()=>window.removeEventListener(SCRIPT_APPLIED_EVENT, on);
+	}, []);
+	return en;
+}
+
 export function LiuRengRefDoc({ text }){
+	const en = useEnglishUi();
 	const rows = parseLiuRengRefText(text);
 	if(!rows.length){
 		return null;
 	}
-	// 连续的口诀行并成一块(左侧一道细线),其余逐行。
+	// 连续的口诀行并成一块(左侧一道细线),其余逐行。口诀是原文:英文档保持原文(EN_KEEP_CLASS);段标、行首小标与说明照常翻译。
+	// 英文档:连续的说明行并成一段、取值不拆行内标记 —— 显示层按整段对照,逐行 / 被「“术语”」拆开的碎片对不上整段译文
 	const blocks = [];
 	rows.forEach((row)=>{
 		const last = blocks[blocks.length - 1];
@@ -85,7 +101,11 @@ export function LiuRengRefDoc({ text }){
 			last.lines.push(row.text);
 			return;
 		}
-		blocks.push(row.type === 'poem' ? { type: 'poem', lines: [row.text] } : row);
+		if(en && row.type === 'text' && last && last.type === 'text'){
+			last.text = `${last.text}\n${row.text}`;
+			return;
+		}
+		blocks.push(row.type === 'poem' ? { type: 'poem', lines: [row.text] } : { ...row });
 	});
 	return (
 		<div className="horosa-lr-ref-doc">
@@ -96,7 +116,7 @@ export function LiuRengRefDoc({ text }){
 				}
 				if(row.type === 'poem'){
 					return (
-						<div className="horosa-lr-ref-poem" key={key}>
+						<div className={`horosa-lr-ref-poem ${EN_KEEP_CLASS}`} key={key}>
 							{row.lines.map((line, i)=>(<div key={`${key}_${i}`}>{renderInline(line, `${key}_${i}`)}</div>))}
 						</div>
 					);
@@ -107,12 +127,14 @@ export function LiuRengRefDoc({ text }){
 				if(row.type === 'kv'){
 					return (
 						<div className="horosa-lr-ref-line" key={key}>
-							<strong className="horosa-lr-ref-key">{row.label}</strong>
-							{renderInline(row.text, key)}
+							<XQClamp lines={4}>
+								<strong className="horosa-lr-ref-key">{row.label}</strong>
+								{en ? row.text : renderInline(row.text, key)}
+							</XQClamp>
 						</div>
 					);
 				}
-				return <div className="horosa-lr-ref-line" key={key}>{renderInline(row.text, key)}</div>;
+				return <div className="horosa-lr-ref-line" key={key}><XQClamp lines={4}>{en ? row.text : renderInline(row.text, key)}</XQClamp></div>;
 			})}
 		</div>
 	);

@@ -7,8 +7,12 @@ import * as AstroText from '../../../constants/AstroText';
 import { getObject } from '../AstroHelper';
 import { getChartRendererClass } from '../../../renderers/xqChartTheme';
 import { termsTableForVariant } from '../../../divination/data/hellenisticData';
+import { isUiEnglish, userNameClass } from '../../../utils/uiEnglish';
 import { KEY_HOUSE_FILL_OPACITY, NON_KEY_HOUSE_MASK_OPACITY, buildChartCircleDisplayModeText } from './displayStyle';
 
+
+// 星盘最小版面半径(px):外圈宫头度数与星座符号在 ≥340 不互压(1.8 倍缩放实测:300 有 8 处叠、340 为 0),留余量取 360;再小就整盘等比缩小而不是挤
+export const CHART_MIN_LAYOUT_R = 360;
 export const drawingMethods = {
 	drawBirthInfo(svg, margin, chartObj, chartid, inverse){
 		let params = chartObj.params;
@@ -38,8 +42,9 @@ export const drawingMethods = {
 		}
 
 		let rowheight = 20;
-		let txtg = svg.append('g');
+		let txtg = svg.append('g').attr('class', 'horosa-chart-corner-info');
 		txtg.selectAll('text').data(txts).enter().append('text')
+			.attr('class', (d, i)=>(i === 0 && params.name ? userNameClass(params.name) : null))
 			.attr('font-weight', 400)
 			.attr('fill', AstroConst.AstroColor.Stroke).attr('stroke', 'none')   // 盘角信息字不描边(全站规矩)
 			.attr('transform', function(d, idx){
@@ -96,6 +101,7 @@ export const drawingMethods = {
 
 		let txtg = svg.append('g');
 		txtg.selectAll('text').data(txts).enter().append('text')
+			.attr('class', (d, i)=>(i === 0 && params.name ? userNameClass(params.name) : null))
 			.attr('font-weight', 400)
 			.attr('fill', AstroConst.AstroColor.Stroke).attr('stroke', 'none')   // 盘角信息字不描边(全站规矩)
 			.attr('transform', function(d, idx){
@@ -185,7 +191,11 @@ export const drawingMethods = {
 			.attr('stroke', AstroConst.AstroColor.Stroke)
 			.attr("stroke-width", 1);
 
-		let topgroup = svg.append('g');
+		// 盘位太小(高倍缩放 / 窄窗)时按最小版面半径画、整体等比缩回:各圈字号与间距是按正常尺寸定的,
+		// 半径一小外圈宫头度数 / 星座符号 / 行星字就互相压。只在英文档这样做(英文字更长);中文档与正常尺寸不包这一层
+		const fit = this.fitChartRoot(svg, orgx, orgy, radius);
+		radius = fit.radius;
+		let topgroup = fit.root.append('g');
 
 		let houseR = this.drawOuterSigns(chartObj, topgroup, radius, rStep, flags, chartObj.chart.isDiurnal);
 
@@ -193,7 +203,7 @@ export const drawingMethods = {
 		let chartres = this.drawInnerChartWithOrgXY(topgroup, chartObj, orgx, orgy, houseR, rStep, flags, planetDisplay, txtsu28, keyplanets);
 		// 盘心显示(行星时·日主星 / 赤经上升 RAMC)+角宫三元组徽:默认掩码不含=零渲染零回归。
 		// 盘心字画在 svg 根(屏幕系):topgroup 带 translate+rotate(house1-90),进去会歪。三元组进 topgroup 与宫头线同几何。
-		this.drawCenterExtras(svg, chartObj, orgx, orgy, flags);
+		this.drawCenterExtras(fit.root, chartObj, orgx, orgy, flags);
 		this.drawAngularTriads(topgroup, chartObj, radius, flags);
 		this.solidifyText(svg);
 		let resobj = {
@@ -201,6 +211,26 @@ export const drawingMethods = {
 			chart: chartres,
 		}
 		return resobj;
+	},
+
+	// 最小版面半径:低于它就按它画再整体缩小(见 drawChartWithOrgXY)。返回 { root: 画盘的容器, radius: 画盘用的半径 }
+	fitChartRoot(svg, orgx, orgy, radius){
+		const minR = CHART_MIN_LAYOUT_R;
+		const node = svg.node && svg.node();
+		if(!isUiEnglish()){
+			if(node && node.removeAttribute){ node.removeAttribute('data-horosa-fit-radius'); }
+			return { root: svg, radius };
+		}
+		if(node && node.setAttribute && radius > 0){
+			// 盘半径以外的余量(半边 − 半径):最小字号机制(utils/chartTextFloor)按它反推盘位至少要多大
+			const half = Math.min(node.clientWidth || 0, node.clientHeight || 0) / 2;
+			if(half > radius){ node.setAttribute('data-horosa-fit-radius', `${minR},${Math.round(half - radius)}`); }
+		}
+		if(!Number.isFinite(radius) || radius <= 0 || radius >= minR){ return { root: svg, radius }; }
+		const k = radius / minR;
+		const root = svg.append('g').attr('class', 'horosa-chart-fit')
+			.attr('transform', `translate(${orgx},${orgy}) scale(${k}) translate(${-orgx},${-orgy})`);
+		return { root, radius: minR };
 	},
 
 	// 盘心两行小字:时主/日主(后端 timerStar/dayerStar 现成)+RAMC(MC 赤经现成)。

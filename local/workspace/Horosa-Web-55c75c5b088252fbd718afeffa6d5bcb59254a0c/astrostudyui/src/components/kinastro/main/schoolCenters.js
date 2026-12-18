@@ -7,7 +7,7 @@ import ZiWeiChart from '../../ziwei/ZiWeiChart';
 import { parseYearFromDateStr } from '../../../utils/dateStrSafe';
 import { ownedBoxSizeRef, narrowBoardVars } from '../../../utils/boxSizeVars';
 import { TWELVE_PALACE_LAYOUT } from './config';
-import { fmtValue, textValue } from './snapshot';
+import { fmtValue, guaNameScope, textValue } from './snapshot';
 import { buildZiWeiRulesForChart, buildKinAstroZiWeiChart } from './ziweiChart';
 
 export const schoolCenterMethods = {
@@ -17,7 +17,7 @@ export const schoolCenterMethods = {
 				{items.map((item)=>(
 					<div key={item.label}>
 						<span>{item.label}</span>
-						<strong>{fmtValue(item.value)}</strong>
+						<strong data-horosa-i18n={guaNameScope(item.label)}>{fmtValue(item.value)}</strong>
 					</div>
 				))}
 			</div>

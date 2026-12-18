@@ -10,6 +10,8 @@ import { formatLonDms, formatLatDms } from '../astro/AstroHelper';
 import CITIES from '../../data/cities.json';
 import CITY_TRAD_SIMP from '../../data/cityTradSimpMap.json';
 import { enrichCity, toCityItem, searchCities } from './cityMatch';
+import { placeNameEn } from './cityEnglish';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import styles from './GeoCoordSelector.less';
 import { datePartOf } from '../../utils/dateStrSafe';
 
@@ -59,6 +61,7 @@ class GeoCoordSelector extends Component{
 	}
 
 	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
 		// 动态懒加载全量城市库(避免进主 chunk / 拖慢首屏);失败则静默兜底仅用小库。
 		import('../../data/citiesFull.json')
 			.then((mod)=>{
@@ -71,6 +74,7 @@ class GeoCoordSelector extends Component{
 	}
 
 	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); }
 		if(this._debounceTimer){
 			clearTimeout(this._debounceTimer);
 		}
@@ -224,6 +228,21 @@ class GeoCoordSelector extends Component{
 		return searchCities(raw, lists, CITY_TRAD_SIMP, 80);
 	}
 
+	// 英文界面里显示的地名 / 所属地区;其余界面照原样。选中后传出去的仍是原地名
+	cityLabel(c){
+		return isUiEnglish() ? placeNameEn(c.name, c.en, c.py) : c.name;
+	}
+
+	regionLabel(region){
+		const r = region || '';
+		if(!isUiEnglish() || !Array.isArray(this.state.fullCities)){ return r; }
+		if(!this._regionPy){
+			this._regionPy = {};
+			this.state.fullCities.forEach((x)=>{ if(x.p && !this._regionPy[x.n]){ this._regionPy[x.n] = x.p; } });
+		}
+		return placeNameEn(r, '', this._regionPy[r]);
+	}
+
 	resolveDateStr(){
 		const d = this.props.date;
 		if(d && typeof d.format === 'function'){
@@ -320,8 +339,8 @@ class GeoCoordSelector extends Component{
 									className={styles.cityItem}
 									onClick={()=>this.applyGps(c.lat, c.lng, c.name)}
 								>
-									<span className={styles.cityName}>{c.name}</span>
-									<span className={styles.cityRegion}>{c.region || ''}</span>
+									<span className={styles.cityName}>{this.cityLabel(c)}</span>
+									<span className={styles.cityRegion}>{this.regionLabel(c.region)}</span>
 								</button>
 							))}
 						</div>

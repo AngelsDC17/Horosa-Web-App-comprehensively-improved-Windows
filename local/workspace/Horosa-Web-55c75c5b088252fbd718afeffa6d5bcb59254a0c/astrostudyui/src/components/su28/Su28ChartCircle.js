@@ -7,6 +7,7 @@ import {splitDegree} from '../astro/AstroHelper';
 import {randomStr, detectOS, distanceInCircleAbs, creatTooltip, positionFloatingTooltip, setupFloatingTooltip} from '../../utils/helper';
 import { fillTextFromStroke, drawTextV} from '../graph/GraphHelper';
 import {ZiSign,} from '../suzhan/SZConst';
+import { userNameClass } from '../../utils/uiEnglish';
 import { formatZoneLabel } from '../../utils/zoneText';   // 时区一律 UTC±HH:MM
 
 
@@ -773,6 +774,7 @@ class Su28ChartCircle {
 		let svg = this.owner;
 		let txtg = svg.append('g');
 		txtg.selectAll('text').data(txts).enter().append('text')
+			.attr('class', (d, i)=>(i === 0 && params.name.value ? userNameClass(params.name.value) : null))
 			.attr('font-weight', 100)
 			.attr('stroke', AstroConst.AstroColor.Stroke)
 			.attr('transform', function(d, idx){

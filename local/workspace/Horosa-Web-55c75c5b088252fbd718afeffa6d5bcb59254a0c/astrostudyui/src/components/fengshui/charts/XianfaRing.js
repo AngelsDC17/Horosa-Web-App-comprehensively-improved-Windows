@@ -37,7 +37,7 @@ export default function XianfaRing({ deg = null, size = 560 }) {
 	const d = hasDeg ? norm(deg) : null;
 
 	return (
-		<svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-xianfa">
+		<svg role="group" aria-label="三合线法环" viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block' }} className="horosa-fs-xianfa">
 			<circle cx={cx} cy={cy} r={R} fill="var(--horosa-surface,rgba(127,140,170,.045))" />
 			{RINGS.map((ring)=>{
 				const rIn = ring.r0 * R; const rOut = ring.r1 * R;

@@ -1,8 +1,8 @@
 diff --git a/astrostudyui/src/components/ziwei/main/headless.js b/astrostudyui/src/components/ziwei/main/headless.js
-index f9bcc129..4aed796a 100644
+index b2221384..72f7afcd 100644
 --- a/astrostudyui/src/components/ziwei/main/headless.js
 +++ b/astrostudyui/src/components/ziwei/main/headless.js
-@@ -13,6 +13,8 @@ import { isYangGan } from '../ziweiCore';
+@@ -12,6 +12,8 @@ import { calcZiwei, deriveSanPan, applyLifeMasterOption } from '../ZiweiCalc';
  import { detectPatterns } from '../ziweiPatterns';
  import { stableSignature } from '../../../utils/memoBySignature';
  import { buildZiWeiSnapshotText } from './snapshot';
@@ -11,7 +11,7 @@ index f9bcc129..4aed796a 100644
  
  // —— R4-B3:/ziwei/birth 构参的模块级纯函数(组件方法 genParams 纯委托于此)。
  //    抽出来的唯一目的:预热/预取要在【组件之外】构出与首点逐字节同键的 body。
-@@ -50,9 +52,10 @@ export function buildZiweiBirthParams(flds){
+@@ -49,9 +51,10 @@ export function buildZiweiBirthParams(flds){
  	return params;
  }
  
@@ -25,7 +25,7 @@ index f9bcc129..4aed796a 100644
  export async function warmZiweiBirth(fields){
  	try{
  		if(!fields || !fields.date || !fields.date.value || !fields.date.value.format){
-@@ -62,10 +65,13 @@ export async function warmZiweiBirth(fields){
+@@ -61,10 +64,13 @@ export async function warmZiweiBirth(fields){
  		if(!params){
  			return null;
  		}

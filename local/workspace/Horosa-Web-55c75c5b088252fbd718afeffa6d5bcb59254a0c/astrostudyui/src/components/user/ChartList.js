@@ -22,27 +22,15 @@ import { parseCsvCharts, parseQckCharts, parseAafCharts, recordsToNdjson, record
 import { saveBlobToBrowser, describeSaveResult } from '../../utils/fileSave';
 import { copyDesktopClipboard } from '../../utils/aiAnalysisDesktop';
 import { safeLocalStorageSet } from '../../utils/safeStorage';
-import XQIcon from '../xq-icons';
 
 import { getLayoutViewportHeight } from '../../utils/shellZoom';   // 版面尺寸一律读布局域(壳缩放下 documentElement.client* 恒为物理域)
 import { matchesUserQuery } from '../../utils/scriptMode';
+import { isUiEnglish } from '../../utils/uiEnglish';
+import XQRowAction, { XQTextAction } from '../xq-ui/XQRowAction';
 import { renderBirthPlaceCell } from '../common/BirthPlaceCell';
-import { renderRecordNameCell } from '../common/RecordNameCell';
+import { renderRecordNameCell, renderTrashNameCell } from '../common/RecordNameCell';
 const Option = XQSelect.Option;
 
-const primaryActionIconStyle = {
-	fontSize: 19,
-};
-const primaryActionLinkStyle = {
-	display: 'inline-flex',
-	alignItems: 'center',
-	justifyContent: 'center',
-	width: 26,
-	height: 26,
-	verticalAlign: 'middle',
-	color: 'var(--horosa-link)',
-	lineHeight: 1,
-};
 const actionCellStyle = {
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -294,7 +282,7 @@ class ChartList extends Component{
 		const target = !(rows[0] && rows[0][field] === true);
 		const res = runRecordBatch(rows, (r)=>flagLocalChart(r.cid, field, target));
 		toastRecordBatch(message, 'chart', res, (n)=>(field === 'archived' ? (target ? `已归档 ${n} 条（默认列表不再显示，可在「已归档」视图查看）` : `已取消归档 ${n} 条`) : (target ? `已加星 ${n} 条` : `已取消星标 ${n} 条`)));
-		this.setState({ selectedRowKeys: [], selectedRows: [] }, ()=>{
+		this.setState({ selectedKeys: [], selectedRows: [] }, ()=>{	// 选择态键名是 selectedKeys(同 CaseList);写错键名时归档后选择仍挂着、批量条继续作用于已隐藏的记录
 			this.searchByName(this.state.name || '');
 		});
 	}
@@ -698,11 +686,11 @@ class ChartList extends Component{
 	renderDeleteAction(rec, label){
 		if(shouldSkipDeleteConfirm()){
 			return (
-				<a href={null} title="删除" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickRemove(rec);});}}><XQIcon name="delete" style={primaryActionIconStyle} /></a>
+				<XQRowAction label="删除" iconName="delete" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickRemove(rec);});}} />
 			);
 		}
 		return (
-			<a href={null} title="删除" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.setState({ deleteRec: rec, deleteLabel: label, skipNext: false });});}}><XQIcon name="delete" style={primaryActionIconStyle} /></a>
+			<XQRowAction label="删除" iconName="delete" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.setState({ deleteRec: rec, deleteLabel: label, skipNext: false });});}} />
 		);
 	}
 
@@ -866,7 +854,7 @@ class ChartList extends Component{
 			title: '性别',
 			dataIndex: 'gender',
 			key: 'gender',
-			width: '6%',
+			width: isUiEnglish() ? 84 : '6%',   // 英文「Gender / Female」要放得下一行
 			render: (text, record)=>{
 				return AstroText.Gender[text];
 			},
@@ -904,7 +892,7 @@ class ChartList extends Component{
 			title: '标签',
 			dataIndex: 'tags',
 			key: 'tags',
-			width: '15%',
+			width: isUiEnglish() ? '12%' : '15%',
 			render: (text, record)=>{
 				return this.renderGroup(text, record);
 			},
@@ -913,21 +901,21 @@ class ChartList extends Component{
 			// 列宽:五个纯图标动作(副本改图标后由 176 回收)。曾因塞不下第五动作裁切点不到(L3 实抓)。
 			title: '操作',
 			key: 'Action',
-			width: 150,
+			width: 186,
 			render: (text, record, index)=>{
 				let dom = (
 					<span style={actionCellStyle}>
-						<a href={null} title="选择" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickInfo(record);});}}><XQIcon name="select" style={primaryActionIconStyle} /></a>
+						<XQRowAction label="选择" iconName="select" text="选择" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickInfo(record);});}} />
 					</span>
 				);
 				if(isEditableChartRecord(record, this.props.userInfo)){
 					dom = (
 						<span style={actionCellStyle}>
-							<a href={null} title="选择" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickInfo(record);});}}><XQIcon name="select" style={primaryActionIconStyle} /></a>
-							<a href={null} title="编辑" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickEdit(record);});}}><XQIcon name="edit" style={primaryActionIconStyle} /></a>
+							<XQRowAction label="选择" iconName="select" text="选择" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickInfo(record);});}} />
+							<XQRowAction label="编辑" iconName="edit" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickEdit(record);});}} />
 							{this.renderDeleteAction(record, `星盘：${record.name} `)}
-							<a href={null} title="命主实况" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickDLFeature(record);});}}><XQIcon name="list" style={primaryActionIconStyle} /></a>
-							<a href={null} title="另存副本" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickDuplicate(record);});}}><XQIcon name="copy" style={primaryActionIconStyle} /></a>
+							<XQRowAction label="命主实况" iconName="list" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickDLFeature(record);});}} />
+							<XQRowAction label="另存副本" iconName="copy" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickDuplicate(record);});}} />
 						</span>
 					);
 				}
@@ -1124,14 +1112,14 @@ class ChartList extends Component{
 								pagination={false}
 								scroll={{ y: 320 }}
 								columns={[
-									{ title: '姓名', dataIndex: 'name', key: 'name' },
+									{ title: '姓名', dataIndex: 'name', key: 'name', render: renderTrashNameCell },
 									{ title: '出生时间', dataIndex: 'birth', key: 'birth', width: 165 },
 									{ title: '删除时间', dataIndex: 'deletedAt', key: 'deletedAt', width: 165 },
 									{ title: '操作', key: 'op', width: 140, render: (text, rec)=>(
 										<span style={actionCellStyle}>
-											<a href={null} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickRestoreTrash(rec);});}}>恢复</a>
+											<XQTextAction onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickRestoreTrash(rec);});}}>恢复</XQTextAction>
 											<XQPopconfirm title={`彻底删除后回收站里不再有这一条，之后可从下方「删除日志」找回（删除日志命盘、事盘合计最多留 ${DELETED_LOG_CAP} 条，满了最早的会被挤掉），确定？`} onConfirm={()=>{this.clickPurgeTrash(rec);}}>
-												<a href={null} style={{ color: '#cf1322' }}>彻底删除</a>
+												<XQTextAction className="is-danger">彻底删除</XQTextAction>
 											</XQPopconfirm>
 										</span>
 									) },
@@ -1146,7 +1134,7 @@ class ChartList extends Component{
 					)}
 					{shouldSkipDeleteConfirm() ? (
 						<div style={{ marginTop: 8, color: 'var(--horosa-text-secondary)', fontSize: 12 }}>
-							删除确认提醒已关闭（单条删除直接进回收站）。<a href={null} onClick={(evt)=>{this.handleOpClick(evt, ()=>{clearSkipDeleteConfirm(); this.forceUpdate();});}}>重新开启提醒</a>
+							删除确认提醒已关闭（单条删除直接进回收站）。<XQTextAction onClick={(evt)=>{this.handleOpClick(evt, ()=>{clearSkipDeleteConfirm(); this.forceUpdate();});}}>重新开启提醒</XQTextAction>
 						</div>
 					) : null}
 					{/* 删除日志找回:彻底删除/清空后的第二道防线(缺省列最近几条,「显示全部」列出本库每一条可搜;点「找回」即回灌主库)。 */}

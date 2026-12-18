@@ -6,7 +6,7 @@ import React from 'react';
 import fs from 'fs';
 import path from 'path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import QuickDockBar, { caseTypeOfPage, dockFitLevel } from '../QuickDockBar';
+import QuickDockBar, { caseTypeOfPage, dockFitLevel, twoLineLabelWidth } from '../QuickDockBar';
 import { isCaseOfPage, pageShowsCase, markCaseDetached } from '../quickDockTargets';
 import { saveModuleAISnapshot } from '../../../utils/moduleAiSnapshot';
 const { readSource, isSourceSetPart } = require('../../../utils/__tests__/helpers/sourceSet');   // 拆成子模块的大文件按「门面 + 子模块」全集读,其余文件原样读
@@ -134,6 +134,13 @@ describe('QuickDockBar 组件契约(本盘动作栏:全站三组同序)', () => 
 		expect(dockFitLevel(1280, { ...c, pins: 0 })).toBe(0);
 		// 量不到宽(还没挂上 / 无头渲染)按全展开
 		expect(dockFitLevel(0, c)).toBe(0);
+	});
+	it('英文标签按折两行后较长的一行要宽;单个长词不拆', ()=>{
+		const w = (t)=>t.length;
+		expect(twoLineLabelWidth('Electional', w)).toBe(10);
+		expect(twoLineLabelWidth('Time Hexagram', w)).toBe(8);
+		expect(twoLineLabelWidth('Judgment & Outcome', w)).toBe(9);
+		expect(twoLineLabelWidth('', w)).toBe(0);
 	});
 
 	test('放不下时常用收成一枚「常用 ▾」,右端 AI助手 仍在', () => {

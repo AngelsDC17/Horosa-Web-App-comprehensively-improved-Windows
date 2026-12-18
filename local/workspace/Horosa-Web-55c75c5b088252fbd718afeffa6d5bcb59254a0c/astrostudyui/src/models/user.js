@@ -292,7 +292,8 @@ export default {
 			const astrostate = yield select((s)=>s.astro);
 			const fld = astrostate.fields;
 			let date = fld.date.value.format('YYYY-MM-DD');
-			let time = fld.date.value.format('HH:mm:ss');
+			// 时刻在时间格里:刚开机、没动过时间时日期格停在 0 点,从日期格取会把当前这张存成 0:00
+			let time = (fld.time && fld.time.value ? fld.time.value : fld.date.value).format('HH:mm:ss');
 			// 调用方可注入完整出生时间(如奇门「保存为命盘」用起局时间作生时)；占星新增命盘不传 → 沿用全局 fields,行为不变。
 			let birth = (values && values.birth) ? `${values.birth}` : (date + ' ' + time);
 			let chart = newEmptyChartFields();

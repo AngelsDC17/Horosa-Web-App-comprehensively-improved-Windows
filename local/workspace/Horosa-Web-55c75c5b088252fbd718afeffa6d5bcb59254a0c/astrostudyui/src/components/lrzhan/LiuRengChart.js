@@ -1,3 +1,4 @@
+import { subscribeUiScript } from '../../utils/uiEnglish';
 import * as d3 from 'd3';
 import { stableStringify } from '../../utils/sameContent';
 import { watchChartAppearance } from '../../utils/chartDrawGuard';
@@ -171,6 +172,8 @@ class LiuRengChart extends Component{
 			this.hostResizeObserver.observe(svgdom.parentNode);
 		}
 		// 主题重画(单源订阅):课体 / 四课三传的墨色与格线取自绘制时的调色板
+		// 切换显示语言:英文界面的神煞表按整词排版,要重画
+		this._offUiScript = subscribeUiScript(()=>{ if(!this._unmounted){ this.forceUpdate(()=>this.safeDrawChart()); } });
 		this._detachAppearance = watchChartAppearance(()=>{ this.forceUpdate(()=>this.safeDrawChart()); });
 		this.safeDrawChart();
 	}
@@ -213,6 +216,7 @@ class LiuRengChart extends Component{
 	}
 
 	componentWillUnmount() {
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
 		window.removeEventListener('resize', this.handleResize)
 		if(this._resizeRaf && typeof cancelAnimationFrame === 'function'){
@@ -261,9 +265,9 @@ class LiuRengChart extends Component{
 
 		return (
 			<>
-				<svg id={this.state.chartid} style={chartstyle}>
+				<svg role="group" aria-label="六壬课盘" id={this.state.chartid} style={chartstyle}>
 				</svg>
-				<Modal
+				<Modal data-agent-ok="1"
 					visible={!!metaDialog}
 					title={metaDialog ? metaDialog.title : ''}
 					footer={null}

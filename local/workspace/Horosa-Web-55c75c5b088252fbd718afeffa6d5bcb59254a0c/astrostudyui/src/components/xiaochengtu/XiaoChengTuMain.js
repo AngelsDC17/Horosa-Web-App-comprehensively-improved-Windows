@@ -517,7 +517,7 @@ class XiaoChengTuMain extends Component {
 								<HexGlyph hex={qi.ben} dongYaos={qi.dongYaos}/>
 								<HexGlyph hex={qi.zhi}/>
 							</span>
-							本卦 {qi.ben.name} 之 {qi.zhi.name}
+							<span data-horosa-i18n='xctseq cnyibu'>本卦 {qi.ben.name} 之 {qi.zhi.name}</span>
 						</div>
 						<div className="horosa-cnx-board-kicker">洛书九宫 · 天盘布卦{(qi.dongYaos || []).length ? ` · 动爻 ${qi.dongYaos.join('、')}` : ' · 无动爻'}</div>
 					</div>
@@ -538,7 +538,7 @@ class XiaoChengTuMain extends Component {
 						return (
 							<div key={g} className={`horosa-cnx-cell horosa-xct-cell${isYong || step ? ' is-active' : ''}`}>
 								{(isYong || step) ? (
-									<div className="horosa-cnx-cell-seqs">
+									<div className="horosa-cnx-cell-seqs" data-horosa-i18n="xctseq cnyibu">
 										{isYong ? <span className="horosa-cnx-seq is-1">用宫</span> : null}
 										{step ? <span className={`horosa-cnx-seq is-step is-${Math.min(step, 3)}`}>推{step}</span> : null}
 									</div>
@@ -608,7 +608,7 @@ class XiaoChengTuMain extends Component {
 					<Collapse ghost className="horosa-xct-64">
 						<Collapse.Panel header="六十四式总表(上卦 × 下卦,由判式派生)" key="all">
 							<div style={{ overflowX: 'auto' }}>
-								<table className="horosa-xct-64-table">
+								<table className="horosa-xct-64-table" data-horosa-i18n='xct64 cnyibu'>
 									<thead>
 										<tr><th>上＼下</th>{GUA8.map((g)=><th key={g}>{g}</th>)}</tr>
 									</thead>
@@ -677,7 +677,7 @@ class XiaoChengTuMain extends Component {
 								<div key={g} className={`horosa-cnx-item horosa-xct-gong${g === g0 ? ' is-yong' : ''}`}>
 									<div className="horosa-xct-gong-head">
 										<span className="horosa-xct-gong-num">{g}</span>
-										<span className="horosa-xct-gong-name">{info.gua || DI_PAN[g]}宫</span>
+										<span className="horosa-xct-gong-name">{`${info.gua || DI_PAN[g]}宫`}</span>
 										<span className="horosa-xct-gong-meta">{info.fangwei} · {info.yue}</span>
 										{g === g0 ? <span className="horosa-xct-gong-tag">用宫</span> : null}
 									</div>

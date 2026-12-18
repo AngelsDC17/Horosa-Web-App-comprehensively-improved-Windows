@@ -1,8 +1,8 @@
 diff --git a/astrostudyui/src/components/kinastro/main/rightPanel.js b/astrostudyui/src/components/kinastro/main/rightPanel.js
-index 68dfcce6..973aea03 100644
+index 15dede41..27581a6c 100644
 --- a/astrostudyui/src/components/kinastro/main/rightPanel.js
 +++ b/astrostudyui/src/components/kinastro/main/rightPanel.js
-@@ -15,6 +15,7 @@ import { fmtValue, buildSnapshotText, sectionByTitle } from './snapshot';
+@@ -15,6 +15,7 @@ import { fmtValue, guaNameScope, buildSnapshotText, sectionByTitle } from './sna
  import { formatGeoRowValue } from './ziweiChart';
  import { cetianDisplayToggles } from './settings';
  import { ZhengChuanMain } from './lazyPanels';

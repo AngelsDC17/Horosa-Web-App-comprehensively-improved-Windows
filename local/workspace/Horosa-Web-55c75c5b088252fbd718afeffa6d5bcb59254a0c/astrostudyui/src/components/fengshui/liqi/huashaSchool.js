@@ -1,5 +1,6 @@
 // 改造化煞（registry 第三派）。契约见 ./registry.js。
 // 🔴 snapshotLines 只回正文行；段头由 LiqiWorkspace.buildSnapshot 统一冠。
+import { XQClamp } from '../../xq-ui';
 import React from 'react';
 import { huasha } from '../huasha';
 import { XINGSHA_20, QISHA_TRIGGER, BUPIAN_5 } from '../fengshuiHuashaData';
@@ -147,8 +148,8 @@ export function Panel({ result, ui }) {
 
 		{card('补偏救弊五法', BUPIAN_5.map((b)=>row(b.name, `【${b.when}】${b.how}`, '', `hb-${b.key}`)))}
 		{card('形煞之物四类', r.leibie.map((l)=>row(l.name, l.items, '', `hlb-${l.name}`)))}
-		<div className="horosa-fengshui-liqi-note">{r.qiShaNote}</div>
-		<div className="horosa-fengshui-liqi-note">{r.note}</div>
+		<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.qiShaNote}</XQClamp>
+		<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.note}</XQClamp>
 	</>);
 }
 

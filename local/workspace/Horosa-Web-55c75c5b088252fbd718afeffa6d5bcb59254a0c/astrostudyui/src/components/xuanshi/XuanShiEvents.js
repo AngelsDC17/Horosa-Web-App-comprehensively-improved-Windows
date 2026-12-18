@@ -362,7 +362,7 @@ export default class XuanShiEvents extends React.Component {
 							<span className={`xuanshi-density-btn${density === 'medium' ? ' is-active' : ''}`} title="中:含两行白话摘要" {...pressable(() => this.setDensity('medium'))}>中</span>
 							<span className={`xuanshi-density-btn${density === 'spacious' ? ' is-active' : ''}`} title="摘:白话译文完整展开" {...pressable(() => this.setDensity('spacious'))}>摘</span>
 						</div>
-						{pages > 1 ? <span className="xuanshi-stat-sub" style={{ fontSize: 12 }}>第 <b style={{ color: 'var(--ink)' }}>{page}</b> / {pages} 页</span> : null}
+						{pages > 1 ? <span className="xuanshi-stat-sub" style={{ fontSize: 12 }}>第 <b style={{ color: 'var(--ink)' }}>{page}</b>{` / ${pages} 页`}</span> : null}
 					</div>
 				</div>
 

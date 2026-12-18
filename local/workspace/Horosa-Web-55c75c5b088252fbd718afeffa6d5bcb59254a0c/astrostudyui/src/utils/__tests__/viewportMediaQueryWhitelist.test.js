@@ -79,8 +79,6 @@ const GRID_BREAKPOINT_REGISTRY = {
 	//   三档逐子页签零裁切、零竖排、零被盖(星盘 · 六壬 · 节气宿盘 · 卜类各页)。
 	'components/astro/AstroAspect.js|Col xs,sm': 1,
 	'components/comp/DateTimeSelector.js|Col lg,xl': 10,
-	'components/lrzhan/LiuRengBirthInput.js|Col lg,xl': 1,
-	'components/lrzhan/LiuRengInput.js|Col lg,xl': 2,
 	'components/suzhan/SuZhanInput.js|Col lg,xl': 6,   // 含「上升取法」下拉(只在上升起盘时出现),与同栏其余下拉同一栅格;右对齐的独占列已并进快捷栏(-1)
 };
 const GRID_BP = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];

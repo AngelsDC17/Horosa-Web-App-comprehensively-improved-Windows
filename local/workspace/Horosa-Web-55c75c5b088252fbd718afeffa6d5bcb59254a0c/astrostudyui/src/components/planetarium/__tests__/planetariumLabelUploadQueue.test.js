@@ -116,7 +116,7 @@ describe('渲染端接线', ()=>{
 		expect(src).toMatch(/this\._labelUploads = new LabelUploadQueue\(\);/);
 		expect(src).toMatch(/this\._labelUploads\.tick\(\);\s*\n\s*this\.scene\.render\(\);/);
 		// 名牌里不再有「画完无条件当场上传」
-		const body = fnBody(src, 'createTextPlane(text, size, color, bg)');
+		const body = fnBody(src, 'createTextPlane(label, size, color, bg)');
 		expect(body).toBeTruthy();
 		expect(body).toMatch(/if\(rebound \|\| !uploads\.push\(painted, \(\)=>painted\.update\(true\)\)\)\{ painted\.update\(true\); \}/);
 		expect((body.match(/\.update\(true\)/g) || []).length).toBe(2);

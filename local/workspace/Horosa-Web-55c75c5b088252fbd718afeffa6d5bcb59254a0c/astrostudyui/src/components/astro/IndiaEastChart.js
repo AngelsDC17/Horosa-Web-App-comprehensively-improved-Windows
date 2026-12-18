@@ -24,6 +24,7 @@ import {
 import { indiaDiagramBoardRef } from '../../utils/boxSizeVars';
 import '../../css/styles.less';
 import { pressable } from '../../utils/pressable';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 
 // 东印(孟加拉 / 奥里萨)盘式:白羊恒居上中格,逆时针排 —— 金牛、双子在左上角,巨蟹左中,
 // 狮子、处女左下角,天秤下中,天蝎、射手右下角,摩羯右中,水瓶、双鱼右上角。
@@ -112,6 +113,15 @@ export const EAST_SLOT_POLYGONS = {
 };
 
 class IndiaEastChart extends Component{
+	// 点位标签随显示语言取中文 / 英文缩写:换语言时数据没变,更新守卫不放行,得自己重画一次
+	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
+	}
+
 	componentDidUpdate(){
 		if(this._idgRef){ this._idgRef.refit(); }
 	}

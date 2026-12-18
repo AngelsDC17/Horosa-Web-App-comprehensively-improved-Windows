@@ -2,6 +2,7 @@
 // 从 fengshuiEngine.js 按职责拆出的 FengShuiEngine 方法:this 仍是 FengShuiEngine 实例,门面里 mixinMethods(FengShuiEngine, …) 原样挂回原型(与写在类里等价)。
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import { rotatePoint } from '../fengshuiGeom';
+import { dialogOpen } from '../../../utils/openDialogs';
 
 export const pointerMethods = {
 	getMarkerAtPos(pos) {
@@ -225,6 +226,13 @@ export const pointerMethods = {
 		const editing = e.target && (['input', 'textarea'].includes((e.target.tagName || '').toLowerCase()) || e.target.isContentEditable);
 		if (isMod && key === 'z' && !e.shiftKey) { if (!editing) { e.preventDefault(); this.undo(); } return; }
 		if (isMod && (key === 'y' || (key === 'z' && e.shiftKey))) { if (!editing) { e.preventDefault(); this.redo(); } return; }
+		// 选中了点位:方向键挪动(按住 Shift = 细调);焦点在别的控件上时不抢(那里的方向键有自己的用处)
+		const DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+		if (DIR && !isMod && !editing && this.selectedMarkerId != null && !dialogOpen() && (!e.target || !e.target.closest || !e.target.closest('.ant-select, .ant-slider, [role="tablist"], [role="radiogroup"], .ant-radio-group, .ant-modal, .ant-popover, .ant-dropdown'))) {
+			e.preventDefault();
+			this.nudgeMarker(this.selectedMarkerId, DIR[0], DIR[1], e.shiftKey);
+			return;
+		}
 		if (e.key === 'Escape') { this.mode = 'none'; this.canvas.style.cursor = 'default'; this.emit(); }
 	},
 };

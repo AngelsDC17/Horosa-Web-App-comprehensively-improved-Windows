@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { XQToggleCaret } from '../xq-icons';
 import { Modal, message } from 'antd';
+import { announceSave } from '../../utils/saveNotice';
 import { XQButton, XQSelect, XQCheckItem, XQPopconfirm } from '../xq-ui';
 import * as AstroConst from '../../constants/AstroConst';
 import { getHousesOption } from '../comp/CompHelper';
@@ -9,7 +10,7 @@ import ConditionParamsForm from './ConditionParamsForm';
 import { CONDITION_TYPES, newLeaf, newGroup, JOINER_CN, auditTreeAgainstRegistry } from '../../divination/zeri/conditionTypes';
 import { emptyNumberFieldError } from '../../divination/zeri/conditionFieldCheck';   // 空数字框统一校验
 import { formatGpsDms } from '../../divination/zeri/tianxingSnapshot';
-import { conditionSummary, conditionSummaryText } from '../../divination/zeri/conditionGlyph';
+import { displayConditionSegs as conditionSummary, displayConditionText as conditionSummaryText } from './conditionSummaryDisplay';
 import { fetchChart } from '../../services/astro';
 import AstroChart from '../astro/AstroChart';
 import ZeriFloatPanel from './ZeriFloatPanel';
@@ -530,7 +531,7 @@ export default function ConditionBuilderModal({
 	const exportCsv = () => {
 		const rows = (results || []).map((row, i) => [i + 1, row.start, row.end, Math.round(Number(row.durationMin) || 0)]);
 		const mark = cancelled ? '(部分结果)' : (truncated ? '(达上限截断)' : '');
-		downloadText(toCsv(['序号', '开始', '结束', '时长(分钟)'], rows), `天星择日结果${mark}_${dateStrOf(new Date())}.csv`, 'text/csv;charset=utf-8');
+		announceSave(downloadText(toCsv(['序号', '开始', '结束', '时长(分钟)'], rows), `天星择日结果${mark}_${dateStrOf(new Date())}.csv`, 'text/csv;charset=utf-8'), '已导出 CSV');
 	};
 	const pickRow = (row, i, which) => {
 		setPicked({ epoch: scanEpoch || 0, i, which });
@@ -643,7 +644,7 @@ export default function ConditionBuilderModal({
 	);
 
 	return (
-		<Modal
+		<Modal data-agent-ok="1"
 			title={(
 				// 警示驻标题栏(与九家工作台同一句;此前天星没有)
 				<div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingRight: 34 }}>

@@ -1750,3 +1750,8 @@ video::-webkit-media-text-track-display {
     from { opacity: 1; }
     to { opacity: 0; }
 }
+
+/* 英文界面:译成英文的字所在元素原用占星符号字体时换回正文字体(符号字体把拉丁字母画成符号;见 utils/scriptMode.js LATIN_FONT_ATTR) */
+[data-horosa-i18n-latin] {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', sans-serif !important;
+}

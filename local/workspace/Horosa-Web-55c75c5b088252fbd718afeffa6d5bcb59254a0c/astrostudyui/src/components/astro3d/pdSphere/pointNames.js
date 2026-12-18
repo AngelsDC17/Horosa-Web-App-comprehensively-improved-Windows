@@ -1,6 +1,7 @@
 // 主限天球 · 点位命名:恒星本体集、点位短名 / 字形、相位度数、点的本体 ID
 // 从 PDSphereEngine.js 按职责拆出(门面保留原导入路径与对外导出;读源码的检查读「子模块 + 门面」全集,见 scripts/source-sets.json)。
 import * as AstroText from '../../../constants/AstroText';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 
 /** 本盘的恒星本体名(FS_/FSD_/FSS_ 迫星与 kind=star 的点):名牌一律保英文名,与表格 / 时间轴同源 */
 export function pdStarBaseIds(points){
@@ -34,6 +35,10 @@ export function pointGlyphOf(baseId, starBases){
 	}
 	if(b === 'Spirit'){
 		return { text: '精神点', astroFont: false };
+	}
+	// 福点在天球上重复十几处:「Lot of Fortune」太长会连片相叠,英文档用通行的 ⊗ 字形(与 2D 盘同一字形)
+	if(b === 'Pars Fortuna' && AstroText.AstroMsg[b] && isUiEnglish()){
+		return { text: AstroText.AstroMsg[b], astroFont: true };
 	}
 	if(b.indexOf('Pars ') === 0){
 		const cnLot = AstroText.AstroMsgCN[b];

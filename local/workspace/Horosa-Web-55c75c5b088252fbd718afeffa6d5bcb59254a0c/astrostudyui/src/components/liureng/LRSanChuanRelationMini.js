@@ -1,4 +1,5 @@
 import * as LRConst from './LRConst';
+import { svgFitRef } from '../../utils/svgDesignBox';
 
 // 三传「初→中→末」递生递克关系小图（纯 SVG，仅在右栏「取象」tab 顶部显示，绝不画进中栏盘）。
 // props.data = { branches:[初,中,末], gans:[遁干×3], dayGan, dayZhi, xunKong:[...] }
@@ -124,9 +125,9 @@ function LRSanChuanRelationMini(props){
 			))}
 			{nodes.map((n, i)=>(
 				<g key={`node_${i}`}>
-					<text x={cx - boxW / 2 - 6} y={n.y + nodeH / 2} textAnchor="end" dominantBaseline="middle" fontSize="10" fill="var(--horosa-muted, #9a8f7d)">{POS[i]}</text>
+					<text ref={svgFitRef(cx - boxW / 2 - 8, 7)} data-horosa-i18n="chuanpos" x={cx - boxW / 2 - 6} y={n.y + nodeH / 2} textAnchor="end" dominantBaseline="middle" fontSize="10" fill="var(--horosa-muted, #9a8f7d)">{POS[i]}</text>
 					<rect x={cx - boxW / 2} y={n.y} width={boxW} height={nodeH} rx="8" fill={n.color} fillOpacity="0.12" stroke={n.color} strokeWidth="1.2" />
-					<text x={cx} y={n.y + nodeH / 2} textAnchor="middle" dominantBaseline="middle" fontSize="18" fontWeight="700" fill={n.color}>{`${n.gan}${n.b}`}</text>
+					<text ref={svgFitRef(boxW - 6, 11)} x={cx} y={n.y + nodeH / 2} textAnchor="middle" dominantBaseline="middle" fontSize="18" fontWeight="700" fill={n.color}>{`${n.gan}${n.b}`}</text>
 					<text x={cx + boxW / 2 + 6} y={n.y + nodeH / 2 - 6} textAnchor="start" dominantBaseline="middle" fontSize="11" fill="var(--horosa-liureng-square-jiang, #948e33)">{n.liuqin || ''}</text>
 					{n.tags.length ? (
 						<text x={cx + boxW / 2 + 6} y={n.y + nodeH / 2 + 9} textAnchor="start" dominantBaseline="middle" fontSize="10" fill="var(--horosa-hue-orange)">{n.tags.join(' ')}</text>

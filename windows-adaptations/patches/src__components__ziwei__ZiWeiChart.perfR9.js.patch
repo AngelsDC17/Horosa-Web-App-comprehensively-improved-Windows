@@ -1,8 +1,8 @@
 diff --git a/astrostudyui/src/components/ziwei/ZiWeiChart.js b/astrostudyui/src/components/ziwei/ZiWeiChart.js
-index cbcc641a..15976c0f 100644
+index 8c55dbb2..54a9037a 100644
 --- a/astrostudyui/src/components/ziwei/ZiWeiChart.js
 +++ b/astrostudyui/src/components/ziwei/ZiWeiChart.js
-@@ -3,11 +3,53 @@ import { watchChartAppearance } from '../../utils/chartDrawGuard';
+@@ -4,11 +4,53 @@ import { currentScriptMode } from '../../utils/scriptMode';
  import React, { Component } from 'react';
  import {randomStr, setupFloatingTooltip} from '../../utils/helper';
  import * as AstroConst from '../../constants/AstroConst';
@@ -57,7 +57,7 @@ index cbcc641a..15976c0f 100644
  class ZiWeiChart extends Component{
  	constructor(props) {
  		super(props);
-@@ -184,6 +226,47 @@ class ZiWeiChart extends Component{
+@@ -187,6 +229,47 @@ class ZiWeiChart extends Component{
  		this.zwchart.draw();
  	}
  

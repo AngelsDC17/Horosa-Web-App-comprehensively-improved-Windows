@@ -147,7 +147,7 @@ export default class TermsEditor extends React.Component {
 		const { tab, night } = this.state;
 		const nightSame = night === null;
 		return (
-			<XQModal open={open} onCancel={onClose} title="自定义界表（termsVariant · 自定义档）" width={780} footer={null}>
+			<XQModal data-agent-ok="1" open={open} onCancel={onClose} title="自定义界表（termsVariant · 自定义档）" width={780} footer={null}>
 				<div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
 					<XQSegmented value={nightSame ? 'day' : tab}
 						options={nightSame ? [{ value: 'day', label: '昼夜同表' }] : [{ value: 'day', label: '昼界表' }, { value: 'night', label: '夜界表' }]}

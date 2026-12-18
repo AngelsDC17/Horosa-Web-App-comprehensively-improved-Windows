@@ -17,7 +17,7 @@ class BabylonAlmanac extends Component{
 		const maxBack = 90;
 		const x = (back) => 36 + (1 - back / maxBack) * (W - 90);
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="目标年取数图" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
 				<line x1={30} y1={axisY} x2={W - 24} y2={axisY} stroke="rgba(122,94,48,0.4)" strokeWidth="1" />
 				{[0, 18, 46, 59, 71, 79, 83].map((b) => (
 					<g key={b}>
@@ -41,12 +41,15 @@ class BabylonAlmanac extends Component{
 				))}
 				<circle cx={x(0)} cy={axisY - 6} r={4.5} fill={gold} />
 				<text x={x(0)} y={40} fontSize="11.5" fill={gold} textAnchor="middle" fontWeight="700">Y(预测年)</text>
-				<text x={W / 2} y={H - 26} fontSize="9.5" fill={ink} textAnchor="middle" opacity="0.8">
-					自 Y−周期 年的观测档案取各天体现象与位置 → 施小修正 → 汇为来年逐月预测摘要
-				</text>
-				<text x={W / 2} y={H - 12} fontSize="9" fill={ink} textAnchor="middle" opacity="0.6">
-					观测记录(逐夜) → 目标年文本(按周期取数) → 年历(按宫)/距星年历(相对距星)
-				</text>
+				{/* 图下两行说明是整句文字(不是盘面刻度):放进 foreignObject 让它按图宽折行 —— svg 单行字不会折,
+				    换成英文后长出近一倍,两端被裁。上内衬与两行间距按原 <text> 的基线(H−26 / H−12)摆,中文与原先同位;
+				    英文(各折两行)的字号 / 内衬由英文样式收,四行放进同一块 */}
+				<foreignObject x={12} y={H - 39} width={W - 24} height={39}>
+					<div xmlns="http://www.w3.org/1999/xhtml" className="horosa-babylon-caption" style={{ color: ink }}>
+						<div className="horosa-babylon-caption-line" style={{ opacity: 0.8 }}>自 Y−周期 年的观测档案取各天体现象与位置 → 施小修正 → 汇为来年逐月预测摘要</div>
+						<div className="horosa-babylon-caption-line is-sub" style={{ opacity: 0.6 }}>观测记录(逐夜) → 目标年文本(按周期取数) → 年历(按宫)/距星年历(相对距星)</div>
+					</div>
+				</foreignObject>
 			</svg>
 		);
 	}

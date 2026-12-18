@@ -1,5 +1,6 @@
 // 阳宅判断与选择（registry 第四派）。契约见 ./registry.js。
 // 🔴 snapshotLines 只回正文行；段头由 LiqiWorkspace.buildSnapshot 统一冠。
+import { XQClamp } from '../../xq-ui';
 import React from 'react';
 import { zhaiduan } from '../zhaiduan';
 import { XIONGGE_10, NEI_JU_5, NEIJU_XINGXING_10, NEIJU_LIQI_2, WAI_LIUSHI_YAO, ZHAI_XING_8 } from '../fengshuiZhaiduanData';
@@ -121,7 +122,7 @@ export function Panel({ result, ui, p, patch }) {
 		{card('理气断 · 内局（内六事）', <>
 			{r.neiRows.map((n)=>row(`${n.name}${n.dir ? `·${n.dir}` : ''}`, n.verdict, n.ok === null ? '' : (n.ok ? 'good' : 'bad'), `zdnr-${n.key}`))}
 			{row('内局小计', `合 ${r.neiOk} · 违 ${r.neiBad}`)}
-			<div className="horosa-fengshui-liqi-note">{r.neiJuNote}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.neiJuNote}</XQClamp>
 		</>)}
 
 		{r.neiXiongRows.length ? card(`室内凶局（${r.neiXiongN} 项）`, r.neiXiongRows.map((x)=>(
@@ -138,18 +139,18 @@ export function Panel({ result, ui, p, patch }) {
 					{row(`${x.taken ? '✓ 已采纳' : '待核'}·${x.name}`, x.label, x.taken ? 'bad' : '', `zdgsr-${i}`)}
 					{row('　凭据', `${x.evidence}（可信度 ${CONF_CN[x.confidence] || x.confidence}）`, '', `zdgse-${i}`)}
 					{x.taken ? null : (
-						<div className="horosa-fengshui-liqi-note">
+						<XQClamp className="horosa-fengshui-liqi-note" lines={3}>
 							<span className="horosa-fengshui-liqi-adopt" role="button" tabIndex={0}
 								onClick={()=>adopt(x.key, x.idx)}
 								onKeyDown={(e)=>{ if (e.key === 'Enter' || e.key === ' ') { adopt(x.key, x.idx); } }}>
 								采纳此条 → 计入左栏「室内凶局」
 							</span>
-						</div>
+						</XQClamp>
 					)}
 				</div>
 			))}
 			{r.geoScan.skipped.length ? row('未判之项', r.geoScan.skipped.map((s)=>`${s.name}（缺${s.missing}）`).join('；'), '') : null}
-			<div className="horosa-fengshui-liqi-note">{r.geoScan.note}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.geoScan.note}</XQClamp>
 		</>) : null}
 
 		{r.keXing ? card(`客星断（${r.keXing.ganZhi}年 · 形气为主·客星为用）`, <>
@@ -159,22 +160,22 @@ export function Panel({ result, ui, p, patch }) {
 			{r.keXing.feiTaiSui ? row('飞太岁', `${r.keXing.feiTaiSui.text}　${r.keXing.feiTaiSui.rule}`, 'neutral') : null}
 			{r.keXing.shengKe.map((k, i)=>row(k.when, k.rule, JX(k.jx), `zdk-${i}`))}
 			{r.keXing.jue.map((j, i)=><div key={`zdj-${i}`} className="horosa-fengshui-liqi-note">{j}</div>)}
-			<div className="horosa-fengshui-liqi-note">{r.keXing.zhuCi2}</div>
-			<div className="horosa-fengshui-liqi-note">{r.keXing.teShu}</div>
-			<div className="horosa-fengshui-liqi-note">🔴 {r.keXing.zhuCi}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.keXing.zhuCi2}</XQClamp>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.keXing.teShu}</XQClamp>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>🔴 {r.keXing.zhuCi}</XQClamp>
 		</>) : null}
 
 		{card('判断的三重点', r.duan3.map((d)=>row(d.name, d.text, '', `zdd-${d.key}`)))}
-		{card('外六事的基本要求', WAI_LIUSHI_YAO.map((w)=>row(w.name, `${w.gist}　｜　${w.items.join('；')}`, '', `zdy-${w.key}`)))}
+		{card('外六事的基本要求', WAI_LIUSHI_YAO.map((w)=>row(w.name, <><div>{w.gist}</div>{w.items.map((t)=><div key={t}>{t}</div>)}</>, '', `zdy-${w.key}`)))}
 		{card('自身宅形之讲究（八条）', ZHAI_XING_8.map((t, i)=>row(`其${i + 1}`, t, '', `zdz-${i}`)))}
 		{card('外局六类看法', r.waiJuKinds.map((w)=>row(w.name, w.text, '', `zdk6-${w.key}`)))}
 		{card('选宅五原则', r.xuanZhai5.map((x)=>row(x.name, x.text, '', `zdx5-${x.key}`)))}
 		{card('应避开的特殊场所（十）', r.biKai10.map((t, i)=>row(`其${i + 1}`, t, '', `zdb-${i}`)))}
 		{card(`阳宅三十则（${YANGZHAI_30.length} 则全录）`, <>
 			{YANGZHAI_30.map((x)=>row(`${x.no}. ${x.title}`, x.text, '', `yz-${x.no}`))}
-			<div className="horosa-fengshui-liqi-note">{YANGZHAI_30_NOTE}</div>
+			<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{YANGZHAI_30_NOTE}</XQClamp>
 		</>)}
-		<div className="horosa-fengshui-liqi-note">{r.note}</div>
+		<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.note}</XQClamp>
 	</>);
 }
 

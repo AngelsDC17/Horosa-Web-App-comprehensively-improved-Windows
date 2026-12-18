@@ -92,7 +92,7 @@ class SpaceTimePanel extends Component{
 							>
 								<XQIcon name="locastro" />
 								<span>
-									<strong>{locationName}</strong>
+									<strong title={!compact && typeof locationName === 'string' ? locationName : undefined}>{locationName}</strong>
 									<small>{lon}{lon && lat ? ' · ' : ''}{lat}</small>
 								</span>
 								<XQIcon name="globe" />

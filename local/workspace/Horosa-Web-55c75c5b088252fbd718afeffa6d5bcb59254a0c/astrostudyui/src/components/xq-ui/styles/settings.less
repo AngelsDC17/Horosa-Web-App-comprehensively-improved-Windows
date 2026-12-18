@@ -548,6 +548,11 @@
 
     // 时间微调条(adjustOnly 变体,散布各技法左栏):窄栏下 5 元素固定栅格会把「步长下拉」压到只剩箭头。
     // 改弹性:各列自适应内容宽,步长下拉保底 84px 可读,放不下时「此刻/确定」换行——不动常规日期布局。
+    /* 日期时间编辑格(年 / 月 / 日 / 时区 / 步进):格与格之间留缝,控件边框不贴在一起 */
+    .xq-datetime-grid > .ant-col > .ant-row > .ant-col {
+        padding: 0 2px 4px;
+    }
+
     .xq-datetime-adjust-only .ant-row {
         display: flex;
         flex-wrap: wrap;
@@ -653,6 +658,80 @@
         align-items: center;
         gap: 4px;
         flex: 0 0 auto;
+    }
+
+    // 说明按钮(XQSideNote):平时一个淡色小圈,悬停 / 展开时转金
+    .xq-side-note-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 22px;
+        height: 22px;
+        justify-content: center;
+        margin: 0;
+        padding: 0 3px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--horosa-text-soft);
+        font: inherit;
+        font-size: var(--horosa-fs-body-lg);
+        line-height: 1;
+        cursor: pointer;
+    }
+    .xq-side-note-btn.has-text > span {
+        font-size: var(--horosa-fs-small);
+    }
+    .xq-side-note-btn:hover,
+    .xq-side-note-btn.ant-popover-open {
+        background: var(--horosa-accent-soft);
+        color: var(--horosa-accent-strong);
+    }
+    .xq-side-note-btn:focus-visible {
+        outline: var(--horosa-focus-outline);
+        outline-offset: var(--horosa-focus-offset);
+    }
+    .xq-side-note-line {
+        display: flex;
+        justify-content: flex-end;
+    }
+    .xq-side-note-pop .ant-popover-inner-content {
+        width: max-content;
+        max-width: 340px;
+        max-height: ~"calc(60 * var(--horosa-lvh, 1vh))";
+        overflow-y: auto;
+        color: var(--horosa-text);
+        font-size: var(--horosa-fs-small);
+        line-height: 1.65;
+    }
+    .xq-side-note-item + .xq-side-note-item {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--horosa-border);
+    }
+
+    // 长段正文收起(XQClamp):末行渐隐,下面一颗文字钮
+    .xq-clamp-view.is-clamped {
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+        mask-image: linear-gradient(to bottom, black 55%, transparent);
+    }
+    .xq-clamp-more {
+        margin: 2px 0 0;
+        padding: 2px 0;
+        border: 0;
+        background: transparent;
+        color: var(--horosa-accent-strong);
+        font: inherit;
+        font-size: var(--horosa-fs-small);
+        cursor: pointer;
+    }
+    .xq-clamp-more:hover {
+        text-decoration: underline;
+    }
+    .xq-clamp-more:focus-visible {
+        outline: var(--horosa-focus-outline);
+        outline-offset: var(--horosa-focus-offset);
     }
 
     // 折叠箭头:180ms 旋转(展开朝下,折叠转 -180°)

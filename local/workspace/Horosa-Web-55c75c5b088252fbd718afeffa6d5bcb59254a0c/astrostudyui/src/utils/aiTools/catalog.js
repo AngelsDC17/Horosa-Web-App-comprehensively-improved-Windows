@@ -21,6 +21,7 @@ export const UNDO_EXEMPT = Object.freeze({
 	chat_in_conversation: '只往对话里新增一问一答(标明来自外部 AI),不改已有消息;不要的那两条用户在对话页删',
 	start_conversation: '只新建一段对话与一问一答(标明来自外部 AI),不动已有对话;不要的那段用户在对话页删',
 	save_zeri_scheme: '只新增一个择日方案,不覆盖同名的、不挤掉旧的;不要的那个用户在择日页删',
+	operate_page_control: '等于替用户点了一下页面:删除、覆盖、恢复一类一律点不了;起了新的一课或换了选项,用户在页面上改回即可',
 });
 // 工具类别(审批档可按类别单独收紧;信任档案只对 workspace/query 放行):缺省 query
 // ui=界面动作(导航/合盘配对):read 级、不落盘、自动执行、可见可回退;外部客户端看到的 readOnlyHint 为 false(它改的是页面状态)

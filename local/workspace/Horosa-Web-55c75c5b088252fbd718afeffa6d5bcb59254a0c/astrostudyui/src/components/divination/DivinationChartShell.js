@@ -601,7 +601,7 @@ class DivinationChartShell extends Component{
 						<button type="button" className="horosa-unified-field horosa-place-field">
 							<XQIcon name="locastro" />
 							<span>
-								<strong>{pos}</strong>
+								<strong title={typeof pos === 'string' ? pos : undefined}>{pos}</strong>
 								<small>{lon} · {lat}</small>
 							</span>
 							<XQIcon name="globe" />
@@ -733,7 +733,7 @@ class DivinationChartShell extends Component{
 					</div>
 				</div>
 				{this.state.glossaryOpen ? (
-					<Modal title="术语速查（西洋卜卦/择日）" open={this.state.glossaryOpen} onCancel={() => this.setState({ glossaryOpen: false })} footer={null} width={480}>
+					<Modal data-agent-ok="1" title="术语速查（西洋卜卦/择日）" open={this.state.glossaryOpen} onCancel={() => this.setState({ glossaryOpen: false })} footer={null} width={480}>
 						<div style={{ maxHeight: 'calc(62 * var(--horosa-lvh, 1vh))', overflow: 'auto' }}>
 							{Object.keys(GLOSSARY).map((id) => (
 								<div key={id} style={{ padding: '6px 2px', borderBottom: '1px dashed var(--horosa-border)', fontSize: 13, lineHeight: 1.65 }}>

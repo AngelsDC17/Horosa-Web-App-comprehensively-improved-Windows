@@ -9,7 +9,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', 'NongLi.js'), 'utf8');
 function mkHost(){
 	const host = Object.create(NongLi.prototype);
 	host.props = {};
-	host.state = { cellScale: 1, cellDensity: 'full', cellVLevel: 0 };
+	host.state = { cellScale: 1, cellDensity: 'full', cellVLevel: 0, cellClampEn: false };
 	host.setState = jest.fn(function(p){ this.state = { ...this.state, ...p }; });
 	return host;
 }
@@ -23,7 +23,7 @@ describe('月历自适应直调', ()=>{
 		const host = mkHost();
 		host._fitRoot = { clientWidth: 700, querySelector: ()=>null };
 		host.fitOnWinResize();
-		expect(host.setState).toHaveBeenCalledWith({ cellScale: 0.66, cellDensity: 'compact', cellVLevel: 0 });
+		expect(host.setState).toHaveBeenCalledWith({ cellScale: 0.66, cellDensity: 'compact', cellVLevel: 0, cellClampEn: false });
 		host._fitRoot = null;
 		host.fitOnWinResize();
 		expect(host.setState).toHaveBeenCalledTimes(1);

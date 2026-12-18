@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/shenyishu/ShenYiShuMain.js b/astrostudyui/src/components/shenyishu/ShenYiShuMain.js
-index c00a396c..d6b7f7dd 100644
+index b3390457..b0d3e09d 100644
 --- a/astrostudyui/src/components/shenyishu/ShenYiShuMain.js
 +++ b/astrostudyui/src/components/shenyishu/ShenYiShuMain.js
 @@ -15,6 +15,8 @@ import { postKentang } from '../../services/kentangPost';   // 本机优先、
@@ -11,7 +11,7 @@ index c00a396c..d6b7f7dd 100644
  
  import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
  import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
-@@ -318,6 +320,30 @@ class ShenYiShuMain extends Component{
+@@ -320,6 +322,30 @@ class ShenYiShuMain extends Component{
  		};
  	}
  
@@ -42,7 +42,7 @@ index c00a396c..d6b7f7dd 100644
  	async fetchPan(fields){
  		const payload = this.buildPanPayload(fields);
  		if(!payload){
-@@ -337,6 +363,8 @@ class ShenYiShuMain extends Component{
+@@ -339,6 +365,8 @@ class ShenYiShuMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
@@ -51,7 +51,7 @@ index c00a396c..d6b7f7dd 100644
  				saveModuleAISnapshotLazy('shenyishu', ()=>buildSnapshotText(pan));
  			});
  		}catch(e){
-@@ -606,25 +634,38 @@ class ShenYiShuMain extends Component{
+@@ -608,25 +636,38 @@ class ShenYiShuMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

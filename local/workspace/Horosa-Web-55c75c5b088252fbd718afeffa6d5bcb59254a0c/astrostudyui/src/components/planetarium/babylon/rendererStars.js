@@ -1,6 +1,7 @@
 // 天文馆渲染器 · 星与标签:方位字、文字面板与重绘、恒星与亮星、星表应用、星名、天体、标签可见性
 // 从 PlanetariumRenderer.js 按职责拆出的 PlanetariumRenderer 方法:this 仍是 PlanetariumRenderer 实例,门面里 mixinMethods(PlanetariumRenderer, …) 原样挂回原型(与写在类里等价)。
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { projectedEquatorialItem } from '../planetariumProjection';
 import { buildStarIndex } from '../planetariumStarSearch';
 import { BABYLON, BODY_RADIUS, STAR_RADIUS, LINE_RADIUS, STAR_MAG_LIMIT_MAX, TEXTURED_BODY_IDS, ALWAYS_LABELED_BODY_IDS } from './constants';
@@ -25,12 +26,12 @@ export const rendererStarMethods = {
 	createCardinals(){
 		const group = this.makeGroup('cardinals');
 		[
-			{ label: '南', azimuth: 0 },
-			{ label: '西', azimuth: 90 },
-			{ label: '北', azimuth: 180 },
-			{ label: '东', azimuth: 270 },
+			{ label: '南', en: 'S', azimuth: 0 },
+			{ label: '西', en: 'W', azimuth: 90 },
+			{ label: '北', en: 'N', azimuth: 180 },
+			{ label: '东', en: 'E', azimuth: 270 },
 		].forEach((item)=>{
-			const plane = this.createTextPlane(item.label, 84, '#d7e9ff', 'rgba(8,16,34,0.1)');
+			const plane = this.createTextPlane(()=>(isUiEnglish() ? item.en : item.label), 84, '#d7e9ff', 'rgba(8,16,34,0.1)');
 			plane.position = toSkyVector({...item, altitudeAppa: 2}, LINE_RADIUS);
 			plane.parent = group;
 			plane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
@@ -43,7 +44,10 @@ export const rendererStarMethods = {
 		(this._labelPainters || new Set()).forEach((fn)=>{ try{ fn(); }catch(e){ /* 单张失败不影响其余 */ } });
 	},
 
-	createTextPlane(text, size, color, bg){
+	// label 可以是函数:每次重画时取字(界面语言切换后要换字的)
+	createTextPlane(label, size, color, bg){
+		const readText = ()=>`${typeof label === 'function' ? label() : label}`;
+		let text = readText();
 		const fontPx = size || 48;
 		// Super-sample the label texture for devicePixelRatio so text stays crisp on
 		// Retina. The old fixed 256x128 canvas was drawn at CSS px then upscaled in 3D,
@@ -53,9 +57,11 @@ export const rendererStarMethods = {
 		const factor = clamp(Math.ceil(dpr * 2), 2, 4);
 		const baseW = 256;
 		const baseH = 128;
-		const texW = baseW * factor;
+		// 牌面宽随字长按倍数加宽(英文「North Celestial Pole」比整幅还宽,原先两头被纹理边界裁掉);字的大小不变
+		const unitW = baseW * factor;
+		let texW = unitW;
 		const texH = baseH * factor;
-		const FULL = { x: 0, y: 0, w: texW, h: texH };
+		const fullRect = ()=>({ x: 0, y: 0, w: texW, h: texH });
 		const hasBg = !!(bg && bg !== 'rgba(0,0,0,0)' && bg !== 'transparent');
 		// 文字用深色描边(halo)代替底板:任意背景都清晰、无方框(成熟星图做法)。
 		const fpx = Math.round(fontPx * factor);
@@ -102,7 +108,7 @@ export const rendererStarMethods = {
 
 		let texture = null;
 		let ctx = null;
-		let rect = FULL;
+		let rect = fullRect();
 		if(!this._labelPainters){ this._labelPainters = new Set(); }
 		const painters = this._labelPainters;
 		const uploads = this._labelUploads;
@@ -133,7 +139,7 @@ export const rendererStarMethods = {
 			if(basePositions && basePositions.length){
 				plane.setVerticesData(
 					BABYLON.VertexBuffer.PositionKind,
-					labelPlanePositions(basePositions, rect, texW, texH, planeW, planeH),
+					labelPlanePositions(basePositions, rect, texW, texH, planeW * (texW / unitW), planeH),
 					true,
 				);
 				plane.refreshBoundingInfo();
@@ -141,6 +147,7 @@ export const rendererStarMethods = {
 			if(old){ old.dispose(); }
 		};
 		paint = ()=>{
+			text = readText();
 			let tw = null;
 			// 换纹理(重画时字变宽、原裁剪块盖不住)那一次当场上传:新纹理没传完之前这张名牌不画,延后会让它空两帧
 			const swapped = !!texture;
@@ -150,6 +157,10 @@ export const rendererStarMethods = {
 				setFont(measureCtx);
 				const m = measureCtx.measureText(text);
 				tw = m.width;
+				let wide = unitW;
+				while(wide < tw + lineWidth * 4 && wide < unitW * 4){ wide *= 2; }
+				const resized = wide !== texW;
+				texW = wide;
 				const crop = labelCropRect({
 					texW, texH, ty, lineWidth,
 					tx: Math.max(0, (texW - tw) / 2),
@@ -161,11 +172,11 @@ export const rendererStarMethods = {
 						right: m.actualBoundingBoxRight,
 					},
 				});
-				const want = crop ? crop.rect : FULL;
+				const want = crop ? crop.rect : fullRect();
 				const fits = crop ? labelRectCovers(rect, crop.need, texW, texH) : isFullLabelRect(rect, texW, texH);
-				if(!texture || !fits){ bindTexture(want); rebound = swapped; }
+				if(!texture || !fits || resized){ bindTexture(want); rebound = swapped; }
 			}else if(!texture){
-				bindTexture(FULL);
+				bindTexture(fullRect());
 			}
 			ctx.clearRect(0, 0, rect.w, rect.h);
 			// 仅当显式给出不透明底板时才填(默认不填,避免难看黑框)。

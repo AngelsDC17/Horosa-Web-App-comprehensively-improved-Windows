@@ -10,7 +10,7 @@ import * as Constants from '../../utils/constants';
 import { unwrapResult, astroSymbol, chartParams, chartRequestKey, cardStyle, SmallTable, parkLoadFailure, clearLoadFailure, loadParked } from './AstroExtraCommon';
 import * as AstroText from '../../constants/AstroText';
 import * as AstroConst from '../../constants/AstroConst';
-import { XQSelect as Select, XQSpin } from '../xq-ui';
+import { XQSelect as Select, XQSpin, XQSideNote } from '../xq-ui';
 import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 import { AP_METHODS, AP_EVENTS, AP_YEARS, AP_SPANS, normalizeApSettings, apRequestParams, apSettingsLine, apAspectText } from '../../utils/agePointOptions';
 // [YB] 三段补厚共享 helper(起盘信息/当前时点/方法说明)。namespace import + typeof 守卫:
@@ -225,8 +225,8 @@ class AstroAgePoint extends Component {
 		const sym = (id) => astroSymbol(id);
 		const echo = ap.settings || null;
 		const eventNode = (a, i) => (
-			<span key={i} style={{ marginRight: 8, whiteSpace: 'nowrap' }}>
-				<span style={{ fontFamily: AstroConst.NormalFont, fontSize: 11.5 }}>{apAspectText(a.aspect !== undefined ? a.aspect : a.aspectType, a.side)}</span>
+			<span key={i} style={{ display: 'inline-block', marginRight: 8, whiteSpace: 'nowrap' }}>
+				<span data-horosa-i18n='aspect' style={{ fontFamily: AstroConst.NormalFont, fontSize: 11.5 }}>{apAspectText(a.aspect !== undefined ? a.aspect : a.aspectType, a.side)}</span>
 				<span style={{ fontFamily: 'AstroFont', color: 'var(--horosa-danger)', marginLeft: 2 }}>{sym(a.aspectTo)}</span>
 				{Number.isFinite(Number(a.aspectAge !== undefined ? a.aspectAge : a.age)) ? <span style={{ color: 'var(--horosa-text-secondary)', marginLeft: 2 }}>{fmtAge(a.aspectAge !== undefined ? a.aspectAge : a.age)}岁</span> : null}
 			</span>
@@ -238,9 +238,9 @@ class AstroAgePoint extends Component {
 						<div className="horosa-balbillus-title">
 							年龄推进点<span className="horosa-balbillus-sub">Age Point · 每宫 6 年、72 年一周</span>
 						</div>
-						<div className="horosa-balbillus-desc">
+						<XQSideNote>
 							年龄点自上升点起逐宫顺行：Koch 宫档按各宫宽窄在 6 年里匀速走完一宫（宽宫走得快），等速档自上升每年 5°。年龄点经过本命点或其相位点的岁数为人生关键节点。
-						</div>
+						</XQSideNote>
 						<Row gutter={12} className="horosa-balbillus-controls">
 							<Col span={6}>
 								<div className="horosa-balbillus-label">推进方式</div>

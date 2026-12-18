@@ -186,7 +186,7 @@ class ChartSearchModal extends Component{
 				<span {...pressable(this.showModalHandler)}>
 					{ children }
 				</span>
-				<Modal open={this.state.visible} 
+				<Modal data-agent-ok="1" open={this.state.visible} 
 					onCancel={this.hideModalHandler}
 					onOk={this.clickOk}
 					width={800} title='星盘查找'

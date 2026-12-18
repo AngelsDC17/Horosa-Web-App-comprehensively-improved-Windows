@@ -9,7 +9,7 @@ import {
 } from '../../utils/balbillus';
 import { symbolWithMeaning } from './AstroExtraCommon';
 import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils/planetHouseInfo';
-import { XQSelect as Select } from '../xq-ui';
+import { XQSelect as Select, XQSideNote } from '../xq-ui';
 import styles from '../../css/styles.less';
 import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 import { markPanelReady } from '../../utils/perfMark';
@@ -142,9 +142,9 @@ class AstroBalbillus extends Component{
 					<div className="horosa-balbillus-title">
 						Balbillus 法<span className="horosa-balbillus-sub">129 年系统 · 旺距削减</span>
 					</div>
-					<div className="horosa-balbillus-desc">
+					<XQSideNote>
 						主限长度 = N′ ×（360 − d）⁄ 360 年：d 为本命星所在度（黄经取整加一）离其擢升度的整度角距，N′ = 水 20 / 金 8 / 木 12 / 土 30 / 日 18 / 月 24 / 火 14。七星按本命黄经序从起始星铺开。子限从父期主星起按同一次序，每颗 = 该星上一层时长 ÷ 12；点节点可展开下一层。
-					</div>
+					</XQSideNote>
 					<Row gutter={12} className="horosa-balbillus-controls">
 						<Col span={6}>
 							<div className="horosa-balbillus-label">起始星</div>

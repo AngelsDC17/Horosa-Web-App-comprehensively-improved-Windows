@@ -272,7 +272,7 @@ export default function AIExportSettingsModal({ open, openSeq, onClose, onAfterC
 	}, [open, openSeq]);
 
 	return (
-		<XQModal
+		<XQModal data-agent-ok="1"
 			title="AI导出设置"
 			open={aiSettingVisible}
 			afterClose={onAfterClose}   /* 关完把焦点交回打开它的「设置」按钮(页头给) */

@@ -2,6 +2,7 @@
 // 从 IndiaChartMain.js 按职责拆出的 IndiaChartMain 方法:this 仍是 IndiaChartMain 实例,门面里 mixinMethods(IndiaChartMain, …) 原样挂回原型(与写在类里等价)。
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import IndiaYogaRuleTable from './IndiaYogaRuleTable';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { YOGA_CATEGORY_LABELS, YOGA_CATEGORY_ORDER, formatDuration } from './dasha';
 import { getJyotish, dispHouseByNum, formatDegree, getJyotishPlanetStates, getJyotishDasha, resolveJyotishChartObj, indiaDignityLabel } from './jyotishData';
 import { DASHA_SEED_DEFAULT, DASHA_SEED_LABEL } from './optionState';
@@ -52,7 +53,7 @@ export const statePanelMethods = {
 							<table className="horosa-india-maitri-table horosa-india-shad-table">
 								<thead><tr><th>宫</th><th>星座</th><th>Cusp</th><th>宫主</th><th>居星</th><th>Karaka</th><th>分类</th></tr></thead>
 								<tbody>
-									{bhavaHouses.map((h)=>{ const dh = dispHouse(h.sign, h.house); return (<tr key={h.house}><th>{dh}</th><td>{SIGN_K[h.sign] || h.sign}</td><td>{fmtCusp(cuspOf(h.house))}</td><td>{P_K[h.lord] || h.lord || "—"}</td><td>{(h.occupants || []).map((o)=>P_K[o] || o).join("") || "—"}</td><td>{HOUSE_KARAKA[dh] || ""}</td><td>{houseClass(dh)}</td></tr>); })}
+									{bhavaHouses.map((h)=>{ const dh = dispHouse(h.sign, h.house); return (<tr key={h.house}><th>{dh}</th><td>{SIGN_K[h.sign] || h.sign}</td><td>{fmtCusp(cuspOf(h.house))}</td><td>{P_K[h.lord] || h.lord || "—"}</td><td>{(h.occupants || []).map((o)=>P_K[o] || o).join("") || "—"}</td><td>{HOUSE_KARAKA[dh] || ""}</td><td data-horosa-i18n="bhava">{houseClass(dh)}</td></tr>); })}
 								</tbody>
 							</table>
 						</div>
@@ -63,7 +64,7 @@ export const statePanelMethods = {
 					<div className="horosa-india-maitri-wrap">
 						<table className="horosa-india-maitri-table horosa-india-shad-table">
 							<thead><tr><th>座</th><th>主</th><th>阴阳</th><th>三元</th><th>元素</th></tr></thead>
-							<tbody>{SIGN_ATTR.map((r)=>(<tr key={r[0]}><th>{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td></tr>))}</tbody>
+							<tbody>{SIGN_ATTR.map((r)=>(<tr key={r[0]}><th>{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td data-horosa-i18n="elemshort">{r[4]}</td></tr>))}</tbody>
 						</table>
 					</div>
 				</div>
@@ -71,7 +72,7 @@ export const statePanelMethods = {
 					<div className="horosa-info-card-title">Panchanga 五支</div>
 					{panchanga ? (
 						<>
-							<div className="horosa-info-row"><span>Vara</span><strong>{panchanga.vara.label} · {panchanga.vara.name}{panchanga.vara.lord ? ` · 主${panchanga.vara.lord.label || panchanga.vara.lord.key}` : ''}{panchanga.vara.civilIndex !== undefined && panchanga.vara.civilIndex !== panchanga.vara.index ? `（日界=日出;民用日为${panchanga.vara.civilLabel}）` : ''}</strong></div>
+							<div className="horosa-info-row"><span>Vara</span><strong>{panchanga.vara.label}{isUiEnglish() ? '' : ` · ${panchanga.vara.name}`}{panchanga.vara.lord ? ` · 主${panchanga.vara.lord.label || panchanga.vara.lord.key}` : ''}{panchanga.vara.civilIndex !== undefined && panchanga.vara.civilIndex !== panchanga.vara.index ? `（日界=日出;民用日为${panchanga.vara.civilLabel}）` : ''}</strong></div>
 							<div className="horosa-info-row"><span>Tithi</span><strong>{panchanga.tithi.index}. {panchanga.tithi.name} · {panchanga.tithi.paksha}</strong></div>
 							<div className="horosa-info-row"><span>Nakshatra</span><strong>{panchanga.nakshatra.index}. {panchanga.nakshatra.name} P{panchanga.nakshatra.pada} · 主{panchanga.nakshatra.lord}{panchanga.nakshatra.isAbhijit ? <span className="horosa-india-abhijit-badge">牛宿 Abhijit</span> : null}</strong></div>
 							<div className="horosa-info-row"><span>Yoga</span><strong>{panchanga.yoga.index}. {panchanga.yoga.name}</strong></div>
@@ -84,7 +85,7 @@ export const statePanelMethods = {
 				</div>
 				{panchanga && panchanga.nakshatra && panchanga.nakshatra.detail ? (
 					<div className="horosa-info-card">
-						<div className="horosa-info-card-title">月宿详情 · {panchanga.nakshatra.name} {panchanga.nakshatra.detail.labelCn}</div>
+						<div className="horosa-info-card-title">月宿详情 · {panchanga.nakshatra.name}{isUiEnglish() ? '' : ` ${panchanga.nakshatra.detail.labelCn}`}</div>
 						<div className="horosa-info-row"><span>主星 · 主神</span><strong>{panchanga.nakshatra.detail.lord} · {panchanga.nakshatra.detail.deity}</strong></div>
 						{this.state.indiaNakshatraCount === 28 ? (
 							<div className="horosa-info-row"><span>28 宿口径</span><strong>
@@ -95,8 +96,8 @@ export const statePanelMethods = {
 						) : null}
 						<div className="horosa-info-row"><span>象征</span><strong>{panchanga.nakshatra.detail.symbol}</strong></div>
 						<div className="horosa-info-row"><span>活动 · 种姓</span><strong>{panchanga.nakshatra.detail.activity} · {panchanga.nakshatra.detail.varna}</strong></div>
-						<div className="horosa-info-row"><span>三性 · 动机</span><strong>{panchanga.nakshatra.detail.gunas} · {panchanga.nakshatra.detail.purushartha}</strong></div>
-						<div className="horosa-info-row"><span>五行 · 阴阳</span><strong>{panchanga.nakshatra.detail.element} · {panchanga.nakshatra.detail.gender}</strong></div>
+						<div className="horosa-info-row"><span>三性 · 动机</span><strong data-horosa-i18n='nakshatra indiachart'>{panchanga.nakshatra.detail.gunas} · {panchanga.nakshatra.detail.purushartha}</strong></div>
+						<div className="horosa-info-row"><span>五行 · 阴阳</span><strong data-horosa-i18n='nakshatra indiachart'>{panchanga.nakshatra.detail.element} · {panchanga.nakshatra.detail.gender}</strong></div>
 						<div className="horosa-info-row"><span>神人鬼 Gaṇa</span><strong>{panchanga.nakshatra.detail.gana}</strong></div>
 						<div className="horosa-info-row"><span>方向 · 风向</span><strong>{panchanga.nakshatra.detail.facing} · {panchanga.nakshatra.detail.windDir}</strong></div>
 						<div className="horosa-info-row"><span>身体 · yoni</span><strong>{panchanga.nakshatra.detail.bodyPart} · {panchanga.nakshatra.detail.yoniAnimal}</strong></div>
@@ -195,10 +196,10 @@ export const statePanelMethods = {
 										<strong>{row.label}</strong>
 										<span>{indiaDignityLabel(row.d1)}</span>
 										<em>
-											{tag('六', 'shadvarga')}
-											{tag('七', 'saptavarga')}
-											{tag('十', 'dasavarga')}
-											{tag('十六', 'shodasavarga')}
+											{tag(isUiEnglish() ? 'D×6' : '六', 'shadvarga')}
+											{tag(isUiEnglish() ? 'D×7' : '七', 'saptavarga')}
+											{tag(isUiEnglish() ? 'D×10' : '十', 'dasavarga')}
+											{tag(isUiEnglish() ? 'D×16' : '十六', 'shodasavarga')}
 											{none ? <span className="horosa-india-vimsopaka-none">无连座吉位</span> : null}
 										</em>
 									</div>
@@ -390,7 +391,7 @@ export const statePanelMethods = {
 					<div className="horosa-india-av-grid">
 						{rows.map((item)=>(
 							<div className="horosa-india-av-cell" key={item.sign}>
-								<span>{item.label}</span>
+								<span title={item.label}><span data-horosa-i18n='signabbr indiachart'>{item.label}</span></span>
 								<strong>{item.bindu}</strong>
 							</div>
 						))}
@@ -398,8 +399,8 @@ export const statePanelMethods = {
 				</div>
 				<div className="horosa-info-card">
 					<div className="horosa-info-card-title">Bhinna Ashtakavarga（12宫×7曜全展示）</div>
-					<div className="horosa-india-bav-matrix">
-						<div className="horosa-india-bav-row horosa-india-bav-head">
+					<div className="horosa-india-bav-matrix" data-horosa-i18n='bavplanet indiachart'>
+						<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
 							<span className="horosa-india-bav-rowlabel" />
 							{SIGN_SHORT.map((s, i)=>(<span className="horosa-india-bav-cell is-head" key={`h${i}`}>{s}</span>))}
 						</div>
@@ -424,8 +425,8 @@ export const statePanelMethods = {
 				<div className="horosa-info-card">
 					<div className="horosa-info-card-title">Sodhana 缩减 BAV（Trikona + Ekadhipatya）</div>
 					{sodhana ? (
-						<div className="horosa-india-bav-matrix">
-							<div className="horosa-india-bav-row horosa-india-bav-head">
+						<div className="horosa-india-bav-matrix" data-horosa-i18n='bavplanet indiachart'>
+							<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
 								<span className="horosa-india-bav-rowlabel" />
 								{SIGN_SHORT.map((s, i)=>(<span className="horosa-india-bav-cell is-head" key={`soh${i}`}>{s}</span>))}
 							</div>
@@ -458,9 +459,9 @@ export const statePanelMethods = {
 						<div className="horosa-info-card-title">Kakshya 分区 prastara（每座 8 段主管是否贡献 bindu · 过运落段命中=吉）</div>
 						<div className="horosa-india-card-note">段序主管:{kakshyaLords.map((l, i)=>`${i + 1}${KAK_LORD_SHORT[l] || l}`).join(' · ')}</div>
 						{BPHS_PLANETS.filter((p)=>Array.isArray(kakshya[p])).map((p)=>(
-							<div className="horosa-india-bav-matrix" key={`kak${p}`}>
-								<div className="horosa-india-bav-row horosa-india-bav-head">
-									<span className="horosa-india-bav-rowlabel">{BAV_PLANET_SHORT[p] || p}</span>
+							<div className="horosa-india-bav-matrix" data-horosa-i18n='bavplanet indiachart' key={`kak${p}`}>
+								<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
+									<span className="horosa-india-bav-rowlabel" data-horosa-i18n='bavplanet indiachart'>{BAV_PLANET_SHORT[p] || p}</span>
 									{SIGN_SHORT.map((s, i)=>(<span className="horosa-india-bav-cell is-head" key={`kh${p}${i}`}>{s}</span>))}
 								</div>
 								{kakshyaLords.map((lord, li)=>(
@@ -573,7 +574,7 @@ export const statePanelMethods = {
 							{grouped[category].map((item)=>(
 								<div className="horosa-india-data-row" key={item.id}>
 									<strong>{item.zhName || item.name}</strong>
-									<span>{item.name} · {item.levelLabel || item.level || '—'} · {item.score || 0}</span>
+									<span>{isUiEnglish() ? '' : `${item.name} · `}{item.levelLabel || item.level || '—'} · {item.score || 0}</span>
 									<em>{Array.isArray(item.evidence) && item.evidence.length ? item.evidence.slice(0, 2).join('；') : item.result || '—'}</em>
 								</div>
 							))}

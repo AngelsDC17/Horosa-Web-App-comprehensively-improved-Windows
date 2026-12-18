@@ -1,4 +1,5 @@
 import React from 'react';
+import { currentScriptMode, toDisplayScript, UI_EN } from '../../utils/scriptMode';
 
 // 风水文案的**行内加粗**渲染。
 //
@@ -15,8 +16,10 @@ import React from 'react';
 // 落单的星号(如「三**」这种没配对的)按普通文本原样留下,绝不吞字。
 const BOLD_RE = /\*\*([^*]+)\*\*/g;
 
-export function renderInlineBold(node, keyPrefix){
-	if(typeof node !== 'string' || node.indexOf('**') < 0){ return node; }
+export function renderInlineBold(raw, keyPrefix){
+	if(typeof raw !== 'string' || raw.indexOf('**') < 0){ return raw; }
+	// 英文档先整句换再切粗体:切开后的半句在对照表里查不到,会整段留中文。切换语言后由 LiqiWorkspace 重画
+	const node = currentScriptMode() === UI_EN ? toDisplayScript(raw, 'fengshui') : raw;
 	const out = [];
 	let last = 0;
 	let i = 0;

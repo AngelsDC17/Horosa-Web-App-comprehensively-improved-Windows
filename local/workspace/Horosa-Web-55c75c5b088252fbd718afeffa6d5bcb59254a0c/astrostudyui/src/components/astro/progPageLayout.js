@@ -16,6 +16,7 @@ import { cardStyle, SmallTable, symbolWithMeaning } from './AstroExtraCommon';
 import { ZODIAC_ASPECT_LABELS, pointName } from '../../utils/directedFigures';
 import styles from '../../css/styles.less';
 import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
+import { labelCellStyle } from '../../utils/labelCell';
 
 export const PAGE_GAP = 10;
 export const SIDE_TOP_PAD = 12;   // 右栏顶部安全距离
@@ -436,9 +437,11 @@ export function AspectTable({ chart, moverTitle, renderPoint, showAstroMeaning, 
 	// 直接是 SmallTable fill:放进 FillCard 里参与右栏高度分配(卡内滚动、表头吸顶)
 	return (
 		<SmallTable rows={rows} fill scrollClassName={styles.scrollbar} columns={[
-			{ key: 'directId', title: moverTitle || '推运星', width: '32%', render: (v)=>pt(v, 'dir') },
-			{ key: 'aspect', title: '相位', width: '15%', render: (v)=>ZODIAC_ASPECT_LABELS[Math.round(Number(v))] || `${v}°` },
-			{ key: 'natalId', title: '本命星', width: '32%', render: (v)=>pt(v, 'natal') },
+			// 星名 / 相位单字(日 / 金 / 合)挂 astropt 分区:英文读 Sun / Venus / Conjunction,不与页上同字(日期的「日」等)相混
+			{ key: 'directId', title: moverTitle || '推运星', width: '32%', render: (v)=>(<span data-horosa-i18n='astropt'>{pt(v, 'dir')}</span>) },
+			// 相位名包进分区 span 后,表格按字串给的短标签不折行(labelCellStyle)拿不到字串 → 在 span 上按原字串补回
+			{ key: 'aspect', title: '相位', width: '15%', render: (v)=>{ const label = ZODIAC_ASPECT_LABELS[Math.round(Number(v))] || `${v}°`; return (<span data-horosa-i18n='astropt' style={labelCellStyle(label) || undefined}>{label}</span>); } },
+			{ key: 'natalId', title: '本命星', width: '32%', render: (v)=>(<span data-horosa-i18n='astropt'>{pt(v, 'natal')}</span>) },
 			{ key: 'delta', title: '误差', align: 'right', render: (v)=>(Number.isFinite(Number(v)) ? Number(v).toFixed(3) : '-') },
 		]} />
 	);

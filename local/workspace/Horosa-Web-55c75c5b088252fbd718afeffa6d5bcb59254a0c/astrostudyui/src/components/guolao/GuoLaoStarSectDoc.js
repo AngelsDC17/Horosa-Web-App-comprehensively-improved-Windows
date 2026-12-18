@@ -72,7 +72,7 @@ export default class GuoLaoStarSectDoc extends Component {
 						border: '1px solid var(--horosa-border-soft, rgba(231,189,117,0.2))', background: 'transparent', color: 'var(--horosa-text-soft, #c8c0b2)' }}
 				>七政四余 · 资料速查</button>
 				{!this._everOpen ? null : (
-				<Modal
+				<Modal data-agent-ok="1"
 					open={this.state.open}
 					title="七政四余 · 资料速查（古法立成）"
 					footer={null}

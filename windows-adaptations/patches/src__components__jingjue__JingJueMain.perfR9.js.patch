@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/jingjue/JingJueMain.js b/astrostudyui/src/components/jingjue/JingJueMain.js
-index b793cedc..90520a56 100644
+index 879d39c9..4564a099 100644
 --- a/astrostudyui/src/components/jingjue/JingJueMain.js
 +++ b/astrostudyui/src/components/jingjue/JingJueMain.js
 @@ -15,6 +15,8 @@ import { postKentang } from '../../services/kentangPost';   // 本机优先、

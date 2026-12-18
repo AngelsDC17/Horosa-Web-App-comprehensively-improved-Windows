@@ -35,7 +35,7 @@ class AcgReferencePanel extends Component {
 			return txt ? { p, angKey, txt } : null;
 		}).filter(Boolean);
 		return (
-			<XQDrawer title="含义速查" width={420} placement="right" open={!!this.props.open}
+			<XQDrawer data-agent-ok="1" title="含义速查" width={420} placement="right" open={!!this.props.open}
 				onClose={this.props.onClose} maskClosable={true}
 				style={{ height: 'calc(100% - 0px)', overflow: 'auto', paddingBottom: 40, backgroundColor: 'transparent' }}>
 				<div style={{ padding: '4px 4px 20px' }}>

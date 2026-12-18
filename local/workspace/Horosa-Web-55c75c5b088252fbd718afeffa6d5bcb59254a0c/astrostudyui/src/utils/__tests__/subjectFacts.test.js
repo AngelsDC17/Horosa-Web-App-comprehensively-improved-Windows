@@ -358,7 +358,7 @@ describe('改名「命主实况」(界面文字;存储键与代码标识符不�
 	it('抽屉标题 / 列表图标提示 / 全量备份提示', ()=>{
 		expect(read('pages/index.js')).toContain("title='命主实况'");
 		const list = read('components/user/ChartList.js');
-		expect(list).toContain('title="命主实况" style={primaryActionLinkStyle} onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickDLFeature(record);});}}');
+		expect(list).toContain('<XQRowAction label="命主实况" iconName="list" onClick={(evt)=>{this.handleOpClick(evt, ()=>{this.clickDLFeature(record);});}}');
 		expect(list).toContain('全量备份已导出（命盘/事盘/人生事件/命主实况/AI 设置）');
 		expect(list).not.toContain('训练值');
 		expect(read('utils/localdeeplearn.js')).toContain("const LocalDeepLearnKey = 'HorosaLocalDeepLearn';");

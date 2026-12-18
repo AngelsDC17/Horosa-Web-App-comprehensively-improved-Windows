@@ -4,7 +4,7 @@ import * as AstroConst from '../../constants/AstroConst';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { buildTriplicityPeriods, buildTriplicityRulersSnapshotText, TRIPLICITY_DIVISIONS, TRIPLICITY_SYSTEMS, TRIPLICITY_SYSTEM_HINTS, TRIPLICITY_HOUSE_SIGS, TRIPLICITY_DEFAULT_OPTS, PLANETARY_PERIOD_YEARS } from '../../utils/triplicityRulers';
 import { symbolWithMeaning } from './AstroExtraCommon';
-import { XQSelect as Select, XQSegmented, XQInputNumber } from '../xq-ui';
+import { XQSelect as Select, XQSegmented, XQInputNumber, XQSideNote } from '../xq-ui';
 import styles from '../../css/styles.less';
 import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 import { markPanelReady } from '../../utils/perfMark';
@@ -127,7 +127,7 @@ class AstroTriplicityRulers extends Component{
 				{/* 与界推运等表页同一套头卡(标题 · 副标题 · 说明 · 控件) */}
 				<div className="horosa-balbillus-head">
 				<div className="horosa-balbillus-title">三分主星推运<span className="horosa-balbillus-sub">区间光体三分主星 · 人生阶段</span></div>
-				<div className="horosa-balbillus-desc" style={{ marginBottom: 10 }}>昼生看太阳所在座、夜生看月亮所在座，取该座三颗三分主星按昼夜换序分掌人生各阶段；落角宫主鼎盛、果宫主衰减。</div>
+				<XQSideNote>昼生看太阳所在座、夜生看月亮所在座，取该座三颗三分主星按昼夜换序分掌人生各阶段；落角宫主鼎盛、果宫主衰减。</XQSideNote>
 				<div style={{ marginBottom: 12 }}>
 					<div className="horosa-balbillus-label">三分体系</div>
 					<XQSegmented value={opts.system} options={TRIP_SYSTEM_OPTIONS} onChange={(e) => this.changeOpt('system', e && e.target ? e.target.value : e)} />

@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/feigong/FeiGongMain.js b/astrostudyui/src/components/feigong/FeiGongMain.js
-index 34cc7d74..3aef16d7 100644
+index f6e81632..658761f3 100644
 --- a/astrostudyui/src/components/feigong/FeiGongMain.js
 +++ b/astrostudyui/src/components/feigong/FeiGongMain.js
 @@ -18,6 +18,8 @@ import SpaceTimePanel, { buildDateTimeFromFields } from '../comp/SpaceTimePanel'
@@ -11,7 +11,7 @@ index 34cc7d74..3aef16d7 100644
  
  const TabPane = Tabs.TabPane;
  const STORE_KEY = 'horosa.feigong.settings.v1';
-@@ -273,7 +275,8 @@ class FeiGongMain extends Component {
+@@ -278,7 +280,8 @@ class FeiGongMain extends Component {
  		const dayZhi = inputs.useDayGZ ? c.dayZhi : inputs.dayZhi;
  		const ju = buildJu({ zhi: qz, dayGan, dayZhi });
  		if(!ju){ clearModuleAISnapshot('feigong'); return this.setState({ error: '起支非法,不可定局', ju: null }); }
@@ -21,7 +21,7 @@ index 34cc7d74..3aef16d7 100644
  	}
  	setSettings(patch){
  		const settings = { ...this.state.settings, ...patch };
-@@ -490,82 +493,97 @@ class FeiGongMain extends Component {
+@@ -495,82 +498,97 @@ class FeiGongMain extends Component {
  		);
  		const wait = (t)=><div style={{ color: 'var(--horosa-text-secondary)', fontSize: 12, padding: '6px 2px' }}>{t}</div>;
  		return (

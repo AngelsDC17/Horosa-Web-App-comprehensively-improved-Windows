@@ -2,3 +2,8 @@
 // 读源码的检查把本文件的 @import 原位展开后读(登记表 scripts/source-sets.json)。
 @import './AIAnalysisMain/shell.less';
 @import './AIAnalysisMain/chat.less';
+
+/* 页签图标与字之间留空(图标是行内 svg,没有自带间距) */
+:global(.horosa-workspace-shell) .workspaceTabs :global(.ant-tabs-tab-btn) :global(svg.xq-icon) {
+	margin-right: 6px;
+}

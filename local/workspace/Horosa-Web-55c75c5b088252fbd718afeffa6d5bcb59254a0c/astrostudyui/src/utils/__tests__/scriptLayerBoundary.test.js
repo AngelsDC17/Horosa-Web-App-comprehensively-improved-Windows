@@ -40,7 +40,10 @@ describe('导入边界', ()=>{
 		walk(path.join(SRC, 'divination'), files);
 		walk(path.join(SRC, 'utils/aiTools'), files);
 		expect(files.length).toBeGreaterThan(20);
-		const bad = files.filter((f)=>IMPORTS_SCRIPT_LAYER.test(fs.readFileSync(f, 'utf8'))).map((f)=>path.relative(SRC, f));
+		// 例外只一处:AI 操作页面控件要把屏幕上的字读回中文原文,readOriginalText 的结果与界面档位无关;这个文件也只许取它一件
+		const onlyReadsOriginal = (f, src)=>path.relative(SRC, f) === path.join('utils', 'aiTools', 'pageControls.js') && !IMPORTS_SCRIPT_CONVERT.test(src)
+			&& !IMPORTS_SCRIPT_MODE.test(src.replace(/import \{ readOriginalText \} from '\.\.\/scriptMode';/, ''));
+		const bad = files.filter((f)=>{ const src = fs.readFileSync(f, 'utf8'); return IMPORTS_SCRIPT_LAYER.test(src) && !onlyReadsOriginal(f, src); }).map((f)=>path.relative(SRC, f));
 		expect(bad).toEqual([]);
 	});
 	test('远端检索写法的直调方只取与界面档位无关的两件,scriptQueryVariants 恒带 anyScript', ()=>{

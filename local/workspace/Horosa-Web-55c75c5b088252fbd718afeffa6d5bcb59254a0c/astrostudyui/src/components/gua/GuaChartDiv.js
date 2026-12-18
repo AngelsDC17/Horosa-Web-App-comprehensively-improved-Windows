@@ -95,7 +95,7 @@ export default class GuaChartDiv extends Component{
 		this.drawChart();
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="卦象图" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
     }

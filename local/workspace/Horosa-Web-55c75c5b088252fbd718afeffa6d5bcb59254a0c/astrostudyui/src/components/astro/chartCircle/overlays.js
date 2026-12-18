@@ -8,6 +8,19 @@ import { getChartRendererClass } from '../../../renderers/xqChartTheme';
 import { termsTableForVariant } from '../../../divination/data/hellenisticData';
 import { fitSvgTextWidth } from '../../../utils/svgDesignBox';
 
+// 盘外圈宫头度数 / 行星字伸出盘圈的宽度(px)
+const CORNER_RING = 40;
+// 盘角信息:每行能用的宽 = 该行高度上盘外圈左缘到 svg 左边;超出的行收字号(最小 9px)
+export function fitCornerCaption(sel, { cx, cy, r, margin }){
+	if(!sel || !sel.size || sel.empty()){ return; }
+	sel.selectAll('text').each(function(d, idx){
+		const y = margin + 20 * idx + 4;
+		const dy = Math.max(0, cy - y);
+		const edge = dy >= r ? cx : cx - Math.sqrt(r * r - dy * dy);
+		fitSvgTextWidth(this, Math.max(60, edge - margin - 4), 9);
+	});
+}
+
 export const overlayMethods = {
 	// ── 卜卦判读叠层(二期,WP5.1 余项) ─────────────────────────────────────────
 	// 输入 = setHoraryOverlay 的纯几何描述对象(horaryOverlayData.js);独立 <g> 追加于全部
@@ -178,7 +191,7 @@ export const overlayMethods = {
 		}
 	},
 
-	drawOutterChartInfo(svg, margin, width, datetime, lat, lon, inverse){
+	drawOutterChartInfo(svg, margin, width, datetime, lat, lon, inverse, board){
 		if(datetime === undefined || datetime === null){
 			return;
 		}
@@ -208,12 +221,29 @@ export const overlayMethods = {
 			.text(function(d){return d});
 		// 原先按「每行 ≤ 200px」放在右上角,经纬度那一行比它宽 → 越出 svg 右边。画完量最宽一行,
 		// 整块左移到恰好放得下(仍左对齐;放得下时不动)。量不到(无布局环境)按原位
-		let maxW = 0;
-		txtg.selectAll('text').each(function(){
-			try{ maxW = Math.max(maxW, this.getComputedTextLength ? this.getComputedTextLength() : 0); }catch(e){ /* 无布局 */ }
-		});
-		const shift = maxW > 0 ? Math.min(0, (width - margin) - (width - 200 - margin) - maxW) : 0;
-		if(shift < 0){ txtg.attr('transform', `translate(${shift},0)`); }
+		const fit = (again)=>{
+			let maxW = 0;
+			txtg.selectAll('text').each(function(){
+				try{ maxW = Math.max(maxW, this.getComputedTextLength ? this.getComputedTextLength() : 0); }catch(e){ /* 无布局 */ }
+			});
+			// 下一帧那次量不到(盘所在窗格已被切走 / 节点已被重画替换)时保留首量结果,不把已移好的位置清掉
+			if(again && maxW <= 0){ return; }
+			const spare = 200 - maxW;   // 放得下时剩的宽;负 = 超出,整块左移
+			let shift = maxW > 0 ? Math.min(0, spare) : 0;
+			// 盘外圈伸到字块左缘之内:放得下的话把整块往右靠,让开盘
+			if(maxW > 0 && spare > 0 && board){
+				const x0 = width - 200 - margin;
+				const need = txts.reduce((m, t, idx)=>{
+					const dy = Math.max(0, board.cy - (margin + rowheight * idx + 4));
+					return dy >= board.r ? m : Math.max(m, board.cx + Math.sqrt(board.r * board.r - dy * dy) + 4 - x0);
+				}, 0);
+				shift = Math.min(spare, need);
+			}
+			txtg.attr('transform', shift !== 0 ? `translate(${shift},0)` : null);
+		};
+		fit(false);
+		// 英文界面:显示层在这之后才把字换成英文(更长),下一帧按换好的字再量一次(中文两次量得一样,不变)
+		if(typeof requestAnimationFrame === 'function'){ requestAnimationFrame(()=>fit(true)); }
 	},
 
 	drawDoubleChart(chartid, chartObj, rStep, chartDisplay, planetDisplay, termHighlight){
@@ -252,6 +282,7 @@ export const overlayMethods = {
 		let orgy = height / 2 - this.ChartMoveUp;
 		let delta = this.ChartMarginDelta - this.ChartMoveUp;
 		let signsR = Math.min(width, height) / 2 - delta;
+		const boardR = signsR;   // 屏幕上的盘半径(下面 fitChartRoot 会把 signsR 换成版面半径)
 
 	let svgid = '#' + chartid;
 	let svg = d3.select(svgid);
@@ -260,7 +291,10 @@ export const overlayMethods = {
 		.attr('stroke', AstroConst.AstroColor.Stroke)
 		.attr("stroke-width", 1);
 
-		let topgroup = svg.append('g');
+		// 盘位太小时按最小版面半径画再整体缩小(同单盘 drawChartWithOrgXY);角上的出生 / 推运信息字照旧画在 svg 根
+		const fit = this.fitChartRoot(svg, orgx, orgy, signsR);
+		signsR = fit.radius;
+		let topgroup = fit.root.append('g');
 
 		if((flags & AstroConst.CHART_HOUSEDEGREE) === AstroConst.CHART_HOUSEDEGREE){
 			let lblHousedegR = signsR + 20;
@@ -296,8 +330,10 @@ export const overlayMethods = {
 		this.drawBirthInfo(svg, this.ChartMargin, chartObj.natualChart, chartid, chartObj.inverse);
 		let lat = chartObj.dirChart.pos ? chartObj.dirChart.pos.lat : null;
 		let lon = chartObj.dirChart.pos ? chartObj.dirChart.pos.lon : null;
-		this.drawOutterChartInfo(svg, this.ChartMargin, width, chartObj.dirChart.date, lat, lon, chartObj.inverse);
+		this.drawOutterChartInfo(svg, this.ChartMargin, width, chartObj.dirChart.date, lat, lon, chartObj.inverse, { cx: orgx, cy: orgy, r: boardR + CORNER_RING });
 		this.solidifyText(svg);
+		// 左上角信息逐行按「到盘外圈的余地」收字号(英文行长,低处的行会伸进盘里);放得下不动
+		fitCornerCaption(d3.select(`#${chartid} > g.horosa-chart-corner-info`), { cx: orgx, cy: orgy, r: boardR + CORNER_RING, margin: this.ChartMargin });
 
 		return svg;
 	},

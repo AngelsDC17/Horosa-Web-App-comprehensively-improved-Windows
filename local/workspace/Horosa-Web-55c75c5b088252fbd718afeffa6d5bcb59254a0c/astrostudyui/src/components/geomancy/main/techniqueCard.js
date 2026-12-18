@@ -6,6 +6,7 @@ import { XQSelect as Select } from '../../xq-ui';
 import { TURN_HOUSE_LABELS } from '../geomancyOptions';
 import { pressable } from '../../../utils/pressable';
 import { PARITY_SCOPE_ZH, COURT_VERDICT_ZH, COURT_JUDGE_SPECIAL_ZH, TONE_CLASS_ZH, SUCCESS_ZH, VALIDITY_RULES_ZH, VALIDITY_LABELS, TENANCY_GRADE_ZH, TENANCY_GRADE_MARK, ELEMENT_ZH_BY_EN, VIA_LINE_ZH, VIA_SIDE_ZH, SUPPLY_ZH, PERF_DIRECTION_ZH, PERF_KNOWLEDGE_ZH, PERF_CONJ_ZH, RECON_PARITY_ZH, ASPECT_TONE_ZH, TRIANGLE_SCHOOLS, TRIANGLE_MEANINGS, SHIELD16_MEANINGS, TIME_FLOW_ZH, GEOMANCY_PAGE_SETTINGS } from './tables';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 const { Option } = Select;
 
 export const techniqueCardMethods = {
@@ -211,8 +212,7 @@ export const techniqueCardMethods = {
 				    问自身(自订/生命与命运,主宫皆一)时此重合本属正当,故不是错,只是不具判别力。 */}
 				{((r.settings || {}).indicators_coincide) ? (
 					<div className="horosa-geomancy-coincide-note">
-						问者宫与所问宫同为第 {(r.settings || {}).quesited_house || 1} 宫:二指示星取自同一图,
-						完美恒「入主」、相位恒「合」,<strong>此二项此时不具判别力</strong>(问自身时本属正当)。
+						{`问者宫与所问宫同为第 ${(r.settings || {}).quesited_house || 1} 宫:二指示星取自同一图, 完美恒「入主」、相位恒「合」,`}{isUiEnglish() ? ' ' : null}<strong>此二项此时不具判别力</strong>(问自身时本属正当)。
 						欲断他事,请在左栏「所问宫」另选与所问主题相应之宫。
 					</div>
 				) : null}

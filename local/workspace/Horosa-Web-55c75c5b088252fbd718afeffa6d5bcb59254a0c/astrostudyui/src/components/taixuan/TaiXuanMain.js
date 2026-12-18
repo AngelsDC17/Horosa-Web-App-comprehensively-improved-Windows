@@ -8,10 +8,11 @@ import DateTime from '../comp/DateTime';
 import SpaceTimePanel, { buildDateTimeFromFields, formatSpaceTime } from '../comp/SpaceTimePanel';
 import { subscribeRemoteNongli, geoPatchFromRec } from '../../utils/divinationTimeDraft';
 import XQIcon from '../xq-icons';
-import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin } from '../xq-ui';
+import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin, XQSideNote } from '../xq-ui';
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot, clearModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { rareSafeDeep } from '../../utils/rareChars';
 import { castSourceKey, castFailureKeeps } from '../../utils/derivedChartSource';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 import { postKentang } from '../../services/kentangPost';
 import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
 import { formatHumanValue } from '../../utils/humanReadableFields';
@@ -464,7 +465,7 @@ class TaiXuanMain extends Component{
 								onChange={(e)=>{ const bad = manualSeedInputProblem(e.target.value); if(bad){ message.warning(bad); return; } this.setState({ seed: parseManualSeedInput(e.target.value, 999999999) }); }} />
 						</label>
 					</div>
-					<div className="horosa-taixuan-note">太玄筮法本为随机揲筮。每次「重起」都当场取系统的真随机数来揲筮，并把这段真随机记录存进本盘（同一记录再起结果相同）；也可以在「起筮种子」框手填一个数字，得到可重复的一盘。</div>
+					<XQSideNote>太玄筮法本为随机揲筮。每次「重起」都当场取系统的真随机数来揲筮，并把这段真随机记录存进本盘（同一记录再起结果相同）；也可以在「起筮种子」框手填一个数字，得到可重复的一盘。</XQSideNote>
 					{this.seedIsTimeDerived() ? <div className="horosa-taixuan-note">「起筮种子」框里现在是按起课时间推出的数（AI 按起课时间建事盘用的就是它），与 AI 分析读到的是同一盘；点「重起」换成真随机后，就与 AI 分析读到的不是同一盘了。</div> : null}
 				</XQSideSection>
 				<div className="horosa-huangji-action-row">
@@ -514,9 +515,9 @@ class TaiXuanMain extends Component{
 					<div className="horosa-huangji-board-time">{`${fmtValue(pan.dateStr)} ${fmtValue(pan.hour)}时`}</div>
 				</div>
 				<div className="horosa-huangji-meta-grid horosa-taixuan-meta-grid">
-					<div><span>首</span><strong>{fmtValue(tx.gua && tx.gua.name)}</strong></div>
+					<div><span>首</span><strong data-horosa-i18n='txhead cnyibu'>{fmtValue(tx.gua && tx.gua.name)}</strong></div>
 					<div><span>起筮时段</span><strong>{fmtValue(tx.period)}</strong></div>
-					<div><span>玄首</span><strong>{fmtValue(xh.number)}，{fmtValue(xh.relation)}</strong></div>
+					<div><span data-horosa-i18n='txlabel cnyibu'>玄首</span><strong>{fmtValue(xh.number)}，{fmtValue(xh.relation)}</strong></div>
 					<div><span>星宿</span><strong>{fmtValue(tx.starLodge && tx.starLodge.text)}</strong></div>
 					<div><span>方州部家</span><strong>{fmtValue(tx.head)}</strong></div>
 					<div><span>休咎</span><strong>{fmtValue(xh.judgment)}</strong></div>
@@ -544,12 +545,12 @@ class TaiXuanMain extends Component{
 					</div>
 					<div className="horosa-taixuan-text-card">
 						<span>首辞</span>
-						<strong>{fmtValue(tx.gua && tx.gua.text)}</strong>
+						<strong className={EN_KEEP_CLASS}>{fmtValue(tx.gua && tx.gua.text)}</strong>
 						<div className="horosa-taixuan-selected-lines">
 							{(tx.selectedLines || []).map((item)=>(
 								<div key={item.name}>
 									<em>{item.name}</em>
-									<p>{fmtValue(item.content)}</p>
+									<p className={EN_KEEP_CLASS}>{fmtValue(item.content)}</p>
 								</div>
 							))}
 						</div>
@@ -564,13 +565,14 @@ class TaiXuanMain extends Component{
 		if(!list.length){
 			return <div className="horosa-huangji-empty">暂无数据</div>;
 		}
+		// 「表」一节的取值是《太玄》赞辞原文:英文档保持原文(与其它典籍原文同口径);节名、赞位名照常翻译
 		return list.map((section)=>(
 			<div className="horosa-huangji-info-card" key={section.title}>
 				<div className="horosa-huangji-info-heading">{section.title}</div>
 				{(section.rows || []).map((row, idx)=>(
 					<div className="horosa-huangji-info-row" key={`${section.title}_${row.label}_${idx}`}>
-						<span>{row.label}</span>
-						<strong>{fmtValue(row.value)}</strong>
+						<span data-horosa-i18n={section.title === '玄首' ? 'txlabel cnyibu' : undefined}>{row.label}</span>
+						<strong className={section.title === '表' ? EN_KEEP_CLASS : undefined} data-horosa-i18n={row.label === '首' ? 'txhead cnyibu' : undefined}>{fmtValue(row.value)}</strong>
 					</div>
 				))}
 			</div>
@@ -587,7 +589,7 @@ class TaiXuanMain extends Component{
 				{lines.map((item)=>(
 					<div className="horosa-huangji-classic-section" key={item.name}>
 						<strong>{item.name}</strong>
-						<p>{fmtValue(item.content)}</p>
+						<p className={EN_KEEP_CLASS}>{fmtValue(item.content)}</p>
 					</div>
 				))}
 			</div>

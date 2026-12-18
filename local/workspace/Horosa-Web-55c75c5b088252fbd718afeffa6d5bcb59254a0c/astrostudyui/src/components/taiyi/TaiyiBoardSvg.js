@@ -5,6 +5,9 @@
 import React from 'react';
 import { computeGeju, situationPositions } from './core/taiyiGeju';
 import { TAIYI_GONG_INFO, shenMeaning } from './core/taiyiDuanfa';
+import { useUiEnglish } from '../../utils/uiEnglish';
+import { toDisplayScript } from '../../utils/scriptMode';
+import { svgFitRef } from '../../utils/svgDesignBox';
 
 const LAYER2_NUMS = ['二', '七', '六', '一', '八', '三', '四', '九'];
 const LAYER3_BRANCH_GUA = ['午', '未', '坤', '申', '酉', '戌', '乾', '亥', '子', '丑', '艮', '寅', '卯', '辰', '巽', '巳'];
@@ -53,7 +56,17 @@ export function taiyiSectionValue(pan, sourceKey, fallback = '—'){
 	return fallback;
 }
 
+// 英文界面:十六神名(Da Shen / Gao Cong)按词分行叠放,落在环格里;
+// 外环诸神去掉括注(Jun Ji (Sovereign Base) → Jun Ji,全称在右栏)
+export function taiyiEnWords(zh){
+	return `${toDisplayScript(zh, 'taiyi')}`.split(/\s+/).filter(Boolean);
+}
+export function taiyiEnShort(zh){
+	return `${toDisplayScript(zh, 'taiyi')}`.replace(/\s*[（(][^（()）]*[）)]/g, '').trim();
+}
+
 export default function TaiyiBoardSvg(props){
+	const en = useUiEnglish();
 	const gejuList = props.gejuList || (props.pan ? computeGeju(props.pan) : []);
 		const pan = props.pan;
 		if (!pan) {
@@ -117,7 +130,7 @@ export default function TaiyiBoardSvg(props){
 		return (
 			<div className="horosa-taiyi-board-canvas" ref={props.boardHostRef}>
 					<div className="horosa-taiyi-board-svg-wrap">
-						<svg
+						<svg role="group" aria-label="太乙盘"
 							className="horosa-taiyi-board-svg"
 							viewBox={boardViewBox}
 							preserveAspectRatio="xMidYMid meet"
@@ -129,7 +142,16 @@ export default function TaiyiBoardSvg(props){
 							<circle cx={centerX} cy={centerY} r={r3} fill="none" stroke={stroke} strokeWidth="2" />
 							<circle cx={centerX} cy={centerY} r={r4} fill="none" stroke={stroke} strokeWidth="2.5" />
 
-								<text
+								{en ? topLeftInfo.reduce((acc, line)=>acc.concat(`${line}`.indexOf('计法：') === 0 ? `${line}`.split('　') : [line]), []).map((line, lineIdx)=>{
+									// 英文行长:每行按「到圆盘外沿的空当」定宽,计法 / 古法分两行
+									const ty = topMetaY + lineIdx * topMetaLineHeight;
+									const dy = centerY - (ty + topMetaFontSize + 2);
+									const room = dy >= r4 ? width * 0.62 : centerX - Math.sqrt(r4 * r4 - dy * dy) - topMetaX - 6;
+									return (
+										<text key={`ty_meta_en_${lineIdx}`} ref={svgFitRef(room, 9)} x={topMetaX} y={ty} textAnchor="start" dominantBaseline="hanging"
+											fill={textColor} stroke="none" fontSize={topMetaFontSize} fontWeight={textWeight} fontFamily={TAIYI_FONT}>{line}</text>
+									);
+								}) : <text
 									x={topMetaX}
 									y={topMetaY}
 									textAnchor="start"
@@ -145,20 +167,20 @@ export default function TaiyiBoardSvg(props){
 											{line}
 										</tspan>
 									))}
-								</text>
+								</text>}
 								<text
 									x={width - 20}
-									y={height - 20 - ((bottomRightInfo.length - 1) * 20)}
+									y={height - 20 - ((bottomRightInfo.length - 1) * (en ? 17 : 20))}
 									textAnchor="end"
 									dominantBaseline="hanging"
 									fill={textColor}
 									stroke="none"
-									fontSize="15"
+									fontSize={en ? 13 : 15}
 									fontWeight={textWeight}
 									fontFamily={TAIYI_FONT}
 								>
 									{bottomRightInfo.map((line, lineIdx) => (
-										<tspan key={`ty_meta_bottom_${lineIdx}`} x={width - 20} dy={lineIdx === 0 ? 0 : 20}>
+										<tspan key={`ty_meta_bottom_${lineIdx}`} x={width - 20} dy={lineIdx === 0 ? 0 : (en ? 17 : 20)}>
 											{line}
 										</tspan>
 									))}
@@ -218,7 +240,7 @@ export default function TaiyiBoardSvg(props){
 									dominantBaseline="middle"
 									fill={textColor}
 									stroke="none"
-									fontSize="34"
+									fontSize={en ? 20 : 34}
 									fontWeight={textWeight}
 									fontFamily={TAIYI_FONT}
 								>
@@ -270,6 +292,16 @@ export default function TaiyiBoardSvg(props){
 							{LAYER4_FIXED.map((txt, idx) => {
 								const angle = -90 + idx * 22.5;
 								const p = polarPoint(centerX, centerY, (r2 + r3) / 2, angle);
+								if(en){
+									const words = taiyiEnWords(txt);
+									const lh = 16;
+									return (
+										<text key={`l4_txt_${txt}_${idx}`} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle" fill={textColor} stroke="none"
+											fontSize="15" fontWeight={textWeight} fontFamily={TAIYI_FONT}>
+											{words.map((w, wi)=>(<tspan key={wi} x={p.x} dy={wi === 0 ? -((words.length - 1) * lh) / 2 : lh}>{w}</tspan>))}
+										</text>
+									);
+								}
 								return (
 									<text
 										key={`l4_txt_${txt}_${idx}`}
@@ -313,7 +345,7 @@ export default function TaiyiBoardSvg(props){
 										>
 										{merged.map((ln, lnIdx) => (
 											<tspan key={`l5_tspan_${idx}_${lnIdx}`} x={p.x} dy={lnIdx === 0 ? firstDy : lineHeight}>
-												{ln}
+												{en ? taiyiEnShort(ln) : ln}
 											</tspan>
 										))}
 									</text>
@@ -434,9 +466,13 @@ export default function TaiyiBoardSvg(props){
 									if (gj.length) { ln.push(`格局:${gj.map((g) => g.name).join('、')}`); }
 									// 弹窗锚到 viewBox 最底空白条(原 by=height-24-bh 偏上、压住盘面下半);下移到底部并贴左下角,
 									// 圆盘在 860×720 里两侧/底部留白处停放,最大化减少对盘面的遮挡(点同宫可关闭)。
-									const bw = 320, bh = ln.length * 20 + 16, bx = 10, by = height + VB_PAD_BOTTOM - bh - 4;
+									const bw = en ? 500 : 320, bh = ln.length * 20 + 16, bx = 10, by = height + VB_PAD_BOTTOM - bh - 4;
 									els.push(<rect key="pp-bg" x={bx} y={by} width={bw} height={bh} rx="8" fill="var(--horosa-surface-raised, #16140f)" fillOpacity="0.96" stroke="var(--horosa-accent, #d7ad69)" strokeWidth="1.2" />);
-									els.push(<text key="pp-tx" x={bx + 12} y={by + 20} fill="var(--horosa-text, #e8e2d2)" stroke="none" fontSize="14" fontFamily={TAIYI_FONT}>{ln.map((t, i) => <tspan key={i} x={bx + 12} dy={i === 0 ? 0 : 20}>{t}</tspan>)}</text>);
+									if(en){
+										ln.forEach((t, i)=>els.push(<text key={`pp-tx-${i}`} ref={svgFitRef(bw - 24, 8)} x={bx + 12} y={by + 20 + i * 20} fill="var(--horosa-text, #e8e2d2)" stroke="none" fontSize="14" fontFamily={TAIYI_FONT}>{t}</text>));
+									}else{
+										els.push(<text key="pp-tx" x={bx + 12} y={by + 20} fill="var(--horosa-text, #e8e2d2)" stroke="none" fontSize="14" fontFamily={TAIYI_FONT}>{ln.map((t, i) => <tspan key={i} x={bx + 12} dy={i === 0 ? 0 : 20}>{t}</tspan>)}</text>);
+									}
 								}
 								return els;
 							})()}

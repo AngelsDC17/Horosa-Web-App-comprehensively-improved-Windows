@@ -49,7 +49,7 @@ export default function DianJiToc({ chapters, current, curPara, onGo, float }){
 			) : null}
 			<div className="dianji-toc-scroll" ref={listRef}>
 				{filtering && !shown.length ? <p className="dianji-side-hint">目录里没有含「{word.trim()}」的卷或篇。</p> : null}
-				<ol className="dianji-toc horosa-script-keep">
+				<ol className="dianji-toc">
 					{shown.map((c)=>{
 						const heads = c.heads || [];
 						const expanded = filtering || !!open[c.idx];
@@ -65,12 +65,12 @@ export default function DianJiToc({ chapters, current, curPara, onGo, float }){
 										</button>
 									) : <span className="dianji-toc-tw is-blank" aria-hidden="true" />}
 									<button type="button" className={`dianji-toc-go${isCur ? ' is-on' : ''}${deeper ? ' is-parent' : ''}`} aria-current={isCur ? 'true' : undefined} onClick={()=>onGo(c.idx, null)} title={`${c.title} · ${charCountText(c.charCount)}`}>
-										<span className="dianji-toc-title">{c.title}</span>
+										<span className="dianji-toc-title horosa-script-keep">{c.title}</span>
 										{heads.length ? <span className="dianji-toc-n">{heads.length} 篇</span> : null}
 									</button>
 								</div>
 								{expanded && heads.length ? (
-									<ol className="dianji-toc-heads">
+									<ol className="dianji-toc-heads horosa-script-keep">
 										{heads.map((h)=>{
 											const on = isCur && h.para === curPara;
 											return (

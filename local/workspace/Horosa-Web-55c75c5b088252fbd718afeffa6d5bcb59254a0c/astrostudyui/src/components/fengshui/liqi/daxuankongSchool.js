@@ -2,6 +2,7 @@
 // 契约见 ./registry.js：{ defaults, compute, Params, Chart, Panel, snapshotLines }。
 // 🔴 snapshotLines 只回正文行，段头【风水·派名】由 LiqiWorkspace.buildSnapshot 统一冠 —— 自带段头会产双段头、
 //    被 AI 导出的段过滤器当独立段切坏。
+import { XQClamp } from '../../xq-ui';
 import React from 'react';
 import EightPalaceDisk from '../charts/EightPalaceDisk';
 import { daxuankong } from '../daxuankong';
@@ -76,7 +77,7 @@ export function Panel({ result, ui }) {
 			{row('飞布', r.forward ? '顺飞' : '逆飞')}
 			{row('元属', `${r.yuanLabel}${r.wuYunHalf ? `（五运${r.wuYunHalf === 'second' ? '后' : '前'}十年）` : ''}`)}
 		</>)}
-		{r.wuHuangNote ? <div className="horosa-fengshui-liqi-note">{r.wuHuangNote}</div> : null}
+		{r.wuHuangNote ? <XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.wuHuangNote}</XQClamp> : null}
 		{card('八宫挨星', r.palaces.map((p)=>row(
 			`${p.gua}${p.isZuo ? '·坐' : (p.isXiang ? '·向' : '')}`,
 			`${p.star} ${p.roleName.slice(0, 2)}${p.env ? ` · ${p.envCn}` : ''}${p.verdict ? ` → ${p.verdict}` : ''}`,
@@ -89,7 +90,7 @@ export function Panel({ result, ui }) {
 			{r.palaces.filter((p)=>p.heSC).map((p)=>row('合生成主贵', `${p.gua}方挨星${p.star}与${r.yun}运合生成`, 'good', `dxk-sc-${p.gong}`))}
 		</>)}
 		{card('断应（八条）', r.duanying.map((d)=>row(d.title, d.text, '', `dxk-dy-${d.key}`)))}
-		<div className="horosa-fengshui-liqi-note">{r.note}</div>
+		<XQClamp className="horosa-fengshui-liqi-note" lines={3}>{r.note}</XQClamp>
 	</>);
 }
 

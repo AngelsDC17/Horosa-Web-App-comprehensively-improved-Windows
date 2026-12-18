@@ -19,6 +19,8 @@ import { arcUprightTextMoira, verticalText, horizontalRingText, pairedRadialText
 import { mapCuspsToDisplay, listText, fullStellarByName, stellarIndexForDegree, buildStellarRelations, weakSolidRowForZi, zhiDegText, objectTooltip, signTooltip, weakSolidMarkers, planetColor, planetPlacements } from './moiraWheel/stellar';
 import { lifeDegree, lifeLonDegree, houseIndexForSector, limitAnchor, birthYearFraction, birthYearBasis, limitAgeOffset, limitDegreeForAge, limitOffsetFromLife, limitYearForDegree, birthYearFrom } from './moiraWheel/limits';
 import { stemBranchForYear, getZiGods, collectGods, godsFromRuleHits, longLifeCharFor, orderedGods, buildFixedStars } from './moiraWheel/gods';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
+import { toDisplayScript } from '../../utils/scriptMode';
 export { R as MOIRA_WHEEL_R, VIEW as MOIRA_WHEEL_VIEW, MOIRA_BG as MOIRA_BACKGROUND, BLACK as MOIRA_BLACK, GREEN as MOIRA_GREEN, BLUE as MOIRA_BLUE, RED as MOIRA_RED, MAGENTA as MOIRA_MAGENTA, PALE as MOIRA_PALE, HALF_STELLAR as MOIRA_HALF_STELLAR, FULL_STELLAR as MOIRA_FULL_STELLAR, BIRTH_GOD_ORDER as MOIRA_BIRTH_GOD_ORDER, TRANSIT_GOD_ORDER as MOIRA_TRANSIT_GOD_ORDER, PLANET_DEFS as MOIRA_PLANET_DEFS, MOIRA_ASPECTS as MOIRA_ASPECT_DEFS } from './moiraWheel/constants';
 export { computeMoiraAspectPairs, norm as moiraNormDegree, point as moiraPoint, annularSectorPath as moiraAnnularSectorPath, moiraObliquityDeg, eclEquConvertDeg as moiraEclEquConvertDeg, radialLine as moiraRadialLine, connectorLine as moiraConnectorLine, objectRa as moiraObjectRa, isEclipticDisplayChart as moiraIsEclipticDisplayChart } from './moiraWheel/geometry';
 export { formatGodName as moiraFormatGodName, verticalText as moiraVerticalText, horizontalRingText as moiraHorizontalRingText, pairedRadialText as moiraPairedRadialText, radialStackText as moiraRadialStackText, radialColumns as moiraRadialColumns, godTextSize as moiraGodTextSize, godColumnStep as moiraGodColumnStep, dmsText as moiraDmsText, suOffsetText as moiraSuOffsetText } from './moiraWheel/text';
@@ -49,6 +51,7 @@ class GuoLaoMoiraWheel extends Component{
 	}
 
 	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
 		this.measureContainer();
 		if(typeof ResizeObserver !== 'undefined' && this.containerRef.current){
 			this.resizeObserver = createDeferredResizeObserver(this.measureContainer);
@@ -66,6 +69,7 @@ class GuoLaoMoiraWheel extends Component{
 	}
 
 	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 		if(this.resizeObserver){
 			this.resizeObserver.disconnect();
 			this.resizeObserver = null;
@@ -479,7 +483,7 @@ class GuoLaoMoiraWheel extends Component{
 						? arcUprightTextMoira(TWELVE_SIGNS_ALT[i], (rs('branchStars', 0) + rs('branchStars', 1)) / 2, theta, {size: 20, color: BLACK, weight: 600})
 						: pairedRadialText(RING1[i], theta, rs('branchStars', 0), rs('branchStars', 1), {size: 22, primaryColor: MUTED_PLANET, secondaryColor: BLACK, weight: 600})}
 					{aspectsMode ? null : weakSolidMarkers(weakSolid, theta, rs('branchStars', 0), rs('branchStars', 1))}
-					{horizontalRingText(houseName, houseNameRadius, theta, {size: 20, color: GREEN, weight: 700})}
+					{horizontalRingText(houseName, houseNameRadius, theta, {size: 20, color: GREEN, weight: 700, i18n: 'ringpalace guolao'})}
 					{(this.westernCusps() || aspectsMode) ? null : (
 						<text
 							x={pNumber.x}
@@ -515,9 +519,23 @@ class GuoLaoMoiraWheel extends Component{
 				{this.props.showAspectsMode === true ? null : (
 					<g {...this.tooltipHandlers([`立命 ${zhiDegText(life)}`, `命度宿 ${lifeXiuFull} ${cnDegree(lifeDegInto)}度`].join('\n'))}>
 						<circle className="moira-hover-zone" cx={0} cy={8} r={54} />
+						{isUiEnglish() ? (()=>{
+							// 英文档:宿名译出后远长于两个汉字,固定 28 号会压到内圈(「Xin-Moon」「Life Placement」穿出圆)。
+							// 每行按所在高度的圆内弦长定字号(拉丁字宽约 0.6em),最大仍 28;立命写短词 Life,度数用阿拉伯数字。
+							const R0 = r(0) - 6;
+							const fit = (str, y)=>{
+								const chord = 2 * Math.sqrt(Math.max(0, R0 * R0 - y * y));
+								return Math.max(9, Math.min(28, chord / (0.6 * Math.max(1, `${str}`.length))));
+							};
+							const rows = [[toDisplayScript(lifeXiuFull, 'guolao'), -24], [`${Math.floor(lifeDegInto)}°`, 8], ['Life', 40]];
+							return rows.map(([str, y])=>(
+								<text key={y} x="0" y={y} fill={GREEN} fontSize={fit(str, y + (y < 0 ? -10 : 0))} fontWeight="700" textAnchor="middle">{str}</text>
+							));
+						})() : (<>
 						<text x="0" y="-24" fill={GREEN} fontSize="28" fontWeight="700" textAnchor="middle">{lifeXiuFull}</text>
 						<text x="0" y="8" fill={GREEN} fontSize="28" fontWeight="700" textAnchor="middle">{lifeDegStr}</text>
 						<text x="0" y="40" fill={GREEN} fontSize="28" fontWeight="700" textAnchor="middle">立命</text>
+						</>)}
 					</g>
 				)}
 			</g>
@@ -988,6 +1006,8 @@ const curAge = (this.props.transitParams && this.props.transitParams.date ? birt
 			...riseSetLines(root),
 			'七政四余 · Moira 风',
 		];
+		// 英文的宿度制式名很长,放在最上一行会伸进圆盘:挪到最下一行(离盘最远)
+		if(isUiEnglish() && rightLines[0]){ rightLines.push(rightLines.shift()); }
 		return (
 			<g className="moira-side-text" opacity="0.96">
 				{cornerTextBlock({ x: -(VIEW / 2 - 20), y: VIEW / 2 - 152, anchor: 'start', lines: leftLines, size: 17, gap: 22, color: BLACK })}

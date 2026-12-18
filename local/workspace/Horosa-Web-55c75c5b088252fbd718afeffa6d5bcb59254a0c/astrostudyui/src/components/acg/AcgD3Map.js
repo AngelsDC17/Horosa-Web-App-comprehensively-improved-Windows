@@ -898,7 +898,7 @@ class AcgD3Map extends Component {
 				ref={(el) => { this.hostRef.current = el; }}
 				style={{ position: 'relative', width: '100%', height, overflow: 'hidden', background: th.ocean }}
 			>
-				<svg ref={(el) => { this.svgRef.current = el; }} style={{ display: 'block', width: '100%', height: '100%' }} />
+				<svg role="group" aria-label="占星地图" ref={(el) => { this.svgRef.current = el; }} style={{ display: 'block', width: '100%', height: '100%' }} />
 					{(() => {
 					const v = this.props.value;
 					const rm = v && v.meta && v.meta.relMode;

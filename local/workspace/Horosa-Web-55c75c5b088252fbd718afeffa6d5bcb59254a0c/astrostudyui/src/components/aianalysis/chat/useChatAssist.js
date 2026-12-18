@@ -3,6 +3,7 @@
 // 契约:每个返回项在对应功能未开启/未实装时都是「空路径」——mainline 原样返回、promptLayerExtras 返回 {}、
 // filterTechniqueSections 原样返回、buildCheckpoint 返回 undefined——页面行为与缺席本钩子时字节等价。
 import React from 'react';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { readContextPolicy, subscribeContextPolicy, contextPolicyPresetName } from '../../../utils/aiChatHistory';
 import { modelOfSelection } from '../../../utils/aiChat/policyPanel';
 import ChatContextPolicyPanel from './ChatContextPolicyPanel';
@@ -20,7 +21,7 @@ export function isPlaceholderAssistantContent(content){ const t = `${content == 
 import { buildPlanSystem, buildPlanUser, parseActionPlan, renderPlanText, approvedPlanDirective, loadPlanManifest } from '../../../utils/aiAgent/planMode';
 import { getToolPolicy } from '../../../utils/aiAgent/prefs';
 import { message } from 'antd';
-import { parseSlashInput, listCommandItems, findCommand, requirementState, gateState, resolveZeriSubTab, COMMANDS_ALLOWED_WHILE_SENDING, listCommandArgItems } from '../../../utils/aiChat/commands';
+import { parseSlashInput, listCommandItems, findCommand, requirementState, gateState, resolveZeriSubTab, COMMANDS_ALLOWED_WHILE_SENDING, listCommandArgItems, typedCommandName } from '../../../utils/aiChat/commands';
 import { BUILTIN_SKILLS, skillsOf, parseSkillArgs, renderSkillPrompt, buildSkillDirective, normalizeSkillPack } from '../../../utils/aiChat/skills';
 import ComposerAssist from './ComposerAssist';
 import SkillPackPanel from './SkillPackPanel';
@@ -556,7 +557,7 @@ export function useChatAssist(deps){
 		//   此前无闸:`/流年` 之类在流中执行会改挂载并把已打的问题清掉;`/fork` `/resume` 切会话会静默掐断正在写的回复。
 		//   拦下时**保留输入**(与前提/开关两闸同款),用户可先停止生成再回车。
 		if(d.sending && COMMANDS_ALLOWED_WHILE_SENDING.indexOf(cmd.name) < 0){
-			message.warning(`正在生成回复,「/${cmd.name}」要等本轮结束(或先点「停止生成」);你打的字已保留`);
+			message.warning(`正在生成回复,「/${typedCommandName(cmd, isUiEnglish())}」要等本轮结束(或先点「停止生成」);你打的字已保留`);
 			return true;
 		}
 		if(typeof d.setPrompt === 'function'){ d.setPrompt(''); }
@@ -659,7 +660,7 @@ export function useChatAssist(deps){
 		const rawArgs = s.slice(1 + s.slice(1).search(/\s/)).replace(/^\s+/, '');
 		let profiles = [];
 		try{ profiles = listRouteProfiles(); }catch(e){ profiles = []; }
-		const r = listCommandArgItems({ cmd, argsText: rawArgs, ctx: { sources: d.sources && d.sources.length ? d.sources : listAnalysisSources(), activeSource: d.activeSource, partnerSource: d.partnerSource, profiles, now: new Date() } });
+		const r = listCommandArgItems({ cmd, argsText: rawArgs, ctx: { english: isUiEnglish(), sources: d.sources && d.sources.length ? d.sources : listAnalysisSources(), activeSource: d.activeSource, partnerSource: d.partnerSource, profiles, now: new Date() } });
 		return r.items.length ? { cmd, items: r.items, prefix: s.slice(0, s.length - rawArgs.length), argsText: rawArgs } : null;
 	}, []);
 	const composer = { prompt: depsRef.current.prompt, setPrompt: depsRef.current.setPrompt, items: commandItems, onRun: runCommand, mentionItems, argItems: commandArgItems, canSteer, onSteer: steer };   // 插话芯片走 ComposerAssist(Main 发送钮不动)
@@ -805,7 +806,7 @@ export function useChatAssist(deps){
 			// /help:清单与命令菜单同一来源(listCommandItems 带可用性 / 开关门);点一条 = 填进输入框
 			help: { open: helpState.open, focus: helpState.focus, items: helpState.open ? listCommandItems({ skills: skillsOf(depsRef.current.bundles), ctx: { activeSource: depsRef.current.activeSource, argsText: '', menu: true, gates: { agent: isAgentEnabled(), goal: isGoalEnabled(), orchestrate: isOrchestrateEnabled() } } }) : [],
 				onClose: ()=>setHelpState({ open: false, focus: '' }),
-				onPick: (it)=>{ setHelpState({ open: false, focus: '' }); const f = depsRef.current.setPrompt; if(it && typeof f === 'function'){ f(`/${it.name}${it.argsHint ? ' ' : ''}`); } } },
+				onPick: (it)=>{ setHelpState({ open: false, focus: '' }); const f = depsRef.current.setPrompt; if(it && typeof f === 'function'){ f(`/${typedCommandName(it, isUiEnglish())}${it.argsHint ? ' ' : ''}`); } } },
 		},
 		resume: { open: ()=>setResumeOpen(true) },
 		doctor: { run: runDoctor, state: doctorState },

@@ -21,7 +21,7 @@
 [![MCP](https://img.shields.io/badge/AI-MCP%20%C2%B7%20CLI%20%C2%B7%20REST-8a8270?style=flat-square)](#mcp)
 [![Stars](https://img.shields.io/github/stars/Horace-Maxwell/Horosa-Windows?style=flat-square)](https://github.com/Horace-Maxwell/Horosa-Windows/stargazers)
 
-**[⬇️ Download](https://github.com/Horace-Maxwell/Horosa-Windows/releases/download/v3.16.1/Horosa-Setup-3.16.1.exe)** · **[🖼 Screenshots](#screenshots)** · **[📚 Features](#features)** · [🤖 Use with AI](#mcp) · [📜 All releases](https://github.com/Horace-Maxwell/Horosa-Windows/releases)
+**[⬇️ Download](https://github.com/Horace-Maxwell/Horosa-Windows/releases/download/v3.17.0/Horosa-Setup-3.17.0.exe)** · **[🖼 Screenshots](#screenshots)** · **[📚 Features](#features)** · [🤖 Use with AI](#mcp) · [📜 All releases](https://github.com/Horace-Maxwell/Horosa-Windows/releases)
 
 </div>
 
@@ -48,11 +48,21 @@ Horosa is a desktop workstation for metaphysics and divination that puts almost 
 
 The goal: **stop hopping between a dozen single-purpose web chart calculators, and never hand-assemble the Python / Java / ephemeris runtime underneath.** Download one offline installer and open a finished app.
 
-This repository is the Windows delivery of that app: the application source, the shared runtime, the Windows adaptation layer, and the offline NSIS installer for end users (`Horosa-Setup-3.16.1.exe`).
+This repository is the Windows delivery of that app: the application source, the shared runtime, the Windows adaptation layer, and the offline NSIS installer for end users (`Horosa-Setup-3.17.0.exe`).
 
-- **Current version**: 3.16.1 (runtime `3.16.1-runtime1`)
+- **Current version**: 3.17.0 (runtime `3.17.0-runtime1`)
 - **Platform**: Windows 10 / 11 (`x64`)
+- **Interface**: Simplified Chinese / Traditional Chinese / English
 - **License**: AGPL-3.0-only
+
+### Interface languages
+
+Horosa runs in Simplified Chinese, Traditional Chinese or English. Pick one under **Settings** in the page header; it applies at once and is remembered.
+
+- **The whole app switches**: buttons, explanations, chart labels, the right-hand tabs and the help manual, as well as the app menu, dialogs, the launch window, the update download window and the install progress window.
+- **Terms follow the English literature**: each art uses the names found in its English-language books and scholarship (for example, the eight Gates of Qimen and Taiyi, and the Four Prognostications of Liuren), with one term per concept within an art. The help manual includes a Chinese–English glossary.
+- **Sources stay in the original**: quotations from the classics, historical entries and personal names are shown as written; the seals of named masters keep their characters.
+- **Laid out for English**: label columns, tabs and chart text are sized for English, so nothing wraps mid-word or overflows. The Chinese interfaces are unchanged, and switching back and forth leaves no trace.
 
 ### Screenshots
 
@@ -160,12 +170,14 @@ The strength of this layer is continuity: read a natal chart, walk it forward th
 - **School selector for interpretation**: classic synthesis (default) / support-restrain / pattern / seasonal adjustment / disease-remedy / blind school / Nayin classical.
 - **Reading layers**: life-palace numerology, five-element prosperity, patterns (regular / variant / miscellaneous), three schools of useful god (support-restrain / pattern / seasonal adjustment + disease-remedy / mediation), monthly commander, complete Shensha, nominal / actual age, blind-school structure, Nayin classical plate.
 - **Timing**: major luck / annual / monthly / daily / hourly / minor luck (Cartesian combinations of several period levels); the Shensha panel follows the selected period.
+- **Calibre options**: life-palace method (including the Xingming method, which places the body palace at You), solar terms (as computed, or shifted by latitude), how the birth time is compared with a solar-term boundary (the corrected birth time, or the absolute moment of birth), how the Jianlu and Yangren patterns are set, and how the trigrams are paired with the stems.
 
 #### Ziwei (Purple Star astrology)
 - Twelve-palace natal chart (default output is byte-for-byte stable; any variant switch runs the frontend's local engine as a second path).
 - **Sihua (four transformations) schools**: common Feixing (default base table) / Quanshu lineage / Zhongzhou school / Northern school · general Feixing / Feixing school / Tou school.
 - **Divergence switches**: major-limit span, Tianma basis, star set, three plates, Tianshang / Tianshi (fixed / yin-yang swap), leap month, late Zi hour, year boundary, Huo / Ling (triple-harmony / Southern school), Kong / Jie naming.
 - Heaven / Earth / Human plates, localized patterns (with verdicts / sources / breaking conditions), a long-life label layer.
+- On the Earth and Human plates, the life lord either stays with the Heaven plate (default) or is re-derived from that plate's life palace.
 - **Timing (luck periods)**: major limit / annual (incl. minor limit) / monthly / daily / hourly; stacked Sihua cards up to 3 layers (self-transformation only when no period is selected).
 
 #### Qizheng (Qizheng Siyu / Guolao)
@@ -257,6 +269,16 @@ The Yi and the Three Formulae are more than independent tabs: Sanshi United is a
 - Built on public-domain classics (the Twenty-Four Histories, the Taiping Guangji and others): a compilation of figures, stories, the lineages of the arts and celestial-event records (thousands of events and tens of thousands of observations).
 - An offline historical map of China + a force-directed relationship graph + a chronological timeline, searchable by dynasty / discipline / person; any historical moment can be sent straight into a chart, with the original classical text available for cross-checking.
 
+#### Classics
+- An offline library of 186 classical works on the arts (about 1,700 fascicles, 6.6 million characters). Each work lists its author and period, how complete it is, its base edition and the source of the digital text. Browse it as a bookshelf or a catalogue; books you have opened appear under "Continue reading".
+- The reader shows a fascicle → section outline, keeps interlinear notes and verses laid out as in the original, and links each page number to the scanned base text. Persons, books and terms are marked; you can highlight, annotate and keep notes, and search the whole library or one book.
+- Send any passage to AI analysis as a reference, cited by paragraph number and source (short form, GB/T 7714 or academic footnote), or send a verdict you read straight to Verify.
+
+#### Verify
+- Turn a verdict, from the classics or your own, into a claim — a chart condition and a life outcome — and test it against the built-in celebrity database. Try it on 60 people first to check the criteria, then run the full set.
+- The result is stated in plain words, with the risk ratio and its 95% interval, an exact test's p-value against a fixed threshold, a forest plot by data rating, sex and birth decade, and an evidence chain from casting to verdict that you can recompute step by step.
+- A claim is locked before its first full run, so the criteria are fixed before you see the result; later edits are saved as new versions and kept on record. Changes can be undone, and deleted claims go to a recycle bin.
+
 #### Reference
 - Trigram imagery / the twelve chained palaces / quick Bazi rule lookups; a true-solar-time calculator.
 
@@ -264,6 +286,9 @@ The Yi and the Three Formulae are more than independent tabs: Sanshi United is a
 
 - **Local storage**: chart records and case records are saved locally (tags, snapshots, raw structured backend data), with JSON import / export and full state restore on reopen.
 - **Chart notes** (memo), the charting configuration drawer (aspect selection / orbs / displayed bodies / chart components / chart distribution), and a small-tools drawer.
+- **Command palette and shortcuts**: Ctrl+K opens a command palette that reaches every page, sub-page and main action; Ctrl+/ lists the keyboard shortcuts. The system menu uses the same command list.
+- **AI that works the current page** (with Agent Actions on in AI analysis): the assistant can switch pages, change options and cast a chart when you ask; anything that would replace what you are looking at asks first, according to the approval level you set. Deleting, restoring, keys, permissions, import / export and installing updates are left to you.
+- **Readable and reachable**: icon-only buttons are labelled, charts and canvases have text descriptions, the planetarium has a Body List, and pages can be used from the keyboard alone.
 
 ---
 
@@ -271,7 +296,7 @@ The Yi and the Three Formulae are more than independent tabs: Sanshi United is a
 
 Regular users should go straight to the offline installer and open Horosa like any other Windows app.
 
-**[⬇︎ Horosa-Setup-3.16.1.exe](https://github.com/Horace-Maxwell/Horosa-Windows/releases/download/v3.16.1/Horosa-Setup-3.16.1.exe)**
+**[⬇︎ Horosa-Setup-3.17.0.exe](https://github.com/Horace-Maxwell/Horosa-Windows/releases/download/v3.17.0/Horosa-Setup-3.17.0.exe)**
 
 Best for:
 
@@ -312,13 +337,13 @@ Every Horosa AI tool (records, chart casting, synastry data, election by school,
 ## 6. FAQ
 
 **Do I need to clone the repository to use Horosa?**
-No. Download `Horosa-Setup-3.16.1.exe` from the latest release.
+No. Download `Horosa-Setup-3.17.0.exe` from the latest release.
 
 **Do I need to install Python or Java myself?**
 No. The Windows installer carries the runtime the released app needs. The first launch is a little slower while those pieces are extracted and verified locally; later launches reuse the cache.
 
 **Why are there other files in the release?**
-`latest.yml`, `.blockmap`, `SHA256SUMS.txt` and `horosa-update.sig` support the in-app updater and verification. For end users, `Horosa-Setup-3.16.1.exe` is the only thing that matters.
+`latest.yml`, `.blockmap`, `SHA256SUMS.txt` and `horosa-update.sig` support the in-app updater and verification. For end users, `Horosa-Setup-3.17.0.exe` is the only thing that matters.
 
 **Will updates remove my data?**
 No. Application and runtime updates replace the program and the shared runtime; they are not designed to erase your saved charts and cases.
@@ -349,6 +374,9 @@ Windows S-mode only allows Microsoft Store apps and blocks side-loaded installer
 
 **Does my Windows display language or region affect anything?**
 No. Install and use are locale-independent by design: any system language, Turkish/Thai/Arabic regional settings, legacy GBK/Shift-JIS code pages, the "Beta: UTF-8 worldwide" option, and non-ASCII Windows user names all work. Blocking installer errors are shown in Chinese plus a short English line.
+
+**Is there an English interface?**
+Yes. Choose English under Settings in the page header: pages, chart labels, the help manual, the system menu and the app's own windows switch to English. Quotations from the classics and historical records stay in the original Chinese.
 
 ---
 
@@ -387,7 +415,8 @@ Special thanks to [kentang2017](https://github.com/kentang2017) for the long-run
 
 - **[FactPack](https://github.com/Horace-Maxwell/factpack)**: a personal daily news briefing agent
 - **[Horosa Skill](https://github.com/Horace-Maxwell/horosa-skill)**: the Horosa engines as an agent skill your AI can call
-- **[Horosa for Mac](https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-MacOS)**: the same workstation for Mac (Apple Silicon, signed and notarized)
+- **[Horosa for Mac](https://github.com/Horace-Maxwell/Horosa-MacOS)**: the same workstation for Mac (Apple Silicon, signed and notarized)
+- **[Horosa for Linux (beta)](https://github.com/Horace-Maxwell/Horosa-Linux)**: the same workstation for Linux, currently in beta (x64 AppImage and .deb)
 - **[Horosa for Apple Watch](https://apps.apple.com/app/id6812405168)**: almanac, Bazi, Da Liuren, Qimen and Liuyao, all computed offline on the watch with no iPhone needed; free on the App Store (not yet available in mainland China)
 - **[Horosa mobile app for Mac](https://github.com/Horace-Maxwell/Horosa-PhoneAPP-Mac)**: a Mac port of the Horosa phone app released by Xun Shuang; credit to him and the original team
 - **[UI-Studio](https://github.com/Horace-Maxwell/UI-Studio)**: the whole UI and UX process for coding agents, with checks you can verify

@@ -34,6 +34,7 @@ const SINCE_MCP3 = '2026-10-10';   // 档案提案:冲突 / 待决上限 / 已�
 const SINCE_CELEB = '2026-10-11';   // 名人库开放给 AI:查无此人 / 库加载不了
 const SINCE_UNDO_ALREADY = '2026-10-12';   // 账本:已撤销的动作再撤 = 明说已撤销(此前回「账本里找不到」)
 const SINCE_IDEMPOTENT = '2026-10-24';   // 写入类幂等键
+const SINCE_PAGE_CONTROL = '2026-12-16';   // 界面命令与控件操作:只能用户本人点的
 const SINCE_ZERI_CASE = '2026-11-26';   // 择日结果存成事盘:这段时间没有命中
 
 function def(layer, retryable, emit, act, userText, since){
@@ -64,6 +65,7 @@ export const TOOL_ERROR_CODES = Object.freeze({
 	E_LIMIT: def('protocol', false, '运行时限额', '本轮改为直接作答,或让用户拆成多轮', '已达本轮工具调用限额'),
 	E_LUNAR_UNSUPPORTED_RANGE: def('user', false, '出生文本归一(农历分支)', '改用公历,或换到可换算年段内的日期', '该农历日期不在可换算年段内'),
 	E_NEEDS_MANUAL_CAST: def('user', false, 'create_case_record(随机起卦法)', '请用户在对应页面亲手起卦后再分析', '该技法须由用户亲手起卦'),
+	E_USER_ONLY: def('user', false, 'run_command / operate_page_control(删除、恢复、密钥、授权、导入导出、装更新、确认框一类)', '不要换别的办法去点:告诉用户在哪里、请本人操作', '这一项只能由用户本人操作', SINCE_PAGE_CONTROL),
 	E_NO_MATCH: def('user', false, 'save_zeri_case(这段时间里没有满足条件树的时刻)', '放宽条件或换时间段,先用 search_zeri / search_election 看过有结果再存', '没有命中,未建事盘', SINCE_ZERI_CASE),
 	E_PLACE_NOT_FOUND: def('user', false, '地名离线解析', '换更完整的地名,或直接给经纬度', '地名未找到或有歧义'),
 	E_CELEBRITY_NOT_FOUND: def('user', false, 'get_celebrity / create_celebrity_chart(编号或姓名在名人库里查不到)', '先用 search_celebrities 查到编号再用', '名人库里没有这个人', SINCE_CELEB),

@@ -271,7 +271,8 @@ describe('AI 导出 roundtrip 哨兵:源扫静态段头 ⊆ AI_EXPORT_PRESET_SEC
 		// 不产任何报告/导出段头;按段头形态扫描恒误捕。
 		//   pairChineseData.js — 双盘挂载的中式合盘对照(八字合婚 / 紫微合盘)只进 AI 对话的两人数据层(pair:*),
 		//   不是技法快照 / 导出段;『[年命] / [日柱 · 夫妻宫] …』仅供按段对齐裁剪,登进导出预设反成假可勾段。
-		const FILE_EXEMPT = new Set(['persona.js', 'memory.js', 'aiReview.js', 'aiBestOfN.js', 'orchestrator.js', 'goalRunner.js', 'pairChineseData.js']);
+		//   enHeluo.js — 英文显示层的河洛理数句式译法,『[乾坤震巽坎离艮兑]』是拼正则用的字符类,不产任何导出段头。
+		const FILE_EXEMPT = new Set(['persona.js', 'memory.js', 'aiReview.js', 'aiBestOfN.js', 'orchestrator.js', 'goalRunner.js', 'pairChineseData.js', 'enHeluo.js']);
 		const files = [];
 		(function walk(dir){
 			fs.readdirSync(dir, { withFileTypes: true }).forEach((ent)=>{

@@ -4,7 +4,7 @@ import { APPEARANCE_DARK, LIGHT_FLAVOR_APPLIED_EVENT } from '../../utils/appeara
 import { openExternalUrl } from '../../utils/aiAnalysisDesktop';
 import { getDeclaredZoom } from '../../utils/zoomDomain';
 import { findCelebrityChart, buildCelebrityChartValues, CELEBRITY_REFRESH_KEYS } from '../../utils/astrodata/celebrityDedupe';
-import { attachScriptDocument, scriptQueryVariants } from '../../utils/scriptMode';
+import { attachScriptDocument, scriptQueryVariants, currentScriptMode, UI_EN, SCRIPT_APPLIED_EVENT } from '../../utils/scriptMode';
 
 // 名人库同编号重复导入时只刷新这些出生数据键(与命盘列表导入名人库 JSON 同一份)
 export { CELEBRITY_REFRESH_KEYS };
@@ -109,8 +109,19 @@ class AstrodataPage extends React.Component {
 		this.counterApplied = false;
 		// 稳定 src:主题初值只进 URL 一次(改 src 会重载 iframe → 白拉 38MB),之后靠 postMessage 更新。
 		// 缩放不进 URL:是否需要反缩放要等 iframe 加载后实测才知道(见 needsCounterZoom),届时经 postMessage 下发。
-		this.initialSrc = 'astrodata/index.html?theme=' + this.themeName();
+		// 界面语言初值同理进 URL(英文界面 → 内页直接用库里的英文原列),之后换档走 postMessage
+		this.initialSrc = 'astrodata/index.html?theme=' + this.themeName() + (this.langName() === 'en' ? '&lang=en' : '');
 	}
+
+	langName(){
+		return currentScriptMode() === UI_EN ? 'en' : 'zh';
+	}
+
+	postLang = () => {
+		const frame = this.iframeRef.current;
+		if(!frame || !frame.contentWindow){ return; }
+		try{ frame.contentWindow.postMessage({ type: 'astrodata:setLang', lang: this.langName() }, '*'); }catch(e){ /* ignore */ }
+	};
 
 	themeName(){
 		return this.props.resolvedAppearance === APPEARANCE_DARK ? 'dark' : 'light';
@@ -123,6 +134,7 @@ class AstrodataPage extends React.Component {
 		window.addEventListener('horosa:appearance-applied', this.postTheme);
 		// 换亮色配色档只广播 light-flavor-applied(不广播 appearance-applied):也要重发,否则内页还是上一档的底色
 		window.addEventListener(LIGHT_FLAVOR_APPLIED_EVENT, this.postTheme);
+		window.addEventListener(SCRIPT_APPLIED_EVENT, this.postLang);
 		try{
 			if(typeof MutationObserver === 'function'){
 				this.zoomObserver = new MutationObserver(() => { this.syncZoom(false); });
@@ -144,6 +156,7 @@ class AstrodataPage extends React.Component {
 		window.removeEventListener('resize', this.onResize);
 		window.removeEventListener('horosa:appearance-applied', this.postTheme);
 		window.removeEventListener(LIGHT_FLAVOR_APPLIED_EVENT, this.postTheme);
+		window.removeEventListener(SCRIPT_APPLIED_EVENT, this.postLang);
 		if(this.zoomObserver){
 			try{ this.zoomObserver.disconnect(); }catch(e){ /* ignore */ }
 			this.zoomObserver = null;
@@ -211,6 +224,7 @@ class AstrodataPage extends React.Component {
 
 	onFrameLoad = () => {
 		this.postTheme();
+		this.postLang();
 		this.syncZoom(true);
 		// 界面简繁:名人库页是同源 iframe,把它的文档挂进显示层(换页重挂;跨源 / 拿不到文档的跳过)
 		if(this._detachScriptDoc){ this._detachScriptDoc(); this._detachScriptDoc = null; }

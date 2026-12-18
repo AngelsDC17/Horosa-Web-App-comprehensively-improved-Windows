@@ -1,10 +1,10 @@
 diff --git a/astrostudyui/src/utils/__tests__/shellStrings.test.js b/astrostudyui/src/utils/__tests__/shellStrings.test.js
-index 110d6ee4..dccb0691 100644
+index eb6d86b6..7886acdd 100644
 --- a/astrostudyui/src/utils/__tests__/shellStrings.test.js
 +++ b/astrostudyui/src/utils/__tests__/shellStrings.test.js
-@@ -7,7 +7,10 @@ import path from 'path';
- 
+@@ -9,7 +9,10 @@ import path from 'path';
  const { toHant, isTradFormChar } = require('../scriptConvert/hantConverter');
+ const { toEn } = require('../scriptConvert/enConverter');
  
 -const TABLE = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/shell_strings.json');
 +// horosa_win_shell_const_v1(Windows 侧移植适配):Windows 壳是 Electron,同格式的壳层文案表住在

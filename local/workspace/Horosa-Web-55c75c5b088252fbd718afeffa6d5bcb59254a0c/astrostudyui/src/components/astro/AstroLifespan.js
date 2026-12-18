@@ -12,6 +12,7 @@ import { SIGNS } from '../../divination/data/signs';
 import { chartIdOfKey } from '../../divination/engine/utils';
 import { astroSymbol, fmtNum, cardStyle, SmallTable } from './AstroExtraCommon';
 import { pressable } from '../../utils/pressable';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 
 const METHODS = [
 	{ value: 'ptolemy', label: '托勒密', en: 'Ptolemy', desc: '释放位限 10/1/11/7/9（权重降序）；地平下及 8/12 宫排除' },
@@ -28,11 +29,15 @@ const RAY_CN = { 0: '合（本体）', 90: '刑（四分凶光）', 180: '冲（
 const RAYKIND_CN = { 'body': '本体', 'dexter-square': '右四分', 'sinister-square': '左四分', 'opposition': '对分' };
 // 行星年三档键 → 中文短标。
 const YEARBAND_CN = { least: '小限', mean: '中限', greatest: '大限' };
+// 英文档:行星年三档(Ptolemy / Valens 的 least · mean · greatest years)、凶光(杀星本体 / 左右四分 / 对分)按西方古典通称
+const YEARBAND_EN = { least: 'least years', mean: 'mean years', greatest: 'greatest years' };
+const RAY_EN = { 0: 'Conjunction (body)', 90: 'Square', 180: 'Opposition' };
+const RAYKIND_EN = { 'body': 'Conjunction (body)', 'dexter-square': 'Dexter square', 'sinister-square': 'Sinister square', 'opposition': 'Opposition' };
 
 const sym = (key) => astroSymbol(chartIdOfKey(key) || key);
 const sn = (sign) => (SIGNS[sign] && SIGNS[sign].cn) || sign || '-';
 const degText = (signlon) => (signlon == null ? '-' : `${fmtNum(signlon, 1)}°`);
-const houseText = (h) => (h ? `${h}宫` : '-');
+const houseText = (h) => (h ? (isUiEnglish() ? `H${h}` : `${h}宫`) : '-');
 const posText = (sign, signlon) => `${sn(sign)} ${degText(signlon)}`;
 
 // 把本命 chartObj 补出 objectMap/houseMap（buildFacts 需要；与 AstroHelper 惰性缓存同款，不依赖它）
@@ -68,10 +73,13 @@ class AstroLifespan extends Component {
 		// 太阳三态阈值 opts 也读全局仓,同一监听覆盖。
 		this._onClassicalGlobals = () => this.forceUpdate();
 		if(typeof window !== 'undefined'){ window.addEventListener(CLASSICAL_GLOBALS_EVENT, this._onClassicalGlobals); }
+		// 英文档里几句按英文语序整句出(见 utils/uiEnglish),切显示语言要重画
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
 	}
 
 	componentWillUnmount(){
 		if(typeof window !== 'undefined' && this._onClassicalGlobals){ window.removeEventListener(CLASSICAL_GLOBALS_EVENT, this._onClassicalGlobals); }
+		if(this._offUiScript){ this._offUiScript(); }
 	}
 
 	// 太阳三态阈值:优先本盘回显(params 只在非默认时带键=载档口径保真),兜全局仓现值。
@@ -84,6 +92,7 @@ class AstroLifespan extends Component {
 	}
 
 	render(){
+		const en = isUiEnglish();
 		const chartObj = this.props.value;
 		if(!chartObj || !chartObj.chart){
 			return <div style={{ padding: 12, fontSize: 12, opacity: 0.7 }}>暂无本命盘数据</div>;
@@ -111,7 +120,7 @@ class AstroLifespan extends Component {
 				{show('method') ? (
 				<div style={cardStyle}>
 					<div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-						<span style={{ fontWeight: 600, fontSize: 13 }}>寿命格局 <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Length of Life</span></span>
+						<span style={{ fontWeight: 600, fontSize: 'var(--horosa-fs-body)' }}>寿命格局 <span className="horosa-en-gloss" style={{ fontSize: 'var(--horosa-fs-caption)', fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Length of Life</span></span>
 						<span style={{ fontSize: 12, opacity: 0.7 }}>取主法：</span>
 						<span role="radiogroup" aria-label="取主法" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
 						{METHODS.map((m) => (
@@ -126,7 +135,7 @@ class AstroLifespan extends Component {
 									// accent 实底必须配 on-accent(暗色下 accent 是浅金,白字会隐形)
 									color: this.state.method === m.value ? 'var(--horosa-on-accent, #fff)' : 'inherit',
 								}}
-							>{m.label}<span style={{ fontSize: 10, opacity: 0.7, marginLeft: 4 }}>{m.en}</span></span>
+							>{isUiEnglish() ? m.en : <>{m.label}<span style={{ fontSize: 10, opacity: 0.7, marginLeft: 4 }}>{m.en}</span></>}</span>
 						))}
 						</span>
 						<span style={{ fontSize: 12, opacity: 0.7, marginLeft: 'auto' }}>
@@ -134,14 +143,16 @@ class AstroLifespan extends Component {
 						</span>
 					</div>
 					{/* 取主法说明随选择切换(让"点了有反应") */}
-					<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 7 }}>{activeMethod.label} {activeMethod.en}：{activeMethod.desc}</div>
+					<div style={{ fontSize: 'var(--horosa-fs-caption)', color: 'var(--horosa-text-secondary)', marginTop: 7 }}>{en ? activeMethod.en : `${activeMethod.label} ${activeMethod.en}`}：{activeMethod.desc}</div>
 				</div>
 				) : null}
 
 				{/* 生命主候选 */}
 				{show('life') ? (
 				<div style={cardStyle}>
-					<div style={sectionTitle}>生命主（Hyleg<span style={{ fontWeight: 400, color: 'var(--horosa-text-secondary)', fontSize: 12 }}> · {activeMethod.label}法</span>）{hy ? <span>　→　{sym(hy.key)} {posText(hy.sign, hy.signlon)}（{houseText(hy.house)}）</span> : '　→　未定'}</div>
+					<div style={sectionTitle}>{en
+						? <>Hyleg<span style={{ fontWeight: 400, color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-small)' }}> · {activeMethod.en}</span>{hy ? <span>　→　{sym(hy.key)} {posText(hy.sign, hy.signlon)} ({houseText(hy.house)})</span> : '　→　undetermined'}</>
+						: <>生命主（Hyleg<span style={{ fontWeight: 400, color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-small)' }}> · {activeMethod.label}法</span>）{hy ? <span>　→　{sym(hy.key)} {posText(hy.sign, hy.signlon)}（{houseText(hy.house)}）</span> : '　→　未定'}</>}</div>
 					<SmallTable
 						rowKey={(r) => r.key}
 						rows={res.candidates}
@@ -185,7 +196,7 @@ class AstroLifespan extends Component {
 				{/* 盘主体系 */}
 				{show('life') ? (
 				<div style={cardStyle}>
-					<div style={sectionTitle}>盘主体系 <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Rulership System</span>（占控 / 家主 / 盘主）</div>
+					<div style={sectionTitle}>盘主体系 <span className="horosa-en-gloss" style={{ fontSize: 'var(--horosa-fs-caption)', fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Rulership System</span>（占控 / 家主 / 盘主）</div>
 					{res.rulers ? (
 						<div style={kv}>
 							<span>占控星 Epikratetor：{sym(res.rulers.epikratetor)}</span>
@@ -201,7 +212,7 @@ class AstroLifespan extends Component {
 				{/* 行星状态盘 */}
 				{show('status') ? (
 				<div style={cardStyle}>
-					<div style={sectionTitle}>行星状态盘 <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Planetary Conditions</span></div>
+					<div style={sectionTitle}>行星状态盘 <span className="horosa-en-gloss" style={{ fontSize: 'var(--horosa-fs-caption)', fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Planetary Conditions</span></div>
 					<SmallTable
 						rowKey={(r) => r.planet}
 						rows={res.states.rows}
@@ -222,14 +233,14 @@ class AstroLifespan extends Component {
 				{/* 医疗危机 */}
 				{show('medical') ? (
 				<div style={cardStyle}>
-					<div style={sectionTitle}>医疗危机 <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Medical Crisis</span>（Zoller 法 v1）</div>
+					<div style={sectionTitle}>医疗危机 <span className="horosa-en-gloss" style={{ fontSize: 'var(--horosa-fs-caption)', fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Medical Crisis</span>（Zoller 法 v1）</div>
 					<div style={kv}>
 						<span>第六宫：{res.medical.sixthSign ? sn(res.medical.sixthSign) : '-'}</span>
 						<span>六宫主：{res.medical.sixthRuler ? sym(res.medical.sixthRuler) : '-'}</span>
 						<span>生命主受克：{(res.medical.hylegAfflictions && res.medical.hylegAfflictions.length)
 							? res.medical.hylegAfflictions.map((a, i) => <span key={i} style={{ color: 'var(--horosa-jx-xiong)', marginRight: 6 }}>{sym(a.planet)}{a.aspect}</span>)
 							: '无'}</span>
-						{res.medical.bodyHyleg ? <span>生命主部位：{res.medical.bodyHyleg.join('、')}</span> : null}
+						{res.medical.bodyHyleg ? <span>生命主部位：<span data-horosa-i18n="bodypart">{res.medical.bodyHyleg.join('、')}</span></span> : null}
 					</div>
 					<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 6 }}>{res.medical.note}</div>
 				</div>
@@ -243,12 +254,13 @@ class AstroLifespan extends Component {
 
 	// 向运至杀星时间轴（折叠卡）：①释放星+取法注明 ②寿命主+行星年三档 ③向运时间轴表。
 	renderTimeline(res, hy, alc, activeMethod){
+		const en = isUiEnglish();
 		const open = this.state.timelineOpen;
 		const head = (
 			<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
 				role="button" aria-expanded={open}
 				{...pressable(() => this.setState({ timelineOpen: !open }), { role: false })}>
-				<span style={{ fontWeight: 700 }}>向运至杀星 · 寿命时间轴 <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Direction to Anareta</span></span>
+				<span style={{ fontWeight: 700 }}>向运至杀星 · 寿命时间轴 <span className="horosa-en-gloss" style={{ fontSize: 'var(--horosa-fs-caption)', fontWeight: 400, color: 'var(--horosa-text-secondary)' }}>Direction to Anareta</span></span>
 				<span style={{ fontSize: 12, color: 'var(--horosa-text-secondary)', flex: '0 0 auto', whiteSpace: 'nowrap' }}>{open ? '收起' : '展开'}<XQToggleCaret open={open} /></span>
 			</div>
 		);
@@ -276,21 +288,28 @@ class AstroLifespan extends Component {
 				<div style={{ marginTop: 8 }}>
 					{/* ① 释放星 + 取法注明 */}
 					<div style={{ ...kv, marginBottom: 8 }}>
-						<span style={{ fontWeight: 600 }}>释放星（Hyleg）：{sym(hy.key)} {posText(hy.sign, hy.signlon)}（{houseText(hy.house)}）</span>
-						<span style={{ opacity: 0.7 }}>取法：{activeMethod.label}（{activeMethod.en}）法</span>
+						<span style={{ fontWeight: 600 }}>{en ? 'Hyleg: ' : '释放星（Hyleg）：'}{sym(hy.key)} {posText(hy.sign, hy.signlon)}{en ? ` (${houseText(hy.house)})` : `（${houseText(hy.house)}）`}</span>
+						<span style={{ opacity: 0.7 }}>{en ? `Method: ${activeMethod.en}` : `取法：${activeMethod.label}（${activeMethod.en}）法`}</span>
 					</div>
 
 					{/* ② 寿命主 + 行星年三档 */}
 					<div style={{ ...kv, marginBottom: 4 }}>
-						<span style={{ fontWeight: 600 }}>寿命主（Alcocoden）：{alc && alc.alcocoden ? sym(alc.alcocoden) : '未定'}</span>
-						{py ? (
+						<span style={{ fontWeight: 600 }}>{en ? 'Alcocoden: ' : '寿命主（Alcocoden）：'}{alc && alc.alcocoden ? sym(alc.alcocoden) : (en ? 'undetermined' : '未定')}</span>
+						{py ? (en ? (
+							<>
+								<span>Least years {py.least}</span>
+								<span>Mean years {py.mean}</span>
+								<span>Greatest years {py.greatest}</span>
+								{alc && alc.band ? <span style={{ opacity: 0.7 }}>(this chart: {YEARBAND_EN[alc.band] || alc.band})</span> : null}
+							</>
+						) : (
 							<>
 								<span>小限 {py.least} 年</span>
 								<span>中限 {py.mean} 年</span>
 								<span>大限 {py.greatest} 年</span>
 								{alc && alc.band ? <span style={{ opacity: 0.7 }}>（本盘取 {YEARBAND_CN[alc.band] || alc.band}）</span> : null}
 							</>
-						) : <span style={{ opacity: 0.7 }}>—（生命主无具尊贵且相照之星，行星年不可取）</span>}
+						)) : <span style={{ opacity: 0.7 }}>—（生命主无具尊贵且相照之星，行星年不可取）</span>}
 						{predicted != null ? <span style={{ fontWeight: 700 }}>预测寿数 ≈ {predicted} 年</span> : null}
 					</div>
 
@@ -303,12 +322,14 @@ class AstroLifespan extends Component {
 							rowStyle={(r) => (predicted != null && r.age <= predicted ? { background: 'rgba(207,19,32,.08)' } : undefined)}
 							columns={[
 								{ key: 'planet', title: '杀星', render: (v) => sym(v) },
-								{ key: 'aspect', title: '相位', render: (v, r) => <span style={{ opacity: 0.9 }}>{RAY_CN[v] || `${v}°`}{r.aspectKind && RAYKIND_CN[r.aspectKind] && v !== 0 ? <span style={{ fontSize: 10, color: 'var(--horosa-text-secondary)', marginLeft: 3 }}>{RAYKIND_CN[r.aspectKind]}</span> : null}</span> },
+								{ key: 'aspect', title: '相位', render: (v, r) => (en
+									? <span style={{ opacity: 0.9 }}>{RAYKIND_EN[r.aspectKind] || RAY_EN[v] || `${v}°`}</span>
+									: <span style={{ opacity: 0.9 }}>{RAY_CN[v] || `${v}°`}{r.aspectKind && RAYKIND_CN[r.aspectKind] && v !== 0 ? <span style={{ fontSize: 'var(--horosa-fs-micro)', color: 'var(--horosa-text-secondary)', marginLeft: 3 }}>{RAYKIND_CN[r.aspectKind]}</span> : null}</span>) },
 								{ key: 'dangerSign', title: '危险度', render: (v, r) => `${sn(v)} ${fmtNum(r.dangerLon % 30, 1)}°` },
 								{ key: 'arc', title: '向运弧', render: (v) => `${fmtNum(v, 1)}°` },
 								{ key: 'age', title: '对应岁数', render: (v, r) => (
 									<span style={{ fontWeight: 700, color: (predicted != null && v <= predicted) ? '#cf1322' : 'inherit' }}>
-										{fmtNum(v, 1)} 岁{r.aspect === 0 ? <span style={{ fontSize: 10, color: 'var(--horosa-text-secondary)', marginLeft: 3 }}>合</span> : null}
+										{en ? `age ${fmtNum(v, 1)}` : <>{fmtNum(v, 1)} 岁{r.aspect === 0 ? <span style={{ fontSize: 'var(--horosa-fs-micro)', color: 'var(--horosa-text-secondary)', marginLeft: 3 }}>合</span> : null}</>}
 									</span>
 								) },
 							]}

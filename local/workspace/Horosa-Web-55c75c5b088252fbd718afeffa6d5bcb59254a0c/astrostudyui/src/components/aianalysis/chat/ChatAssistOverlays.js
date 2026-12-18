@@ -8,7 +8,8 @@ import SubjectWorkspaceDrawer from './SubjectWorkspaceDrawer';
 import PlanCard from './PlanCard';
 import DoctorPanel from './DoctorPanel';
 import { XQSwitch } from '../../xq-ui';
-import { groupCommandItems, commandMatches } from '../../../utils/aiChat/commands';
+import { groupCommandItems, commandMatches, typedCommandName } from '../../../utils/aiChat/commands';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { pressable } from '../../../utils/pressable';
 
 // /resume:最近 5 个对话 + 「启动时自动继续上次」开关(缺省关;打开浮层不写键,只在拨开关时写)
@@ -84,17 +85,20 @@ function HelpPanel({ help }){
 	const shown = hit.length ? hit : all;
 	const groups = groupCommandItems(shown);
 	const soft = 'var(--horosa-text-soft, #8a8f99)';
+	const en = isUiEnglish();
+	// 英文界面只列打得出来的英文别名,主名也写英文那个
+	const otherNames = (it)=>(it.aliases || []).filter((a)=>!en || (/^[\x21-\x7e]+$/.test(a) && a !== typedCommandName(it, true)));
 	return (
-		<Modal title={hit.length ? `命令帮助 · /${hit[0].name}` : '命令帮助'} open visible onCancel={h.onClose} footer={null} width={560}>
+		<Modal title={hit.length ? `命令帮助 · /${typedCommandName(hit[0], en)}` : '命令帮助'} open visible onCancel={h.onClose} footer={null} width={560}>
 			<div data-command-help="1" style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12.5, maxHeight: 'calc(64 * var(--horosa-lvh, 1vh))', overflowY: 'auto' }}>
-				{focus && !hit.length ? <div style={{ color: soft }}>没有叫「/{focus}」的命令,下面是全部命令。</div> : null}
+				{focus && !hit.length ? <div style={{ color: soft }}>{`没有叫「/${focus}」的命令,下面是全部命令。`}</div> : null}
 				{groups.map((g)=>(
 					<div key={g.group} data-command-help-group={g.group}>
 						<div style={{ fontSize: 11, letterSpacing: '0.04em', color: soft, marginBottom: 4 }}>{g.group}</div>
 						{g.items.map((it)=>(
 							<div key={`${it.kind}:${it.name}`} data-command-help-item={it.name} data-available={it.available === false ? '0' : '1'} {...pressable(()=>{ if(typeof h.onPick === 'function'){ h.onPick(it); } })}
 								style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', opacity: it.available === false ? 0.6 : 1 }}>
-								<span><b>/{it.name}</b>{it.argsHint ? <span style={{ color: soft }}> {it.argsHint}</span> : null}{(it.aliases || []).length ? <span style={{ color: soft }}> · 也可写 {(it.aliases || []).map((a)=>`/${a}`).join(' ')}</span> : null}</span>
+								<span><b className={en ? 'horosa-script-keep' : undefined}>{`/${typedCommandName(it, en)}`}</b>{it.argsHint ? <span style={{ color: soft }}> {it.argsHint}</span> : null}{otherNames(it).length ? <span style={{ color: soft }}> · 也可写 {otherNames(it).map((a)=>`/${a}`).join(' ')}</span> : null}</span>
 								<span>{it.help || it.label}</span>
 								{it.available === false && it.why ? <span style={{ color: soft }}>暂不可用:{it.why}</span> : null}
 							</div>

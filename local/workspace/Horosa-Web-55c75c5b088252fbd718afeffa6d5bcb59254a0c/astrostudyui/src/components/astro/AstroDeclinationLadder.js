@@ -78,7 +78,7 @@ class AstroDeclinationLadder extends Component{
 		const nMap = declMap(natal), pMap = declMap(prog);
 		const allAbs = [...natal, ...prog].map((d)=>Math.abs(d.decl || 0));
 		const maxAbs = Math.max(24, Math.ceil((allAbs.length ? Math.max.apply(null, allAbs) : 0) + 1));
-		const padTop = 58, padBottom = 30;
+		const padTop = 66, padBottom = 30;   // 标题 10 / 图例 28–44 / 两列列名 47–65 / 图从 66 起:三行各占一层,不相叠
 		const plotH = Math.max(140, H - padTop - padBottom);
 		const y = (dec)=> padTop + (maxAbs - dec) / (2 * maxAbs) * plotH;
 
@@ -127,11 +127,11 @@ class AstroDeclinationLadder extends Component{
 			<div ref={this.ref} style={{ ...cardStyle, position: 'relative', height: hostH, overflow: 'hidden' }}>
 				<div style={{ position: 'absolute', top: 10, left: 0, right: 0, textAlign: 'center', fontSize: 13, fontWeight: 600, opacity: 0.85 }}>赤纬图</div>
 				{/* 图例:说明字走次级字色、色块与玫色字保持原色;不再整行乘透明度(色块与字一起被淡化到 2:1) */}
-				<div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', fontSize: 11, color: 'var(--horosa-muted, #8a8472)' }}>平行<span style={{ color: parColor }}>━</span>　反平行<span style={{ color: contraColor }}>━</span>　<span style={{ color: oobColor }}>玫色＝赤纬出界</span></div>
-				<div style={{ position: 'absolute', top: 40, left: natalSpineX, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 600, opacity: 0.9 }}>本命</div>
-				<div style={{ position: 'absolute', top: 40, left: progSpineX, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 600, opacity: 0.9 }}>推运</div>
+				<div style={{ position: 'absolute', top: 28, left: 0, right: 0, textAlign: 'center', fontSize: 11, color: 'var(--horosa-muted, #8a8472)' }}>平行<span style={{ color: parColor }}>━</span>　反平行<span style={{ color: contraColor }}>━</span>　<span style={{ color: oobColor }}>玫色＝赤纬出界</span></div>
+				<div style={{ position: 'absolute', top: 47, left: natalSpineX, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 600, opacity: 0.9 }}>本命</div>
+				<div style={{ position: 'absolute', top: 47, left: progSpineX, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 600, opacity: 0.9 }}>推运</div>
 				{/* 图里的字不描边(外层线色经继承漏到字上会发粗):挂全站统一的 horosa-plain-text-board */}
-				<svg className="horosa-plain-text-board" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
+				<svg role="group" aria-label="赤纬梯图" className="horosa-plain-text-board" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
 					{ticks.map((t)=>(
 						<g key={'t' + t}>
 							<line x1={leftEdge} x2={rightEdge} y1={y(t)} y2={y(t)} stroke={axisColor} strokeWidth="0.5" opacity="0.18" />

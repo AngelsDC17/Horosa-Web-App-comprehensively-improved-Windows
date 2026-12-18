@@ -2,7 +2,7 @@
 // 统一出口 onCast({ lines:[6 个 0/1 初→上], moving:[1-6] })。另附寻物方位小盘(先天八卦双向量)。
 import { Component } from 'react';
 
-import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select, XQSideSection } from '../xq-ui';
+import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select, XQSideSection, XQSideNote } from '../xq-ui';
 import { Gua8 } from '../gua/GuaConst';
 
 const { Option } = Select;
@@ -190,7 +190,7 @@ export default class LiuYaoCastPad extends Component{
 				</div>
 				<div className="horosa-castpad-method">
 					<div className="horosa-guazhan-set-subhead">声音外应 · 闻声成卦</div>
-					<div className="horosa-castpad-hint">闻声之数定上卦、再闻(或何方之声)定下卦,两数之和定动爻</div>
+					<XQSideNote>闻声之数定上卦、再闻(或何方之声)定下卦,两数之和定动爻</XQSideNote>
 					<div className="horosa-castpad-row">
 						<InputNumber min={1} placeholder="上卦声数" value={this.state.sound1} onChange={(v) => this.setState({ sound1: v || 1 })} />
 						<InputNumber min={1} placeholder="下卦声数" value={this.state.sound2} onChange={(v) => this.setState({ sound2: v || 1 })} />

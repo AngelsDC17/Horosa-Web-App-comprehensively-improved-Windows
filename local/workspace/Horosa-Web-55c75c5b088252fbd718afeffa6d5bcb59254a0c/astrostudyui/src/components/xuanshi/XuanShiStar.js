@@ -16,7 +16,7 @@ export default class XuanShiStar extends React.Component {
 	render() {
 		if (!this.props.item || !this.props.item.ref) { return null; }
 		return (
-			<span className={`xuanshi-star${this.state.on ? ' is-on' : ''}`} role="button"
+			<span className={`xuanshi-star${this.state.on ? ' is-on' : ''}`} role="button" aria-pressed={!!this.state.on} aria-label={this.state.on ? '取消收藏' : '收藏到案头'}
 				title={this.state.on ? '已收藏 · 点击取消' : '收藏到案头'} {...pressable((e) => this.toggle(e), { role: false })}>{this.state.on ? '★' : '☆'}</span>
 		);
 	}

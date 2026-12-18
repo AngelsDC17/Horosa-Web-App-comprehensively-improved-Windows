@@ -221,7 +221,7 @@ export const westernCardMethods = {
 		if(!hits.length){ return null; }
 		return (
 			<div style={CARD}>
-				<div style={CARD_TITLE}><span style={{ width: 3, height: 14, background: '#1976d2', borderRadius: 2, display: 'inline-block' }} />世运恒星命中（{year} 年岁差校正 · orb 1.5°）</div>
+				<div style={CARD_TITLE}><span style={{ width: 3, height: 14, background: '#1976d2', borderRadius: 2, display: 'inline-block' }} />{`世运恒星命中（${year} 年岁差校正 · orb 1.5°）`}</div>
 				{hits.map((h, i) => (
 					<div key={i} style={{ padding: '5px 0', borderTop: i ? '1px solid rgba(128,128,128,0.06)' : 'none' }}>
 						<div style={{ fontSize: 12.5, fontWeight: 600 }}>{h.pointCn} 合 {h.starCn}{h.royal ? <span style={{ color: 'var(--horosa-accent-strong)' }}>（王星·{h.royal}）</span> : null} <span style={{ color: 'var(--horosa-text-secondary)', fontWeight: 400 }}>{h.nature} · {h.orb}°</span></div>
@@ -396,7 +396,7 @@ export const westernCardMethods = {
 				{dist ? (
 					<div style={{ marginBottom: 10 }}>
 						{dist.jonesInfo ? <div style={{ fontSize: 13, lineHeight: '20px' }}>分布型 <b style={{ color: ACC }}>{dist.jonesInfo.cn}</b> <span style={{ opacity: 0.7, fontSize: 11.5 }}>{dist.jonesInfo.text}</span></div> : null}
-						<div style={{ fontSize: 12.5, marginTop: 4 }}>元素偏盛 <b style={{ color: ACC }}>{dist.domElementCn}象</b>（火{dist.elements.fire}·土{dist.elements.earth}·风{dist.elements.air}·水{dist.elements.water}）<span style={{ color: 'var(--horosa-text-secondary)', fontSize: 11 }}>{dist.domElementText}</span></div>
+						<div style={{ fontSize: 12.5, marginTop: 4 }}>元素偏盛 <b style={{ color: ACC }}>{dist.domElementCn}象</b>{`（火${dist.elements.fire}·土${dist.elements.earth}·风${dist.elements.air}·水${dist.elements.water}）`}<span style={{ color: 'var(--horosa-text-secondary)', fontSize: 11 }}>{dist.domElementText}</span></div>
 						<div style={{ fontSize: 12.5, marginTop: 2 }}>模式偏盛 <b style={{ color: ACC }}>{dist.domModeCn}</b>（基本{dist.modes.cardinal}·固定{dist.modes.fixed}·变动{dist.modes.mutable}）<span style={{ color: 'var(--horosa-text-secondary)', fontSize: 11 }}>{dist.domModeText}</span></div>
 						{hemi ? <div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginTop: 2 }}>半球 上{hemi.above}/下{hemi.below}（外显↔内政）· 东{hemi.east}/西{hemi.west}（自主↔关系）</div> : null}
 						<div style={{ fontSize: 10.5, color: 'var(--horosa-text-secondary)', marginTop: 3 }}>分布基准：{dist.count} 体（{dist.classical ? '七曜·古典/中世纪规则集' : '含 ♅♆♇·现代/Barbault 规则集'}）</div>
@@ -454,7 +454,7 @@ export const westernCardMethods = {
 						<div style={{ fontSize: 15, fontWeight: 700, color: 'var(--horosa-hue-purple)' }}>{v.victorCn} · 年主星</div>
 						<div style={{ fontSize: 11, opacity: 0.7 }}>{v.victorMundane ? v.victorMundane.powerRole : ''}</div>
 					</div>
-					<span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--horosa-text-secondary)' }}>累分 {v.maxScore}</span>
+					<span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 11, color: 'var(--horosa-text-secondary)' }}>累分 {v.maxScore}</span>
 				</div>
 				<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginBottom: 6 }}>取点：{v.points.join(' / ')}（各 5 重尊贵 + 宫位 + 偶然状态增减）</div>
 				{top.map((x) => (
@@ -568,7 +568,7 @@ export const westernCardMethods = {
 		const hL = (h, m) => h ? `第${h}宫${m ? ' · ' + m : ''}` : '未定';
 		const row = (label, content) => (
 			<div style={{ display: 'flex', gap: 8, padding: '5px 0', borderTop: '1px solid rgba(128,128,128,0.06)', fontSize: 12, lineHeight: '18px' }}>
-				<span style={{ width: 50, flex: '0 0 50px', color: 'var(--horosa-text-secondary)' }}>{label}</span>
+				<span className="horosa-mundane-row-label">{label}</span>
 				<span style={{ flex: 1 }}>{content}</span>
 			</div>
 		);
@@ -652,7 +652,7 @@ export const westernCardMethods = {
 						) : null}
 						{yl && gov ? (
 							<div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 8 }}>
-								本盘上升 {MODALITY_CN[yl.modality] || ''}星座 · {rulesetConfig(extra.mundaneRuleset).label} → 主管约 <b>{gov.spanMonths}</b> 个月。
+								<span>本盘上升 {MODALITY_CN[yl.modality] || ''}星座 · {rulesetConfig(extra.mundaneRuleset).label} → 主管约 <b>{gov.spanMonths}</b> 个月。</span>
 								{gov.needSeasonal && gov.needSeasonal.length ? (<div style={{ marginTop: 3 }}>季度递归 → 须再起 <b>{gov.needSeasonal.map((sk) => SEASON_INGRESS_CN[sk] || sk).join(' / ')}</b> 入境盘各管一季。</div>) : null}
 								<div style={{ marginTop: 3, fontSize: 11, color: 'var(--horosa-text-secondary)' }}>{gov.note}</div>
 							</div>

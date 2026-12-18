@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/shusuan/HeLuoMain.js b/astrostudyui/src/components/shusuan/HeLuoMain.js
-index 49d8d47a..8c7a61af 100644
+index 9c5e78d9..9571a813 100644
 --- a/astrostudyui/src/components/shusuan/HeLuoMain.js
 +++ b/astrostudyui/src/components/shusuan/HeLuoMain.js
 @@ -43,6 +43,7 @@ function heluoSnapshotDetail(m) {

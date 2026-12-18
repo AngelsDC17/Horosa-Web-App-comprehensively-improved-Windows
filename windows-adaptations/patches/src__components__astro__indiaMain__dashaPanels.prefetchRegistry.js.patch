@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/astro/indiaMain/dashaPanels.js b/astrostudyui/src/components/astro/indiaMain/dashaPanels.js
-index 2796d9eb..a19e6be0 100644
+index 88ff98c6..94d82076 100644
 --- a/astrostudyui/src/components/astro/indiaMain/dashaPanels.js
 +++ b/astrostudyui/src/components/astro/indiaMain/dashaPanels.js
 @@ -13,6 +13,7 @@ import { natalSourceKey, pickKeyedDerived } from '../../../utils/derivedChartSou
@@ -7,10 +7,10 @@ index 2796d9eb..a19e6be0 100644
  import { DASHA_YEAR_DAYS, currentDashaYearDays, syncDashaYearDays, buildBirthMoment, addDashaYears, formatDuration, formatAge, deriveDashaSequence, buildDashaSubPeriods, normalizeDashaLord, DASHA_LEVEL_LABELS, DASHA_MAX_LEVEL, dashaContainsNow, buildVimshottariDasha, dashaMoment } from './dasha';
  import { getJyotish, hasJyotishPayload, formatJyotishDate, formatJyotishDateTime, formatDurationFine, cloneIndiaFieldsForJyotish, resolveJyotishChartObj, hasUsableJyotishChart, buildDashaFieldsKey, canBuildIndiaChartParams, jyotishPartialNotice, isDashaPartialName } from './jyotishData';
 +import { markPanelReady } from '../../../utils/perfMark';
- const {Option, OptGroup} = Select;
+ import { isUiEnglish } from '../../../utils/uiEnglish';
  
- export const dashaPanelMethods = {
-@@ -30,6 +31,18 @@ export const dashaPanelMethods = {
+ // 运主的副名:缺省是英文名,英文界面里与主名同词,不再写;座运(Chara 等)的副名是「主 火星」——该座宫主,不是译名,两种界面都写
+@@ -37,6 +38,18 @@ export const dashaPanelMethods = {
  				this.setState({
  					activeJyotishFields: jyotishFields,
  					activeJyotishKey: dashaFieldsKey,
@@ -29,7 +29,7 @@ index 2796d9eb..a19e6be0 100644
  				});
  			}
  			return;
-@@ -75,6 +88,12 @@ export const dashaPanelMethods = {
+@@ -82,6 +95,12 @@ export const dashaPanelMethods = {
  					...(hasJyotishPayload(dashaChartObj) ? { lastChartObj: dashaChartObj, lastChartObjSig: activeNatalSig } : {}),
  					dashaLoading: false,
  					dashaUpdating: false,

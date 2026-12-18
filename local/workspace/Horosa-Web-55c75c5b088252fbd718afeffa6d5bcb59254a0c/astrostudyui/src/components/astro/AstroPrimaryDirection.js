@@ -19,6 +19,7 @@ import { settingsStateMethods } from './primaryDirection/settingsState';
 import { lensMethods } from './primaryDirection/lens';
 import { filterMethods } from './primaryDirection/filters';
 import { rowTextMethods } from './primaryDirection/rowText';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 export { pdPromFilterMatch, directionRowAspectHand } from './primaryDirection/rowLabels';
 
 const Option = Select.Option;
@@ -118,7 +119,13 @@ class AstroPrimaryDirection extends Component{
 
 		}
 
+	componentDidMount(){
+		// 促发 / 应星两列英文档按英文语序出整句:切换显示语言要重画
+		this._detachScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
 	componentWillUnmount(){
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 		if(this._toolbarRO){
 			try{ this._toolbarRO.disconnect(); }catch(e){ /* noop */ }
 			this._toolbarRO = null;
@@ -318,9 +325,9 @@ class AstroPrimaryDirection extends Component{
 		// 方位法名称最长,给稍宽;其余收窄到刚好不遮文字。
 		// 宽度随选中项:受影响的方法带「（改进）/（经典）」后缀,定宽会把后缀截成省略号
 		const methodSelectStyle = { width: 'auto', minWidth: compactControls ? 108 : 124, maxWidth: 260, flex: '0 0 auto', };
-		const timeKeySelectStyle = { width: compactControls ? 88 : 96, flex: '0 0 auto', };
+		const timeKeySelectStyle = { width: 'auto', minWidth: compactControls ? 88 : 96, maxWidth: 260, flex: '0 0 auto', };
 		// 方向类型显示英文 In Zodiaco / In Mundo,稍加宽避免截断。
-		const typeSelectStyle = { width: compactControls ? 90 : 100, flex: '0 0 auto', };
+		const typeSelectStyle = { width: 'auto', minWidth: compactControls ? 90 : 100, maxWidth: 260, flex: '0 0 auto', };
 		const yearsInputStyle = { width: compactControls ? 64 : 72, flex: '0 0 auto', };
 		const buttonStyle = {
 			minWidth: 84,
@@ -452,7 +459,7 @@ class AstroPrimaryDirection extends Component{
 						<span style={labelStyle}>流派</span>
 						<Select
 							size='small'
-							style={{ width: compactControls ? 96 : 110, flex: '0 0 auto' }}
+							style={{ width: 'auto', minWidth: compactControls ? 96 : 110, maxWidth: 260, flex: '0 0 auto' }}
 							value={this.getSelectedPdPreset()}
 							onChange={(v)=>this.handlePdPresetChange(v)}
 							dropdownMatchSelectWidth={false}
@@ -533,7 +540,8 @@ class AstroPrimaryDirection extends Component{
 							<Option value={4}>Field Plane</Option>
 						</Select>
 					</span>
-					<span style={checkGroupStyle}>
+					{/* 顺 / 逆 在这里是主限的顺推 / 逆推(direct / converse),不是行星顺行 / 逆行:单独分区 */}
+					<span style={checkGroupStyle} data-horosa-i18n='pdmotion direction'>
 						<span style={labelStyle}>向运</span>
 						<XQCheckbox
 							style={{ ...checkboxStyle, ...(this.pdInertReason('pdDirect') ? { opacity: 0.5 } : null) }}

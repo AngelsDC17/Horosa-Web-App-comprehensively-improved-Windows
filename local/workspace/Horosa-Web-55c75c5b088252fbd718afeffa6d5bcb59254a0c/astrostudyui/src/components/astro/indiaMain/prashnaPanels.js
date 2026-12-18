@@ -1,6 +1,7 @@
 // 印占页 · 卜卦(KP / 帕拉沙拉 / Tajika 卡)、出生时间校正(扫描与抽屉)、KP 择时
 // 从 IndiaChartMain.js 按职责拆出的 IndiaChartMain 方法:this 仍是 IndiaChartMain 实例,门面里 mixinMethods(IndiaChartMain, …) 原样挂回原型(与写在类里等价)。
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { fieldsToParams } from '../IndiaChart';
 import { safeLocalStorageSet } from '../../../utils/safeStorage';
 import * as AstroConst from '../../../constants/AstroConst';
@@ -361,7 +362,7 @@ export const prashnaPanelMethods = {
 		const lordFull = { Sun: '太阳', Moon: '月亮', Mars: '火星', Mercury: '水星', Jupiter: '木星', Venus: '金星', Saturn: '土星', Rahu: '罗睺', Ketu: '计都' };
 		const runs = res ? (((res.runs || {}).lagnaSubLord) || []) : [];
 		return (
-			<XQDrawer
+			<XQDrawer data-agent-ok="1"
 				className="horosa-india-rectify-xqdrawer"
 				title="出生时间校正器(判据:RP / Pranapada / 边界;事件评分须录入事件后参评)"
 				placement="right"
@@ -524,7 +525,7 @@ export const prashnaPanelMethods = {
 				) : null}
 				{kpSignificators ? (
 					<div className="horosa-info-card">
-						<div className="horosa-info-card-title">意义者 Significators（KP 四级 A 星主所占 &gt; B 自占 &gt; C 星主所主 &gt; D 自主{kp && kp.basis === 'd1' ? ' · 恒按 D1' : ''}）</div>
+						<div className="horosa-info-card-title">意义者 Significators（KP 四级 A 星主所占 &gt; B 自占 &gt; C 星主所主 &gt; D 自主{kp && kp.basis === 'd1' ? ' · 取本命 D1' : ''}）</div>
 						<div className="horosa-india-data-list">
 							{Object.keys(kpSignificators).map((pk)=>{
 								const sg = kpSignificators[pk] || {};
@@ -552,7 +553,7 @@ export const prashnaPanelMethods = {
 								<div className="horosa-info-row"><span>出生须臾</span><strong className="is-warn">未能计算</strong></div>
 							) : null}
 							{muhurta.birthMuhurta ? (
-								<div className="horosa-info-row"><span>出生须臾</span><strong>{muhurta.birthMuhurta.name}（{muhurta.birthMuhurta.nameEn}）· {muhurta.birthMuhurta.nature === 'auspicious' ? '吉' : (muhurta.birthMuhurta.nature === 'inauspicious' ? '凶' : '中')}{muhurta.birthMuhurta.isAbhijit ? (muhurta.birthMuhurta.abhijitAuspicious === false ? ' · Abhijit(周三不取)' : ' · Abhijit 吉') : ''}</strong></div>
+								<div className="horosa-info-row"><span>出生须臾</span><strong>{isUiEnglish() ? `${muhurta.birthMuhurta.nameEn} ` : <>{muhurta.birthMuhurta.name}（{muhurta.birthMuhurta.nameEn}）</>}· {muhurta.birthMuhurta.nature === 'auspicious' ? '吉' : (muhurta.birthMuhurta.nature === 'inauspicious' ? '凶' : '中')}{muhurta.birthMuhurta.isAbhijit ? (muhurta.birthMuhurta.abhijitAuspicious === false ? ' · Abhijit(周三不取)' : ' · Abhijit 吉') : ''}</strong></div>
 							) : null}
 							{muhurta.panchaka ? (
 								<div className="horosa-info-row"><span>Panchaka</span><strong className={muhurta.panchaka.isPanchaka ? 'is-warn' : 'is-good'}>{muhurta.panchaka.typeLabel}（余{muhurta.panchaka.remainder}）</strong></div>
@@ -609,7 +610,7 @@ export const prashnaPanelMethods = {
 											{pair[1].map((r)=>(
 												<tr key={`cg${r.period}${r.index}`}>
 													<td>{r.index}</td>
-													<th className={r.nature === 'good' ? 'is-good' : (r.nature === 'bad' ? 'is-warn' : '')}>{r.cn}{r.key ? `·${r.key}` : ''} {PCN[r.planet] || ''}</th>
+													<th className={r.nature === 'good' ? 'is-good' : (r.nature === 'bad' ? 'is-warn' : '')}>{isUiEnglish() && r.key ? r.key : `${r.cn}${r.key ? `·${r.key}` : ''}`} {PCN[r.planet] || ''}</th>
 													<td>{fmtTime(r.start)}</td>
 												</tr>
 											))}

@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/utils/__tests__/baziCalibreRegression.test.js b/astrostudyui/src/utils/__tests__/baziCalibreRegression.test.js
-index a50bd2d5..a4f5fd9c 100644
+index dd9f10ab..5692f9c3 100644
 --- a/astrostudyui/src/utils/__tests__/baziCalibreRegression.test.js
 +++ b/astrostudyui/src/utils/__tests__/baziCalibreRegression.test.js
 @@ -39,7 +39,12 @@ describe('本地历法域外不出错月柱', ()=>{

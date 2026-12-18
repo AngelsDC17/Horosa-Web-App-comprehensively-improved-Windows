@@ -239,6 +239,9 @@
    "astropy/tests/test_native_prewarm_priority.py": 1,
    "astropy/tests/test_runtime_deps_slim.py": 1
   },
+  "horosa_menu_page_commands_v1": {
+   "astrostudyui/src/utils/__tests__/commandCoverage.contract.test.js": 1
+  },
   "horosa_moira_stable_key_v1": {
    "astrostudyui/src/services/__tests__/perfR10CacheUnify.test.js": 2,
    "astrostudyui/src/services/_requestCache.js": 1,
@@ -525,6 +528,11 @@
    "astropy/astrostudy/dianji/scans.py": 1,
    "astropy/tests/test_win_sqlite_uri_and_data_dir.py": 1
   },
+  "horosa_win_english_hyphen_v1": {
+   "astrostudyui/src/utils/__tests__/winEnglishHyphen.test.js": 1,
+   "astrostudyui/src/utils/scriptMode.js": 1,
+   "astrostudyui/src/utils/winEnglishHyphen.js": 1
+  },
   "horosa_win_float_golden_v1": {
    "astropy/tests/test_chart_details.py": 2,
    "astropy/tests/test_india_extra_tables.py": 2,
@@ -538,6 +546,9 @@
   },
   "horosa_win_layout_webdir_v1": {
    "astropy/tests/test_test_collection_completeness.py": 1
+  },
+  "horosa_win_path_sep_v1": {
+   "astrostudyui/src/utils/__tests__/agentDialogs.contract.test.js": 1
   },
   "horosa_win_pathsep_posix_v1": {
    "astrostudyui/src/components/astro/__tests__/wheelArtChart.test.js": 1,
@@ -554,6 +565,12 @@
    "astrostudyui/src/utils/__tests__/popupAlignStaticGuard.test.js": 1,
    "astrostudyui/src/utils/__tests__/sourceSetManifest.test.js": 1,
    "astrostudyui/src/utils/__tests__/techniqueSnapshotCacheEqualsRefresh.test.js": 1
+  },
+  "horosa_win_platform_wording_v1": {
+   "astrostudyui/.umirc.js": 1,
+   "astrostudyui/scripts/win-platform-wording-loader.js": 1,
+   "astrostudyui/scripts/winPlatformWording.js": 1,
+   "astrostudyui/src/utils/__tests__/winPlatformWording.test.js": 1
   },
   "horosa_win_shell_const_v1": {
    "astrostudyui/src/utils/__tests__/aiMaterialImportGuard.test.js": 1,

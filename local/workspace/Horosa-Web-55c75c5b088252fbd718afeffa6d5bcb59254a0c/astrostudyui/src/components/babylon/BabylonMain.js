@@ -249,7 +249,7 @@ class BabylonMain extends Component{
 		const common = { height: childHeight, bab, lons, opts, fields: this.props.fields, ephemDigest: this.state.ephemDigest, skyTables: this.state.skyTables };
 
 		return (
-			<div className="horosa-aux-module-page xq-chart-renderer xq-chart-renderer-babylon">
+			<div className="horosa-aux-module-page xq-chart-renderer xq-chart-renderer-babylon" data-horosa-i18n="babylon auxchart">
 				<Tabs activeKey={this.state.currentTab} onChange={this.changeTab} className="horosa-content-tabs horosa-babylon-subtabs">
 					{PRODUCTS.map((p) => (
 						<TabPane tab={p.cn} key={p.key}>

@@ -5,6 +5,7 @@ import * as AstroConst from '../../constants/AstroConst';
 import { readGlobalSetupField } from '../../utils/globalSetupStore';
 import { chartDrawGuardEnabled, chartSCUEnabled } from '../../utils/perfFlags';
 import { watchChartSvgResize, watchChartAppearance } from '../../utils/chartDrawGuard';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { sameDisplayList, shallowPropsEqual } from '../../utils/chartUpdateGuard';
 import AstroChartCircle from './AstroChartCircle';
 import AstroWheelArtChart from './AstroWheelArtChart';
@@ -133,6 +134,7 @@ class AstroChart extends Component{
 			// 解法:签名直接纳入调色板指纹(ChartBackgroud),调色板真正切换到位的那次重绘必不被跳过。
 			appearance: (typeof document !== 'undefined' && document.documentElement) ? document.documentElement.getAttribute('data-horosa-appearance') : '',
 			themeFill: (AstroConst.AstroColor && AstroConst.AstroColor.ChartBackgroud) || '',
+			uiEn: isUiEnglish(),   // 英文档有最小版面半径:切换显示语言后必重画
 			w: svgdom ? svgdom.clientWidth : 0,
 			h: svgdom ? svgdom.clientHeight : 0,
 		};
@@ -158,6 +160,7 @@ class AstroChart extends Component{
 			&& a.zrHl === b.zrHl
 			&& a.meaning === b.meaning
 			&& a.appearance === b.appearance
+			&& a.uiEn === b.uiEn
 			&& a.themeFill === b.themeFill
 			&& a.rStep === b.rStep
 			&& a.w === b.w
@@ -280,6 +283,7 @@ class AstroChart extends Component{
 		// 必须 forceUpdate 而不是只 drawChart:render 里 <svg style.backgroundColor> 也读调色板,宿主不重渲染时(骰子页等父级不随主题重渲染)
 		// 底色会停在旧主题(真机审计 auxchart/otherbu 实抓);forceUpdate → componentDidUpdate → drawChart(签名含 themeFill 必真重画)。
 		this._detachAppearance = watchChartAppearance(()=>{ if(this._unmounted){ return; } this.forceUpdate(); });
+		this._detachScript = subscribeUiScript(()=>{ if(!this._unmounted){ this.drawChart(); } });
 		// 隐藏容器(tab 未选中,svg 0×0)期间数据更新时绘制被尺寸早退吞掉,切回 tab 无 React 更新
 		// 可触发重画 → 表新盘旧;svg 尺寸变化(含 0→非0)时补一次 drawChart(签名守卫防重画风暴)。
 		this._detachSvgResize = watchChartSvgResize(this.state.chartid, this.drawChart);
@@ -322,6 +326,7 @@ class AstroChart extends Component{
 			this.redrawTimer = null;
 		}
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 		if(this._detachSvgResize){ this._detachSvgResize(); this._detachSvgResize = null; }
 		d3.select('#' + this.state.tooltipId).remove();
 	}
@@ -351,7 +356,7 @@ class AstroChart extends Component{
 		}
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="星盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

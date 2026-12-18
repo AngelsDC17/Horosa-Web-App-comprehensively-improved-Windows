@@ -1,0 +1,40 @@
+diff --git a/astrostudyui/src/utils/scriptMode.js b/astrostudyui/src/utils/scriptMode.js
+index 93c32440..235aa21f 100644
+--- a/astrostudyui/src/utils/scriptMode.js
++++ b/astrostudyui/src/utils/scriptMode.js
+@@ -22,6 +22,8 @@ import {
+ } from './scriptConvert/scriptMatch';
+ import { spanAcrossScripts, mapUnitIndexBetween } from './scriptConvert/scriptMatch';
+ import { BOARD_SCOPE, GLYPH_PAGES, GLYPH_SCOPE } from './scriptConvert/enGlyphText';
++// horosa_win_english_hyphen_v1(Windows 版):窄控件上的英文长词给软连字符断点(内核没有断词词典;别的平台与用例环境里是恒等)
++import { hyphenForControl } from './winEnglishHyphen';
+ 
+ export const SCRIPT_HANS = 'hans';
+ export const SCRIPT_HANT = 'hant';
+@@ -325,7 +327,7 @@ function convertInContext(node, v){
+ 		if(p && ((typeof p.closest === 'function' && p.closest(EN_ORIG_SELECTOR)) || p.hasAttribute(SCRIPT_WORD_ATTR))){ return v; }
+ 		// 「3」「月」「18」「日」拆成几个节点时,数字后头的「月 / 日」是日期,不是月亮太阳:不带页面分区去查
+ 		const out = enConvert(v, afterNumber(node, v) ? undefined : i18nScopeOf(p), inHelpBook(p));
+-		return out === v ? v : spaceAtSeams(node, v, out);
++		return out === v ? v : hyphenForControl(spaceAtSeams(node, v, out), p);
+ 	}
+ 	// 古籍原文 / 引文区域:范 / 里 缺省保留原字(姓氏范、里坊里),界面其余处逐字不变
+ 	if(convertClassic && p && typeof p.closest === 'function' && p.closest(`.${CLASSIC_SCOPE_CLASS}`)){
+@@ -432,7 +434,7 @@ function convertRun(run, node, fresh){
+ 	if(!guardGlyphFont(p)){ return false; }
+ 	runFailed.delete(p);
+ 	// 接缝补空格:整句占满这个元素,邻居是元素自己的兄弟(句内强调一类才穿出去,同 spaceAtSeams)
+-	const conv = spaceAtSeams(SEAM_INLINE.has(p.tagName) ? p : NO_SEAM, joined, out);
++	const conv = hyphenForControl(spaceAtSeams(SEAM_INLINE.has(p.tagName) ? p : NO_SEAM, joined, out), p);
+ 	run.forEach((n, i)=>{
+ 		if(batchDone){ batchDone.add(n); }
+ 		const c = i === 0 && conv ? conv : RUN_FILL;
+@@ -473,7 +475,7 @@ function convertMixed(kids, node, fresh){
+ 	const fail = ()=>{ runFailed.set(p, joined); return false; };
+ 	const out = enConvert(joined, i18nScopeOf(p), inHelpBook(p));
+ 	if(out === joined || CJK_RE.test(out)){ return fail(); }
+-	const conv = spaceAtSeams(SEAM_INLINE.has(p.tagName) ? p : NO_SEAM, joined, out);
++	const conv = hyphenForControl(spaceAtSeams(SEAM_INLINE.has(p.tagName) ? p : NO_SEAM, joined, out), p);
+ 	const marks = (conv.match(/[\uE000-\uE0FF]/g) || []).map((c)=>c.charCodeAt(0) - MIXED_HOLE);
+ 	if(marks.length !== holes || marks.some((m, i)=>m !== i)){ return fail(); }
+ 	const segs = conv.split(/[\uE000-\uE0FF]/);

@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/guolao/GuoLaoStarSectDoc.js b/astrostudyui/src/components/guolao/GuoLaoStarSectDoc.js
-index 3ee837b7..03f8599a 100644
+index 3e9cd0a0..28dd127e 100644
 --- a/astrostudyui/src/components/guolao/GuoLaoStarSectDoc.js
 +++ b/astrostudyui/src/components/guolao/GuoLaoStarSectDoc.js
 @@ -28,18 +28,41 @@ function Table({ head, rows }){
@@ -54,7 +54,7 @@ index 3ee837b7..03f8599a 100644
  						border: '1px solid var(--horosa-border-soft, rgba(231,189,117,0.2))', background: 'transparent', color: 'var(--horosa-text-soft, #c8c0b2)' }}
  				>七政四余 · 资料速查</button>
 +				{!this._everOpen ? null : (
- 				<Modal
+ 				<Modal data-agent-ok="1"
  					open={this.state.open}
  					title="七政四余 · 资料速查（古法立成）"
 @@ -73,7 +97,7 @@ export default class GuoLaoStarSectDoc extends Component {

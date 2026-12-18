@@ -453,7 +453,7 @@ class FeiGongMain extends Component {
 					</div>
 					<span className="horosa-cnx-board-badge">起支 {ju.qiZhi} · 建起 {ju.jianZhi} · 青龙落{ju.longGong}宫</span>
 				</div>
-				<svg viewBox={`0 0 ${W} ${W}`} preserveAspectRatio="xMidYMid meet">
+				<svg role="group" aria-label="飞宫盘" viewBox={`0 0 ${W} ${W}`} preserveAspectRatio="xMidYMid meet">
 					{/* 主/客宫 45° 扇环底纹(视觉锚定主客对峙) */}
 					{zk && zk.zhuGong != null && GONG_ANGLE[zk.zhuGong] != null ? (
 						<path d={arcPath(56, 140, GONG_ANGLE[zk.zhuGong])} fill="var(--horosa-jade, #3f9c5b)" opacity="0.10"/>

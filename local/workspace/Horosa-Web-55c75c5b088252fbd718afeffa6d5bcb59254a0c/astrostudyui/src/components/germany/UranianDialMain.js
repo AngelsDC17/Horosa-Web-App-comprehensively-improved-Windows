@@ -17,6 +17,7 @@ import { factorLabel, composeShort, pairKey, FACTOR_MEANINGS, PAIR_MEANINGS, CLA
 import { tnpReferenceList, TNP_CALIBRE_NOTE, TNP_GROUP_LABEL } from '../../data/uranianTnpReference';
 import { getStoredUranianDisplay, saveUranianDisplay, URANIAN_DIAL_BASES, dialBaseLabel } from './UranianDialStyle';
 import { safeLocalStorageSet } from '../../utils/safeStorage';
+import { SCRIPT_APPLIED_EVENT } from '../../utils/scriptMode';
 import { XQSelect, XQTabs, XQSideSection, XQSwitch, XQSegmented, XQDatePicker, XQInputNumber, XQSlider } from '../xq-ui';
 import { sideSectionIcon } from '../../constants/sideSectionIcons';
 import { SCHOOL_OPTIONS, presetForSchool, personalSetForSchool, schoolComparisonRows, germanyMidpointRequestParams } from './UranianSchools';
@@ -346,6 +347,8 @@ export default class UranianDialMain extends Component {
 		// 覆盖 A→B→A 开关往返);kill-switch horosa.perf.localEngineMemo(memoEnabled)。
 		this._ringsMemo = createSignatureMemo(2);
 		this._measure = this._measure.bind(this);
+		// 切界面语言:英文样式让左设置栏变宽、盘那一列变窄,宿主尺寸不变(宿主观察器不触发)—— 样式落地后的下一帧重量一次
+		this._onScriptApplied = () => { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(this._measure); else this._measure(); };
 		this.requestNatalTnp = this.requestNatalTnp.bind(this);
 		this.requestTransit = this.requestTransit.bind(this);
 		this.requestProgressed = this.requestProgressed.bind(this);
@@ -371,6 +374,7 @@ export default class UranianDialMain extends Component {
 		if (this.state.showProgressed) this.requestProgressed();
 		this.loadSynastryCharts(false); // WP-9:恢复持久化的叠盘人 → 拉其盘点
 		if (typeof window !== 'undefined') window.addEventListener('resize', this._onResize);
+		if (typeof window !== 'undefined') window.addEventListener(SCRIPT_APPLIED_EVENT, this._onScriptApplied);
 		// 监听中间盘列尺寸变化(含 tab 由隐藏→显示时 0→真实尺寸),据此最大化盘 size。
 		if (typeof ResizeObserver !== 'undefined' && this._host){
 			this._ro = createDeferredResizeObserver(() => this._measure());
@@ -381,6 +385,7 @@ export default class UranianDialMain extends Component {
 	componentWillUnmount(){
 		this.unmounted = true;
 		if (typeof window !== 'undefined') window.removeEventListener('resize', this._onResize);
+		if (typeof window !== 'undefined') window.removeEventListener(SCRIPT_APPLIED_EVENT, this._onScriptApplied);
 		if (this._ro){ this._ro.disconnect(); this._ro = null; }
 	}
 	_onResize(){ if (!this.unmounted) { this.setState({ vh: getPageLayoutHeight() }); this._measure(); } }
@@ -1386,7 +1391,7 @@ export default class UranianDialMain extends Component {
 			{ title: '宇宙生物学', dataIndex: 'cosmo', key: 'cosmo' },
 		];
 		const schoolModal = (
-			<Modal open={!!this.state.schoolTableOpen} onCancel={() => this.setState({ schoolTableOpen: false })}
+			<Modal data-agent-ok="1" open={!!this.state.schoolTableOpen} onCancel={() => this.setState({ schoolTableOpen: false })}
 				footer={null} width={620} title="四流派设置对照（随预设实值派生）">
 				<Table size="small" pagination={false} rowKey="k" columns={schoolCols} dataSource={schoolComparisonRows()} />
 				<div style={{ color: 'var(--horosa-text-soft)', fontSize: 11, marginTop: 8 }}>

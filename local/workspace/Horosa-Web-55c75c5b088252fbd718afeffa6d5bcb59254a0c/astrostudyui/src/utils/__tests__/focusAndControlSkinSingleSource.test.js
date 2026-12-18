@@ -91,6 +91,7 @@ describe('按钮一张皮', ()=>{
 	it('两字按钮不自动插空格(全站 ConfigProvider)', ()=>{
 		const providers = jsxElements(read('layouts/index.js'), 'ConfigProvider');
 		expect(providers.length).toBe(1);
-		expect([providers[0].locale, providers[0].autoInsertSpaceInButton]).toEqual(['zhCN', 'false']);
+		// 组件语言包随界面语言:英文档 enUS,其余(简 / 繁)zhCN
+		expect([providers[0].locale, providers[0].autoInsertSpaceInButton]).toEqual(['uiMode === UI_EN ? enUS : zhCN', 'false']);
 	});
 });

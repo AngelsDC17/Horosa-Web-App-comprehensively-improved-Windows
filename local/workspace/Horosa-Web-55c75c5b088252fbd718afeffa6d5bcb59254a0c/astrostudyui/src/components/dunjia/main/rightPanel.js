@@ -32,7 +32,7 @@ export const rightPanelMethods = {
 		// 与用神页同源(state → localStorage 已存选题):此前化解页兜底 'shexin',刷新后两页签选题不一致
 		const protect = computeProtect(pan, { topic: this.state.faAskTopic || loadFaAskTopic(), chartCategory: this.state.chartCategory });
 		const badge = (ch, color, size)=>(
-			<span style={{ flex: '0 0 auto', width: size || 22, height: size || 22, borderRadius: '50%', background: tint(color, 10), color, fontWeight: 700, fontSize: 13, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{ch}</span>
+			<span className='horosa-en-keep' style={{ flex: '0 0 auto', width: size || 22, height: size || 22, borderRadius: '50%', background: tint(color, 10), color, fontWeight: 700, fontSize: 13, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{ch}</span>
 		);
 		return (
 			<div>
@@ -46,7 +46,7 @@ export const rightPanelMethods = {
 						<div key={`hz_${i}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '6px 0', borderTop: i ? `1px solid ${border}` : 'none' }}>
 							{badge(d.oneChar, DANGER_DOT[d.type])}
 							<div style={{ flex: 1, minWidth: 0 }}>
-								<div style={{ lineHeight: '20px' }}><span style={{ color: DANGER_DOT[d.type], fontWeight: 600 }}>{d.type}</span><span style={{ color: soft }}> · {d.palaceName}{LUOSHU_NUM[d.palaceName]}宫 · {d.direction} · {d.symbol}</span></div>
+								<div style={{ lineHeight: '20px' }}><span style={{ color: DANGER_DOT[d.type], fontWeight: 600 }}>{d.type}</span><span data-horosa-i18n='qimendoor dunjia' style={{ color: soft }}> · {d.palaceName}{LUOSHU_NUM[d.palaceName]}宫 · {d.direction} · {d.symbol}</span></div>
 								<div style={{ color: muted, fontSize: 12, lineHeight: '18px' }}>{DANGER_BRIEF[d.type] || d.note}</div>
 							</div>
 						</div>
@@ -196,9 +196,9 @@ export const rightPanelMethods = {
 				return (
 					<span>
 						{this.renderQimenHoverInline('stem', c.tianGan, <span style={{ color: 'var(--horosa-text, #262626)', fontWeight: 600 }}>{c.tianGan}</span>, `sx_t_${p}`)}{' '}
-						{this.renderQimenHoverInline('god', c.god, <span>{c.god}</span>, `sx_g_${p}`)}{' '}
+						{this.renderQimenHoverInline('god', c.god, <span data-horosa-i18n='qmgod'>{c.god}</span>, `sx_g_${p}`)}{' '}
 						{this.renderQimenHoverInline('door', c.door, <span>{c.door}门</span>, `sx_d_${p}`)}{' '}
-						{this.renderQimenHoverInline('star', c.tianXing, <span>{c.tianXing}</span>, `sx_s_${p}`)}{' '}
+						{this.renderQimenHoverInline('star', c.tianXing, <span data-horosa-i18n='qmstar'>{c.tianXing}</span>, `sx_s_${p}`)}{' '}
 						{this.renderQimenHoverInline('stem', c.diGan, <span style={{ color: muted }}>{c.diGan}(地)</span>, `sx_dg_${p}`)}
 					</span>
 				);
@@ -465,7 +465,7 @@ export const rightPanelMethods = {
 					<TabPane tab="神煞" key="shensha">
 						<FreezeSubTab active={panelTab === 'shensha'}>{()=>(
 						<Card bordered={false} bodyStyle={{ padding: 0 }} className="horosa-dunjia-tab-host">
-							<div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: 14, rowGap: 6, lineHeight: '24px' }}>
+							<div className='horosa-shensha-grid' style={{ display: 'grid', columnGap: 14, rowGap: 6, lineHeight: '24px' }}>
 								{pan && pan.shenSha && pan.shenSha.allItems && pan.shenSha.allItems.length
 									? pan.shenSha.allItems.map((item)=>{
 										const doc = SHENSHA_DOC[item.name];
@@ -534,7 +534,7 @@ export const rightPanelMethods = {
 											<Tag color='blue'>天{bagongData.tianGan || '—'} / 地{bagongData.diGan || '—'}</Tag>
 										</div>
 										<div style={{ color: 'var(--horosa-text-soft, #595959)', lineHeight: '22px', whiteSpace: 'pre-wrap' }}>
-											天{bagongData.tianGan || '—'}加地{bagongData.diGan || '—'}：{bagongData.tenGanText}
+											<span>{`天${bagongData.tianGan || '—'}加地${bagongData.diGan || '—'}：`}</span>{bagongData.tenGanText}
 										</div>
 									</Card>
 									<Card size='small' style={{ marginBottom: 10 }}>
@@ -543,8 +543,8 @@ export const rightPanelMethods = {
 											<Tag color='purple'>人{bagongData.renDoor || '—'}</Tag>
 										</div>
 										<div style={{ color: 'var(--horosa-text-soft, #595959)', lineHeight: '22px', whiteSpace: 'pre-wrap' }}>
-											<div>人{bagongData.renDoor || '—'}加地{bagongData.baseDoor || '—'}：{bagongData.doorBaseText}</div>
-											<div style={{ marginTop: 4 }}>人{bagongData.renDoor || '—'}加天{bagongData.tianGan || '—'}：{bagongData.doorTianText}</div>
+											<div><span>{`人${bagongData.renDoor || '—'}加地${bagongData.baseDoor || '—'}：`}</span>{bagongData.doorBaseText}</div>
+											<div style={{ marginTop: 4 }}><span>{`人${bagongData.renDoor || '—'}加天${bagongData.tianGan || '—'}：`}</span>{bagongData.doorTianText}</div>
 										</div>
 									</Card>
 									<Card size='small'>
@@ -553,7 +553,7 @@ export const rightPanelMethods = {
 											<Tag color='geekblue'>{bagongData.godFull || '—'}</Tag>
 										</div>
 										<div style={{ color: 'var(--horosa-text-soft, #595959)', lineHeight: '22px', whiteSpace: 'pre-wrap' }}>
-											{bagongData.godFull || '—'}加{bagongData.renDoor || '—'}门：{bagongData.godDoorText}
+											<span>{`${bagongData.godFull || '—'}加${bagongData.renDoor || '—'}门：`}</span>{bagongData.godDoorText}
 										</div>
 									</Card>
 									<Card size='small' style={{ marginTop: 8 }}>

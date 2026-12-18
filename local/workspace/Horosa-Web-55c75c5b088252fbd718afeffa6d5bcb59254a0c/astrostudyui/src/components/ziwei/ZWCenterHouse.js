@@ -9,6 +9,8 @@ import ZWCommHouse from './ZWCommHouse';
 import D3Arrow from '../graph/D3Arrow';
 import { drawDashLine, } from '../graph/GraphHelper';
 import { formatLonDms, formatLatDms } from '../astro/AstroHelper';   // 中宫经纬度按度分秒显示
+import { fitSvgTextWidth } from '../../utils/svgDesignBox';
+import { isUiEnglish } from '../../utils/uiEnglish';
 import { formatZoneLabel } from '../../utils/zoneText';   // 中宫时区按 UTC±HH:MM 显示
 import { ZWEngineOptions } from './ziweiOptions';   // 手册补齐:河洛一六共宗连线
 
@@ -200,7 +202,9 @@ class ZWCenterHouse extends ZWCommHouse {
 		// 大限行:起运岁数字 + 干支两字竖排(十列)
 		const dirU = Math.max(u * 0.72, Math.min(u * 1.05, bw / (Math.max(direct.length, 8) * 2.6)));
 		const dirH = direct.length ? (dirU * 1.5 + dirU * 2.6) : 0;
-		const masterH = u * 1.6;
+		// 英文界面的「Life Palace: Xu Palace」比「命宫：戌宮」宽好几倍,四项均分一行必然相压:排成两行两列
+		const enGrid = isUiEnglish();
+		const masterH = u * (enGrid ? 3.1 : 1.6);
 		const gap = Math.max(u * 0.9, Math.min(u * 2.1, (availH - headH - metaH - pillarsH - dirH - masterH) / 5));
 		const contentH = headH + metaH + pillarsH + dirH + masterH + gap * ((mode === 'full' ? 2 : 0) + (direct.length ? 2 : 1));
 		let by = this.y + Math.max(pad, (availH - contentH) / 2 + pad * 0.4);
@@ -217,7 +221,9 @@ class ZWCenterHouse extends ZWCommHouse {
 		}
 		// —— 四柱块(四列均分撑满宽) ——
 		if(bz){
-			const cols = [ ['年', bz.year], ['月', bz.month], ['日', bz.day], ['时', bz.time] ];
+			const cols = enGrid
+				? [ ['Year', bz.year], ['Month', bz.month], ['Day', bz.day], ['Hour', bz.time] ]
+				: [ ['年', bz.year], ['月', bz.month], ['日', bz.day], ['时', bz.time] ];
 			const colW = bw / 4;
 			cols.forEach((c, i)=>{
 				const cx2 = bx + colW * i + colW / 2;
@@ -285,6 +291,13 @@ class ZWCenterHouse extends ZWCommHouse {
 		const mcolW = bw / 4;
 		masters.forEach((m, i)=>{
 			if(m[1] === undefined || m[1] === null || m[1] === ''){ return; }
+			if(enGrid){
+				const sel = txt(`${m[0]}：${m[1]}`, bx + (bw / 2) * (i % 2) + bw / 4, by + u * (0.6 + 1.5 * Math.floor(i / 2)),
+					{ size: u * 0.95, weight: 600, anchor: 'middle' });
+				// 文字稍后换成英文,换完按半行宽再量一次
+				if(sel && typeof sel.node === 'function'){ fitSvgTextWidth(sel.node(), (bw / 2) * 0.94, 8); }
+				return;
+			}
 			// maxWidth 留 4% 列间距:四项贴着排,不留缝时相邻两项会视觉粘连
 			txt(`${m[0]}：${m[1]}`, bx + mcolW * i + mcolW / 2, by + u * 0.6,
 				{ size: u * 0.95, weight: 600, anchor: 'middle', maxWidth: mcolW * 0.96 });

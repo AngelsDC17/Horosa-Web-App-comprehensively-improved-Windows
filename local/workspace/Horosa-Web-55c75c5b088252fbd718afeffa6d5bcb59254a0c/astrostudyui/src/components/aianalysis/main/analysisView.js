@@ -83,14 +83,23 @@ export function renderLandingSetup({
 	);
 }
 
-// 空态输入框顶行:挂载入口(选了案例后)+ 「状态」展开钮。案例与模型只在顶栏选(这里不重复放);有消息后不出现(那时上方是「当前挂载」条与常驻状态胶囊)
+// 空态输入框顶行:挂载入口(选了案例后才有)。案例与模型只在顶栏选(这里不重复放);有消息后不出现(那时上方是「当前挂载」条与常驻状态胶囊)
+// part === 'status':只出「状态」展开钮,放在底部工具栏「更多」之后(放顶行会单独占一行,把输入框上沿顶高、整块失衡)
 export function renderComposerContextRow({
 	activeTechniqueKeys, referenceIds, partnerSource, activeSource, setMountDrawerOpen, chatAssist, landingStatusOpen, setLandingStatusOpen,
-}){
+}, part){
+	if(part === 'status'){
+		if(!chatAssist.statusBarNode){ return null; }
+		return (
+			<button type="button" className={[styles.composerStatusToggle, styles.composerStatusToggleInBar].join(' ')} aria-expanded={landingStatusOpen} title="模型 / 行动能力 / 挂载字数 / 费用 / 缓存 / 上下文 / 策略" onClick={()=>setLandingStatusOpen((v)=>!v)}>
+				状态<XQIcon name="chevronDown" />
+			</button>
+		);
+	}
 	const tCnt = activeTechniqueKeys ? activeTechniqueKeys.length : 0;
 	const refCnt = referenceIds ? referenceIds.length : 0;
 	const mountText = [`${tCnt} 技法`, refCnt > 0 ? `${refCnt} 资料/组合` : '', partnerSource ? `对方 ${partnerSource.title}` : ''].filter(Boolean).join(' · ');
-	if(!activeSource && !chatAssist.statusBarNode){ return null; }
+	if(!activeSource){ return null; }
 	return (
 		<div className={styles.composerContextRow} data-composer-context="1">
 			{activeSource ? (
@@ -99,16 +108,11 @@ export function renderComposerContextRow({
 					<span className={styles.composerPickValue}>{mountText}</span>
 				</button>
 			) : null}
-			{chatAssist.statusBarNode ? (
-				<button type="button" className={styles.composerStatusToggle} aria-expanded={landingStatusOpen} title="模型 / 行动能力 / 挂载字数 / 费用 / 缓存 / 上下文 / 策略" onClick={()=>setLandingStatusOpen((v)=>!v)}>
-					状态<XQIcon name="chevronDown" />
-				</button>
-			) : null}
 		</div>
 	);
 }
 
-// landing = 空态(还没有消息):顶行是挂载入口与「状态」钮(案例 / 模型在顶栏选),状态胶囊收起,工具按钮带文字、次要动作进「更多」;有消息后的停靠态不变
+// landing = 空态(还没有消息):顶行只有挂载入口(选了案例后),「状态」钮在底部工具栏(案例 / 模型在顶栏选),状态胶囊收起,工具按钮带文字、次要动作进「更多」;有消息后的停靠态不变
 export function renderComposer({
 	sending, prompt, pendingImages, activeConversation, resetConversationDraft,
 	handleRegenerateLastReply, handleEditLastUserAndBranch, setSources, setComposerDragOver,
@@ -196,22 +200,23 @@ export function renderComposer({
 				<Space size={2} className={[styles.composerTools, landing ? styles.composerToolsLanding : ''].filter(Boolean).join(' ')}>
 					{!landing ? (
 						<React.Fragment>
-							<Tooltip title="新对话"><Button size="small" type="text" icon={<XQIcon name="plus" />} onClick={resetConversationDraft} /></Tooltip>
-							<Tooltip title="重新生成"><Button size="small" type="text" icon={<XQIcon name="sync" />} onClick={handleRegenerateLastReply} disabled={!activeConversation || sending} /></Tooltip>
-							<Tooltip title="编辑上一条并分支"><Button size="small" type="text" icon={<XQIcon name="edit" />} onClick={handleEditLastUserAndBranch} disabled={!activeConversation || sending} /></Tooltip>
-							<Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{'刷新案例列表\n挂载内容取自案例存档(保存时刻的盘面)。在技法页改动信息/重新起课后,请先在技法页重新保存案例,再点此刷新。'}</span>}><Button size="small" type="text" icon={<XQIcon name="refresh" />} onClick={()=>setSources(listAnalysisSources({ force: true }))} /></Tooltip>
+							<Tooltip title="新对话"><Button aria-label="新对话" size="small" type="text" icon={<XQIcon name="plus" />} onClick={resetConversationDraft}>新对话</Button></Tooltip>
+							<Tooltip title="重新生成"><Button aria-label="重新生成" size="small" type="text" icon={<XQIcon name="sync" />} onClick={handleRegenerateLastReply} disabled={!activeConversation || sending}>重新生成</Button></Tooltip>
+							<Tooltip title="编辑上一条并分支"><Button aria-label="编辑上一条并分支" size="small" type="text" icon={<XQIcon name="edit" />} onClick={handleEditLastUserAndBranch} disabled={!activeConversation || sending} /></Tooltip>
+							<Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{'刷新案例列表\n挂载内容取自案例存档(保存时刻的盘面)。在技法页改动信息/重新起课后,请先在技法页重新保存案例,再点此刷新。'}</span>}><Button aria-label="刷新案例列表" size="small" type="text" icon={<XQIcon name="refresh" />} onClick={()=>setSources(listAnalysisSources({ force: true }))} /></Tooltip>
 						</React.Fragment>
 					) : null}
-					<Tooltip title="添加图片（多媒体输入，仅视觉模型有效）"><Button size="small" type="text" icon={<XQIcon name="import" />} onClick={()=>{ if(imageInputRef.current){ imageInputRef.current.click(); } }} disabled={sending} /></Tooltip>
+					<Tooltip title="添加图片（多媒体输入，仅视觉模型有效）"><Button aria-label="添加图片" size="small" type="text" icon={<XQIcon name="import" />} onClick={()=>{ if(imageInputRef.current){ imageInputRef.current.click(); } }} disabled={sending}>图片</Button></Tooltip>
 					<input ref={imageInputRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={(e)=>{ handlePickImages(e.target.files); e.target.value = ''; }} />
 					{landing ? <Tooltip title="本轮带哪些技法与资料"><Button size="small" type="text" icon={<XQIcon name="tool" />} onClick={()=>setMountDrawerOpen(true)}>挂载</Button></Tooltip> : null}
 					{landing ? <Tooltip title="提示词模版"><Button size="small" type="text" onClick={()=>setInnerTab('templates')}>模版</Button></Tooltip> : null}
 					{landing ? <XQDropdown trigger={['click']} placement="topLeft" menu={moreMenu}><Button size="small" type="text" icon={<XQIcon name="more" />} aria-label="更多" title="更多：新对话 / 重新生成 / 编辑上一条 / 刷新案例列表" /></XQDropdown> : null}
-					{sending ? <Tooltip title="停止生成"><Button size="small" type="text" danger icon={<XQIcon name="stop" />} onClick={handleStopStreaming} /></Tooltip> : null}
+					{landing ? renderComposerContextRow('status') : null}
+					{sending ? <Tooltip title="停止生成"><Button aria-label="停止生成" size="small" type="text" danger icon={<XQIcon name="stop" />} onClick={handleStopStreaming}>停止</Button></Tooltip> : null}
 				</Space>
 				<div className={styles.composerSend}>
 					<Text type="secondary" className={styles.composerHint}>Enter 发送 · Shift+Enter 换行</Text>
-					<Button type="primary" shape="circle" icon={<XQIcon name="send" />} loading={sending} disabled={!canSend} onClick={()=>handleSend()} />
+					<Button aria-label="发送" title="发送（Enter）" type="primary" shape="circle" icon={<XQIcon name="send" />} loading={sending} disabled={!canSend} onClick={()=>handleSend()} />
 				</div>
 			</div>
 		</div>
@@ -495,7 +500,7 @@ export function renderAnalysisPane({
 														header={(item.streamStatus === 'streaming' && !item.content) ? '思考中…' : '思考过程'}
 														extra={(
 															<Tooltip title="复制思考">
-																<Button
+																<Button aria-label="复制思考"
 																	size="small"
 																	type="text"
 																	icon={<XQIcon name="copy" />}
@@ -538,10 +543,10 @@ export function renderAnalysisPane({
 											{item.role === 'assistant' && item.streamStatus !== 'streaming' && item.content ? (
 												<div className={styles.messageActions}>
 													<Tooltip title="复制全文">
-														<Button size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="copy" />} onClick={()=>handleCopyMessage(item)} />
+														<Button aria-label="复制全文" size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="copy" />} onClick={()=>handleCopyMessage(item)}>复制</Button>
 													</Tooltip>
 													<Tooltip title="重新生成">
-														<Button size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="sync" />} onClick={()=>handleRegenerateMessage(item)} disabled={sending} />
+														<Button aria-label="重新生成这条回答" size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="sync" />} onClick={()=>handleRegenerateMessage(item)} disabled={sending}>重新生成</Button>
 													</Tooltip>
 													{dianjiLink && dianjiLink.askCites.length ? (()=>{
 														// 这条回答存回书上那一处的批注(这次对话挂着从书上「问 AI」来的引文时才有)
@@ -559,7 +564,7 @@ export function renderAnalysisPane({
 														);
 													})() : null}
 													<Tooltip title="审阅:优先用另一家模型对照挂载的排盘数据检查这条回答,列出错误/夸大/漏项/无据;批注可一键重写">
-														<Button size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="search" />} onClick={()=>chatAssist.review.run(item)} disabled={sending || !!chatAssist.review.busy} />
+														<Button aria-label="审阅这条回答" size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="search" />} onClick={()=>chatAssist.review.run(item)} disabled={sending || !!chatAssist.review.busy}>审阅</Button>
 													</Tooltip>
 													{item.usage && (item.usage.input_tokens || item.usage.output_tokens) ? (()=>{
 														const u = item.usage;

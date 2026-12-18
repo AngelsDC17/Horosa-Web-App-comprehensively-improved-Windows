@@ -9,7 +9,7 @@ import { buildReading } from '../engine/reading';
 import { getDeck, getDeckCards, DEFAULT_DECK } from '../engine/deckRegistry';
 import { resolveDrawnInput, drawnFits, drawnCountOf } from '../engine/manualDraw';
 import { normalizeDrawn } from '../engine/pool';
-import { displayNameCn } from '../engine/cardSchema';
+import { uiCardName } from './cardName';
 import { SPREADS, DEFAULT_SPREAD, orientationLabel } from '../engine/spreads';
 import { buildReadingText } from '../engine/reportText';
 import { isFriend, isEnemy } from '../decks/correspondences';
@@ -294,5 +294,5 @@ export const caseStateMethods = {
 	},
 
 	// 统一牌名:塔罗体系按 deck 出各派名;异构牌组(雷诺曼/扑克/Kipper)用其自有 name_cn(否则 displayNameCn 会出 undefined)。
-	cardLabel(card){ if(!card){ return '-'; } return this.caps().readingMethod === 'tarot' ? displayNameCn(card, this.currentDeck()) : card.name_cn; },
+	cardLabel(card){ return uiCardName(card, this.currentDeck(), this.caps().readingMethod === 'tarot'); },
 };

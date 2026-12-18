@@ -17,6 +17,7 @@ import { HourZi, } from '../gua/GuaConst';
 import { visualFloorPx } from '../../utils/zoomDomain';
 import { viewportRemainHeight } from '../../utils/viewportCap';   // 「盘按窗口底封顶」单源(整页可滚时不封顶)
 import { fitSvgTextWidth } from '../../utils/svgDesignBox';
+import { isUiEnglish } from '../../utils/uiEnglish';
 
 // 六壬盘绘制宽度的设计下限(CSS px)
 export const RENG_DESIGN_MIN_W = 380;
@@ -531,7 +532,9 @@ class RengChart {
 			family: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
 		});
 		// 字号下限 16 是按常规盘宽定的;盘窄(放大档 / 窄中栏)时这一行居中长串两端会被 svg 裁掉 → 按实测长度缩到行宽(放得下时不动)
-		fitSvgTextWidth(summaryNode && summaryNode.node ? summaryNode.node() : null, cord.w - 8, 9);
+		// 英文档行长,两侧多留一点
+		const summaryMaxW = isUiEnglish() ? Math.min(cord.w - 8, cord.w * 0.94) : cord.w - 8;
+		fitSvgTextWidth(summaryNode && summaryNode.node ? summaryNode.node() : null, summaryMaxW, 9);
 
 		group.append('line')
 			.attr('x1', cord.x + padX)
@@ -809,7 +812,7 @@ class RengChart {
 			.attr('fill', 'rgba(231, 189, 117, 0.08)')
 			.attr('stroke', 'rgba(231, 189, 117, 0.42)')
 			.attr('stroke-width', 1);
-		button.append('text')
+		const label = button.append('text')
 			.attr('x', cord.x + cord.w / 2)
 			.attr('y', cord.y + cord.h / 2)
 			.attr('dominant-baseline', 'middle')
@@ -819,6 +822,7 @@ class RengChart {
 			.attr('font-size', 12)
 			.attr('font-weight', 700)
 			.text('圆形盘');
+		fitSvgTextWidth(label.node(), cord.w - 12, 9);   // 英文「Round Chart」比钮宽,按钮宽收字号
 		button.on('mouseover', (evt)=>{
 			this.showCirclePreviewTooltip(evt, button);
 		}).on('mousemove', (evt)=>{

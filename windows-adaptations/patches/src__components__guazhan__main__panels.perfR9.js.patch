@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/guazhan/main/panels.js b/astrostudyui/src/components/guazhan/main/panels.js
-index 4a62a1e0..110ef34f 100644
+index 6437b2c8..f7ef1385 100644
 --- a/astrostudyui/src/components/guazhan/main/panels.js
 +++ b/astrostudyui/src/components/guazhan/main/panels.js
 @@ -20,6 +20,7 @@ import { visualFloorPx } from '../../../utils/zoomDomain';

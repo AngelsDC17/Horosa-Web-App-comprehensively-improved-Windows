@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/astro/AstroPrimaryDirection.js b/astrostudyui/src/components/astro/AstroPrimaryDirection.js
-index f7625444..b3ddff28 100644
+index 0e25e4ec..f98340a3 100644
 --- a/astrostudyui/src/components/astro/AstroPrimaryDirection.js
 +++ b/astrostudyui/src/components/astro/AstroPrimaryDirection.js
 @@ -1,5 +1,6 @@
@@ -9,7 +9,7 @@ index f7625444..b3ddff28 100644
  import { Component } from 'react';
  import { safeLocalStorageSet } from '../../utils/safeStorage';
  import * as AstroConst from '../../constants/AstroConst';
-@@ -125,6 +126,11 @@ class AstroPrimaryDirection extends Component{
+@@ -132,6 +133,11 @@ class AstroPrimaryDirection extends Component{
  	}
  
  	componentDidUpdate(prevProps){

@@ -1094,6 +1094,12 @@
         background: rgba(255, 255, 255, 0.018);
     }
 
+    // 分区内容另包一层(XQSideSection),控件间距要落在内层才生效
+    .horosa-workspace-shell .horosa-guazhan-input-section .xq-side-section-body-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
     :root[data-horosa-appearance='light'] .horosa-workspace-shell .horosa-guazhan-input-section {
         border-color: var(--horosa-border);
         background: var(--horosa-surface-solid);

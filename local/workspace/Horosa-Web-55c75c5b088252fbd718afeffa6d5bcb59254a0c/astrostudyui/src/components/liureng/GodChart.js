@@ -2,7 +2,9 @@ import * as d3 from 'd3';
 import * as AstroConst from '../../constants/AstroConst';
 import * as LRConst from './LRConst';
 import {randomStr, isNumber} from '../../utils/helper';
-import { drawTextH} from '../graph/GraphHelper';
+import { drawTextH } from '../graph/GraphHelper';
+import { fitSvgTextWidth } from '../../utils/svgDesignBox';
+import { isUiEnglish } from '../../utils/uiEnglish';
 
 
 class GodChart {
@@ -43,7 +45,36 @@ class GodChart {
 		this.drawGods();
 	}
 
+	// 英文界面:逐字拆开画的字译不了、也排不成英文;整词画成一段文字(显示层按整词译出),按格宽缩字
+	drawGodsEnglish(){
+		const pad = 4;
+		const th = this.titleFontSize + this.margin * 2;
+		const g = this.svg.append('g').attr('data-horosa-i18n', `${/长生/.test(this.title) ? 'bazi ' : ''}cnyibu liureng glyphtext`);   // 十二长生的单字(衰 / 病 / 墓)用八字页那套译名
+		const put = (txt, x, y, size, maxW, anchor, weight)=>{
+			const t = g.append('text')
+				.attr('x', x).attr('y', y)
+				.attr('text-anchor', anchor).attr('dominant-baseline', 'central')
+				.attr('font-size', size).attr('font-weight', weight)
+				.style('fill', this.color)
+				.text(txt);
+			fitSvgTextWidth(t.node(), maxW, 8);
+		};
+		g.append('rect').attr('fill', this.bgColor).attr('x', this.x).attr('y', this.y).attr('width', this.width).attr('height', th);
+		put(this.title, this.x + this.width / 2, this.y + th / 2, Math.min(this.titleFontSize, 15), this.width - pad * 2, 'middle', 600);
+		const top = this.y + th + this.margin;
+		const rowH = Math.min(this.godFontSize * 1.5, (this.height - th - this.margin * 2) / Math.max(1, this.gods.length));
+		const size = Math.min(11.5, rowH * 0.8);   // 一张表里各行同字号:再大,长名(Traveling Horse)单独缩下去就参差
+		const keyW = (this.width - pad * 3) * 0.58;
+		const valW = this.width - pad * 3 - keyW;
+		this.gods.forEach((god, i)=>{
+			const cy = top + rowH * (i + 0.5);
+			put(`${god.key}`, this.x + pad, cy, size, keyW, 'start', 500);
+			put(`${god.value}`, this.x + this.width - pad, cy, size, valW, 'end', 500);
+		});
+	}
+
 	drawGods(){
+		if(isUiEnglish()){ this.drawGodsEnglish(); return; }
 		let x = this.x;
 		let y = this.y;
 		let w = this.width;

@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { parseDateParts, formatSignedDate, civilJdnOfDateStr, civilDateStrOfJdn } from '../../utils/dateStrSafe';
 import { Row, Col } from 'antd';
-import { XQTabs as Tabs, XQDatePicker, XQSelect as Select, XQSpin } from '../xq-ui';
+import { XQTabs as Tabs, XQDatePicker, XQSelect as Select, XQSpin, XQSideNote } from '../xq-ui';
 import UpdatingBadge from '../common/UpdatingBadge';
 import styles from '../../css/styles.less';
 import { labelMomentOfCivilDateStr } from '../../utils/civilMoment';
@@ -290,9 +290,9 @@ class AstroEphemeris extends Component{
 				<div className="horosa-balbillus-title">
 					星历<span className="horosa-balbillus-sub">入座 · 逆行停滞 · 日月食 · 月相{this.state.includeTransits ? ' · 行运触发本命' : ''}</span>
 				</div>
-				<div className="horosa-balbillus-desc">
+				<XQSideNote>
 					所选日期区间内的天象事件表:行星入座、逆行与停滞、日食月食、新月满月;勾选「行运触发本命」时另列行运星对本命点的相位时刻。
-				</div>
+				</XQSideNote>
 				<Row gutter={12} className="horosa-balbillus-controls">
 					<Col span={7}>
 						<div className="horosa-balbillus-label">开始</div>

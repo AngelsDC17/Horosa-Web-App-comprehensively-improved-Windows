@@ -10,6 +10,7 @@ import { LiuYaoXunWu } from './LiuYaoCastPad';
 import { Card } from './LiuYaoDuanJueView';
 import { loadDoctrine, ASK_TO_DOCTRINE } from '../gua/data/liuyaoDoctrineCache'; // 共享单一真值源(UI+AI 快照)
 import { pressable } from '../../utils/pressable';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 
 const C = { text: 'var(--horosa-astro-text, #efe4d2)', muted: 'var(--horosa-astro-muted, #928b82)', label: 'var(--horosa-astro-label, #d6c7b0)', line: 'var(--horosa-astro-line, rgba(215,173,105,0.18))', accent: 'var(--horosa-accent, #e7bd75)', accentSoft: 'var(--horosa-accent-soft, rgba(231,189,117,0.14))', danger: 'var(--horosa-danger, #ff756c)' };
 // askType → 占类门(辨爻法键 + 专用卡集)
@@ -32,7 +33,8 @@ function DoctrineMen({ men, rows, defaultOpen }){
 				{open ? '▾' : '▸'} {men} <span style={{ color: C.muted, fontWeight: 400 }}>({rows.length} 条)</span>
 			</div>
 			{open ? (
-				<div style={{ maxHeight: 'calc(40 * var(--horosa-lvh, 1vh))', overflowY: 'auto', border: `1px solid ${C.line}`, borderRadius: 8, padding: '6px 10px', fontSize: 12, lineHeight: 1.8 }}>
+				// 断语原文照录原书:英文档保持原文(EN_KEEP_CLASS)
+				<div className={EN_KEEP_CLASS} style={{ maxHeight: 'calc(40 * var(--horosa-lvh, 1vh))', overflowY: 'auto', border: `1px solid ${C.line}`, borderRadius: 8, padding: '6px 10px', fontSize: 12, lineHeight: 1.8 }}>
 					{rows.map((r, i) => {
 						const showSrc = r.source && r.source !== lastSrc;
 						lastSrc = r.source || lastSrc;
@@ -80,7 +82,7 @@ export default function LiuYaoZhanLeiView({ analysis, currentGuaName, castLines 
 	const isThief = s.askType === 'thief' || s.askType === 'lost';
 	return (
 		<div>
-			{lore ? <Card title="本卦历史占例(诸卦得之例)"><div>{lore.who}{lore.event},{lore.result}{lore.note ? <span style={{ color: C.muted }}>(勘注:{lore.note})</span> : ''}</div></Card> : null}
+			{lore ? <Card title="本卦历史占例(诸卦得之例)"><div>{/* 占例一句合成一个文字节点:英文档整句按古例留中文,不拆成「英文人名 + 中文事由」 */}{`${lore.who}${lore.event},${lore.result}`}{lore.note ? <span style={{ color: C.muted }}>(勘注:{lore.note})</span> : ''}</div></Card> : null}
 			{mens.map((men) => BIANYAO_FA[men] ? (
 				<Card key={men} title={`鬼谷辨爻法·${men}`}>
 					<div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, fontSize: 12 }}>

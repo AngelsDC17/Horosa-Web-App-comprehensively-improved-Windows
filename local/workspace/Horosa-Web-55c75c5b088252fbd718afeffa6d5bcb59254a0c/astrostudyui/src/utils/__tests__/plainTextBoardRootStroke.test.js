@@ -23,8 +23,8 @@ describe('无描边盘面:svg 根自带线色不被压掉', ()=>{
 
 describe('老盘面挂上去描边类(盘面字不描边)', ()=>{
 	test('金口诀盘 / 七政方盘的 svg 根都挂了 horosa-plain-text-board;根上仍自带线色(框线不受影响)', ()=>{
-		expect(read('components/jinkou/JinKouChart.js')).toMatch(/<svg id=\{this\.state\.chartid\} className="horosa-plain-text-board"/);
-		expect(read('components/guolao/GuoLaoChart.js')).toMatch(/<svg id=\{this\.state\.chartid\} className="horosa-plain-text-board"/);
+		expect(read('components/jinkou/JinKouChart.js')).toMatch(/<svg [^>]*id=\{this\.state\.chartid\} className="horosa-plain-text-board"/);
+		expect(read('components/guolao/GuoLaoChart.js')).toMatch(/<svg [^>]*id=\{this\.state\.chartid\} className="horosa-plain-text-board"/);
 		expect(read('components/jinkou/JinKouPanChart.js')).toMatch(/this\.svg\.attr\('stroke', this\.color\)/);
 		expect(read('components/guolao/GLChart.js')).toMatch(/this\.svg\.attr\('stroke', AstroConst\.AstroColor\.Stroke\)/);
 	});

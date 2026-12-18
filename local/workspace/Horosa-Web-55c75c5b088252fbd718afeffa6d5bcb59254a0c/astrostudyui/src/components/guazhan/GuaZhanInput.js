@@ -119,7 +119,7 @@ class GuaZhanInput extends Component{
 					timeHook={this.props.hook}
 					onGeoChange={this.changeGeo}
 				/>
-				<Row>
+				<Row style={{ marginTop: 8 }}>
 					<Col span={24}>
 						<Select value={fields.gender.value} onChange={this.onGenderChange} size='small' style={{width:'100%'}}>
 							<Option value={-1}>未知</Option>

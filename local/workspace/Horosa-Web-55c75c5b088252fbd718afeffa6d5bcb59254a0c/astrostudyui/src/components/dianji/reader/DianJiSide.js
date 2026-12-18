@@ -5,6 +5,7 @@ import DianJiEntityPanel from './DianJiEntityPanel';
 import DianJiCitePanel from './DianJiCitePanel';
 import { readingLayoutOf } from './readingLayout';
 import { XQButton, XQInput, XQState } from '../../xq-ui';
+import BookByline from '../BookByline';
 import { searchDianji, dianjiErrorText } from '../../../services/dianji';
 import { bookSizeText, readableUrl, snippetTail, snippetHead } from '../../../utils/dianjiText';
 import { rareSafeText } from '../../../utils/rareChars';
@@ -71,12 +72,12 @@ function BookFind({ book, onOpenHit }){
 			{res && !busy ? <p className="dianji-side-hint" role="status">{res.totalHits ? `共 ${res.totalHits} 处,在 ${paras} 段里${listed < paras ? `(先列前 ${listed} 段)` : ''}` : `这本书里没有「${text.trim()}」`}</p> : null}
 			{groups.map((g)=>(
 				<div key={g.chapter} className="dianji-side-hits">
-					<h4 className="horosa-script-keep">{g.title} <i>{g.items.length} 段</i></h4>
+					<h4><span className="horosa-script-keep">{g.title}</span> <i>{g.items.length} 段</i></h4>
 					<ul>
 						{g.items.map((h, i)=>(
-							<li key={i}><button type="button" className="horosa-script-keep" onClick={()=>onOpenHit(h, res.queries)}>
-								<span>…{snippetTail(h.before, 14)}<mark>{rareSafeText(h.match)}</mark>{snippetHead(h.after, 18)}…</span>
-								{h.head || h.page ? <i>{[h.head, h.page ? `原书 ${h.page}` : ''].filter(Boolean).join(' · ')}{h.inNote ? ' · 注文' : ''}</i> : null}
+							<li key={i}><button type="button" onClick={()=>onOpenHit(h, res.queries)}>
+								<span className="horosa-script-keep">…{snippetTail(h.before, 14)}<mark>{rareSafeText(h.match)}</mark>{snippetHead(h.after, 18)}…</span>
+								{h.head || h.page ? <i>{h.head ? <span className="horosa-script-keep">{h.head}</span> : null}{h.page ? `${h.head ? ' · ' : ''}原书 ${h.page}` : ''}{h.inNote ? ' · 注文' : ''}</i> : null}
 							</button></li>
 						))}
 					</ul>
@@ -108,17 +109,17 @@ export default function DianJiSide({ book, mine, tab, onTab, float, bookMarks, o
 						{book && !mine ? (
 							<section>
 								<h3 className="horosa-script-keep">{book.title}</h3>
-								<p className="dianji-side-by horosa-script-keep">{[book.dynasty, book.author].filter(Boolean).join(' · ') || '佚名'}</p>
+								<p className="dianji-side-by"><BookByline book={book} /></p>
 								<dl className="dianji-facts">
 									<dt>门类</dt><dd>{book.category}{book.era ? ` · ${book.era}` : ''}</dd>
 									<dt>完整程度</dt><dd>{book.completenessLabel}</dd>
 									<dt>篇幅</dt><dd>{bookSizeText(book)}{book.headCount ? ` · ${book.headCount} 篇` : ''}</dd>
-									{book.edition ? <React.Fragment><dt>底本</dt><dd className="horosa-script-keep">{book.edition}</dd></React.Fragment> : null}
+									{book.edition ? <React.Fragment><dt>底本</dt><dd>{book.edition}</dd></React.Fragment> : null}
 									<dt>阅读层</dt><dd>{layout ? layout.long : ''}</dd>
 									{book.source ? <React.Fragment><dt>数字文本</dt><dd>{book.source.name}{book.source.retrieved ? `(${book.source.retrieved} 取)` : ''} · {book.source.license}</dd></React.Fragment> : null}
 								</dl>
-								{book.editionNote ? <p className="dianji-note horosa-script-keep">{book.editionNote}</p> : null}
-								{(book.caveats || []).length ? <ul className="dianji-caveats horosa-script-keep">{book.caveats.map((c, i)=><li key={i}>{c}</li>)}</ul> : null}
+								{book.editionNote ? <p className="dianji-note">{book.editionNote}</p> : null}
+								{(book.caveats || []).length ? <ul className="dianji-caveats">{book.caveats.map((c, i)=><li key={i}>{c}</li>)}</ul> : null}
 								{book.source && book.source.url ? <div className="dianji-source-url"><span>来源地址</span><code>{readableUrl(book.source.url)}</code></div> : null}
 							</section>
 						) : null}

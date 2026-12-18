@@ -2,6 +2,7 @@ import { Component } from 'react';
 import NongLiDate from './NongLiDate';
 import {Week} from '../../msg/types';
 import DateTime from '../comp/DateTime';
+import { SCRIPT_APPLIED_EVENT, currentScriptMode, UI_EN } from '../../utils/scriptMode';
 
 class NongLi extends Component{
 	constructor(props) {
@@ -16,6 +17,9 @@ class NongLi extends Component{
 			cellScale: 1,
 			cellDensity: 'full',
 			cellVLevel: 0,
+			// 英文界面专用:收到 m4(全横流)仍高过格子时为真 —— 中文单字在 m4 一定放得下,
+			// 英文词长,窄格里会把日号挤出格外;此时富信息行收成一行省略(全文在格子的详情卡里)
+			cellClampEn: false,
 		};
 		this.otherDaysColor = '';
 		this.daysColor = 'var(--horosa-text, #3b3b3b)';
@@ -27,6 +31,8 @@ class NongLi extends Component{
 		this.onDateClick = this.onDateClick.bind(this);
 		this.captureRoot = this.captureRoot.bind(this);
 		this.fitOnWinResize = this.fitOnWinResize.bind(this);
+		this.fitNextFrame = this.fitNextFrame.bind(this);
+		this.onScriptApplied = this.onScriptApplied.bind(this);
 	}
 
 	// RO 双保险:个别 WebView 对「放大方向」的 RO 回调不可靠(缩小档进得去回不来,实测),
@@ -37,16 +43,41 @@ class NongLi extends Component{
 		}
 	}
 
+	// 界面文字换语言 / 简繁是在渲染之后就地改写的(MutationObserver 微任务):同步重测量到的还是改写前的字,
+	// 收行等级按旧字的自然高判(英文「Winter Solstice」比「冬至」多折一行,格顶日号被裁)。下一帧再测一次
+	// —— 等级缓存键含最长格的文字长度,字一变就重新实测;字没变零成本。
+	fitNextFrame(){
+		if(typeof requestAnimationFrame !== 'function'){
+			return;
+		}
+		if(this._fitRaf){
+			cancelAnimationFrame(this._fitRaf);
+		}
+		this._fitRaf = requestAnimationFrame(()=>{
+			this._fitRaf = 0;
+			this.fitOnWinResize();
+		});
+	}
+
+	// 换界面语言:格子重渲染一次(节气格的悬停全文只在英文挂,渲染时按当前语言取),再下一帧重测收行等级
+	onScriptApplied(){
+		this.forceUpdate();
+		this.fitNextFrame();
+	}
+
 	componentDidMount(){
 		if(typeof window !== 'undefined'){
 			window.addEventListener('resize', this.fitOnWinResize);
+			window.addEventListener(SCRIPT_APPLIED_EVENT, this.onScriptApplied);
 		}
+		this.fitNextFrame();
 	}
 
 	componentDidUpdate(prevProps){
 		// 月份切换 5↔6 行时容器高不变但格高变(高/行数),RO 不触发 → 数据到位后重测一次。
 		if(prevProps.days !== this.props.days || prevProps.prevDays !== this.props.prevDays){
 			this.fitOnWinResize();
+			this.fitNextFrame();
 		}
 	}
 
@@ -125,8 +156,11 @@ class NongLi extends Component{
 				}
 			}
 		}
-		if(cellScale !== this.state.cellScale || cellDensity !== this.state.cellDensity || cellVLevel !== this.state.cellVLevel){
-			this.setState({ cellScale, cellDensity, cellVLevel });
+		const hsNow = this._lvHeights;
+		const cellClampEn = !!(hsNow && cellVLevel === 4 && hsNow[4] > cellH && currentScriptMode() === UI_EN);
+		if(cellScale !== this.state.cellScale || cellDensity !== this.state.cellDensity || cellVLevel !== this.state.cellVLevel
+			|| cellClampEn !== this.state.cellClampEn){
+			this.setState({ cellScale, cellDensity, cellVLevel, cellClampEn });
 		}
 	}
 
@@ -220,6 +254,11 @@ class NongLi extends Component{
 	componentWillUnmount(){
 		if(typeof window !== 'undefined'){
 			window.removeEventListener('resize', this.fitOnWinResize);
+			window.removeEventListener(SCRIPT_APPLIED_EVENT, this.onScriptApplied);
+		}
+		if(this._fitRaf && typeof cancelAnimationFrame === 'function'){
+			cancelAnimationFrame(this._fitRaf);
+			this._fitRaf = 0;
 		}
 		if(this._fitRO){
 			this._fitRO.disconnect();
@@ -372,11 +411,11 @@ class NongLi extends Component{
 		return (
 			<div
 				ref={this.captureRoot}
-				className={`horosa-lunar-calendar horosa-cal-density-${this.state.cellDensity}${[1,2,3,4].filter((n)=>this.state.cellVLevel >= n).map((n)=>` horosa-cal-m${n}`).join('')}`}
+				className={`horosa-lunar-calendar horosa-cal-density-${this.state.cellDensity}${[1,2,3,4].filter((n)=>this.state.cellVLevel >= n).map((n)=>` horosa-cal-m${n}`).join('')}${this.state.cellClampEn ? ' horosa-cal-clamp-en' : ''}`}
 				style={{ height: height, '--hl-cell-scale': this.state.cellScale }}
 			>
 				<div className='horosa-calendar-title'>{dt}</div>
-				<div className='horosa-calendar-week-row'>
+				<div className='horosa-calendar-week-row' data-horosa-i18n='weekshort'>
 					<div>{Week['0']}</div>
 					<div>{Week['1']}</div>
 					<div>{Week['2']}</div>

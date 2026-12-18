@@ -25,6 +25,7 @@ import { useState, useEffect, useRef } from 'react';
 import { XQToggleCaret } from '../xq-icons';
 import { emptyNumberFieldError } from '../../divination/zeri/conditionFieldCheck';   // 空数字框统一校验
 import { Modal, message } from 'antd';
+import { announceSave } from '../../utils/saveNotice';
 import { XQButton, XQSelect, XQCheckItem, XQInput, XQPopconfirm } from '../xq-ui';
 import ConditionParamsForm from './ConditionParamsForm';
 import ZeriMiniPanPopup from './ZeriMiniPanPopup';
@@ -44,6 +45,7 @@ import { pressable } from '../../utils/pressable';
 import { civilJdnOfDateStr, civilDateStrOfJdn } from '../../utils/dateStrSafe';
 import { zeriNow, zeriAutoZoneAt, zeriSavedGeo } from './zeriHostUtils';
 import { ZeriSchemeBar, ZeriSchemeManager, treeSummary } from './ZeriSchemeKit';
+import { displayLeafSummary, displayLeafNodes } from './conditionSummaryDisplay';
 
 const Option = XQSelect.Option;
 const OptGroup = XQSelect.OptGroup;
@@ -141,7 +143,7 @@ function renderExplainNode(node, uiLeaves, counter, depth, school){
 		<div key={`l${counter.i}`} style={{ padding: '5px 0 5px 0', marginLeft: depth ? 14 : 0, borderBottom: '1px dashed var(--horosa-border)' }}>
 			<div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 'var(--horosa-fs-small)' }}>
 				<span style={{ color: 'var(--horosa-text-secondary)' }}>设定</span>
-				<span>{ui ? school.leafSummary(ui) : ((school.types[node.type] || {}).label || node.type)}</span>
+				<span>{ui ? displayLeafNodes(school, ui) : ((school.types[node.type] || {}).label || node.type)}</span>
 			</div>
 			<div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'var(--horosa-fs-small)', marginTop: 2 }}>
 				<span style={{ color: 'var(--horosa-text-secondary)' }}>实际</span>
@@ -322,7 +324,7 @@ export default function ZeriWorkbenchShell(props){
 		const place = school.dayGrain ? '' : (g.pos || (g.gpsLat !== undefined && g.gpsLat !== null ? formatGpsDms(g.gpsLon, g.gpsLat) : ''));
 		return { range, place };
 	};
-	const summarizeTree = (t) => treeSummary(t, (leaf) => school.leafSummary(leaf));
+	const summarizeTree = (t) => treeSummary(t, (leaf) => displayLeafSummary(school, leaf));
 
 	const setNodeProp = (path, patch) => onTreeChange(mapAt(tree, path, (n) => ({ ...n, ...patch })));
 	const selIndex = selectedPath && selectedPath.length ? selectedPath[selectedPath.length - 1] : -1;
@@ -381,7 +383,7 @@ export default function ZeriWorkbenchShell(props){
 							<span style={{ fontSize: 'var(--horosa-fs-small)', fontWeight: 600 }}>分组({(node.children || []).length} 条)</span>
 						) : (
 							// 行首已有独立「非」标,摘要剥掉自带前缀防「非 非·」双显(快照 / 详情 / 预览无独立标,保留前缀)
-							<span style={{ fontSize: 'var(--horosa-fs-small)' }}>{school.leafSummary({ ...node, negate: false })}</span>
+							<span style={{ fontSize: 'var(--horosa-fs-small)' }}>{displayLeafNodes(school, { ...node, negate: false })}</span>
 						)}
 					</button>
 					<XQButton size="small" danger onClick={(e) => { e.stopPropagation(); doRemove(path); }}>删除</XQButton>
@@ -613,7 +615,7 @@ export default function ZeriWorkbenchShell(props){
 						border: '1px dashed rgba(var(--horosa-gold-rgb), .5)', background: 'rgba(var(--horosa-gold-rgb), .05)',
 						display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 'var(--horosa-fs-small)',
 					}}>
-						{school.leafSummary(draftLeaf)}
+						{displayLeafNodes(school, draftLeaf)}
 					</div>
 					{draftError ? <div style={{ color: 'var(--horosa-danger)', fontSize: 'var(--horosa-fs-small)', marginTop: 6 }}>{draftError}</div> : null}
 				</div>
@@ -701,7 +703,7 @@ export default function ZeriWorkbenchShell(props){
 		});
 		// 部分 / 截断的结果在文件名上标明(表格软件里看不到工作台表头的提示)
 		const mark = cancelled ? '(部分结果)' : (truncated ? '(达上限截断)' : '');
-		downloadText(toCsv(header, rows), `${school.name}${vocab.action}结果${mark}_${dateStrOf(new Date())}.csv`, 'text/csv;charset=utf-8');
+		announceSave(downloadText(toCsv(header, rows), `${school.name}${vocab.action}结果${mark}_${dateStrOf(new Date())}.csv`, 'text/csv;charset=utf-8'), '已导出 CSV');
 	};
 	const pickRow = (row, i, which) => {
 		setPicked({ epoch: scanEpoch || 0, i, which });
@@ -832,7 +834,7 @@ export default function ZeriWorkbenchShell(props){
 		)) : null;
 
 	return (
-		<Modal
+		<Modal data-agent-ok="1"
 			title={(
 				// 警示驻标题栏(标题与 × 之间):字号缩小塞一行,窄屏自动折行
 				<div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingRight: 34 }}>

@@ -1,11 +1,13 @@
 // 桌面壳原生菜单栏 / 原生对话框文案表(Horosa_Desktop_Installer/src-tauri/shell_strings.json):
 // 壳里不做简繁转换,繁体一栏由表给出 —— 必须与页面显示层转换器的结果逐字一致(界面「切换繁体」时壳菜单与页面同一写法)。
 // 表里新增 / 改了简体时跑一次 UPDATE_SHELL_STRINGS=1 重写繁体一栏(要人看一眼),再提交。
-// 另锁:页面在开机与切换简繁时把档位告诉壳(set_shell_script_command)。
+// 英文一栏手写:主界面也有的叫法(命令名、菜单名)须与主界面英文一致。
+// 另锁:页面在开机与切换显示语言时把档位告诉壳(set_shell_script_command)。
 import fs from 'fs';
 import path from 'path';
 
 const { toHant, isTradFormChar } = require('../scriptConvert/hantConverter');
+const { toEn } = require('../scriptConvert/enConverter');
 
 // horosa_win_shell_const_v1(Windows 侧移植适配):Windows 壳是 Electron,同格式的壳层文案表住在
 // desktop_installer_bundle/electron/shell-strings.json(id → { hans, hant });Tauri 表缺席时核它。判据零放宽:繁体栏仍须与转换器逐字一致。
@@ -28,6 +30,19 @@ describe('壳层原生文案表', ()=>{
 		expect(typeof isTradFormChar).toBe('function');
 		expect(ids.filter((k)=>Array.from(table[k].hans).some((c)=>isTradFormChar(c)))).toEqual([]);
 		expect(Array.from('檢查更新').some((c)=>isTradFormChar(c))).toBe(true);   // 判别力
+	});
+
+	it('🔴 每条都有英文;占位符与简体相同;主界面也有的叫法两边一致', ()=>{
+		const table = JSON.parse(fs.readFileSync(TABLE, 'utf8'));
+		const ids = Object.keys(table).filter((k)=>!k.startsWith('_'));
+		const holes = (t)=>(t.match(/\{[a-z]+\}/g) || []).sort().join();
+		expect(ids.filter((k)=>!table[k].en || /[㐀-鿿]/.test(table[k].en) || holes(table[k].en) !== holes(table[k].hans))).toEqual([]);
+		// 菜单里的「文件」「服务」是菜单名,与主界面同字的词不是一回事
+		const MENU_SENSE = ['menu.file', 'menu.services', 'menu.maximize'];
+		const same = (a, b)=>a.toLowerCase() === b.toLowerCase();
+		const bad = ids.filter((k)=>/^(menu|win|btn)\./.test(k) && MENU_SENSE.indexOf(k) < 0)
+			.map((k)=>[k, table[k].en, toEn(table[k].hans)]).filter(([, en, page])=>!/[㐀-鿿]/.test(page) && !same(en, page));
+		expect(bad).toEqual([]);
 	});
 
 	it('🔴 页面把界面简繁档告诉壳:开机装一次同步,之后每次切换都报', ()=>{
@@ -65,6 +80,18 @@ describe('壳层简繁同步(行为)', ()=>{
 		await new Promise((r)=>setTimeout(r, 40));
 		expect(calls).toEqual(['hans', 'hant']);
 		sm.__resetScriptModeForTest();
+	});
+	it('英文档照报 en;只认简繁的旧壳拒收时退报简体', async ()=>{
+		jest.dontMock('../aiAnalysisDesktop');
+		const run = async (old)=>{
+			jest.resetModules();
+			const got = [];
+			window.__TAURI__ = { core: { invoke: (cmd, args)=>{ got.push(args.mode); return old && args.mode === 'en' ? Promise.reject('unknown script mode: en') : Promise.resolve(null); } } };
+			try{ await require('../aiAnalysisDesktop').desktopSetShellScript('en'); }finally{ delete window.__TAURI__; }
+			return got;
+		};
+		expect(await run(false)).toEqual(['en']);
+		expect(await run(true)).toEqual(['en', 'hans']);
 	});
 	it('非桌面环境不装', ()=>{
 		const calls = [];

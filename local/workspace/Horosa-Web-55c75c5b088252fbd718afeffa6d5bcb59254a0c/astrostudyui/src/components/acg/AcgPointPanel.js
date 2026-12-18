@@ -3,7 +3,7 @@ import { Component } from 'react';
 import { XQDrawer, XQEmpty, XQSpin } from '../xq-ui';
 import * as AstroConst from '../../constants/AstroConst';
 import * as AstroText from '../../constants/AstroText';
-import { getInterp, sensitiveMeaning } from './interpretations.zh';
+import { getInterpSegs, sensitiveMeaning } from './interpretations.zh';
 
 // 8 敏感点(引擎 report.sensitive 键)→ 中文名 + 含义键
 const SENS_META = [
@@ -46,7 +46,7 @@ class AcgPointPanel extends Component {
 		const ANGLE_ORDER = [AstroConst.ASC, AstroConst.MC, AstroConst.DESC, AstroConst.IC];
 
 		return (
-			<XQDrawer
+			<XQDrawer data-agent-ok="1"
 				title="落点分析"
 				width={420}
 				placement="right"
@@ -78,7 +78,8 @@ class AcgPointPanel extends Component {
 										<span style={{ fontWeight: 600 }}>{PLANET_CN[h.planet] || h.planet} {ANGLE_CN[h.angle] || h.angle}线</span>
 										<span style={{ float: 'right', color: 'var(--horosa-text-secondary)', fontSize: 12 }}>偏差 {h.orb}°</span>
 									</div>
-									<div style={{ fontSize: 12.5, lineHeight: 1.6, opacity: 0.85 }}>{getInterp(h.planet, h.angle)}</div>
+									{/* 释义分段各一个节点(轴线名 / 冒号 / 正文):英文档逐段换 */}
+									<div data-horosa-i18n='acginterp auxchart' style={{ fontSize: 12.5, lineHeight: 1.6, opacity: 0.85 }}>{getInterpSegs(h.planet, h.angle).map((t, k)=><span key={k}>{t}</span>)}</div>
 								</div>
 							))
 						)}

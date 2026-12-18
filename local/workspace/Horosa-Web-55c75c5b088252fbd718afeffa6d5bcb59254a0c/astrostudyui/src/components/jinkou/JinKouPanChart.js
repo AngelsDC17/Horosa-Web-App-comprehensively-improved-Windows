@@ -1,3 +1,4 @@
+import { isUiEnglish } from '../../utils/uiEnglish';
 import * as d3 from 'd3';
 import { leapPrefix } from '../../utils/lunarText';
 import * as AstroConst from '../../constants/AstroConst';
@@ -11,7 +12,7 @@ import GodChart from '../liureng/GodChart';
 import * as LRConst from '../liureng/LRConst';
 import { HourZi, } from '../gua/GuaConst';
 import { JinKouElementColor } from './JinKouCalc';
-import { fitSvgDesignBox } from '../../utils/svgDesignBox';
+import { fitSvgDesignBox, fitSvgTextWidth } from '../../utils/svgDesignBox';
 
 // 金口诀盘的设计尺寸下限(CSS px):外边距 20×2 + 标题 50 + 两行象限各 ≥ 306(表格段 72+150+44 + 两处间距 20 + 象限内边距 20)= 702 高;
 // 宽 660 是四课 / 三传两张表的字号与列宽拐点(实测:宽 540 时最小字 9 px、互叠 16 对,≥ 660 稳定)。
@@ -303,13 +304,14 @@ class JinKouPanChart {
 		const tx = align === 'left' ? x + padding : x + w / 2;
 		const anchor = align === 'left' ? 'start' : 'middle';
 		let txt = '';
-		const rawText = option.text === undefined || option.text === null ? '' : `${option.text}`;
+		let rawText = option.text === undefined || option.text === null ? '' : `${option.text}`;
+		if(rawText === '无' && isUiEnglish()){ rawText = 'None'; }   // 神煞行的「无」是话,不是盘面字形
 		if(option.allowEmpty && rawText === ''){
 			txt = '';
 		}else{
-			txt = fitText(option.text, Math.max(1, w - padding * 2), fontSize);
+			txt = fitText(rawText === 'None' ? rawText : option.text, Math.max(1, w - padding * 2), fontSize);
 		}
-		this.svgTopgroup.append('text')
+		const node = this.svgTopgroup.append('text')
 			.attr('x', tx)
 			.attr('y', y + h / 2)
 			.attr('dominant-baseline', 'middle')
@@ -319,6 +321,10 @@ class JinKouPanChart {
 			.attr('stroke', 'none')
 			.attr('fill', color)
 			.text(txt);
+		// 上面按中文字数估的字号;界面译成英文后字串变长(将神名拼音)会越出格子 —— 译文落地后按实测宽再收一次(放得下就不动)。
+		// 限宽取「格内可用宽」与「中文按这个字号的本来宽」中较大者:中文估宽本就略紧(压进内距),不因这次实测被再收小
+		// 英文字串长,按中文宽放行会画出格子:英文档一律以格内可用宽为限
+		fitSvgTextWidth(node.node(), isUiEnglish() ? room : Math.max(room, rawLen * fontSize), 8);
 	}
 
 	drawTopLineSection(x, y, w, h){
@@ -788,6 +794,10 @@ class JinKouPanChart {
 		const x = cord.x + cord.w / 2 - len / 2;
 		const y = cord.y + cord.h / 2;
 		drawTextH(this.svgTopgroup, [txt], x, y, len, hh, marg, this.color);
+		// 盘头单行长串:按实测长度缩到盘宽(放得下不动;界面换成英文后更长,下一帧重量 —— 与卦占盘头同法)
+		const top = this.svgTopgroup && this.svgTopgroup.node ? this.svgTopgroup.node() : null;
+		const g = top ? top.lastChild : null;
+		fitSvgTextWidth(g && g.querySelector ? g.querySelector('text') : null, cord.w - 8, 8);
 	}
 
 }

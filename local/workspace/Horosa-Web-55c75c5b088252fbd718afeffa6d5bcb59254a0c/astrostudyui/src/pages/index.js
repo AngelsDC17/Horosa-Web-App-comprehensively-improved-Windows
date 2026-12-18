@@ -2,6 +2,8 @@
 // 按职责拆在 ./components/astroIndex/ 下(accountDrawers · recordDrawers;目录名 components 不进约定式路由),
 // 本文件原位置换成调用它的表达式。读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import { registerNavPages } from '../utils/navCatalog';
+import CommandCenter from '../components/command/CommandCenter';
+import { DIRECTION_SUBS } from '../components/common/quickDockTargets';
 import React from 'react';
 import { connect  } from 'dva';
 
@@ -291,7 +293,7 @@ function mainTab(label, group, options = {}){
         >
             <span className="horosa-main-tab-icon">{icon}</span>
             <span className="horosa-main-tab-copy">
-                {group ? <span className="horosa-main-tab-group">{group}</span> : null}
+                {group ? <span className="horosa-main-tab-group" data-horosa-i18n="nav">{group}</span> : null}
                 <span className="horosa-main-tab-text">{label}</span>
             </span>
         </span>
@@ -428,7 +430,7 @@ function AstroIndex({dispatch, astro, app, user, rules, }){
     const dispatchRef = React.useRef(dispatch);
     dispatchRef.current = dispatch;
     const applySubTab = React.useCallback((key, subTab) => {
-        const allowed = { cntradition: CNTRADITION_SUBTABS, cnyibu: CNYIBU_SUBTABS, auxchart: AUX_SUBTABS, zeri: ZERI_SUBTABS }[key];
+        const allowed = { cntradition: CNTRADITION_SUBTABS, cnyibu: CNYIBU_SUBTABS, auxchart: AUX_SUBTABS, zeri: ZERI_SUBTABS, direction: DIRECTION_SUBS.map((d) => d.sub) }[key];
         if(subTab && allowed && allowed.indexOf(subTab) >= 0){
             dispatchRef.current({ type: 'astro/save', payload: { currentSubTab: subTab } });
             return { applied: true, allowed: true };
@@ -768,6 +770,7 @@ function AstroIndex({dispatch, astro, app, user, rules, }){
         <XQSpin spinning={false} wrapperClassName="horosa-main-spin">
             <React.Suspense fallback={<div style={{padding:40,textAlign:'center'}}><XQSpin size="large" tip="加载中…" /></div>}>
             <XQTabs
+                id="horosa-main" /* 页面面板 id = horosa-main-panel-页键:英文界面按页取对照分区(utils/scriptMode.js i18nScopeOf) */
                 defaultActiveKey="astrochart" tabPosition='left' rail={false} onChange={changeTab}
                 activeKey={activeMainTab}
                 className={`mainRootTabs horosa-nav-in-drawer horosa-unified-shell-active${isFullHeightWorkspaceTab ? ' horosa-astro-shell-active' : ''}${activeMainTab === 'bazi' ? ' horosa-bazi-shell-active' : ''}${activeMainTab === 'dunjia' ? ' horosa-dunjia-shell-active' : ''}${activeMainTab === 'sanshiunited' ? ' horosa-sanshi-shell-active' : ''}`}
@@ -1268,6 +1271,8 @@ function AstroIndex({dispatch, astro, app, user, rules, }){
             {renderChartDeepLearnDrawerImpl({
             	closeDrawer, drawerVisible, currentChart, arychartflds, deeplearn, height, dispatch, loading,
             })}
+
+            <CommandCenter currentTab={currentTab} currentSubTab={currentSubTab} go={(key, subTab) => { changeTab(key); applySubTab(key, subTab); }} />
 
             {renderHomepageModalImpl({
             	drawerVisible, closeDrawer, dispatch, loading, navigationPages, activeMainTab, changeTab, openDrawer,

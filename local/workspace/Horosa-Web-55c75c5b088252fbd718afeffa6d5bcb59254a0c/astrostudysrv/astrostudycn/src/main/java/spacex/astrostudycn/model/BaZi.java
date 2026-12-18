@@ -69,7 +69,11 @@ public class BaZi {
 	transient protected String lat;
 	transient protected TimeZiAlg timeAlg;
 	transient protected String minggongMethod = "shufa"; // 命宫起法:shufa(数法表·默认)/xingming(星命式),只影响命宫/身宫
+	transient protected String guaScheme = "najia";   // 卦释配卦(setGuaScheme)
 	transient protected boolean southMonthFlip = false;  // 南半球月令「对冲」(仅南纬生效);缺省不对冲,与八字主盘同口径
+	// 交节比较口径(八字页「交节比较」):false = 缺省,真太阳时 / 平太阳时档拿换算后的出生时刻比交节(年柱、月柱、起运、节后天数随视时,
+	// 传统排法);true = 拿出生的绝对时刻(钟表)比交节,视时只定日柱、时柱。直接时间档两者相同。其余技法不传 = 缺省档。
+	transient protected boolean jieqiByClock = false;
 	transient protected boolean useZodicalLon;
 	transient protected double nextJieJdn;
 	transient protected double prevJieJdn;
@@ -103,6 +107,11 @@ public class BaZi {
 	}
 
 	public BaZi(int ad, String birth, String zone, String lon, String lat, TimeZiAlg timeAlg, boolean useZodicalLon, String godKeyPos, boolean after23NewDay, boolean adjustJieqi, boolean lateZiHourUseNextDay) {
+		this(ad, birth, zone, lon, lat, timeAlg, useZodicalLon, godKeyPos, after23NewDay, adjustJieqi, lateZiHourUseNextDay, false);
+	}
+
+	public BaZi(int ad, String birth, String zone, String lon, String lat, TimeZiAlg timeAlg, boolean useZodicalLon, String godKeyPos, boolean after23NewDay, boolean adjustJieqi, boolean lateZiHourUseNextDay, boolean jieqiByClock) {
+		this.jieqiByClock = jieqiByClock;
 		this.timeAlg = timeAlg == null ? null : timeAlg.calcBasis();
 		this.useZodicalLon = useZodicalLon;
 		this.birth = birth.replace('/', '-');
@@ -121,7 +130,7 @@ public class BaZi {
 		}
 
 
-		NongLi nl = NongliHelper.getNongLi(this.ad, this.birth, zone, lon, after23NewDay, false, lateZiHourUseNextDay);
+		NongLi nl = NongliHelper.getNongLi(this.ad, this.birth, zone, lon, after23NewDay, false, lateZiHourUseNextDay, jieqiByClock);
 		this.nongli = nl.toMap();
 
 		this.setup();
@@ -138,8 +147,8 @@ public class BaZi {
 		}
 		Object trueSolarBirth = this.nongli.get("birth");
 		NongLi nl = NongliHelper.getNongLi(this.ad, this.birth, this.zone, this.lon, this.after23NewDay, true, this.lateZiHourUseNextDay);
-		if(!this.birth.equals(this.oldBirth)) {
-			// 平太阳时:农历日期、日柱时柱按换算后的时刻;节气年、月柱、所在节气与节后天数按钟表时刻(交节是天文瞬间)
+		if(this.jieqiByClock && !this.birth.equals(this.oldBirth)) {
+			// 平太阳时 + 绝对时刻档:农历日期、日柱时柱按换算后的时刻;节气年、月柱、所在节气与节后天数按钟表时刻
 			NongLi clock = NongliHelper.getNongLi(this.ad, this.oldBirth, this.zone, this.lon, this.after23NewDay, true, this.lateZiHourUseNextDay);
 			NongliHelper.copyJieqiFields(nl, clock);
 		}
@@ -148,6 +157,62 @@ public class BaZi {
 		map.put("clockTime", this.oldBirth);
 		map.put("solarTime", realSunBirth);
 		this.nongli = map;
+	}
+
+	/**
+	 * 节气按纬度调整时,农历里的节气字段也按挪过的节气取(与年柱、月柱同一套节气;此前只挪了排柱用的节气表,
+	 * 这几栏仍按原节气写,远古盘会出现月柱己丑、农历却写「立春后第 12 天」)。节气整体推后 shift 天 = 拿「时刻 − shift」去比原节气:
+	 * - 节气年 / 月柱 / 节后天数 / 人元司令:取「交节比较时刻 − shift」那一刻的值;
+	 * - 当日交气(jieqi / jieqiTime / jieqiJdn,按日期,与 NongliHelper 同义):本日 0–24 点之内交的挪后节气 =
+	 *   落在 [本日 0 点 − shift, 次日 0 点 − shift) 的原节气,没有就清空(平移常带小数,窗口会跨两个历日);
+	 * - 当日 0 点当令(jieqiAtDayStart / jieqiAtDayStartTime):「本日 0 点 − shift」那一刻当令的原节气。
+	 * 交气时刻一律加回 shift。不调整时不动。
+	 */
+	private void alignNongliJieqiWithShift() {
+		double shift = this.jieqiShiftDays();
+		if(shift == 0) {
+			return;
+		}
+		double refJdn = this.jieRefJdn();
+		Map<String, Object> m = this.nongliMapAt(refJdn - shift);
+		for(String k : new String[] {"yearJieqi", "monthGanZi", "jieqiYearNaying", "jieqiYearNayingElement", "chef", "jiedelta", "jieord"}) {
+			this.nongli.put(k, m.get(k));
+		}
+		String refDate = JdnHelper.getDateFromJdn(refJdn, this.zone);
+		double dayStart = DateTimeUtility.getDateNum(refDate.substring(0, refDate.indexOf(' ')) + " 00:00:00", this.zone);
+		double winStart = dayStart - shift;
+		double winEnd = winStart + 1;
+		Map<String, Object> first = this.nongliMapAt(winStart);
+		// 当日交气:窗口至多跨两个历日,两天各查一次「当日交气」,取落在窗口里的那个
+		this.nongli.put("jieqi", null);
+		this.nongli.put("jieqiTime", null);
+		this.nongli.put("jieqiJdn", null);
+		for(Map<String, Object> day : new Map[] {first, this.nongliMapAt(winStart + 1)}) {
+			double jdn = ConvertUtility.getValueAsDouble(day.get("jieqiJdn"), 0);
+			if(day.get("jieqi") != null && jdn != 0 && jdn >= winStart && jdn < winEnd) {
+				this.nongli.put("jieqi", day.get("jieqi"));
+				this.nongli.put("jieqiJdn", jdn + shift);
+				this.nongli.put("jieqiTime", JdnHelper.getDateFromJdn(jdn + shift, this.zone));
+				break;
+			}
+		}
+		// 当日 0 点当令:窗口起点那一历日若在起点之前已交气,就是它;否则是那一历日 0 点当令的那个
+		double firstJdn = ConvertUtility.getValueAsDouble(first.get("jieqiJdn"), 0);
+		if(first.get("jieqi") != null && firstJdn != 0 && firstJdn <= winStart) {
+			this.nongli.put("jieqiAtDayStart", first.get("jieqi"));
+			this.nongli.put("jieqiAtDayStartTime", JdnHelper.getDateFromJdn(firstJdn + shift, this.zone));
+		}else {
+			Object t = first.get("jieqiAtDayStartTime");
+			this.nongli.put("jieqiAtDayStart", first.get("jieqiAtDayStart"));
+			this.nongli.put("jieqiAtDayStartTime", t == null ? null
+				: JdnHelper.getDateFromJdn(DateTimeUtility.getDateNum(t.toString(), this.zone) + shift, this.zone));
+		}
+	}
+
+	// 某一时刻的农历(只取其节气字段;时刻按所给的用,不再做时间换算)
+	private Map<String, Object> nongliMapAt(double jdn) {
+		String d = JdnHelper.getDateFromJdn(jdn, this.zone);
+		return NongliHelper.getNongLi(d.startsWith("-") ? -1 : 1, d, this.zone, this.lon, this.after23NewDay, true, this.lateZiHourUseNextDay).toMap();
 	}
 
 	// 按纬度调整节气的天数(北半球 (纬度 - 35) × 2,南半球 (纬度 + 35) × 2;回归线以内、极圈以外不调)
@@ -244,11 +309,30 @@ public class BaZi {
 		this.birthParts = DateTimeUtility.getDateTimeParts(this.birth);
 		this.birthAfter23 = DateTimeUtility.isAfter23Hour(this.birth);
 		this.alignNongliWithTimeAlg(realSunBirth);
+		this.alignNongliJieqiWithShift();
 
-		// 交节是天文瞬间(太阳视黄经到 15° 整数倍那一刻),与出生地无关:月令(定节)与交节距离(起运)一律拿出生的绝对时刻
-		// (钟表时刻 oldBirthJdn)去比;真太阳时 / 平太阳时只改日柱、时柱。此前拿换算后的视时去比,远离时区中央经线的地方
-		// 交节前后月柱、年柱、起运都会跟着错。节气窗按钟表时刻取,定位不会落出窗外。
-		int jieidx = this.locateBirthJie();
+		// 交节比较口径:月令(定节)与交节距离(起运)拿哪个时刻去比 —— 缺省(真太阳时档)拿换算后的出生时刻(birthJdn),
+		// 绝对时刻档拿钟表时刻(oldBirthJdn;视时只定日柱、时柱)。直接时间档两者同一个。
+		int jieidx;
+		try {
+			jieidx = this.locateBirthJie();
+		}catch(IllegalStateException e) {
+			if(this.jieqiByClock || this.birthJdn == this.oldBirthJdn) {
+				throw e;
+			}
+			// 真太阳时档:换算后的出生时刻可能跨回交节前,落出按钟表时刻取的节气窗(窗口只保证钟表时刻前后各有余量)
+			// → 按换算后的时刻重取一次节气窗再定位(按纬度调整节气时同样按「生辰 − 平移天数」取窗)。
+			// 只换节气窗,太阳 / 月亮信息仍取钟表时刻那次,与未越界的输入同口径。
+			double shiftDays = this.jieqiShiftDays();
+			String windowBirth = shiftDays == 0 ? this.birth : JdnHelper.getDateFromJdn(DateTimeUtility.getDateNum(this.birth, this.zone) - shiftDays, this.zone);
+			List<Map<String, Object>> shifted = new java.util.ArrayList<Map<String, Object>>();
+			for(Map<String, Object> m : (List<Map<String, Object>>) BaZiHelper.getJieQiInfo(windowBirth.startsWith("-") ? -1 : 1, windowBirth, this.zone, this.lon, this.lat, 0, this.useZodicalLon ? 1 : 0).get("jieqi")) {
+				shifted.add(new HashMap<String, Object>(m));   // 复制一份再挪:窗口结果有缓存,不能改原件
+			}
+			this.adjustJieqiInfo(shifted);
+			this.jieqiInfo = shifted.toArray(new Map[shifted.size()]);
+			jieidx = this.locateBirthJie();
+		}
 		Map<String, Object> birthmonth = this.jieqiInfo[jieidx];
 		int ord = (int) birthmonth.get("ord");
 		double jiejdn = (double)birthmonth.get("jdn");
@@ -261,28 +345,34 @@ public class BaZi {
 		int ziidx = BaZiHelper.getTimeZiIndex(tm);
 		int oldziidx = BaZiHelper.getTimeZiIndex(oldtm);
 		this.timezi = this.timeAlg != TimeZiAlg.DirectTime ? ziidx : oldziidx;
-		if(this.oldBirthJdn < jiejdn) {
+		double refJdn = this.jieRefJdn();
+		if(refJdn < jiejdn) {
 			Map<String, Object> prevjie = this.jieqiInfo[prevjieidx];
 			double prevjiejdn = (double)prevjie.get("jdn");
-			this.prevJieJdn = this.oldBirthJdn - prevjiejdn;
-			this.nextJieJdn = jiejdn - this.oldBirthJdn;
+			this.prevJieJdn = refJdn - prevjiejdn;
+			this.nextJieJdn = jiejdn - refJdn;
 		}else {
 			Map<String, Object> nextjie = this.jieqiInfo[nextjieidx];
 			double nextjiejdn = (double)nextjie.get("jdn");
-			this.nextJieJdn = nextjiejdn - this.oldBirthJdn;
-			this.prevJieJdn = this.oldBirthJdn - jiejdn;
+			this.nextJieJdn = nextjiejdn - refJdn;
+			this.prevJieJdn = refJdn - jiejdn;
 		}
 		this.nextJieSeconds = DateTimeUtility.getTotalSecondsFromJdnTime(this.nextJieJdn);
 		this.prevJieSeconds = DateTimeUtility.getTotalSecondsFromJdnTime(this.prevJieJdn);
 		
 		
-		// 年柱 / 日柱都不在这里另作进退:年柱按出生的钟表时刻(绝对时刻)与立春比较,日柱按换算后的出生时刻取(含 23 点换日),
+		// 年柱 / 日柱都不在这里另作进退:年柱按交节比较口径那个时刻与立春比较,日柱按换算后的出生时刻取(含 23 点换日),
 		// 此前换算跨立春再进一年、换算跨日再减一天 = 各多算一次。
 	}
 	
 	/**
 	 * 在节气窗里定位出生时刻所在月的「节」,返回其下标;前后各两格(上一节 / 下一节)须在窗内,否则抛 IllegalStateException。
 	 */
+	// 与交节比较的那个时刻:缺省(真太阳时档)= 换算后的出生时刻;绝对时刻档 = 钟表时刻。直接时间档两者相同。
+	protected double jieRefJdn() {
+		return this.jieqiByClock ? this.oldBirthJdn : this.birthJdn;
+	}
+
 	private int locateBirthJie() {
 		if(this.jieqiInfo.length < 5) {
 			throw new IllegalStateException("jieqi window too short: " + this.jieqiInfo.length + " for " + this.birth);
@@ -292,7 +382,7 @@ public class BaZi {
 		for(int idx=0; idx<this.jieqiInfo.length; idx++) {
 			Map<String, Object> map = this.jieqiInfo[idx];
 			double jdn = (double) map.get("jdn");
-			if(jdn <= this.oldBirthJdn) {
+			if(jdn <= this.jieRefJdn()) {
 				birthmonth = map;
 				jieidx = idx;
 			}else {
@@ -328,6 +418,11 @@ public class BaZi {
 		this.southMonthFlip = flip;
 	}
 
+	// 卦释配卦:najia(缺省)= 天干按纳甲;fangwei = 天干按方位、戊己按月令寄四维(胎元看胎元自己的地支)
+	public void setGuaScheme(String scheme) {
+		this.guaScheme = "fangwei".equals(scheme) ? "fangwei" : "najia";
+	}
+
 	// 年份是「显示年」(公元前 1 年 = -1,没有公元 0 年)。直接相减 / 相加在跨纪元时多出一个不存在的 0 年:
 	// 公元前出生、起运落在公元后的盘,起运岁数多算一岁,小运年份出现「0 年」且其后公元年份整体错一年。
 	protected static int historicalYearDiff(int from, int to) {
@@ -351,7 +446,7 @@ public class BaZi {
 	
 	
 	public void calculateFourColumn(PhaseType phaseType) {
-		this.fourColumns.year = BaZiHelper.getYearColumn(this.ad, this.oldBirth, this.zone, this.jieqiInfo, phaseType);   // 年柱按绝对时刻与立春比
+		this.fourColumns.year = BaZiHelper.getYearColumn(this.ad, this.jieqiByClock ? this.oldBirth : this.birth, this.zone, this.jieqiInfo, phaseType);   // 年柱按交节比较口径那个时刻与立春比
 		GanZi monthcol = BaZiHelper.getMonthColumn(this.fourColumns.year, this.nongliMonth, phaseType);
 		if(this.southMonthFlip && lat.toLowerCase().contains("s")) {
 			this.fourColumns.month = BaZiHelper.getSouthEarthMonthColumn(this.fourColumns.year, monthcol, phaseType);
@@ -761,13 +856,22 @@ public class BaZi {
 	
 	private void setupGua() {
 		FourColumns fourCols = this.fourColumns;
+		String month = fourCols.month.branch.cell;
+		boolean fangwei = "fangwei".equals(this.guaScheme);
 	
 		for(int i=0; i<fourCols.fourZhu.length; i++) {
 			GanZi gz = fourCols.fourZhu[i];
-			// 天干按纳甲(《欽定協紀辨方書》卷一〈納甲〉)、地支按二十四方位(《御定星歷考原》卷一〈二十四方位〉)配卦:gua.json「干支」,与本地引擎同一张表
+			// 缺省:天干按纳甲(《欽定協紀辨方書》卷一〈納甲〉)、地支按二十四方位(《御定星歷考原》卷一〈二十四方位〉)配卦:gua.json「干支」,与本地引擎同一张表。
+			// 卦释配卦 = 天干按方位:gua.json「干支方位」,戊己按月令寄四维(胎元 i == 4 看胎元自己的地支),与本地 fangweiGanGuaName 同表
 			String gan = gz.stem.cell;
 			String zi = gz.branch.cell;
-			Map<String, Object> gangua = GuaHelper.getMeiyiGanZiGua(gan);
+			Map<String, Object> gangua;
+			if(fangwei) {
+				String key = (gan.equals("戊") || gan.equals("己")) ? gan + (i == 4 ? zi : month) : gan;
+				gangua = GuaHelper.getMeiyiGanZiGuaFangwei(key);
+			}else {
+				gangua = GuaHelper.getMeiyiGanZiGua(gan);
+			}
 			Map<String, Object> zigua = GuaHelper.getMeiyiGanZiGua(zi);
 			gz.setupGanGua(gangua);
 			gz.setupZhiGua(zigua);

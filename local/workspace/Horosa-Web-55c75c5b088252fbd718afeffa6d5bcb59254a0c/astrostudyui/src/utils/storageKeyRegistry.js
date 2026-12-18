@@ -210,7 +210,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.pdsphere.virtualToggles', kind: 'settings', backup: true, format: 'json', label: '主限天球视图偏好·虚点开关' },
 	{ key: 'horosa.sidebar.collapse.v1', kind: 'settings', backup: true, format: 'json', label: '侧栏折叠' },
 	{ key: 'horosa.ui.lightFlavor', kind: 'settings', backup: true, format: 'text', label: '浅色主题风味' },
-	{ key: 'horosa.ui.script', kind: 'settings', backup: true, format: 'text', label: '界面简繁' },
+	{ key: 'horosa.ui.script', kind: 'settings', backup: true, format: 'text', label: '界面文字(简体 / 繁体 / 英文)' },
 	{ key: 'horosa.ui.skipDeleteConfirm.v1', kind: 'settings', backup: true, format: 'text', label: '删除确认跳过偏好' },
 	{ key: 'horosa.reminders.enabled.v1', kind: 'settings', backup: true, format: 'text', label: '生日/整寿提醒开关(默认关,用户主动开启)' },
 	{ key: 'globalSetup', kind: 'settings', backup: true, format: 'json', label: '全局设置' },

@@ -19,7 +19,7 @@ import {
 	LINGQI_ZHU_META, DEFAULT_LINGQI_ZHU_VISIBLE, lingqiCountsText, lingqiZhuChipLabel, lingqiZhuChipTitle,
 } from './lingqiSnapshot';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
-import { scriptWordAttrs } from '../../utils/scriptMode';
+import { scriptWordAttrs, SCRIPT_KEEP_CLASS } from '../../utils/scriptMode';
 import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
 import { definePageSettings } from '../../utils/pageSettingsStore';
 import SpaceTimePanel, { buildDateTimeFromFields } from '../comp/SpaceTimePanel';
@@ -425,7 +425,7 @@ class LingQiMain extends Component {
 			>
 				<span className="horosa-lingqi-chip-inner" style={delay}>
 					{(empty || up)
-						? <span className="horosa-lingqi-chip-face is-front">{this.t(LAYER_META[layer].label)}</span>
+						? <span className={`horosa-lingqi-chip-face is-front ${SCRIPT_KEEP_CLASS}`}>{this.t(LAYER_META[layer].label)}</span>
 						: <span className="horosa-lingqi-chip-face is-back" />}
 				</span>
 			</button>
@@ -624,10 +624,10 @@ class LingQiMain extends Component {
 	render() {
 		const slot = this.props.slot;
 		if (slot === 'controls') { return this.renderControls(); }
-		if (slot === 'center') { return <div className="horosa-huangji-page horosa-huangji-redesign">{this.renderCenter()}</div>; }
-		if (slot === 'aux') { return <div className="horosa-huangji-page horosa-huangji-redesign">{this.renderAux()}</div>; }
+		if (slot === 'center') { return <div className="horosa-huangji-page horosa-huangji-redesign" data-horosa-i18n='lingqi cnyibu'>{this.renderCenter()}</div>; }
+		if (slot === 'aux') { return <div className="horosa-huangji-page horosa-huangji-redesign" data-horosa-i18n='lingqi cnyibu'>{this.renderAux()}</div>; }
 		return (
-			<div className="horosa-huangji-page horosa-xlr-page horosa-lingqi-page horosa-astro-redesign horosa-huangji-redesign" ref={this.rootRef}
+			<div className="horosa-huangji-page horosa-xlr-page horosa-lingqi-page horosa-astro-redesign horosa-huangji-redesign" data-horosa-i18n='lingqi cnyibu' ref={this.rootRef}
 				style={{ height: this.props.height || '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-huangji-redesign-layout">
 					<div className="horosa-astro-redesign-grid horosa-huangji-redesign-grid">

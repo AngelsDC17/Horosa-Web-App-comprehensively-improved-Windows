@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/astro/indiaMain/optionChanges.js b/astrostudyui/src/components/astro/indiaMain/optionChanges.js
-index 205d26ed..66d99481 100644
+index 524a6842..73c0f3fd 100644
 --- a/astrostudyui/src/components/astro/indiaMain/optionChanges.js
 +++ b/astrostudyui/src/components/astro/indiaMain/optionChanges.js
 @@ -12,6 +12,7 @@ import { sendScopedFields } from '../../../utils/scopedFieldsSink';
@@ -147,7 +147,7 @@ index 205d26ed..66d99481 100644
  			...fields,
  			indiaHsys: {
  				...(fields.indiaHsys || { name: ['indiaHsys'] }),
-@@ -460,6 +560,12 @@ export const optionChangeMethods = {
+@@ -464,6 +564,12 @@ export const optionChangeMethods = {
  				value: this.state.prashnaCast ? this.state.prashnaCast.primaryHouse : undefined,
  			},
  		};

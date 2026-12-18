@@ -2,7 +2,7 @@
 // 从 SanShiUnitedMain.js 按职责拆出的 SanShiUnitedMain 方法:this 仍是 SanShiUnitedMain 实例,门面里 mixinMethods(SanShiUnitedMain, …) 原样挂回原型(与写在类里等价)。
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import { Tag } from 'antd';
-import { XQButton as Button, XQCard as Card, XQTabs as Tabs } from '../../xq-ui';
+import { XQButton as Button, XQCard as Card, XQTabs as Tabs, XQClamp } from '../../xq-ui';
 import * as LRConst from '../../liureng/LRConst';
 import SanShiZiWeiSihua from '../SanShiZiWeiSihua';
 import DateTime from '../../comp/DateTime';
@@ -214,7 +214,7 @@ export const rightPanelMethods = {
 			const jieHua = buildJieHua(pan);
 			const protect = computeProtect(pan, { topic: 'shexin' });
 			const badge = (ch, color, size)=>(
-				<span style={{ flex: '0 0 auto', width: size || 22, height: size || 22, borderRadius: '50%', background: tint(color, 10), color, fontWeight: 700, fontSize: 13, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{ch}</span>
+				<span className='horosa-en-keep' style={{ flex: '0 0 auto', width: size || 22, height: size || 22, borderRadius: '50%', background: tint(color, 10), color, fontWeight: 700, fontSize: 13, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{ch}</span>
 			);
 			return (
 				<div>
@@ -557,7 +557,7 @@ export const rightPanelMethods = {
 														evidence={item.evidence}
 													/>
 												)) : (<LiuRengRefEmpty>本盘暂未机械命中可判定之毕法（仅高置信条目自动命中）。</LiuRengRefEmpty>)}
-												<div className="horosa-divi-note" data-sanshi-bifa-benming-note="1">本页不录问事人生年：涉及「年命 / 本命」的毕法条目只按本局行年判，不计问事人本命；要按本人本命判，请到大六壬页填卜卦人生年后起课。</div>
+												<XQClamp className="horosa-divi-note" lines={3} data-sanshi-bifa-benming-note="1">本页不录问事人生年：涉及「年命 / 本命」的毕法条目只按本局行年判，不计问事人本命；要按本人本命判，请到大六壬页填卜卦人生年后起课。</XQClamp>
 											</>
 										); })()}
 										<LiuRengRefGroupTitle extra={`${BIFA_LIST.length} 条`}>全部毕法</LiuRengRefGroupTitle>

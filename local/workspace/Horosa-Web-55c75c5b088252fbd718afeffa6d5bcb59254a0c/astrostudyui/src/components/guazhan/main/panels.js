@@ -3,7 +3,7 @@
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import { sideSectionIcon } from '../../../constants/sideSectionIcons';
 import { Modal } from 'antd';
-import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select, XQTabs as Tabs, XQSideSection, XQModal, XQCheckbox } from '../../xq-ui';
+import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select, XQTabs as Tabs, XQSideSection, XQModal, XQCheckbox, XQSideNote } from '../../xq-ui';
 import QuickDockBar from '../../common/QuickDockBar';
 import GuaZhanInput from '../GuaZhanInput';
 import GuaDesc from '../GuaDesc';
@@ -274,7 +274,7 @@ export const panelMethods = {
 				</div>
 
 				{LIUYAO_PRESETS[schoolVal] && LIUYAO_PRESETS[schoolVal].note ? (
-					<div className="horosa-guazhan-set-note">{LIUYAO_PRESETS[schoolVal].note}</div>
+					<XQSideNote>{LIUYAO_PRESETS[schoolVal].note}</XQSideNote>
 				) : null}
 				{/* 一键恢复出厂断卦设置:全部键回出厂默认(不经切派的「保留输入 / 体验键」规则),流派回「通用」并持久化 */}
 				<div style={{ marginTop: 8 }}>
@@ -309,7 +309,7 @@ export const panelMethods = {
 				{...pressable(disabled ? undefined : fn)}>{label}</span>
 		);
 		return (
-			<XQModal visible title="神煞选项" width={640} footer={null} className="horosa-guazhan-shensha-modal"
+			<XQModal data-agent-ok="1" visible title="神煞选项" width={640} footer={null} className="horosa-guazhan-shensha-modal"
 				bodyStyle={{ maxHeight: 'calc(68 * var(--horosa-lvh, 1vh))', overflowY: 'auto' }}
 				onCancel={()=>this.setState({ shenshaModalOpen: false })}>
 				<div className="horosa-guazhan-shensha-block">

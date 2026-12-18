@@ -331,6 +331,31 @@ describe('XQSegmented · 试排定档(随内容定宽的容器 / 换档 / 缩放
 		expect(pump()).toBe(0);
 	});
 
+	describe('英文界面(放不下时整组换成下拉)', () => {
+		const { applyScriptMode, __setEnConverterForTest, SCRIPT_HANS, UI_EN, SCRIPT_APPLIED_EVENT } = require('../../../utils/scriptMode');
+		const isSelect = () => /\bxq-segmented-select-mode\b/.test(groupClass());
+		beforeEach(async () => { __setEnConverterForTest((t) => t); await act(async () => { await applyScriptMode(UI_EN); }); });
+		afterEach(async () => { await act(async () => { await applyScriptMode(SCRIPT_HANS); }); __setEnConverterForTest(null); });
+
+		it('🔴 形态只看放不放得下,与先前是下拉还是分段无关:收成下拉后放宽到「收内衬放得下」就换回分段', () => {
+			env.equal = true; env.W = 190;
+			expect([mount(LINE), isSelect()]).toEqual([SEGMENTED_LEVEL_COMPACT, false]);
+			env.W = 160; pump();
+			expect(isSelect()).toBe(true);
+			env.W = 190;
+			expect([pump(), isSelect()]).toEqual([SEGMENTED_LEVEL_COMPACT, false]);
+		});
+
+		it('🔴 换显示语言后自己再量一次(控件自身宽没变,尺寸观察不会来叫)', () => {
+			env.equal = true; env.W = 160;
+			mount(LINE);
+			expect(isSelect()).toBe(true);
+			env.W = 230;
+			act(() => { window.dispatchEvent(new CustomEvent(SCRIPT_APPLIED_EVENT, { detail: { mode: UI_EN } })); });
+			expect([level(), isSelect()]).toEqual([0, false]);
+		});
+	});
+
 	it('试排前后类名一字不变(只在同一帧里临时摘挂)', () => {
 		mount(DRAWER);
 		env.W = 120; pump();

@@ -181,7 +181,7 @@ export default function MichonDualRing({ result, size, height }){
 	});
 
 	return (
-		<svg className="horosa-plain-text-board" width={w} height={h} style={{ display: 'block' }}>
+		<svg role="group" aria-label="双环星盘" className="horosa-plain-text-board" width={w} height={h} style={{ display: 'block' }}>
 			<circle cx={cx} cy={cy} r={rTo} style={{ fill: P.bg, stroke: LINE }} />
 			{signs(0, rTi, rTo, 't', 1)}
 			{seams}

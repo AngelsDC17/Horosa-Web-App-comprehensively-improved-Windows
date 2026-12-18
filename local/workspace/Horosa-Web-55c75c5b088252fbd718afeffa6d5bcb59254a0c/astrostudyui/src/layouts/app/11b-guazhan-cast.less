@@ -337,22 +337,6 @@
         text-transform: none;
         opacity: 0.92;
     }
-    .horosa-workspace-shell .horosa-guazhan-set-note {
-        font-size: var(--horosa-fs-small);
-        line-height: 1.5;
-        color: var(--horosa-astro-muted);
-        margin-top: 10px;
-        padding: 7px 9px;
-        border-radius: 6px;
-        background: rgba(215, 173, 105, 0.06);
-        border: 1px solid rgba(215, 173, 105, 0.12);
-    }
-    :root[data-horosa-appearance='light'] .horosa-workspace-shell .horosa-guazhan-set-note {
-        color: var(--horosa-text-secondary, #6b6257);
-        background: rgba(215, 173, 105, 0.08);
-        border-color: var(--horosa-border);
-    }
-
     /* [L·神煞独立弹窗] 左栏入口:按钮 + 当前状态摘要。 */
     .horosa-workspace-shell .horosa-guazhan-shensha-entry {
         display: flex;
@@ -702,6 +686,8 @@
         overflow-wrap: break-word; overflow-wrap: anywhere;
         word-break: break-word;
     }
+    // antd 给选中项补的零宽占位会被当成第三行,两行刚好排满时末尾多出假的「…」
+    .horosa-workspace-shell .ant-select-single .ant-select-selector .ant-select-selection-item::after { content: none; }
 
     .horosa-workspace-shell :is(
         .horosa-dunjia-redesign,

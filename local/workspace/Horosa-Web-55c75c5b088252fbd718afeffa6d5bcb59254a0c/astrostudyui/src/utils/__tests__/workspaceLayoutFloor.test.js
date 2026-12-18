@@ -132,6 +132,23 @@ describe('⑤ 盘面最小字视觉下限', () => {
 		expect(F.designBoxMinRenderSize(640, 640, 3, 1.5).width).toBe(640);
 		expect(F.designBoxMinRenderSize(0, 640, 3, 1).width).toBe(0);
 	});
+	test('圆盘的边长需求:版面半径按字号缩回,盘外余量照加;放得下 / 1 档不提要求', ()=>{
+		expect(F.fitChartMinSide(360, 45, 9, 1.8)).toBe(2 * (200 + 45));
+		expect(F.fitChartMinSide(360, 45, 4, 1.8)).toBe(2 * (360 + 45));      // 字太小:最多要到版面半径
+		expect(F.fitChartMinSide(360, 45, 9, 1)).toBe(0);
+	});
+	test('圆盘的宿主撑成正方形时,往外找有余地的那一层:横向有余地 = 高说了算(不许越加越宽)', ()=>{
+		const box = (w, h, parent)=>({ clientWidth: w, clientHeight: h, parentElement: parent || null });
+		const square = (outer)=>box(408, 408, box(408, 413, box(408, 408, outer)));
+		expect(F.fitChartWidthBinds(square(box(1193, 408)), null)).toBe(false);
+		expect(F.fitChartWidthBinds(square(box(410, 900)), null)).toBe(true);
+		expect(F.fitChartWidthBinds(square(null), null)).toBe(true);
+		// 宿主不方:短边说了算,不看外面(同一行还有右栏,外层的横向「余地」是右栏占着的)
+		expect(F.fitChartWidthBinds(box(346, 491, box(960, 491)), null)).toBe(true);
+		expect(F.fitChartWidthBinds(box(900, 408, box(960, 900)), null)).toBe(false);
+		// 只窄 6px(栅格列的内距)也是宽说了算,不能因为外面还有横向余地就当成高说了算
+		expect(F.fitChartWidthBinds(box(485, 491, box(842, 491)), null)).toBe(true);
+	});
 	test('不动点迭代:中栏吃掉加宽量的比例 α < 1 时收敛到 (需求 − 原宽) / α,α = 1 一步到位', () => {
 		const run = (alpha, need, base)=>{
 			let e = 0;
@@ -150,7 +167,7 @@ describe('⑤ 盘面最小字视觉下限', () => {
 	});
 	test('只给说了算的那条轴提需求(方盘被宽卡住时不托住加高量)', () => {
 		const t = strip(read('utils/chartTextFloor.js'));
-		expect(t).toMatch(/const widthBinds = \(pw \/ mw\) <= \(ph \/ mh\);/);
+		expect(t).toMatch(/const widthBinds = fit \? fitWidthBinds : \(pw \/ mw\) <= \(ph \/ mh\);/);
 		expect(t).toMatch(/ws\.push\(\{ need: widthBinds \? need\.width : Math\.min\(need\.width, L\), size: L \}\)/);
 		expect(t).toMatch(/hs\.push\(\{ need: widthBinds \? Math\.min\(need\.height, H\) : need\.height, size: H \}\)/);
 	});
@@ -476,6 +493,21 @@ describe('⑤″ 加量控制器在真 DOM 桩上收敛、定死的盘不失控'
 		const r = rig(0);
 		for(let i = 0; i < 60; i += 1){ F.runChartTextFloorNow(); }
 		expect(r.extra()).toBeLessThan(200);
+	});
+	test('切到英文(盘里字更小)再切回中文:加量与从没切过时相同,不留英文小字的记忆;简繁之间不重来', () => {
+		const r = rig(0.3);
+		const settleAll = ()=>{ for(let i = 0; i < 40; i += 1){ F.runChartTextFloorNow(); } };
+		const say = (mode)=>F.resetChartTextFloorForScript({ detail: { mode } });
+		settleAll();
+		const before = r.extra();
+		expect(before).toBeGreaterThan(0);
+		say('hant');
+		expect(r.extra()).toBe(before);
+		const t = document.querySelector('svg text');
+		say('en'); t.style.fontSize = '9px'; settleAll();
+		expect(r.extra()).toBeGreaterThan(before + 20);
+		say('hans'); t.style.fontSize = '13.4px'; settleAll();
+		expect(r.extra()).toBe(before);
 	});
 	test('加量改动后不到 400ms 不判定死(版面要经事件 → 高度派发 → 重渲染才跟上);到点后照判', () => {
 		Date.now.mockImplementation(()=>(clock += 50));   // 每拍只过 50ms:一直在「等版面跟上」窗口里

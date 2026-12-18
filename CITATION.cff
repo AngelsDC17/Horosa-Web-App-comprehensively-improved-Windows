@@ -2,8 +2,8 @@ cff-version: 1.2.0
 title: Horosa Web App Comprehensively Improved Windows
 message: If you use this repository in academic or technical work, please cite it.
 type: software
-version: 3.16.1
-date-released: 2026-12-10
+version: 3.17.0
+date-released: 2026-12-17
 authors:
   - given-names: Horace
     family-names: Maxwell
@@ -12,7 +12,19 @@ repository-code: https://github.com/Horace-Maxwell/Horosa-Windows
 url: https://github.com/Horace-Maxwell/Horosa-Windows
 license: AGPL-3.0-only
 abstract: >-
-  Horosa for Windows v3.16.1 beta is a local-first metaphysics workstation. This release corrects a batch of
+  Horosa for Windows v3.17.0 is a local-first metaphysics workstation. This release adds a complete English
+  interface alongside Simplified and Traditional Chinese (buttons, explanations, chart labels, the help
+  manual, the app menu, dialogs and the startup and update windows, with terminology checked against the
+  English-language literature of each tradition and a layout set separately for English); a command palette
+  and keyboard shortcuts that share one command list with the app menu; lets the AI operate the current page
+  on request under the chosen approval level; restores several earlier conventions and offers the
+  alternatives as options (BaZi life-palace methods, solar-term handling and term comparison, Zi Wei
+  life-ruler choice, Tai Yi year/month and day accumulations, Qi Men hidden stems, horary timing units,
+  Jin Kou Jue noble tables, Indian side-panel source chart, almanac mansion ratings); and corrects a batch
+  of calendar-boundary and technique conventions (primary-direction Kepler/Brahe key, almuten of the chart,
+  lunar month pillars in early January, solar terms on boundary days in antiquity, year change at the start
+  of spring, sidereal returns under non-default ayanamsas, and more).
+  It builds on v3.16.1, which corrects a batch of
   Tai Yi conventions against the source classics (the fixed count taken from the fixed eye on the board, the
   first-strike general derived from the counting spirit, the guest count taken from the first strike, the
   year, month and day accumulations kept in step with the calendar pillars, situations judged clause by

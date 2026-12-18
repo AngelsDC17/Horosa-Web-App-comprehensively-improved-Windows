@@ -6,7 +6,8 @@ import { message } from 'antd';
 import { XQButton as Button, XQSelect as Select, XQTabs as Tabs, XQSegmented, XQInputNumber } from '../../xq-ui';
 import { buildReading } from '../engine/reading';
 import { getDeckCards } from '../engine/deckRegistry';
-import { displayNameCn, displayNameEn, cardMeaning, correspondenceCell } from '../engine/cardSchema';
+import { cardMeaning, correspondenceCell, shortMeaning } from '../engine/cardSchema';
+import { uiCardFull, uiCardName } from './cardName';
 import { orientationLabel } from '../engine/spreads';
 import { yesNo, quintessence, theosophicalGroups, countingChain, birthCards, yearCard, majorByNumber, synthesizeText, pairings, clarifier } from '../engine/verdict';
 import { computeTimingLines, TIMING_METHODS, TIMING_METHOD_LABEL } from '../engine/timingMethods';
@@ -56,7 +57,7 @@ export const rightPanelMethods = {
 								<div className="horosa-info-card-title">牌阵直断</div>
 								{draws.map((d) => {
 									if(!d.card){ return null; }
-									const kw = String(cardMeaning(d.card, d.isReversed, this.state.meaningSystem, this.state.reversalMode) || '').split('、').slice(0, 4).join('、');
+									const kw = shortMeaning(cardMeaning(d.card, d.isReversed, this.state.meaningSystem, this.state.reversalMode), 4);
 									return (<div key={d.position.i} className="horosa-tarot-line"><b>{d.position.label}</b>：{this.cardLabel(d.card)}（{this.orientLabel(d)}）— {kw}</div>);
 								})}
 								{reading && reading.cutCard && reading.cutCard.card ? (
@@ -81,7 +82,7 @@ export const rightPanelMethods = {
 						<tbody>{draws.map((d) => (
 							<tr key={d.position.i}>
 								<td>{d.position.i}. {d.position.label}</td>
-								<td>{d.card ? `${this.cardLabel(d.card)}${d.card.symbol}` : '-'}</td>
+								<td>{d.card ? <>{this.cardLabel(d.card)}{d.card.symbol}</> : '-'}</td>
 								<td className={d.isReversed ? 'is-reversed' : ''} style={labelCellStyle(this.orientLabel(d))}>{this.orientLabel(d)}</td>
 								<td>{d.position.meaning}{d.position.slotElement && d.card ? `；${this.elements4Note(d)}` : ''}</td>
 							</tr>
@@ -96,7 +97,7 @@ export const rightPanelMethods = {
 						<tbody>{draws.map((d) => {
 							return (
 								<tr key={d.position.i}>
-									<td style={{ whiteSpace: 'nowrap' }}>{d.card ? <a onClick={() => this.setState({ detailCard: d.card })} title="牌详情">{`${isTarot ? displayNameCn(d.card, deck) : d.card.name_cn}${d.card.symbol}`}</a> : '-'}</td>
+									<td style={{ whiteSpace: 'nowrap' }}>{d.card ? <a onClick={() => this.setState({ detailCard: d.card })} title="牌详情">{uiCardName(d.card, deck, isTarot)}{d.card.symbol}</a> : '-'}</td>
 									{caps.reversals !== false ? <td className={d.isReversed ? 'is-reversed' : ''} style={labelCellStyle(this.orientLabel(d))}>{this.orientLabel(d)}</td> : null}
 									{isTarot ? <td className="horosa-tarot-td-corr">{d.card ? correspondenceCell(d.card, deck, this.state, caps) : '-'}</td> : null}
 									{caps.dignities ? <td style={labelCellStyle(d.dignity ? d.dignity.strength : '—')}>{d.dignity ? d.dignity.strength : '—'}</td> : null}
@@ -179,8 +180,8 @@ export const rightPanelMethods = {
 			return (
 				<div className="horosa-tarot-reading">
 					<div className="horosa-info-card"><div className="horosa-info-card-title">9 宫盒</div>
-						<div className="horosa-tarot-line">焦点：<b>{b.center ? b.center.name_cn : '—'}</b></div>
-						<div className="horosa-tarot-line">环绕：{(b.around || []).map((c) => c && c.name_cn).filter(Boolean).join('、')}</div>
+						<div className="horosa-tarot-line">焦点：<b>{b.center ? this.cardLabel(b.center) : '—'}</b></div>
+						<div className="horosa-tarot-line">环绕：{(b.around || []).map((c) => c && this.cardLabel(c)).filter(Boolean).join('、')}</div>
 					</div>
 				</div>
 			);
@@ -267,7 +268,7 @@ export const rightPanelMethods = {
 					{summary.majorRatioNote ? <div className="horosa-tarot-line" style={{ opacity: 0.85 }}>{summary.majorRatioNote}</div> : null}
 					<div className="horosa-tarot-line">正位 {summary.total - summary.reversed} · 逆位 {summary.reversed}</div>
 					{summary.reversalDiagnosis ? <div className="horosa-tarot-line" style={{ opacity: 0.85 }}>逆位诊断：{summary.reversalDiagnosis.note}</div> : null}
-					{summary.activePassive ? <div className="horosa-tarot-line">极性：阳(火风) {summary.activePassive.yang} · 阴(水土) {summary.activePassive.yin} → <b>{summary.activePassive.verdict}</b></div> : null}
+					{summary.activePassive ? <div className="horosa-tarot-line">{`极性：阳(火风) ${summary.activePassive.yang} · 阴(水土) ${summary.activePassive.yin} →`} <b>{summary.activePassive.verdict}</b></div> : null}
 					{repKeys.length ? <div className="horosa-tarot-line">重复数字：{repKeys.map((k) => `${k}×${summary.repeats[k]}`).join('、')}（该数字原型被强调）</div> : null}
 				</div>
 				{(summary.modeCount && (summary.modeCount.本位 + summary.modeCount.固定 + summary.modeCount.变动) >= 3) || (summary.planetGroups && summary.planetGroups.length) || (summary.signGroups && summary.signGroups.length) || summary.elementInteraction ? (
@@ -347,10 +348,10 @@ export const rightPanelMethods = {
 					<div className="horosa-tarot-field" style={{ marginBottom: 6 }}>
 						<XQSegmented value={this.state.quintMode || 'standard'} onChange={(e) => this.changeSetting({ quintMode: e.target.value })} options={[{ label: '通行', value: 'standard' }, { label: '愚人廿二', value: 'fool22' }]} />
 					</div>
-					<div className="horosa-tarot-line">{quint ? `${displayNameCn(quint, deck)}（${displayNameEn(quint, deck)}）` : '—'}</div>
+					<div className="horosa-tarot-line">{quint ? `${uiCardFull(quint, deck)}` : '—'}</div>
 					{groups ? (
 						<div className="horosa-tarot-line" style={{ marginTop: 4 }}>
-							数值加法(三张):底层 <b>{groups.total ? displayNameCn(groups.total, deck) : '—'}</b> · 外显 {groups.outer ? displayNameCn(groups.outer, deck) : '—'} · 左/承受 {groups.left ? displayNameCn(groups.left, deck) : '—'} · 右/主动 {groups.right ? displayNameCn(groups.right, deck) : '—'}
+							数值加法(三张):底层 <b>{groups.total ? uiCardName(groups.total, deck) : '—'}</b> · 外显 {groups.outer ? uiCardName(groups.outer, deck) : '—'} · 左/承受 {groups.left ? uiCardName(groups.left, deck) : '—'} · 右/主动 {groups.right ? uiCardName(groups.right, deck) : '—'}
 						</div>
 					) : null}
 					{this.state.quintMode === 'fool22' && !groups ? <div className="horosa-tarot-line" style={{ fontSize: 11, color: 'var(--horosa-text-secondary)' }}>分组加法仅三张牌阵显示(总和/外显/左承受/右主动)。</div> : null}
@@ -402,7 +403,7 @@ export const rightPanelMethods = {
 				<div className="horosa-info-card">
 					<div className="horosa-info-card-title">澄清牌 Clarifier</div>
 					<Button size="small" onClick={() => this.setState({ clarifierShown: !this.state.clarifierShown }, () => this.applyRecompute())}>{this.state.clarifierShown ? '收起澄清牌' : '抽一张澄清牌'}</Button>
-					{cl ? <div className="horosa-tarot-line" style={{ marginTop: 6 }}>{displayNameCn(cl, deck)}（{displayNameEn(cl, deck)}）— {cardMeaning(cl, false, this.state.meaningSystem, this.state.reversalMode)}</div> : null}
+					{cl ? <div className="horosa-tarot-line" style={{ marginTop: 6 }}>{uiCardFull(cl, deck)}— {cardMeaning(cl, false, this.state.meaningSystem, this.state.reversalMode)}</div> : null}
 				</div>
 			</div>
 		);
@@ -453,9 +454,9 @@ export const rightPanelMethods = {
 				</div>
 				{result ? (
 					<div className="horosa-info-card">
-						<div className="horosa-tarot-line">人格牌 (#{result.bc.personality})：{result.pc ? displayNameCn(result.pc, deck) : '—'}</div>
-						<div className="horosa-tarot-line">灵魂牌 (#{result.bc.soul})：{result.sc ? displayNameCn(result.sc, deck) : '—'}</div>
-						{result.yc ? <div className="horosa-tarot-line">{b.refYear} 流年牌：{displayNameCn(result.yc, deck)}</div> : null}
+						<div className="horosa-tarot-line">人格牌 (#{result.bc.personality})：{result.pc ? uiCardName(result.pc, deck) : '—'}</div>
+						<div className="horosa-tarot-line">灵魂牌 (#{result.bc.soul})：{result.sc ? uiCardName(result.sc, deck) : '—'}</div>
+						{result.yc ? <div className="horosa-tarot-line">{b.refYear} 流年牌：{uiCardName(result.yc, deck)}</div> : null}
 						{result.bc.personality === 19 ? <div className="horosa-tarot-line" style={{ opacity: 0.7 }}>19 型:另含中间牌 命运之轮(10)</div> : null}
 					</div>
 				) : <div className="horosa-tarot-empty">输入完整生日后显示</div>}

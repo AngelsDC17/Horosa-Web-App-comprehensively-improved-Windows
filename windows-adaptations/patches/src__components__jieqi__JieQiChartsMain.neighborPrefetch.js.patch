@@ -1,5 +1,5 @@
 diff --git a/astrostudyui/src/components/jieqi/JieQiChartsMain.js b/astrostudyui/src/components/jieqi/JieQiChartsMain.js
-index a81a0de1..d38ab5a5 100644
+index 6ff7e269..e42aa6ff 100644
 --- a/astrostudyui/src/components/jieqi/JieQiChartsMain.js
 +++ b/astrostudyui/src/components/jieqi/JieQiChartsMain.js
 @@ -31,11 +31,48 @@ import UpdatingBadge from '../common/UpdatingBadge';
@@ -132,7 +132,7 @@ index a81a0de1..d38ab5a5 100644
  		return dom;
  	}
  
-@@ -915,6 +969,16 @@ export class JieQiChartsMain extends Component{
+@@ -910,6 +964,16 @@ export class JieQiChartsMain extends Component{
  		}
  	}
  

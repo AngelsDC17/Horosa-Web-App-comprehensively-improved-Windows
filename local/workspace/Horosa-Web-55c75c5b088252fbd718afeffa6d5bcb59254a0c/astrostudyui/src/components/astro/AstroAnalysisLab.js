@@ -9,6 +9,7 @@ import { buildPatternOverview } from '../../utils/astroPatternOverview';
 import { fixedStarOrbParamsFor } from '../../utils/classicalChartGlobals';   // 恒星轨随全局仓,与导出/挂载三方同口径
 import { SIGNS } from '../../divination/data/signs';
 import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 
 // 阿拉伯点中文名(中性词;英文名同列小字便于对照)。
 const LOT_CN = {
@@ -46,10 +47,13 @@ class AstroAnalysisLab extends Component{
 	componentDidMount(){
 		this._mounted = true;
 		this.load();
+		// 英文档里几句拼接句按英文语序整句出(见 utils/uiEnglish),切显示语言要重画
+		this._offUiScript = subscribeUiScript(()=>{ if(this._mounted){ this.forceUpdate(); } });
 	}
 
 	componentWillUnmount(){
 		this._mounted = false;
+		if(this._offUiScript){ this._offUiScript(); }
 	}
 
 	buildRequestKey(){
@@ -215,9 +219,9 @@ class AstroAnalysisLab extends Component{
 					rows={list.slice(0, 120)}
 					columns={[
 						{key: 'label', title: '点', render: (v)=> (
-							<span>{LOT_CN[v] || v}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 6}}>{`${v}`.replace('Pars ', '')}</span></span>
+							<span>{LOT_CN[v] || v}<span className="horosa-en-gloss" style={{color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-caption)', marginLeft: 6}}>{`${v}`.replace('Pars ', '')}</span></span>
 						)},
-						{key: 'category', title: '题', render: (v)=> v || '其它'},
+						{key: 'category', title: '题', render: (v)=> <span data-horosa-i18n="lotcat">{v || '其它'}</span>},
 						{key: 'sign', title: '位置', render: (_v, row)=>fmtDegree(row)},
 					]}
 				/>
@@ -235,7 +239,7 @@ class AstroAnalysisLab extends Component{
 					rows={list.slice(0, 80)}
 					columns={[
 						{key: 'star', title: '恒星', render: (v, row)=> (
-							<span>{row.cn || v}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 6}}>{v}</span></span>
+							isUiEnglish() ? <span>{v}</span> : <span>{row.cn || v}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-caption)', marginLeft: 6}}>{v}</span></span>
 						)},
 						{key: 'attr', title: '属性', render: (_v, row)=>{
 							// 属性标签走短标签折行单源(utils/labelCell):「王·南 金·水」只在间隔号 / 空格处换行,窄表列里不再逐字竖排
@@ -341,6 +345,27 @@ class AstroAnalysisLab extends Component{
 			</div>
 		) : null);
 		const muted = (txt) => (txt ? <span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 4}}>{txt}</span> : null);
+		if(isUiEnglish()){
+			// 英文档:按西方古典(Lilly 一系)的说法整句出
+			const S = astroSymbol;
+			return (
+				<div style={cardStyle}>
+					<div className="horosa-info-card-title">Aspect Dynamics</div>
+					{!has ? <div>No translation, collection, aversion, bending, void of course, prohibition, frustration or refranation found.</div> : (
+						<div>
+							{sub('Translation of Light', translation, (d)=> <span>{S(d.mover)} translates light from {S(d.from)} to {S(d.to)}</span>)}
+							{sub('Collection of Light', collection, (d)=> <span>{S(d.collector)} collects the light of {S(d.p1)} and {S(d.p2)}</span>)}
+							{sub('Void of Course', voidList, (d)=> <span>{S(d.planet)} {d.mode === 'classical' ? 'perfects no aspect within the next 30°' : 'perfects no aspect before leaving its sign'}{muted(`${d.mode === 'classical' ? 'fixed 30° window' : 'rest of the sign'} · ${fmtNum(d.window, 1)}°`)}</span>)}
+							{sub('Prohibition', prohibition, (d)=> <span>{S(d.blocker)} perfects with {S(d.to)} first, cutting off {S(d.between)}{muted(`${fmtNum(d.rBlocker, 1)}° < ${fmtNum(d.rOriginal, 1)}°`)}</span>)}
+							{sub('Frustration', frustration, (d)=> <span>{S(d.frustrated)} applies to {S(d.via)}, but {S(d.via)} first perfects with {S(d.to)}{muted(`${fmtNum(d.rDefect, 1)}° < ${fmtNum(d.rOriginal, 1)}°`)}</span>)}
+							{sub('Refranation', refranation, (d)=> <span>{S(d.planet)} applies to {S(d.to)} but turns retrograde before perfecting{muted(`${fmtNum(d.r, 1)}° left`)}</span>)}
+							{sub('Aversion', aversion, (d)=> <span>{S(d.a)} and {S(d.b)} are in aversion (no aspect)</span>)}
+							{sub('Bending', bending, (d)=> <span>{S(d.planet)} at <span data-horosa-i18n="astrochart">{d.at}</span></span>)}
+						</div>
+					)}
+				</div>
+			);
+		}
 		return (
 			<div style={cardStyle}>
 				<div className="horosa-info-card-title">相位动态 Aspect Dynamics</div>
@@ -444,10 +469,12 @@ class AstroAnalysisLab extends Component{
 				<SmallTable rows={list} rowKey={(r)=>r.planet} columns={[
 					{ key: 'planet', title: '行星', render: (v)=>astroSymbol(v) },
 					{ key: 'cn', title: '参照星', render: (v, row)=> <span>{v || row.star}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 4}}>{row.star}</span></span> },
-					{ key: 'dist', title: '黄经距', render: (v, row)=> <span>{fmtNum(v)}°{row.conj ? <span style={{color: 'var(--horosa-gold, #b8860b)', marginLeft: 4}}>合</span> : null}</span> },
+					{ key: 'dist', title: '黄经距', render: (v, row)=> <span>{fmtNum(v)}°{row.conj ? <span style={{color: 'var(--horosa-gold, #b8860b)', marginLeft: 4}}>{isUiEnglish() ? '☌' : '合'}</span> : null}</span> },
 					// 楔文读法(定名距星表升级新增;老数据无此键时列空,零回归)
 					{ key: 'cubits', title: '楔文读法', render: (v, row)=> (row.latDir === undefined ? null
-						: <span style={{fontSize: 11.5}}>{row.latDir}{row.lonDir} {v} 肘 {row.fingers} 指</span>) },
+						: <span style={{fontSize: 11.5}}>{isUiEnglish()
+							? `${[{ 上: 'above', 下: 'below' }[row.latDir] || row.latDir, { 前: 'in front', 后: 'behind' }[row.lonDir] || row.lonDir].filter(Boolean).join(', ')} ${v} cubit${Number(v) === 1 ? '' : 's'} ${row.fingers} finger${Number(row.fingers) === 1 ? '' : 's'}`
+							: `${row.latDir}${row.lonDir} ${v} 肘 ${row.fingers} 指`}</span>) },
 				]} />
 			</div>
 		);
@@ -461,8 +488,13 @@ class AstroAnalysisLab extends Component{
 			<div style={cardStyle}>
 				<div className="horosa-info-card-title">埃及历法 Egyptian Calendar</div>
 				<div style={{lineHeight: 1.95}}>
+					{isUiEnglish() ? <>
+					<div>Heliacal rising of Sirius <span style={{color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-caption)'}}>Egyptian New Year</span>: {e.siriusRising || '—'}{e.siriusYear ? <span style={{color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-caption)', marginLeft: 4}}>({e.siriusYear})</span> : null}</div>
+					{e.decanIndex ? <div>Rising decan: decan {e.decanIndex} · {astroSymbol(e.decanSign)} · ruler {astroSymbol(e.decanRuler)} · <span style={{color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-caption)', marginLeft: 6}}>night-hour decan</span></div> : null}
+					</> : <>
 					<div>天狼偕日升 <span style={{color: 'var(--horosa-text-secondary)', fontSize: 11}}>埃及岁首</span>：{e.siriusRising || '—'}{e.siriusYear ? <span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 4}}>（{e.siriusYear}）</span> : null}</div>
 					{e.decanIndex ? <div>上升十分宫：第 {e.decanIndex} 旬 · {astroSymbol(e.decanSign)} · 主 {astroSymbol(e.decanRuler)}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 6}}>夜时主十分宫</span></div> : null}
+					</>}
 				</div>
 			</div>
 		);
@@ -483,6 +515,14 @@ class AstroAnalysisLab extends Component{
 		const muted = (txt) => (txt ? <span style={{opacity: 0.7, marginLeft: 4}}>{txt}</span> : null);
 		const sc = (s) => { const k = s ? String(s).toLowerCase() : null; return (SIGNS[k] && SIGNS[k].cn) || s || '?'; };
 		const glyphCn = (id) => ({ Sun: '日', Moon: '月', Mercury: '水', Venus: '金', Mars: '火', Jupiter: '木', Saturn: '土' }[id] || id);
+		// 英文档:注记按英文语序整句出(星座英文名 · 宫号 Hn · 尊贵用西方古典通称)
+		const en = isUiEnglish();
+		const se = (s) => { const k = s ? String(s).toLowerCase() : ''; return k ? k.charAt(0).toUpperCase() + k.slice(1) : '?'; };
+		const DG = { 庙: 'domicile', 旺: 'exaltation', 陷: 'detriment', 落: 'fall' };
+		const FL = { 逆: 'retrograde', 野逸: 'feral', 陷: 'detriment', 落: 'fall' };
+		const MD = { 转宫: 'cardinal', 定宫: 'fixed', 二体宫: 'mutable' };
+		const LK = { 互容: 'mutual reception', 接纳: 'reception', 主宰环: 'dispositor loop', 合相: 'conjunction', 映点: 'antiscia' };
+		const join = (arr) => arr.filter(Boolean).join(' · ');
 		const title = (t) => <div className="horosa-info-card-title">{t}</div>;
 		const body = { fontSize: 12.5, lineHeight: 2 };
 		const cards = [];
@@ -493,6 +533,15 @@ class AstroAnalysisLab extends Component{
 			<div style={cardStyle} key="pat-dashi">
 				{title('大势格局 · 龙脉')}
 				<div style={body}>
+					{en ? <>
+					<div>Node line: {d && d.has ? (
+						d.kind === '龙拥' ? <span>Node embrace{muted('all seven on one side')}</span>
+						: d.pair ? <span>Node split {d.pair.map((x, i)=> <span key={i}>{g(x)}</span>)}{muted('two-planet link')}</span>
+						: <span>Node split {g(d.lone)}{muted(join([se(d.loneSign), d.loneHouse ? `H${d.loneHouse}` : '', (d.loneRules && d.loneRules.length) ? `rules H${d.loneRules.join('/')}` : '']))}</span>
+					) : <span style={{color: 'var(--horosa-text-secondary)'}}>No node-axis split / embrace{d && d.reason ? muted((/^分布 (\d+:\d+)$/.exec(d.reason) || [])[1] ? `distribution ${(/^分布 (\d+:\d+)$/.exec(d.reason))[1]}` : d.reason) : null}</span>}</div>
+					<div>Lone Moon: {lm && lm.has ? <span>{g('Moon')}{muted('night birth · only the Moon above the horizon')}</span> : <span style={{color: 'var(--horosa-text-secondary)'}}>No{lm && lm.reason ? muted(lm.reason === '昼生盘' ? 'day chart' : lm.reason) : (lm ? muted(`${lm.aboveCount} planets above the horizon`) : null)}</span>}</div>
+					<div>A-priori power: {ap.has ? <span>{ap.links.map((lk, i)=> <span key={i} style={{marginRight: 10}}>{g(lk.a)}<span style={{opacity: 0.7, margin: '0 4px'}}>{LK[lk.kind] || lk.kind}</span>{g(lk.b)}{muted(`${lk.which} link`)}</span>)}{ap.eightKill ? <span style={{color: 'var(--horosa-gold, #b8860b)'}}>night birth · great-nobility pattern</span> : muted('day birth · not the great-nobility pattern')}</span> : <span style={{color: 'var(--horosa-text-secondary)'}}>None{muted('no 8·12 or 8·1 link')}</span>}</div>
+					</> : <>
 					<div>龙脉：{d && d.has ? (
 						d.kind === '龙拥' ? <span>龙拥{muted(d.note || '七星聚一侧')}</span>
 						: d.pair ? <span>龙截 {d.pair.map((x, i)=> <span key={i}>{g(x)}</span>)}{muted('两星联结')}</span>
@@ -500,6 +549,7 @@ class AstroAnalysisLab extends Component{
 					) : <span style={{color: 'var(--horosa-text-secondary)'}}>无龙截/龙拥{d && d.reason ? muted(d.reason) : null}</span>}</div>
 					<div>孤月独明：{lm && lm.has ? <span>{g('Moon')}{muted('夜生·唯月在地平上')}</span> : <span style={{color: 'var(--horosa-text-secondary)'}}>否{lm && lm.reason ? muted(lm.reason) : (lm ? muted(`地平上${lm.aboveCount}星`) : null)}</span>}</div>
 					<div>先验权力：{ap.has ? <span>{ap.links.map((lk, i)=> <span key={i} style={{marginRight: 10}}>{g(lk.a)}<span style={{opacity: 0.7, margin: '0 2px'}}>{lk.kind}</span>{g(lk.b)}{muted(`${lk.which}联结`)}</span>)}{ap.eightKill ? <span style={{color: 'var(--horosa-gold, #b8860b)'}}>夜生·八杀朝天大贵</span> : muted('昼生·非八杀朝天')}</span> : <span style={{color: 'var(--horosa-text-secondary)'}}>无{muted('8·12 或 8·1 之联结')}</span>}</div>
+					</>}
 				</div>
 			</div>
 		);
@@ -509,8 +559,8 @@ class AstroAnalysisLab extends Component{
 		const compLine = (label, comp) => comp ? (
 			<div>
 				<span style={{opacity: 0.8}}>{label}</span>
-				<span style={{marginLeft: 6}}>东升 {comp.oriental.length ? comp.oriental.map((x, i)=> <span key={i}>{g(x)}</span>) : <span style={{color: 'var(--horosa-text-secondary)'}}>无</span>}</span>
-				<span style={{marginLeft: 10}}>西没 {comp.occidental.length ? comp.occidental.map((x, i)=> <span key={i} style={{fontWeight: x === comp.firstOccidental ? 700 : 400}}>{g(x)}</span>) : <span style={{color: 'var(--horosa-text-secondary)'}}>无</span>}</span>
+				<span style={{marginLeft: 6}}>{en ? 'Oriental ' : '东升 '}{comp.oriental.length ? comp.oriental.map((x, i)=> <span key={i}>{g(x)}</span>) : <span style={{color: 'var(--horosa-text-secondary)'}}>无</span>}</span>
+				<span style={{marginLeft: 10}}>{en ? 'Occidental ' : '西没 '}{comp.occidental.length ? comp.occidental.map((x, i)=> <span key={i} style={{fontWeight: x === comp.firstOccidental ? 700 : 400}}>{g(x)}</span>) : <span style={{color: 'var(--horosa-text-secondary)'}}>无</span>}</span>
 			</div>
 		) : null;
 		cards.push(
@@ -519,8 +569,10 @@ class AstroAnalysisLab extends Component{
 				<div style={body}>
 					{compLine('月(后)', v.moon)}
 					{compLine('日(皇)', v.sun)}
-					{v.career ? <div>职业(月第一西没)：{g(v.career.id)}{muted(`${sc(v.career.sign)}${v.career.house ? `·${v.career.house}宫` : ''}${v.career.flags && v.career.flags.length ? `·${v.career.flags.join('')}` : ''}`)}</div> : null}
-					{v.style ? <div>行事(日第一西没)：{g(v.style.id)}{muted(`${sc(v.style.sign)}${v.style.house ? `·${v.style.house}宫` : ''}`)}</div> : null}
+					{v.career ? <div>{en ? 'Occupation (Moon’s first occidental): ' : '职业(月第一西没)：'}{g(v.career.id)}{muted(en
+						? join([se(v.career.sign), v.career.house ? `H${v.career.house}` : '', ...((v.career.flags || []).map((f)=> FL[f] || f))])
+						: `${sc(v.career.sign)}${v.career.house ? `·${v.career.house}宫` : ''}${v.career.flags && v.career.flags.length ? `·${v.career.flags.join('')}` : ''}`)}</div> : null}
+					{v.style ? <div>{en ? 'Conduct (Sun’s first occidental): ' : '行事(日第一西没)：'}{g(v.style.id)}{muted(en ? join([se(v.style.sign), v.style.house ? `H${v.style.house}` : '']) : `${sc(v.style.sign)}${v.style.house ? `·${v.style.house}宫` : ''}`)}</div> : null}
 				</div>
 			</div>
 		);
@@ -531,9 +583,15 @@ class AstroAnalysisLab extends Component{
 			<div style={cardStyle} key="pat-jixiong">
 				{title('吉凶格局')}
 				<div style={body}>
+					{en ? <>
+					{j && j.present ? <div>Strong Jupiter: {g('Jupiter')}{muted(join([j.strong ? 'strong benefic' : 'not a strong benefic', se(j.sign), DG[j.dign] || '', (j.ruleHouses && j.ruleHouses.length) ? `rules H${j.ruleHouses.join('/')}` : '']))} · rays on {j.litCount} planet{j.litCount === 1 ? '' : 's'} {j.lit.map((x, i)=> <span key={i}>{g(x)}</span>)}</div> : null}
+					<div>Accidental malefics: {af.length ? af.map((x, i)=> <span key={i}>{g(x)}</span>) : <span style={{color: 'var(--horosa-text-secondary)'}}>None</span>}{muted('rulers of the 6th / 8th / 12th')}</div>
+					<div style={{opacity: 0.7}}>Natural: malefics {g('Mars')}{g('Saturn')}　benefics {g('Venus')}{g('Jupiter')}</div>
+					</> : <>
 					{j && j.present ? <div>强吉木星：{g('Jupiter')}{muted(`${j.strong ? '强吉' : '非强吉'}·${sc(j.sign)}${j.dign ? `·${j.dign}` : ''}${(j.ruleHouses && j.ruleHouses.length) ? `·主${j.ruleHouses.join('/')}宫` : ''}`)} 照耀{j.litCount}星 {j.lit.map((x, i)=> <span key={i}>{g(x)}</span>)}</div> : null}
 					<div>后天凶星：{af.length ? af.map((x, i)=> <span key={i}>{g(x)}</span>) : <span style={{color: 'var(--horosa-text-secondary)'}}>无</span>}{muted('主6/8/12宫者')}</div>
 					<div style={{opacity: 0.7}}>先验：凶 {g('Mars')}{g('Saturn')}　吉 {g('Venus')}{g('Jupiter')}</div>
+					</>}
 				</div>
 			</div>
 		);
@@ -541,14 +599,16 @@ class AstroAnalysisLab extends Component{
 		// 4) 心性智识 · 月水(文档573:座·模式·主宰星·资质·受损)
 		const mm = data.moonMercury || {};
 		const mmLine = (label, o) => o ? (
-			<div><span style={{opacity: 0.8}}>{label}</span> {g(o.id)}{muted(`${sc(o.sign)}${o.modality ? `·${o.modality}` : ''}${o.ruler ? `·主${glyphCn(o.ruler)}${o.rulerDign || ''}` : ''}${o.flags && o.flags.length ? `·${o.flags.join('')}` : ''}`)}</div>
+			<div><span style={{opacity: 0.8}}>{label}</span> {g(o.id)}{muted(en
+				? join([se(o.sign), MD[o.modality] || '', o.ruler ? `ruler ${o.ruler}${o.rulerDign ? ` in ${DG[o.rulerDign] || o.rulerDign}` : ''}` : '', ...((o.flags || []).map((f)=> FL[f] || f))])
+				: `${sc(o.sign)}${o.modality ? `·${o.modality}` : ''}${o.ruler ? `·主${glyphCn(o.ruler)}${o.rulerDign || ''}` : ''}${o.flags && o.flags.length ? `·${o.flags.join('')}` : ''}`)}</div>
 		) : null;
 		cards.push(
 			<div style={cardStyle} key="pat-xinzhi">
 				{title('心性智识 · 月水')}
 				<div style={body}>
-					{mmLine('生性(月)', mm.moon)}
-					{mmLine('智识(水)', mm.mercury)}
+					{mmLine(en ? 'Temperament (Moon)' : '生性(月)', mm.moon)}
+					{mmLine(en ? 'Intellect (Mercury)' : '智识(水)', mm.mercury)}
 				</div>
 			</div>
 		);

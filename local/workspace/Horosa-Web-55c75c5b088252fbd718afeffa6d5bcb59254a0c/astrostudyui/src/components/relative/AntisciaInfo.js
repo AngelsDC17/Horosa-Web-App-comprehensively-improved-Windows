@@ -78,9 +78,9 @@ class AntisciaInfo extends Component{
 				let dom = (
 					<div key={`s2-${idx}`} style={{fontFamily: AstroConst.AstroFont}}>
 						<span style={{fontFamily: AstroConst.NormalFont}}>{title}&nbsp;</span>
-						{this.renderLabel(labelA, obj.idA)}&nbsp;与&nbsp;
+						{this.renderLabel(labelA, obj.idA)}<span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 						<span style={{fontFamily: AstroConst.NormalFont}}>{innerTitle}&nbsp;</span>
-						{this.renderLabel(labelB, obj.idB)}&nbsp;成映点&nbsp;
+						{this.renderLabel(labelB, obj.idB)}<span data-horosa-i18n="aspattail">&nbsp;成映点&nbsp;</span>
 						<span style={{fontFamily: AstroConst.NormalFont}}>误差{Math.round(obj.delta * 1000) / 1000}</span>
 					</div>
 				);
@@ -107,9 +107,9 @@ class AntisciaInfo extends Component{
 				let dom = (
 					<div key={`s4-${idx}`} style={{fontFamily: AstroConst.AstroFont}}>
 						<span style={{fontFamily: AstroConst.NormalFont}}>{title}&nbsp;</span>
-						{this.renderLabel(labelA, obj.idA)}&nbsp;与&nbsp;
+						{this.renderLabel(labelA, obj.idA)}<span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 						<span style={{fontFamily: AstroConst.NormalFont}}>{innerTitle}&nbsp;</span>
-						{this.renderLabel(labelB, obj.idB)}&nbsp;成反映点&nbsp;
+						{this.renderLabel(labelB, obj.idB)}<span data-horosa-i18n="aspattail">&nbsp;成反映点&nbsp;</span>
 						<span style={{fontFamily: AstroConst.NormalFont}}>误差{Math.round(obj.delta * 1000) / 1000}</span>
 					</div>
 				);

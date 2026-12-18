@@ -1,8 +1,8 @@
 diff --git a/astrostudyui/src/components/lrzhan/LiuRengChart.js b/astrostudyui/src/components/lrzhan/LiuRengChart.js
-index b3bbe5f2..100ebb94 100644
+index e33b5ffd..ab823bfd 100644
 --- a/astrostudyui/src/components/lrzhan/LiuRengChart.js
 +++ b/astrostudyui/src/components/lrzhan/LiuRengChart.js
-@@ -6,6 +6,7 @@ import { Modal } from 'antd';
+@@ -7,6 +7,7 @@ import { Modal } from 'antd';
  import {randomStr, setupFloatingTooltip} from '../../utils/helper';
  import * as AstroConst from '../../constants/AstroConst';
  import RengChart from './RengChart';
@@ -10,7 +10,7 @@ index b3bbe5f2..100ebb94 100644
  import { inZoomChangeFrame } from '../../utils/zoomSyncRemeasure';
  
  class LiuRengChart extends Component{
-@@ -50,6 +51,23 @@ class LiuRengChart extends Component{
+@@ -51,6 +52,23 @@ class LiuRengChart extends Component{
  		this.setupToolTip = this.setupToolTip.bind(this);
  	}
  

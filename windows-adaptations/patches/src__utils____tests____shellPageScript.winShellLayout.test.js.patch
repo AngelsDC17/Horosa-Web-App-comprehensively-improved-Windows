@@ -1,9 +1,9 @@
 diff --git a/astrostudyui/src/utils/__tests__/shellPageScript.test.js b/astrostudyui/src/utils/__tests__/shellPageScript.test.js
-index 115a4d4e..1cc09807 100644
+index f54e4ad3..f8da33e8 100644
 --- a/astrostudyui/src/utils/__tests__/shellPageScript.test.js
 +++ b/astrostudyui/src/utils/__tests__/shellPageScript.test.js
-@@ -18,8 +18,13 @@ const RUST = path.join(INSTALLER, 'src-tauri', 'src');
- const TABLE_FILE = path.join(WEB, 'shell_hant_table.js');
+@@ -26,8 +26,13 @@ const TABLE_FILE = path.join(WEB, 'shell_hant_table.js');
+ const EN_TABLE_FILE = path.join(WEB, 'shell_en_table.js');
  const PAGES = ['index.html', 'settings.html', 'diagnostics.html'];
  
 -const shell = require(path.join(WEB, 'shell_script.js'));
@@ -18,12 +18,12 @@ index 115a4d4e..1cc09807 100644
  
  // JS:去掉注释(认得出字符串 / 模板字符串里的 //)
  function stripJsComments(src){
-@@ -135,7 +140,7 @@ function renderTable(t){
+@@ -216,7 +221,7 @@ function renderEnTable(t){
  		+ '})(typeof window !== \'undefined\' ? window : null);\n';
  }
  
--describe('壳自带页面 · 界面简繁', ()=>{
-+(HAS_TAURI_WEB ? describe : describe.skip)('壳自带页面 · 界面简繁', ()=>{
- 	it('① 字表 = 现有源码重新生成的结果', ()=>{
- 		const now = buildTable();
- 		if(process.env.UPDATE_SHELL_PAGE_STRINGS === '1'){ fs.writeFileSync(TABLE_FILE, renderTable(now)); }
+-describe('壳自带页面 · 界面语言', ()=>{
++(HAS_TAURI_WEB ? describe : describe.skip)('壳自带页面 · 界面语言', ()=>{
+ 	it('⑥ 英文表 = 现有源码重新生成的结果,每一句都有译文,手写表里没有多余的', ()=>{
+ 		const now = buildEnTable();
+ 		expect(now.missing).toEqual([]);

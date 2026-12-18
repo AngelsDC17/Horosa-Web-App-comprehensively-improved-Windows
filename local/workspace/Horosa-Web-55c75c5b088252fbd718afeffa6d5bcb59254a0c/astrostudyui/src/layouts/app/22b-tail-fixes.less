@@ -716,6 +716,40 @@
 	.horosa-help-book-body > section:first-child > div:first-child {
 		margin-top: 4px;
 	}
+	/* 术语中英对照(英文界面):一词一行,英文在左、中文原名在右 */
+	.horosa-term-glossary h3 {
+		margin: 18px 0 6px;
+		font-size: var(--horosa-fs-body-lg);
+		font-weight: 700;
+		color: var(--horosa-text);
+	}
+	.horosa-term-list {
+		display: grid;
+		grid-template-columns: ~"repeat(auto-fill, minmax(min(100%, 250px), 1fr))";
+		column-gap: 28px;
+		margin: 0;
+	}
+	.horosa-term-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 5px 0;
+		border-bottom: 1px solid var(--horosa-border);
+		font-size: var(--horosa-fs-body);
+		line-height: 1.5;
+	}
+	.horosa-term-row > dt {
+		min-width: 0;
+		font-weight: 400;
+		color: var(--horosa-text);
+	}
+	.horosa-term-row > dd {
+		flex: 0 0 auto;
+		max-width: 55%;
+		margin: 0;
+		color: var(--horosa-accent-strong, var(--horosa-accent));
+	}
 	.horosa-help-book-pager {
 		display: flex;
 		justify-content: space-between;
@@ -987,6 +1021,8 @@
 		font-style: normal;
 		font-weight: 400;
 	}
+	// 奇门神煞清单:一行四项;栏窄到一项不足 64px 时自动退列
+	.horosa-workspace-shell .horosa-shensha-grid { grid-template-columns: repeat(auto-fill, minmax(~"max(64px, calc((100% - 42px) / 4 - 1px))", 1fr)); }
 	.horosa-workspace-shell .horosa-kv-note {
 		color: var(--horosa-muted);
 		font-size: var(--horosa-fs-small);
@@ -1390,6 +1426,22 @@
     }
     .horosa-rich-editor .ql-snow .ql-picker {
         color: var(--horosa-text-soft);
+    }
+
+    /* 左栏一行两格的设置(八字 / 紫微 / 印占 / 皇极轨策):半行只放得下四个汉字,「长生火…」「协纪辨…」看不出选的是哪项。
+       两格都放得下照旧两列;标签或选中项放不下半行的那一格独占一行(与英文界面同一做法,见 21b-english ⑫) */
+    .horosa-workspace-shell .xq-side-section-body-inner > :is(.horosa-field-grid, .horosa-ziwei-select-grid, .horosa-india-select-grid, .horosa-guice-pair-grid) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        & > * {
+            box-sizing: border-box;
+            flex: 1 1 max-content;
+            min-width: calc(50% - 6px);
+            max-width: 100%;
+        }
+        & > :is(.horosa-india-variant-group, .horosa-india-variant-group-title) { flex-basis: 100%; }
+        .ant-select { width: 100%; min-width: 0; }
     }
 }
 

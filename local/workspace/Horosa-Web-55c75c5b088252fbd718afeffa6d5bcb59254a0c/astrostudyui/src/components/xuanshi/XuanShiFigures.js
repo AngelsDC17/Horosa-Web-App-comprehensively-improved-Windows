@@ -260,7 +260,7 @@ export default class XuanShiFigures extends React.Component {
 							return (
 								<div className="xuanshi-card is-link" key={m.slug || m.id} {...pressable(() => this.openDetail(m.slug))}>
 									<div style={{ display: 'flex', alignItems: 'flex-start', gap: 13 }}>
-										<span className="xuanshi-fig-seal" style={{ fontSize: sealFont }}>{nm}</span>
+										<span className="xuanshi-fig-seal horosa-en-keep" style={{ fontSize: sealFont }}>{nm}</span>
 										<div style={{ flex: 1, minWidth: 0 }}>
 											<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
 												{m.dynasty ? <span className={`chip chip-dyn chip-dyn-${dynClass(m.dynasty)}`}>{m.dynasty}</span> : null}
@@ -268,7 +268,7 @@ export default class XuanShiFigures extends React.Component {
 												{m.status === 'published' ? <span className="xuanshi-chip is-gold" title="精撰词条">★</span> : null}
 											</div>
 											<div className="xuanshi-display is-h2" style={{ fontSize: 17, marginTop: 5 }}>{nm}</div>
-											{m.alt_names && m.alt_names !== 'None' ? <div className="xuanshi-stat-sub" style={{ fontSize: 11, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.alt_names}</div> : null}
+											{m.alt_names && m.alt_names !== 'None' ? <div className="xuanshi-stat-sub" title={m.alt_names} style={{ fontSize: 11, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.alt_names}</div> : null}
 										</div>
 									</div>
 									{m.one_liner ? <div className="xuanshi-stat-sub" style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.65, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{m.one_liner}</div> : null}

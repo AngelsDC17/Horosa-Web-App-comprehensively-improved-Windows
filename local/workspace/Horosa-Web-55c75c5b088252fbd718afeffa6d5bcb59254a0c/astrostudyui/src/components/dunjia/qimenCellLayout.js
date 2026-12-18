@@ -302,7 +302,9 @@ export function sanshiCenterMetrics(boardSize){
 //   左下 = 三传(靠右下,三列各 1.02em、三行)的左侧、四课的下方。
 // 暗干先试右上、推演标记先试左下,各自放不下再试另一块;都放不下才收起(进 title,右栏卡片仍有全文)。
 // 写法与格旁空格同一套(前缀小「暗」、同一首选字号);坐标系 = 盘心块的内容区(边线以内)。
-export function sanshiCenterGeometry({ boardSize, scale }){
+// en = 英文界面:干支是拼音,四课撑满一行、三传列宽加大(与 SanShiUnitedMain.less 英文档的列宽一致),空着的只剩左下
+export const SANSHI_CENTER_EN = { keEm: 7, chuanEm: 4.2 };
+export function sanshiCenterGeometry({ boardSize, scale, en = false }){
 	const B = boardSize || 500;
 	const m = sanshiCenterMetrics(B);
 	const W = B * SANSHI_CENTER.ratio - SANSHI_CENTER.border * 2;
@@ -310,8 +312,8 @@ export function sanshiCenterGeometry({ boardSize, scale }){
 	const U = B / 9;
 	const safe = Math.max(3, Math.round(U * 0.07 * 10) / 10);
 	const minor = clamp(Math.round(U * 0.2 * 10) / 10, 8, 13);
-	const ke = { x: E, y: E, w: 4 * 1.02 * m.txtSize + 3, h: m.sectionH };
-	const chuanW = 3 * 1.02 * m.txtSize;
+	const ke = { x: E, y: E, w: en ? Math.min(W - E * 2, SANSHI_CENTER_EN.keEm * m.txtSize) : 4 * 1.02 * m.txtSize + 3, h: m.sectionH };
+	const chuanW = (en ? SANSHI_CENTER_EN.chuanEm : 3 * 1.02) * m.txtSize;
 	const chuan = { x: W - E - chuanW, y: W - E - m.sectionH, w: chuanW, h: m.sectionH };
 	const tr = rect(right(ke) + safe, E + safe, W - E - safe, Math.min(bottom(ke), chuan.y - safe));
 	const bl = rect(E + safe, Math.max(bottom(ke) + safe, chuan.y), chuan.x - safe, W - E - safe);

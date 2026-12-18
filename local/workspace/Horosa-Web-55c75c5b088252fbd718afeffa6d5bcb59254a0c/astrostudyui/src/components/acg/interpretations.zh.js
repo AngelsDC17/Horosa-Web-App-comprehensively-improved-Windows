@@ -135,13 +135,18 @@ const ZONE_MEANING = {
 	"paran": "paran 纬带约 ±1°,标示两天体在同一纬度上同时触及地平或子午线所形成的横向共振带。此带跨经度延展,常在特定日程节点触发两股能量的交织显化。",
 };
 
-export function getInterp(planet, angleConst) {
+// 分段给出(界面每段一个节点,英文档能逐段换);拼起来与 getInterp 逐字相同
+export function getInterpSegs(planet, angleConst) {
 	const cell = PLANET_ANGLE[planet] && PLANET_ANGLE[planet][angleConst];
-	if (cell) return `${ANGLE_NAME[angleConst] || ''}:${cell}`;
+	if (cell) return [ANGLE_NAME[angleConst] || '', ':', cell];
 	const p = PLANET_THEME[planet];
 	const a = ANGLE_THEME[angleConst];
-	if (!p || !a) return '';
-	return `在此地的${ANGLE_NAME[angleConst] || ''}上,${a};主题关乎${p}。`;
+	if (!p || !a) return [];
+	return ['在此地的', ANGLE_NAME[angleConst] || '', '上,', a, ';主题关乎', p, '。'];
+}
+
+export function getInterp(planet, angleConst) {
+	return getInterpSegs(planet, angleConst).join('');
 }
 
 export function sensitiveMeaning(key) { return SENSITIVE_MEANING[key] || ''; }

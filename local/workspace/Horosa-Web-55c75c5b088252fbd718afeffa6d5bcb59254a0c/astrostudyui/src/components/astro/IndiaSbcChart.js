@@ -6,7 +6,14 @@
 //    Vedha 图层引擎已禁(vedhaGraph/hits 全空)—— 本组件照实呈现,绝不自造 Vedha。
 import React, { Component } from 'react';
 import { indiaChartShouldUpdate } from './IndiaSouthChart';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import './IndiaSbcChart.less';
+
+// 英文格里放宿名通行缩写(Ashw / P.Ph / U.Bh),全名在悬停提示
+function nakAbbr(name){
+	const w = `${name || ''}`.trim().split(/\s+/);
+	return w.length > 1 ? `${w[0].charAt(0)}.${w[1].slice(0, 3)}` : w[0].slice(0, 4);
+}
 
 // 自有 SCU 键(🔴 不改动 INDIA_CHART_SCU_KEYS —— chartSCU.test.js 三盘 block 须逐字不变)
 export const INDIA_SBC_SCU_KEYS = ['value', 'height', 'focusRef', 'label'];
@@ -16,6 +23,15 @@ const CELL = 11;                       // 99 / 9
 class IndiaSbcChart extends Component {
 	shouldComponentUpdate(nextProps){
 		return indiaChartShouldUpdate(this, nextProps, INDIA_SBC_SCU_KEYS);
+	}
+
+	// 宿名随显示语言取中文 / 梵文:切语言后重画一次
+	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 	}
 
 	render(){
@@ -41,7 +57,8 @@ class IndiaSbcChart extends Component {
 			transitByNak[t.nak28].push(t.planet);
 		});
 		const NAK_LABEL = {};
-		rows.forEach((x)=>{ NAK_LABEL[x.nak28] = x.labelCn; });
+		const en = isUiEnglish();   // 英文界面按梵文宿名显示(宿的中文单字对不上英文读者)
+		rows.forEach((x)=>{ NAK_LABEL[x.nak28] = en && x.sanskrit ? x.sanskrit : x.labelCn; });
 		const size = Math.min(height, 720);
 		return (
 			<div className="horosa-india-sbc" data-clip-strict-text="" style={{ width: size, height: size }}>
@@ -88,7 +105,7 @@ class IndiaSbcChart extends Component {
 							width: `${(CELL / 99) * 100}%`, height: `${(CELL / 99) * 100}%` }}
 						title={`${x.sanskrit} · 第${x.nak28}宿${x.isAbhijit ? '(牛宿 Abhijit)' : ''}`}
 					>
-						<strong>{x.labelCn}</strong>
+						<strong>{en ? nakAbbr(x.sanskrit) || x.labelCn : x.labelCn}</strong>
 						<em>{x.nak28}</em>
 						{(transitByNak[x.nak28] || []).length ? (
 							<span className="horosa-india-sbc-transits">

@@ -20,6 +20,7 @@ import styles from '../../css/styles.less';
 import { withLabelCell } from '../../utils/labelCell';
 import { markPanelReady } from '../../utils/perfMark';
 import { FreezeSubTab } from '../comp/FreezeInactive';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { SIXIANG_PICKS, BAGUA_LIST, DEFAULT_SELECTION, POSITION_META, POSITION_KEYS, BAGUA_SANJIE_ORDER, YAO_ORIGIN, LEFT_YAO_META, RIGHT_YAO_META, MATRIX_PANEL_META, FIVE_FRIEND_EXPLANATIONS, OBSERVE_32, SANJIE_TEXT, BAGUA_DETAIL } from './main/data';
 import { safeText, normalizeSelection, getBagua, shortGuaName, linePolarity, lineAdmit, lineVerb, relationByElem, buildTongSheFaModel } from './main/model';
 import { formatBaguaLabel, buildTongSheFaSnapshot, groupFiveFriendItems, fiveFriendDynamicText, patternExplanation } from './main/snapshot';
@@ -76,6 +77,7 @@ class TongSheFaMain extends Component{
 
 	componentDidMount(){
 		this._unsubNongli = subscribeRemoteNongli(() => this.forceUpdate());
+		this._detachScript = subscribeUiScript(() => this.forceUpdate());
 		this.restoreFromCurrentCase(true);
 		this.saveSnapshot();
 		if(typeof window !== 'undefined'){
@@ -102,6 +104,7 @@ class TongSheFaMain extends Component{
 
 	componentWillUnmount(){
 		if(this._unsubNongli){ this._unsubNongli(); }
+		if(this._detachScript){ this._detachScript(); }
 		this.unmounted = true;
 		if(typeof window !== 'undefined'){
 			window.removeEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
@@ -339,6 +342,7 @@ class TongSheFaMain extends Component{
 		);
 	}
 
+	// 英文卦名(Thunder / Mountain)比一个汉字宽得多:两侧窄列放不下,写在爻象下面
 	renderMatrixYaoBlock(bagua, prefix){
 		if(!bagua){
 			return <div style={{ textAlign: 'center' }}>—</div>;
@@ -346,6 +350,7 @@ class TongSheFaMain extends Component{
 		return (
 			<div style={{ textAlign: 'center' }}>
 				{this.renderYaoStack(bagua.value, `${prefix}_stack`)}
+				{isUiEnglish() ? <div style={{ fontSize: 'var(--horosa-fs-small)', marginTop: 3 }}>{formatBaguaLabel(bagua)}</div> : null}
 			</div>
 		);
 	}
@@ -363,8 +368,10 @@ class TongSheFaMain extends Component{
 		const sideTd = {
 			...tdStyle,
 			width: '12%',
+			overflowWrap: 'normal',
 		};
-		const colTd = { ...tdStyle, width: '38%' };
+		const en = isUiEnglish();
+		const colTd = { ...tdStyle, width: en ? '50%' : '38%' };
 		const smallTitle = {
 			color: 'var(--horosa-text-soft, #666)',
 			fontSize: 13,
@@ -383,43 +390,43 @@ class TongSheFaMain extends Component{
 				<div style={{ textAlign: 'center', marginBottom: 8 }}>
 					（{shortGuaName(leftHex.gua ? leftHex.gua.name : '左卦')} · {shortGuaName(rightHex.gua ? rightHex.gua.name : '右卦')}）
 				</div>
-				<table style={tableStyle}>
+				<table style={tableStyle} data-horosa-i18n='sixiang cnyibu'>
 					<tbody>
 						<tr>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 							<td style={withLabelCell({ ...colTd, ...smallTitle }, '太阴')}>太阴</td>
 							<td style={withLabelCell({ ...colTd, ...smallTitle }, '太阳')}>太阳</td>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 						</tr>
 						<tr>
-							<td style={sideTd}>{formatBaguaLabel(leftHex.upper)}</td>
+							{en ? null : <td style={sideTd}>{formatBaguaLabel(leftHex.upper)}</td>}
 							<td style={colTd}>{this.renderMatrixYaoBlock(leftHex.upper, `${title}_left_up`)}</td>
 							<td style={colTd}>{this.renderMatrixYaoBlock(rightHex.upper, `${title}_right_up`)}</td>
-							<td style={sideTd}>{formatBaguaLabel(rightHex.upper)}</td>
+							{en ? null : <td style={sideTd}>{formatBaguaLabel(rightHex.upper)}</td>}
 						</tr>
 						<tr>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 							<td style={withLabelCell(colTd, '本体')}>本体</td>
 							<td style={withLabelCell(colTd, '方法')}>方法</td>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 						</tr>
 						<tr>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 							<td style={withLabelCell({ ...colTd, ...smallTitle }, '少阳')}>少阳</td>
 							<td style={withLabelCell({ ...colTd, ...smallTitle }, '少阴')}>少阴</td>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 						</tr>
 						<tr>
-							<td style={sideTd}>{formatBaguaLabel(leftHex.lower)}</td>
+							{en ? null : <td style={sideTd}>{formatBaguaLabel(leftHex.lower)}</td>}
 							<td style={colTd}>{this.renderMatrixYaoBlock(leftHex.lower, `${title}_left_down`)}</td>
 							<td style={colTd}>{this.renderMatrixYaoBlock(rightHex.lower, `${title}_right_down`)}</td>
-							<td style={sideTd}>{formatBaguaLabel(rightHex.lower)}</td>
+							{en ? null : <td style={sideTd}>{formatBaguaLabel(rightHex.lower)}</td>}
 						</tr>
 						<tr>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 							<td style={withLabelCell(colTd, '认识')}>认识</td>
 							<td style={withLabelCell(colTd, '宇宙')}>宇宙</td>
-							<td style={sideTd}></td>
+							{en ? null : <td style={sideTd}></td>}
 						</tr>
 					</tbody>
 				</table>
@@ -934,7 +941,7 @@ class TongSheFaMain extends Component{
 										<span className="horosa-tongshefa-pick-label">{label}</span>
 										<Select value={model.selected[key]} onChange={(val)=>this.changeSelect(key, val)}>
 											{BAGUA_LIST.map((item)=>(
-												<Option key={`${key}_${item.key}`} value={item.key}>{item.symbol}{item.cname}（{item.name}）</Option>
+												<Option key={`${key}_${item.key}`} value={item.key}><span data-horosa-i18n='sixiang cnyibu'>{item.symbol}{isUiEnglish() ? ' ' : ''}{item.cname}{isUiEnglish() ? null : `（${item.name}）`}</span></Option>
 											))}
 										</Select>
 									</div>

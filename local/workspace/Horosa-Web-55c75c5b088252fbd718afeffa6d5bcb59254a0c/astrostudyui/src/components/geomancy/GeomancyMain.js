@@ -10,6 +10,7 @@ import XQIcon from '../xq-icons';
 import { XQSpin } from '../xq-ui';
 import TechniqueErrorBoundary from '../common/TechniqueErrorBoundary';
 import { subscribeRemoteNongli } from '../../utils/divinationTimeDraft';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 import './GeomancyMain.less';
 import { ownedBoxSizeRef, shortHostVars, GEOMANCY_HOST_SHORT } from '../../utils/boxSizeVars';
 import { savedGeomancySettings } from './main/tables';
@@ -109,6 +110,7 @@ class GeomancyMain extends Component{
 
 	componentDidMount(){
 		this._unsubNongli = subscribeRemoteNongli(() => this.forceUpdate());
+		this._unsubScript = subscribeUiScript(() => this.forceUpdate());   // 图形副名英文档与主名相同时不重复出
 		this.loadHistory();
 		window.addEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
 		this.restoreFromCurrentCase();
@@ -136,6 +138,7 @@ class GeomancyMain extends Component{
 		if(this._recastTimer){ clearTimeout(this._recastTimer); this._recastTimer = null; }
 		if(this._centerRO){ this._centerRO.disconnect(); this._centerRO = null; }
 		if(this._unsubNongli){ this._unsubNongli(); }
+		if(this._unsubScript){ this._unsubScript(); }
 		this.unmounted = true;
 		window.removeEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
 	}
@@ -155,7 +158,8 @@ class GeomancyMain extends Component{
 		}
 		return (
 			<TechniqueErrorBoundary label="天文地占">
-			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign horosa-geomancy-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle}>
+			{/* 英文档显示分区:地占十六图名(大吉 / 小吉等)与同页组金口诀的月将同名,先查本页 */}
+			<div data-horosa-i18n='geomancy cnyibu' className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign horosa-geomancy-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle}>
 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-huangji-redesign-layout">
 					<XQSpin spinning={this.state.loading}>
 						<div className="horosa-astro-redesign-grid horosa-huangji-redesign-grid">
