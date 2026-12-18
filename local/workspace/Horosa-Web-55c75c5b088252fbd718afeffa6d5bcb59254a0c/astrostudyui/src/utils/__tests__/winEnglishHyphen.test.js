@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { softHyphenate, hyphenForControl, hyphenHelpEnabled, __setHyphenHelpForTest, HYPHEN_CONTROLS } from '../winEnglishHyphen';
 
-const SHY = '­';
+const SHY = String.fromCharCode(0xAD);   // 软连字符(写成码位,源码里不留看不见的字)
 const show = (s)=>s.split(SHY).join('|');
 
 describe('英文长词的软连字符断点(Windows 版)', ()=>{
@@ -16,7 +16,7 @@ describe('英文长词的软连字符断点(Windows 版)', ()=>{
 	it('① 断在构词边界:常见后缀之前、常见前缀之后、复合词后半之前', ()=>{
 		expect(show(softHyphenate('Transformations'))).toBe('Trans|forma|tions');
 		expect(show(softHyphenate('Life Palace Transformation Badges'))).toBe('Life Palace Trans|forma|tion Badges');
-		expect(show(softHyphenate('Correspondences'))).toBe('Correspond|ences');
+		expect(show(softHyphenate('Correspondences'))).toBe('Correspon|dences');
 		expect(show(softHyphenate('Adjustments'))).toBe('Adjust|ments');
 		expect(show(softHyphenate('Punishments, Destructions'))).toBe('Punish|ments, Destruc|tions');
 		expect(show(softHyphenate('Interpretation'))).toBe('Inter|preta|tion');
@@ -24,12 +24,15 @@ describe('英文长词的软连字符断点(Windows 版)', ()=>{
 		expect(show(softHyphenate('Brightness'))).toBe('Bright|ness');
 		expect(show(softHyphenate('Unavailable'))).toBe('Unavail|able');
 		expect(show(softHyphenate('Astrological'))).toBe('Astro|log|ical');
+		expect(show(softHyphenate('Astrology'))).toBe('Astro|logy');
+		expect(show(softHyphenate('Transition'))).toBe('Transi|tion');          // 两个断点只隔一个字母:留后面那个
+		expect(show(softHyphenate('Intelligence Excellence Persistence'))).toBe('Intelli|gence Excel|lence Persis|tence');
 		expect(show(softHyphenate('Retrograde'))).toBe('Retro|grade');
 		expect(show(softHyphenate('CONFIGURATION'))).toBe('CONFIGURA|TION');   // 大小写照原样
 	});
 
 	it('① 拿不准的词、短词、已有软连字符的原样;两侧不足 4 个字母的位置不放', ()=>{
-		['Keyboard', 'Shortcuts', 'Chart', 'Settings', 'Antiquity', 'Extraordinary', 'Recalculate', 'Mountains'].forEach((w)=>expect(softHyphenate(w)).toBe(w));
+		['Keyboard', 'Shortcuts', 'Chart', 'Settings', 'Antiquity', 'Extraordinary', 'Recalculate', 'Mountains', 'Substance', 'Sentences', 'Circumstances', 'Technology', 'Superiority', 'Appearance', 'Experience'].forEach((w)=>expect(softHyphenate(w)).toBe(w));
 		expect(show(softHyphenate('Extraction'))).toBe('Extrac|tion');   // 「extra」不在前缀表里(Extra-ction 是错的断法),只按后缀断
 		expect(softHyphenate('Mention')).toBe('Mention');               // 不足 9 个字母
 		expect(softHyphenate('Overtones')).toBe('Over' + SHY + 'tones');
