@@ -129,6 +129,12 @@ FILES = {
     "desktop_installer_bundle/scripts/render-installer-art.cjs": "v3.16.1 renders the NSIS welcome / uninstall sidebars (164x314 24-bit BMP) in the black-and-gold launcher look via Electron (npx electron scripts/render-installer-art.cjs)",
     "desktop_installer_bundle/scripts/verify_launcher_live.cjs": "v3.16.1 live probe of the startup window on the packaged app (fresh isolated profile incl. TEMP -> cold payload prepare; CDP sampling: armillary drawn, glyph mask loads, percentage monotonic inside the component segment, step placement, workspace reached); evidence release/launcher-live.json bound to asar + exe sha256, checked by the `launcher live evidence` gate",
     "desktop_installer_bundle/scripts/clean_machine_battery.ps1": "v3.16.1 real-install battery on the shipped Setup exe: silent install to a chosen dir + refusal cases + shortcuts, hostile-env smoke on the installed app (code pages 936 / 65001), startup-window live probe + every technique page under a CJK+space TEMP/profile, silent uninstall with zero-residue check; refuses to run next to a registered install or a running Horosa.exe",
+    "desktop_installer_bundle/assets/installer-strings.json": "installer / uninstaller wording in three interface languages (hans hand-written, hant computed by the frontend converter, en hand-written); single source for assets/installer.nsh",
+    "desktop_installer_bundle/scripts/gen-installer-strings.cjs": "generates the HRS_<id> wording macros inside assets/installer.nsh from installer-strings.json; --check (drift / missing English / unused ids / Chinese literals left in code lines) runs in release_selfcheck",
+    "desktop_installer_bundle/assets/installer-theme.nsh": "installer / uninstaller look: dark window, title bar and controls, gold progress line, flat separators, group captions, radio / checkbox label overlay, art scaled at run time",
+    "desktop_installer_bundle/assets/installer-theme-hook.nsh": "wraps Modern UI's per-page callback insertion point so every page is themed just before it shows (included once from the welcome-page hooks)",
+    "desktop_installer_bundle/scripts/installer_gui_shots.ps1": "screenshots an NSIS wizard page by page without taking focus (process-id window lookup, per-monitor DPI, WM_COMMAND next, step plan: click / wait / set text / wait for finish)",
+    "desktop_installer_bundle/scripts/e2e_installer_gui.ps1": "real wizard end to end with screenshots: install the Setup exe through its pages into a temp folder, uninstall through the uninstaller pages, check nothing is left (needs a graphical session)",
     "desktop_installer_bundle/electron/shell-dialog.js": "v3.16.1 the shell's own message / confirm / fatal dialogs in the launcher look: showMessageBox(parent, options) is a drop-in for dialog.showMessageBox (same options, same result shape), showFatalBox for the two exit paths; frameless modal window sized from the page's own viewport report (fractional-DPI safe); any failure or HOROSA_SHELL_DIALOG=0 falls back to the native box",
     "desktop_installer_bundle/electron/shell-dialog-preload.js": "v3.16.1 preload for shell-dialog.html (model / fit / respond only; contextIsolation)",
     "desktop_installer_bundle/electron/shell-dialog.html": "v3.16.1 dialog page: same palette + armillary as loading.html, all text written as plain text, Esc = cancel id, default button focused",
@@ -174,6 +180,9 @@ DISCOVER_DIRS = [
 ]
 DISCOVER_EXTRA_FILES = [
     "desktop_installer_bundle/assets/installer.nsh",
+    "desktop_installer_bundle/assets/installer-strings.json",
+    "desktop_installer_bundle/assets/installer-theme.nsh",
+    "desktop_installer_bundle/assets/installer-theme-hook.nsh",
     "desktop_installer_bundle/resources/bin/horosa.cmd",
 ]
 
