@@ -351,6 +351,9 @@ No. Application and runtime updates replace the program and the shared runtime; 
 **Can I choose the install directory?**
 Yes. The installer offers an assisted flow with directory selection, write checks, shortcut repair, and elevation when Windows requires it.
 
+**What language is the setup wizard in? Can I choose?**
+Yes. Setup and the uninstaller come in Simplified Chinese, Traditional Chinese and English; pick one at the bottom of the welcome page and the whole wizard switches. By default it follows the interface language already chosen in the app; on a new PC it is Simplified Chinese on a Chinese system and English otherwise. On a new installation the wizard's language is also the language Horosa first opens in, and you can change it in the app at any time.
+
 **Windows says "Windows protected your PC" (SmartScreen). Is the download unsafe?**
 The installer is not Authenticode-signed, so SmartScreen shows an "Unknown publisher" notice on fresh downloads. Verify your download against `SHA256SUMS.txt` from the release page, then click **More info → Run anyway**. In-app updates are additionally protected by an Ed25519 signature check that refuses any tampered package.
 
