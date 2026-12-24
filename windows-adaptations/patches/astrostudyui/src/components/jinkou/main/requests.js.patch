@@ -1,0 +1,39 @@
+--- a/astrostudyui/src/components/jinkou/main/requests.js
++++ b/astrostudyui/src/components/jinkou/main/requests.js
+@@ -17,6 +17,8 @@ import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../../util
+ import { resolveAfter23NewDay } from '../../../utils/dayBoundaryResolve';
+ import { buildBirthFields, extractGanZi, resolveGuaYearGanZi, MaleRunYearList, FemaleRunYearList, calcRunYearLocal, getSolarYearFromField, getAppliedBirth } from './runYear';
+ import { clonePlain, buildCacheKey, pushCache } from './pageState';
++import { markPanelReady } from '../../../utils/perfMark';
++import { rememberBirthGanZi } from './pageState';
+ 
+ export const requestMethods = {
+ 	genRunYearParams(){
+@@ -127,7 +129,7 @@ export const requestMethods = {
+ 		}
+ 		const localHit = getBirthGanzhiLocalCache(key);
+ 		if(localHit){
+-			this.birthYearGanZiCache[key] = localHit;
++			rememberBirthGanZi(this.birthYearGanZiCache, key, localHit);
+ 			return localHit;
+ 		}
+ 		const params = {
+@@ -150,7 +152,7 @@ export const requestMethods = {
+ 				lr && lr.fourColumns && lr.fourColumns.year ? lr.fourColumns.year.ganzi : ''
+ 			) || extractGanZi(lr && lr.nongli ? (lr.nongli.yearGanZi || lr.nongli.yearJieqi || lr.nongli.year) : '');
+ 			if(ganzi){
+-				this.birthYearGanZiCache[key] = ganzi;
++				rememberBirthGanZi(this.birthYearGanZiCache, key, ganzi);
+ 				setBirthGanzhiLocalCache(key, ganzi);
+ 			}
+ 			return ganzi;
+@@ -257,7 +259,8 @@ export const requestMethods = {
+ 		}
+ 
+ 		this.setState(st, ()=>{
+-			this.requestRunYear();
++			const markReady = ()=>{ markPanelReady('cnyibu'); };
++			Promise.resolve(this.requestRunYear()).then(markReady, markReady);
+ 			// 快照的五行须与页面实际所用一致（手选档下不能再写日干的 wx，否则快照与右栏两张表）。
+ 			this.saveJinKouSnapshot(params, result.liureng, this.state.runyear, this.state.wuxing, this.state.guireng, diFen, jinkouPan);
+ 		});

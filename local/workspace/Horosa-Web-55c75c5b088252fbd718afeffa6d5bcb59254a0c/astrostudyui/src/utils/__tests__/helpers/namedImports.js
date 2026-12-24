@@ -19,12 +19,6 @@ const { PARSE_OPTS } = require('./importGraph');
 const CODE_EXT = /\.jsx?$/;
 const NON_CODE = /\.(less|css|json|png|jpe?g|gif|svg|md|txt|wasm|woff2?|ttf)$/i;
 
-// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):说明符按「文件表键自己的写法」拼接。
-// Windows 上 path.resolve 会把 POSIX 写法的键('/v/src/m.js' 旁的 './m')拼成 'C:\v\src\m'(补盘符 + 改反斜杠),
-// 无盘符的根路径键同样被补盘符 ⇒ 判别向量的键一个都查不中、悬空导入一条都报不出(macOS 恒绿)。
-// Windows:不含反斜杠的键按 path.posix、其余按平台 path,一律 join(键已是绝对路径,无须 resolve 补 cwd;
-// 真实源码树的键 'C:\…' 结果与 resolve 逐字节相同)。macOS / Linux:path.sep === '/' ⇒ 原式 path.resolve / path.join 不变。
-// 同款见 helpers/importGraph.js(两份 resolveSpec 同步改)。
 const pathOf = (p)=>((path.sep !== '/' && `${p}`.indexOf('\\') < 0) ? path.posix : path);
 const joinRel = (dir, spec)=>(path.sep === '/' ? path.resolve(dir, spec) : pathOf(dir).join(dir, spec));
 

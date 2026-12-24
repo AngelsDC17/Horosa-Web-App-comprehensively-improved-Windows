@@ -1,0 +1,49 @@
+--- a/astrostudysrv/boundless/src/main/java/boundless/types/period/CronTask.java
++++ b/astrostudysrv/boundless/src/main/java/boundless/types/period/CronTask.java
+@@ -42,11 +42,18 @@ public class CronTask {
+ 		}
+ 	}
+ 	
+-	private Scheduler cron = new Scheduler(); 
++	private Scheduler cron = null;
++
++	private Scheduler cron(){
++		if(cron == null){
++			cron = new Scheduler();
++		}
++		return cron;
++	} 
+ 	private Method scheduleM;
+ 	
+ 	public void stop(){
+-		if(cron.isStarted()){
++		if(cron != null && cron.isStarted()){
+ 			cron.stop();
+ 		}
+ 	}
+@@ -85,11 +92,11 @@ public class CronTask {
+ 				initM.invoke(null);
+ 			}
+ 			
+-			if(cron.isStarted()){
+-				cron.stop();
++			if(cron().isStarted()){
++				cron().stop();
+ 			}
+ 			
+-			cron.schedule(pattern, ()->{
++			cron().schedule(pattern, ()->{
+ 				try{
+ 					this.scheduleM.invoke(null);
+ 				}catch(Exception e){
+@@ -97,8 +104,8 @@ public class CronTask {
+ 				}
+ 			});
+ 			
+-			cron.start();
+-			cronList.add(cron);
++			cron().start();
++			cronList.add(cron());
+ 
+ 		}catch(Exception e){
+ 			QueueLog.error(logger, e);

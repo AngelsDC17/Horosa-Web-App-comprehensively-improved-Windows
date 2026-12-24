@@ -14,9 +14,6 @@ import { rendererInteractionMethods } from './rendererInteraction';
 import { nowMs } from './skyMath';
 import { planetariumOnDemandRenderEnabled, planetariumMetricsThrottleEnabled } from '../../../utils/perfFlags';
 
-// perf:planetariumRenderGating —— 天文馆渲染时机门控参数(只动时机不动内容):
-//   IDLE_FRAME_MS:静止时降帧间隔(~10fps);静止画面在任何帧率下视觉一致,留出 CPU 给主线程消除卡顿。
-//   SETTLE_MS:一次交互后维持满帧的时窗(拖动顺滑 + 覆盖惯性/收尾),之后回落到降帧。
 const PLANETARIUM_IDLE_FRAME_MS = 100;
 const PLANETARIUM_SETTLE_MS = 600;
 
@@ -26,7 +23,6 @@ export class PlanetariumRenderer {
 		this.onPick = onPick;
 		this.onMetrics = onMetrics;
 		this.onInteraction = onInteraction;
-		// perf:planetariumRenderGating —— 渲染循环时机门控状态(内容/语义一字不动)。
 		this._loopRunning = false;
 		this._onDemand = planetariumOnDemandRenderEnabled();
 		this._metricsThrottle = planetariumMetricsThrottleEnabled();
@@ -99,21 +95,16 @@ export class PlanetariumRenderer {
 		this.initScene();
 	}
 
-	// perf:planetariumRenderGating —— 每帧渲染体(原 runRenderLoop 闭包,内容一字不动;新增静止降帧 + metrics 节流)。
 	_renderTick(){
 		if(!this.scene){
 			return;
 		}
 		const t = nowMs();
-		// A2 静止降帧:可见+激活但「未播放 / 无补间动画 / 非刚交互(settle)/ 未被显式请求」时,
-		// 渲染降到 ~10fps。静止画面在任何帧率下视觉完全一致,且把 CPU 让回主线程消除全局卡顿;
-		// 任何变更最迟 ≤PLANETARIUM_IDLE_FRAME_MS 上屏(不漏帧、不陈旧),播放/拖动/动画期间仍满帧。
 		if(this._onDemand){
 			const live = this._renderRequested
 				|| this._playing
 				|| (this.scene.animatables && this.scene.animatables.length > 0)
 				|| (t < this._settleUntil)
-				// 名牌上传队列按「帧」计龄、每帧只传一小片:队列未空时保持满帧,否则静止降帧会把几十张名牌拖成数秒才露齐
 				|| (this._labelUploads.size > 0);
 			if(!live){
 				if(this._lastIdleRender && (t - this._lastIdleRender) < PLANETARIUM_IDLE_FRAME_MS){
@@ -129,7 +120,6 @@ export class PlanetariumRenderer {
 		this._labelUploads.tick();
 		this.scene.render();
 		if(this.onMetrics){
-			// B:FPS/网格调试读数节流到 ~2Hz(getFps 本就是滚动均值,2Hz 与 60Hz 读同一值类、零精度损失)。
 			if(!this._metricsThrottle || !this._lastMetricEmit || (t - this._lastMetricEmit) >= 500){
 				this._lastMetricEmit = t;
 				const fps = Math.round(this.engine.getFps());
@@ -156,7 +146,6 @@ export class PlanetariumRenderer {
 		this._startRenderLoop();
 	}
 
-	// A1:隐藏/非激活时停渲染循环(只停「画」,scene/engine/state 全保留;恢复时 renderOnce 重绘实况)。
 	stopRenderLoop(){
 		if(!this.engine){
 			this._loopRunning = false;
@@ -170,7 +159,6 @@ export class PlanetariumRenderer {
 		this._loopRunning = false;
 	}
 
-	// 单帧硬渲染:恢复显示时立即重绘当前实况帧(无陈旧、无 A→B 跳变)。
 	renderOnce(){
 		if(!this.scene || !this.engine){
 			return;
@@ -184,17 +172,14 @@ export class PlanetariumRenderer {
 		this._lastIdleRender = nowMs();
 	}
 
-	// 显式请求下一帧满帧(场景内容变更后调用 → ≤1 帧上屏;静止降帧下仍即时可见)。
 	requestRender(){
 		this._renderRequested = true;
 	}
 
-	// 一次用户交互/相机变更 → 短窗内维持满帧(拖动顺滑 + 覆盖惯性/收尾)。
 	markCameraSettle(){
 		this._settleUntil = nowMs() + PLANETARIUM_SETTLE_MS;
 	}
 
-	// React 侧 speed 变化时同步(播放中恒满帧)。
 	setPlaying(playing){
 		this._playing = !!playing;
 		if(playing){

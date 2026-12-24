@@ -1,7 +1,3 @@
-// horosa_aux_render_slice_v1 覆盖面用例(Windows overlay,gotcha #114):90° 中点盘的「环装配」签名记忆(ringsKey)
-// 必须盖住 buildRings 及其经 this.xxx() 调到的方法读到的全部 this.state / this.props 输入。
-// 漏一键 = 该输入变了却命中旧签名,盘面不更新;v3.13.0 上游新增次限推运层(showProgressed + progressedPoints)
-// 时我方签名没跟上,打开该层后褐色环永不出现。本用例从源码现读,上游下次再给 buildRings 加输入即红。
 import fs from 'fs';
 import path from 'path';
 

@@ -69,10 +69,6 @@ export function shouldArmForTab(tabKey){
 	return !!tabKey && !NO_ARM_TABS.has(tabKey);
 }
 
-// horosa_pump_skew_v1(Windows-ahead,PERF-R12 W3a③):同向连击计量 —— settle 携 dir(±1)时累计,
-// 方向翻转/换档/dir 缺省(选档、非步进 settle)/间隔 >2s 一律重置。纯观测状态,
-// 消费方只有 models/astro.js 的计划偏斜分支;读写全 try 包,绝不影响主流程。
-// dir 形参为 Windows 增列(上游二参调用天然 dir=undefined → 走重置分支,语义兼容)。
 const stepStreakByTab = new Map();
 const STREAK_GAP_MS = 2000;
 
@@ -94,7 +90,7 @@ export function reportStepUnit(tabKey, unit, dir){
 		}else{
 			stepStreakByTab.delete(tabKey);
 		}
-	}catch(e){ /* 观测性状态,绝不影响主流程 */ }
+	}catch(e){ }
 }
 
 export function stepStreak(tabKey){
@@ -103,7 +99,7 @@ export function stepStreak(tabKey){
 		if(s){
 			return { count: s.count, dir: s.dir, at: s.at, unit: s.unit };
 		}
-	}catch(e){ /* 同上 */ }
+	}catch(e){ }
 	return { count: 0, dir: 0, at: 0, unit: null };
 }
 

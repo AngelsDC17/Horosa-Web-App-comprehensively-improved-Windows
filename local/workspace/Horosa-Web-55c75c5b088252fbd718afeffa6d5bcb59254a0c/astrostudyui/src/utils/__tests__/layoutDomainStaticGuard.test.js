@@ -23,12 +23,6 @@ const SHELL_WEB = path.resolve(SRC, '..', '..', '..', 'Horosa_Desktop_Installer'
 const EXEMPT = [];
 
 // 「视口读数 ÷ 标识符/调用」。除以数字字面量(如 /2 居中)是正常算术,不在此列。
-// horosa_win_shell_free_scan_v1(Windows 侧移植适配;popupAlign 两守卫同判例,建议上游化 Mac):
-// 原 `execSync("grep -rnaE …")` 在 Windows 走 cmd.exe —— 单引号 include 原样到达 grep(匹配不到
-// 任何文件)、grep 本身未必在 cmd 的 PATH 上;T1 自证会红(诚实),但守卫必须双平台真扫描。
-// 换纯 Node 等价扫描,语义逐条对齐:-r 递归 ≡ walk;--include ≡ 扩展名滤;POSIX [[:space:]] ≡ \s;
-// -a 二进制当文本 ≡ Node utf8 读;输出仍 {file,line,text} 且 file 用 POSIX 分隔符 + './' 前缀
-// (与 grep 相对路径输出形一致,T1/T2 的 indexOf 判据零改动)。
 const SCAN_RE = /(clientHeight|clientWidth|innerHeight|innerWidth)\s*\/\s*[a-zA-Z_$]/;
 
 function scanDir(dir, includes){
@@ -221,9 +215,6 @@ const PHYS_EXEMPT = {
 };
 const PHYS_PATTERN = 'document\\.documentElement\\.client(Height|Width)';
 
-// horosa_win_shell_free_scan_v1(第二处,v3.11.0 上游新增的 T5 物理域扫描同病同修):
-// grep 外壳在 Windows 走 cmd.exe,JSON.stringify 的双引号串里 `\\.` 被吃 ⇒ 正则错 ⇒ catch 吞成空集 = 假绿。
-// 改纯 Node:递归 dir 下 .js,逐行按同义 JS 正则匹配;file 相对 dir、POSIX 分隔符(与原 `./x:line:text` 解析同形)。
 const PHYS_RE = new RegExp(PHYS_PATTERN);
 function scanPhysical(dir){
 	if(!fs.existsSync(dir)){ return []; }

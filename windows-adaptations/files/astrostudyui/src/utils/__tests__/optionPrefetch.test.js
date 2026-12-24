@@ -1,10 +1,3 @@
-// horosa_option_prefetch_v1 金标(PERF-R10 Ship5-P2 核心):
-//   ① Hamming-1:每个变体与当前 fields 恰差一个轴,且值来自该轴声明域;
-//   ② 预算 ≤4;走 scheduleDataWarmGroup(空闲通道,不进步进泵);
-//   ③ NO_ARM 技法 / 关闸 / builder 未注册 → 零任务;
-//   ④ 任务形状 = {name, task}(idleWarmQueue 消费 task 属性 —— 写错属性名=静默零执行)。
-// v3.12.0:上游删掉 __resetOptionPrefetchForTest(deadCodeRemoved.test 锁死其缺席)—— 每例 jest.resetModules() 后重新 require,
-//   拿到一份「builder 未注册」的新模块实例(与 idleWarmQueue 桩同一组实例)。
 jest.mock('../idleWarmQueue', () => ({
 	scheduleDataWarmGroup: jest.fn(),
 }));
@@ -55,7 +48,7 @@ test('Hamming-1:恰翻一轴、值取轴域另一端;预算 4;任务形状 {name
 	expect(gen).toBe('opt:astrochart:cid12345');
 	expect(tasks).toHaveLength(4);
 	tasks.forEach((t) => {
-		expect(typeof t.task).toBe('function');   // idleWarmQueue 只认 task 属性
+		expect(typeof t.task).toBe('function');
 		expect(t.name).toMatch(/^opt:/);
 	});
 });
@@ -69,9 +62,9 @@ test('NO_ARM 技法(随机/取现时/流式/浏览型)零任务', () => {
 });
 
 test('关闸 / builder 未注册 → 零任务', () => {
-	expect(speculateChartOptions(mkFields(), ST())).toBe(0);   // 未注册
+	expect(speculateChartOptions(mkFields(), ST())).toBe(0);
 	registerOptionChartTaskBuilder(() => ({ run: () => Promise.resolve() }));
 	window.localStorage.setItem('horosa.perf.optionPrefetch', '0');
-	expect(speculateChartOptions(mkFields(), ST())).toBe(0);   // 关闸
+	expect(speculateChartOptions(mkFields(), ST())).toBe(0);
 	expect(scheduleDataWarmGroup).not.toHaveBeenCalled();
 });

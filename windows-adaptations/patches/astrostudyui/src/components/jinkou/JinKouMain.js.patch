@@ -1,0 +1,34 @@
+--- a/astrostudyui/src/components/jinkou/JinKouMain.js
++++ b/astrostudyui/src/components/jinkou/JinKouMain.js
+@@ -19,6 +19,8 @@ import { requestMethods } from './main/requests';
+ import { caseStateMethods } from './main/caseState';
+ import { inputPanelMethods } from './main/inputPanel';
+ import { rightPanelMethods } from './main/rightPanel';
++import { JINKOU_BIRTH_GANZI_MEM, JINKOU_GODS_INFLIGHT, JINKOU_GODS_MEM, JINKOU_RUNYEAR_INFLIGHT, JINKOU_RUNYEAR_MEM } from './main/pageState';
++import { techniqueResultCacheEnabled } from '../../utils/perfFlags';
+ export { resolveDisplayRunYear, deriveBenMingFromRunYear, deriveXuSuiFromRunYear } from './main/runYear';
+ export { buildJinKouSnapshotText } from './main/snapshot';
+ export { JINKOU_PAGE_SETTINGS } from './main/pageState';
+@@ -79,16 +81,17 @@ class JinKouMain extends Component{
+ 		};
+ 
+ 		this.unmounted = false;
+-		this.birthYearGanZiCache = {};
++		const jkShareCache = techniqueResultCacheEnabled();
++		this.birthYearGanZiCache = jkShareCache ? JINKOU_BIRTH_GANZI_MEM : {};
+ 		// 金口数据装配缓存(单槽 last-result):render() 每次都调 assembleJinKouData→buildJinKouData(引擎)。
+ 		// 切右栏 tab(rightTab/rightPanelTab/analysisTab/auxTab)只改无关 state,却让引擎整盘重跑。
+ 		// 按「装配实际消费的全部输入(liureng/backendPan 引用 + 各流派/地分/贵神/月将/盘式开关)」做签名,
+ 		// 签名全等 → 复用上次实例(byte-perfect:同输入必同输出);任一变 → 真重算。kill-switch 复用 chartDrawGuard 闸。
+ 		this._jinkouDataCache = null;
+-		this.godsCache = new Map();
+-		this.godsInflight = new Map();
+-		this.runYearServerCache = new Map();
+-		this.runYearServerInflight = new Map();
++		this.godsCache = jkShareCache ? JINKOU_GODS_MEM : new Map();
++		this.godsInflight = jkShareCache ? JINKOU_GODS_INFLIGHT : new Map();
++		this.runYearServerCache = jkShareCache ? JINKOU_RUNYEAR_MEM : new Map();
++		this.runYearServerInflight = jkShareCache ? JINKOU_RUNYEAR_INFLIGHT : new Map();
+ 
+ 		this.onFieldsChange = this.onFieldsChange.bind(this);
+ 		this.prefetchStepSelect = this.prefetchStepSelect.bind(this);

@@ -1,0 +1,26 @@
+--- a/astrostudyui/src/components/tarot/__tests__/tarotTrumpJudgeLock.test.js
++++ b/astrostudyui/src/components/tarot/__tests__/tarotTrumpJudgeLock.test.js
+@@ -31,11 +31,13 @@ function walk(dir, out = []){
+ 	return out;
+ }
+ 
++const relPosix = (from, to) => path.relative(from, to).split(path.sep).join('/');
++
+ describe('王牌判据总锁', () => {
+ 	test('除白名单外,塔罗全目录不得再出现 arcana === "major" 这类字面量判据', () => {
+ 		const offenders = [];
+ 		walk(DIR).forEach((file) => {
+-			const rel = path.relative(DIR, file);
++			const rel = relPosix(DIR, file);
+ 			if(ALLOW.includes(rel)){ return; }
+ 			const src = fs.readFileSync(file, 'utf8');
+ 			src.split('\n').forEach((line, i) => {
+@@ -51,7 +53,7 @@ describe('王牌判据总锁', () => {
+ 		const defs = [];
+ 		walk(DIR).forEach((file) => {
+ 			const src = fs.readFileSync(file, 'utf8');
+-			if(/function\s+isTrumpArcana\s*\(/.test(src)){ defs.push(path.relative(DIR, file)); }
++			if(/function\s+isTrumpArcana\s*\(/.test(src)){ defs.push(relPosix(DIR, file)); }
+ 		});
+ 		expect(defs.join(',')).toBe('engine/arcana.js');
+ 	});

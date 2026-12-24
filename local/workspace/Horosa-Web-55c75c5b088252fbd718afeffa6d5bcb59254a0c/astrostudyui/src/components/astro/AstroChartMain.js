@@ -72,26 +72,7 @@ function formatTrueSolarTime(value){
 	return `${value}`.replace(' ', '，');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// horosa_freeze_subtabs_v1(占星本命右栏)+ 子页签 state 下沉。
-//
-// 病灶(普查):右栏 7 个 TabPane(信息/相位/行星/古典/可能性/格局/埃及)全部直接内联 children,
-// antd Tabs 是 keep-alive —— 任一面板被激活过之后就永久挂在 React 树里,此后 AstroChartMain
-// 每重渲一次(切时间 → chartObj 换引用),这 7 个面板【包括用户看不见的 6 个】全部 reconcile +
-// render 一遍(AstroInfo 古典分节、AstroAspect 的 planet×planet 表都不便宜),吃掉本该属于
-// 可见内容的预算。
-//
-// 两处修法:
-//  ① Tabs 改【受控】(activeKey + onChange)并给每个面板包 FreezeSubTab:非激活面板 sCU 返 false
-//     跳过重渲。冻结 ≠ 卸载 —— DOM/组件实例/滚动位置/展开态全部保留,切回时拿本轮父组件构造的
-//     【最新】children 立即渲一帧(不重新挂载、不重发请求、不闪烁、无陈旧)。children 传函数,
-//     从未激活过的面板连 React 元素都不创建。
-//  ② activeTab 的 state 下沉到本组件(而不是留在 AstroChartMain):切右栏子页签只重渲右栏,
-//     不再连带把左栏输入面板与中栏盘面容器整树重渲一遍。
-// props 侧 sCU 与 AstroChartMain 同款(wrapperPropsEqual 机械全覆盖浅比,函数型 props 跳过),
-// 取向仍是「宁可多渲、绝不漏渲」:任一数据 prop 引用变(chartObj/fields/显示开关)即照常重渲。
 class AstroContentPanel extends Component{
-
 	constructor(props){
 		super(props);
 		this.state = {
@@ -111,9 +92,6 @@ class AstroContentPanel extends Component{
 		return !wrapperPropsEqual(this.props, nextProps);
 	}
 
-	// 右栏页签内容:合盘宿主(带 relativeContext)两张盘没选齐时没有盘,显示空态提示,不把 null 交给盘面组件;
-	// 其余宿主(主盘取数中的一瞬)照旧渲染组件 —— 各组件入口对空值各自兜底(两层都做)。提示文案单源 inspectorEmpty。
-	// ★ 渲染切片:relativeContext 由宿主 AstroChartMain 以 prop 透传到本切片,这里读的是切片自己的 props(不是宿主 this)。
 	renderInspectorBody(chartObj, tabHeight, render){
 		if(chartObj || !this.props.relativeContext){
 			return render();
@@ -121,8 +99,6 @@ class AstroContentPanel extends Component{
 		return <div style={{ height: tabHeight, overflow: 'hidden' }}>{inspectorEmptyNode(INSPECTOR_EMPTY_RELATIVE)}</div>;
 	}
 
-	// 页签本体沿用宿主原 renderContentPanel 的方法名与四参签名(该方法的后续改动可原位并入;
-	// inspectorNullValue 也按此名读右栏挂件清单与逐页签空态判据),入参由下面 render() 从切片 props 取。
 	renderContentPanel(chartObj, fields, tabHeight, showlots){
 		const activeTab = this.state.activeTab;
 		return (
@@ -179,8 +155,6 @@ class AstroContentPanel extends Component{
 									showAstroMeaning={this.props.showAstroMeaning}
 									showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
 								/>
-								{/* 寿命/十二分度/主宰星链 已并入 AstroInfo 古典分节(状态/度数/格局补充/寿命),此处不再单列 */}
-								{/* 衍化分节:与 AstroInfo 古典分节同一卡片语汇(分节头 + 双语卡标题),排版统一 */}
 								<div className="horosa-classical-scroll">
 									<div className="horosa-classical-section">
 										<span className="horosa-classical-section-zh">衍化</span>
@@ -1054,21 +1028,6 @@ class AstroChartMain extends Component{
 		return !wrapperPropsEqual(this.props, nextProps);
 	}
 
-	// horosa_panel_ready_v1(占星本命):交互终点埋点。
-	// 本族是全仓唯一的「零请求、零 pan-state」技法 —— 中栏(AstroChart)与右栏(AstroInfo/
-	// AstroAspect/…)全部是 props.value(chartObj)的纯派生,组件内没有任何「面板数据落定的
-	// setState」可挂。等价落点就是 chartObj 换引用后的这次 componentDidUpdate:此刻 React 已
-	// 提交本轮 DOM,markPanelReady 内部再压两层 rAF 逼近「本帧已绘」,与 pages/index.js 的
-	// render-complete 口径一致。
-	// 三条约束:
-	//  · 只在 chartObj 真换引用时打(props 其它变化 = 显示开关,不是一次排盘落定);
-	//  · 只由【主命盘那一个实例】打 —— AstroChartMain 被合盘/节气/十三星座等多处复用,
-	//    showQuickActions===true 是 pages/index.js 占星页签独有的标识(全仓仅此一处传),
-	//    否则别的页签的交互会被记到 'astrochart' 名下;
-	//  · technique 固定 'astrochart' = 顶层页签 key,与 markInteractionStart(currentTab) 配对。
-	// markPanelReady 自身按 generation 去重且 kill-switch 同 horosa.perf.interactionMarks;
-	// 与 models/astro.js 的 markChartRefreshEnd 不重复计数(那条只打 performance.mark/measure,
-	// 不进 perfSummary 的聚合表)。
 	componentDidUpdate(prevProps){
 		if(this.props.showQuickActions !== true){
 			return;
@@ -1183,7 +1142,6 @@ class AstroChartMain extends Component{
 							showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
 							voidClassical={this.props.voidClassical}
 							relativeContext={this.props.relativeContext}
-							/* horosa_slice_prop_cover_v1:切片的「行星」页读行星列表密度;不传则切片 sCU 拦住改动,要换盘才生效 */
 							planetListStyle={this.props.planetListStyle}
 						/>
 					</div>

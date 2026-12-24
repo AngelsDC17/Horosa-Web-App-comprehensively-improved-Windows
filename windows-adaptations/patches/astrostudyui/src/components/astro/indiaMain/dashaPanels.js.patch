@@ -1,0 +1,30 @@
+--- a/astrostudyui/src/components/astro/indiaMain/dashaPanels.js
++++ b/astrostudyui/src/components/astro/indiaMain/dashaPanels.js
+@@ -13,6 +13,7 @@ import { natalSourceKey, pickKeyedDerived } from '../../../utils/derivedChartSou
+ import { DASHA_SYSTEM_OPTIONS, DASHA_CONDITIONAL_KEYS, DASHA_JAIMINI_KEYS, DASHA_SYSTEM_LABEL, DASHA_SEED_DEFAULT, DASHA_SEED_OPTIONS, DASHA_SEED_LABEL } from './optionState';
+ import { DASHA_YEAR_DAYS, currentDashaYearDays, syncDashaYearDays, buildBirthMoment, addDashaYears, formatDuration, formatAge, deriveDashaSequence, buildDashaSubPeriods, normalizeDashaLord, DASHA_LEVEL_LABELS, DASHA_MAX_LEVEL, dashaContainsNow, buildVimshottariDasha, dashaMoment } from './dasha';
+ import { getJyotish, hasJyotishPayload, formatJyotishDate, formatJyotishDateTime, formatDurationFine, cloneIndiaFieldsForJyotish, resolveJyotishChartObj, hasUsableJyotishChart, buildDashaFieldsKey, canBuildIndiaChartParams, jyotishPartialNotice, isDashaPartialName } from './jyotishData';
++import { markPanelReady } from '../../../utils/perfMark';
+ import { isUiEnglish } from '../../../utils/uiEnglish';
+ 
+ // 运主的副名:缺省是英文名,英文界面里与主名同词,不再写;座运(Chara 等)的副名是「主 火星」——该座宫主,不是译名,两种界面都写
+@@ -37,6 +38,10 @@ export const dashaPanelMethods = {
+ 				this.setState({
+ 					activeJyotishFields: jyotishFields,
+ 					activeJyotishKey: dashaFieldsKey,
++				}, ()=>{
++					if(alreadyHasData){
++						markPanelReady('indiachart');
++					}
+ 				});
+ 			}
+ 			return;
+@@ -82,6 +87,8 @@ export const dashaPanelMethods = {
+ 					...(hasJyotishPayload(dashaChartObj) ? { lastChartObj: dashaChartObj, lastChartObjSig: activeNatalSig } : {}),
+ 					dashaLoading: false,
+ 					dashaUpdating: false,
++				}, ()=>{
++					markPanelReady('indiachart');
+ 				});
+ 			}
+ 		}catch(e){

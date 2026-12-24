@@ -1,26 +1,12 @@
 #!/usr/bin/env python3
-"""PERF-R9 逐字节黄金台架 —— 证明性能改动零功能降级。
+"""Compares every answer of the calculation service with a recorded baseline, byte for byte.
 
-用法(从仓库根目录跑):
-    python windows-adaptations/golden/verify_golden.py --capture      # 改动**之前**抓基线
-    python windows-adaptations/golden/verify_golden.py --verify       # 改动**之后**比对,任何漂移即非零退出
-    python windows-adaptations/golden/verify_golden.py --verify --quick
-    python windows-adaptations/golden/verify_golden.py --verify --groups qimen
-    python windows-adaptations/golden/verify_golden.py --verify --case qimen.base.hour.zhirun.zhuan.11
+python verify_golden.py --verify [--quick] [--groups qimen] [--case <id>] [--list-all]
+python verify_golden.py --capture
 
-设计要点(改之前先读):
-  * **存哈希不存载荷** —— 3700 例 × 8KB ≈ 25MB 不可能进 git;× 80B ≈ 300KB 可以。
-    失配时才把完整载荷写到 gitignored 的 tmp/golden/ 供人眼比对。
-  * **每例两个哈希**:raw_sha256 = 响应字节;canon_sha256 = json.dumps(sort_keys) 后的字节。
-    raw 变而 canon 不变 ⇒ 「内容相同、键序改变」,是字典构造重构的正常副作用,与真回归区分开。
-  * **自带隔离服务** —— 用 free_port(18898+) 起自己的实例,**永不碰 :8899**
-    (owner 的 app 常驻 :8899;历史上 hostile smoke 就因为硬编码 8899 而假 PASS)。
-  * **环境钉死** —— PYTHONHASHSEED=0 + 内嵌解释器 + 固定 swefiles;基线头记录启动模式,
-    跨模式(自启 vs --base)拒绝比对,因为两者的服务端状态不可比。
-
-失败即非零退出码,可直接接进 release_selfcheck。
+Starts its own service on a free port. The baseline holds two hashes per case: of the bytes, and of the content with
+sorted keys, so that a changed key order can be told from a changed result. Full answers of mismatches go to tmp/golden/.
 """
-
 import argparse
 import hashlib
 import json
@@ -36,21 +22,16 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, "baseline.json")
-MATRIX_PY = os.path.join(HERE, "matrix.py")
 DUMP_DIR = os.path.join(REPO, "tmp", "golden")
 
 sys.path.insert(0, HERE)
-import matrix  # noqa: E402
+import matrix
 
 DEFAULT_WS = os.path.join(
     REPO, "local", "workspace",
     "Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c")
 DEFAULT_PY = os.path.join(REPO, "local", "workspace", "runtime", "windows", "python", "python.exe")
 
-
-# ---------------------------------------------------------------------------
-# 服务启动(与 desktop_installer_bundle/scripts/verify_all_services.py 同配方)
-# ---------------------------------------------------------------------------
 
 def free_port(base=18898):
     for p in range(base, base + 80):
@@ -64,7 +45,6 @@ def free_port(base=18898):
 
 
 def launch_service(project, python_exe, verbose=False):
-    """起一个隔离的排盘服务,返回 (port, proc, stop_fn)。"""
     port = free_port()
     boot = (
         "import os, runpy, sys; os.chdir(%r); "
@@ -82,14 +62,7 @@ def launch_service(project, python_exe, verbose=False):
         "HOROSA_CHART_PORT": str(port),
         "HOROSA_SWISSEPH_PATH": sweph, "HOROSA_SWEPH_PATH": sweph, "SE_EPHE_PATH": sweph,
         "PYTHONNOUSERSITE": "1", "PYTHONUTF8": "1",
-        # ⚠️ PYTHONHASHSEED 在这里是**无效的** —— 下面的启动用了 `-E`,而 `-E` 的语义正是
-        # 「忽略所有 PYTHON* 环境变量」。留着它只会误导下一个人以为确定性有保障。
-        # 保留 `-E` 是刻意的(它承担真正的环境隔离:毒化的 PYTHONHOME/PYTHONPATH 不得渗入)。
-        # ⇒ 确定性必须来自**产品代码本身**,而不是靠外部钉种子。这也正是发货 app 的真实处境:
-        #    它同样不设 PYTHONHASHSEED,哈希随机化默认开启。本轮据此修掉了
-        #    perchart.getParallel 的 set-顺序不稳定(horosa_decl_parallel_stable_order_v1);
-        #    今后 --verify 若报「纯顺序」差异,先怀疑又有哪里把 set/dict 直接吐进了响应。
-        "PYTHONHASHSEED": "0",   # 记录意图;`-E` 下不生效,见上
+        "PYTHONHASHSEED": "0",
         "HOROSA_REQUIRE_EMBEDDED_RUNTIME": "1", "HOROSA_TRUSTED_RUNTIME": "true",
         "HOROSA_SKIP_RUNTIME_WARMUP": "true", "HOROSA_DESKTOP_MONGO_OPTIONAL": "1",
         "HOROSA_DESKTOP_MONGO_SKIP_PING": "true",
@@ -123,8 +96,6 @@ def launch_service(project, python_exe, verbose=False):
             print("   | " + ln)
         raise SystemExit(5)
 
-    # CherryPy 每个请求写一行 access log 到 stdout;不持续排空,64KB 管道一满
-    # 服务端就会卡在 log 写入里,所有后续请求超时 —— 看起来像服务坏了,其实是自伤。
     def _drain():
         try:
             while True:
@@ -136,7 +107,6 @@ def launch_service(project, python_exe, verbose=False):
     t.start()
 
     def stop():
-        # 只杀我们自己 spawn 的这一个进程,绝不扩大化。
         try:
             proc.kill()
             proc.wait(timeout=15)
@@ -147,73 +117,17 @@ def launch_service(project, python_exe, verbose=False):
     return port, proc, stop
 
 
-# ---------------------------------------------------------------------------
-# 请求 + 哈希
-# ---------------------------------------------------------------------------
-
-# horosa_golden_now_field_norm_v1 —— 「今天派生」字段的哈希前外科归一。
-#
-# 事实(2026-07-22 跨日首暴):/india/chart 响应内嵌 gochara(行运)节,其 transitDate 与
-# 参考月亮星座等全部按**服务器今天**取值 —— 功能语义正确(行运就该看今天),但金标按字节钉
-# 会「昨钉今漂」:12 个 india 例在跨日后整族假红,而 --selftest(同进程同日)结构性测不出。
-# 与 qizhengkin 缺年键 now() 兜底同类,是第二个被证实的「now 派生面」。
-#
-# 治理原则(#71:判据自身要有分辨力,但不能把功能钉死):
-#   · 产品不动 —— gochara 按今天是功能,不是缺陷;
-#   · 哈希前把 gochara 子树替换为哨兵串 "__HOROSA_GOLDEN_NOW_NORMALIZED__":
-#     - 子树**存在性**仍被钉住(哪天上游把 gochara 整节删了,哈希照样变、照样红);
-#     - 子树内容(逐日变化面)不再进钉;
-#   · raw 与 canon 两个哈希都吃归一后的字节(raw 的「键序判别」价值保留:归一在 parse 之后、
-#     dumps(保持原键序)之前完成);解析失败(非 JSON)时退回原始字节 —— 与旧行为一致。
-#   · 只对声明了 now 派生面的案例族生效(白名单,绝不通配)。
 NOW_FIELD_NORMALIZERS = {
-    # 案例 id 前缀 -> 需归一的顶层子树键
     "astro.india.": ("gochara",),
 }
 
-# horosa_golden_now_field_norm_v2(2026-08-01 跨日第二次复发)—— **作用域内**键名归一。
-#
-# 事实:v3.6.0 的金标在 07-31 钉,08-01 跨日后 18 个 india 例整族假红。取证链(#71 纪律,
-# 三步全做,不猜):①`git status` 证 astropy 与 HEAD 逐字节相同(本轮零 Python 改动);
-# ②同日两跑逐字节相同(排除非确定性);③产品码直证 —— `astropy/astrostudy/india/
-# jyotish_engine.py` 三处 `now = datetime.now()` 配 `is_active = start <= now < end`,产出
-# `dasha.<系统>.current` 子树与各级 `active` 标志。⇒ 唯一变的输入是时钟,不是代码。
-# 「当前大运」按今天算是功能(与 gochara 同性质),v1 的白名单只盖了 gochara,漏了 dasha。
-#
-# 治理:不整棵归一 dasha(那会把大运计算这一大块功能面从金标里挖掉),只归一 now 选出来的
-# 那几个键 —— `current` / `currentYear` / `active` —— 且**仅在 dasha 子树内**生效:
-#   · 起讫/年数/星主/年龄等出生派生字段继续逐字节钉(真回归照样红);
-#   · 键的存在性仍被钉住(整节被删照样红);
-#   · 实测响应里这三个键名在 dasha 之外只出现在 gochara(已被整节归一、不会递归进去),
-#     作用域限定是「当下已足够 + 将来上游新增同名非 now 字段也不会被误归一」的双保险。
-# horosa_golden_now_field_norm_v3(2026-08-02 跨日第三次复发)—— 规则升级为**每作用域独立键集**。
-#
-# 事实:v3.6.1 重钉(08-01)后次日 18 例 india 又整族假红。取证链(#71 三步,全做):
-# ①git status 证 india 引擎零改动;②同日两跑 617,439B 逐字节相同(排除非确定性);
-# ③响应内路径直证 —— 今天派生面共三处:/jyotish/gochara(v1 已整树归一)+
-#   /jyotish/rasiDasha/kalachakra/dehachanchala(transitDate+hits 按今天行运)+
-#   /jyotish/sarvatobhadra(SBC:transits=今日行星宿位 + hits + transitDate)。
-# 后两处是 v3.6.0 印占扩容(KP/SBC/七大运)新增的行运面,v1/v2 白名单没盖到;
-# 08-01 重钉当天与 08-02 前半段行运恰好未翻面,故 v3.6.2 轮零漂移是「同日窗口」的假稳定。
-#
-# 为什么不能把键集扁平合并进一条规则:'hits' 还出现在 /jyotish/sensitivePoints/gandanta/hits
-# ——那是**出生派生**(本命行星落水火交界),归一它=把功能面从金标里挖掉。故 v3 改为
-# 每作用域配自己的键集;各域内其余键(deha/jeeva/grid/layout/natalRefs/vedha*)继续逐字节钉,
-# 键的存在性照旧被钉(整节被删照样红)。
 SCOPED_NOW_FIELD_NORMALIZERS = {
-    # 案例 id 前缀 -> ((作用域键, 该作用域内需归一的键集合), ...)
     "astro.india.": (
         (("dasha",), ("current", "currentYear", "active")),
         (("dehachanchala",), ("transitDate", "hits")),
         (("sarvatobhadra",), ("transitDate", "hits", "transits")),
     ),
 }
-
-# ⚠️ 已知状态敏感例(2026-07-22 记档,非回归):astro.chart.ancient 的响应字节
-# 依赖「前置 qimen 流量」——全矩阵序(qimen→astro)下恒定并与钉一致;单例/纯 astro 组
-# 冷跑会稳定复现另一形态(三进程字节全同;新旧两树逐字节一致=存量潜伏,不是本轮引入)。
-# 发布门只跑全矩阵模式 ⇒ 判定有效;单例诊断该案时以全序结果为准。
-# 根因(哪个 qimen 侧共享态改写了 BC 路径输出)列 PERF_INVENTORY 缺口表,下一轮定位。
 
 
 def _normalize_now_fields(case_id, raw):
@@ -222,7 +136,6 @@ def _normalize_now_fields(case_id, raw):
         if case_id.startswith(prefix):
             rules = keys
             break
-    # horosa_golden_now_field_norm_v2/v3:作用域内键名规则(见上方注释;v3 起每域独立键集)。
     scoped_rules = ()
     for prefix, rule_list in SCOPED_NOW_FIELD_NORMALIZERS.items():
         if case_id.startswith(prefix):
@@ -238,8 +151,6 @@ def _normalize_now_fields(case_id, raw):
     changed = False
 
     def scrub(node, active_scopes=()):
-        # active_scopes = 已进入的作用域规则下标集合;各域只归一自己声明的键集,
-        # 防止 'hits' 这类同名键在出生派生子树(如 gandanta)被误归一。
         nonlocal changed
         if isinstance(node, dict):
             for k in list(node.keys()):
@@ -262,12 +173,10 @@ def _normalize_now_fields(case_id, raw):
     scrub(payload)
     if not changed:
         return raw
-    # 保持原键序 dumps(sort_keys=False):raw 哈希仍能分辨「键序改变」这一维。
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
 def canon_hash(raw):
-    """内容规范化哈希:键序无关。解析失败则退回 raw 哈希(并标记)。"""
     try:
         payload = json.loads(raw.decode("utf-8"))
     except Exception:
@@ -308,7 +217,6 @@ def run_case(base_url, case, timeout=180):
     except Exception as e:
         return {"error": "%s: %s" % (type(e).__name__, e),
                 "ms": round((time.perf_counter() - t0) * 1000, 1)}
-    # horosa_golden_now_field_norm_v1:哈希前归一「今天派生」子树(白名单案例族;见上)。
     hashed = _normalize_now_fields(case["id"], raw)
     return {
         "status": status,
@@ -322,14 +230,11 @@ def run_case(base_url, case, timeout=180):
 
 
 def matrix_sha256():
-    with open(MATRIX_PY, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    return hashlib.sha256(json.dumps(matrix.build_cases(), ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
-
-# ---------------------------------------------------------------------------
 
 def main():
-    ap = argparse.ArgumentParser(description="PERF-R9 逐字节黄金台架")
+    ap = argparse.ArgumentParser(description="golden results of the calculation service")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--capture", action="store_true", help="抓基线(改动之前跑)")
     g.add_argument("--verify", action="store_true", help="比对基线(改动之后跑)")
@@ -374,9 +279,6 @@ def main():
 
     try:
         if args.selftest:
-            # 确定性自证:同一个服务进程内连跑 N 遍。任何用例的 raw 哈希在两遍之间变化,
-            # 都说明响应里混进了非确定量(时间戳/集合序/随机数),那么整个黄金思路对它失效,
-            # 必须先把它从矩阵里剔除并记录理由,而不是让基线去追一个动靶。
             runs = []
             for n in range(args.selftest):
                 seen = {}
@@ -438,8 +340,7 @@ def main():
                     "matrix_sha256": matrix_sha256(),
                     "mode": mode,
                     "case_count": len(cases),
-                    "note": "PERF-R9 golden baseline. Regenerate with --capture whenever "
-                            "matrix.py changes; release_selfcheck gates matrix_sha256.",
+                    "note": "Capture again whenever the requests in matrix.py change.",
                 },
                 "cases": results,
             }
@@ -449,7 +350,6 @@ def main():
             print("[golden] baseline written: %s (%d cases)" % (BASELINE, len(cases)))
             return 0
 
-        # --- verify ---
         if not os.path.isfile(BASELINE):
             print("[golden] FAIL: no baseline. Run --capture on unmodified code first.")
             return 6

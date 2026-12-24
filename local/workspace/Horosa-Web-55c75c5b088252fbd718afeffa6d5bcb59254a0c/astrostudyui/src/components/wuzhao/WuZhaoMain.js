@@ -20,8 +20,6 @@ import { stepPrefetchEnabled, kentangCacheEnabled } from '../../utils/perfFlags'
 import { cachedKentangFetch } from '../../utils/kentangCache';
 import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
 import { formatHumanValue } from '../../utils/humanReadableFields';
-// 我方结果缓存(techniqueResultCacheEnabled/cachedKentangCall)已按 #78 收敛 SOP 退役 ——
-// 上游自带的 kentangCacheEnabled + cachedKentangFetch 是其超集,上面已 import,勿重复引入。
 import { markPanelReady } from '../../utils/perfMark';
 import { FreezeSubTab } from '../comp/FreezeInactive';
 import WuZhaoBoard from './WuZhaoBoard';
@@ -187,17 +185,6 @@ function appendUnique(list, value){
 	}
 }
 
-// horosa_kentang_result_cache_v1 —— 五兆 /wuzhao/pan 直连缓存,**带确定性判据**。
-// 🔴 五兆并非整体确定性:后端 webwuzhaosrv._calculate 里
-//    day/hour/minute/tang 四种起盘在【未给手动折竹数】时走 kinwuzhao.WuzhaoCalculator.random_split
-//    (random.randint,每次不同)——对这条路缓存会把随机揲筮结果钉死 = 功能降级,严禁。
-//    只有 ① mode==='ganzhi'(干支数值法 gangzhi_paipan,纯计算)
-//        ② manual===true(手动折竹:manualSplits 全量入 payload,后端不再摇随机)
-//    这两种才是「同 payload 必同盘」。不满足即直连(与今日逐字一致)。
-// v3.5.1 收敛:结果级缓存退役 —— 下方 postWuZhao 内部已走上游 utils/kentangCache;上述「自动揲筮
-// 不可缓存」的守卫下沉到 kentangCache.payloadCacheable(horosa_wuzhao_random_guard_v1,
-// Windows-ahead:上游矩阵把 wuzhao 误标 deterministic,fetch 级缓存会把无 seed 的
-// random.randint 揲筮钉死 —— 在唯一缓存层拦,比在每个调用点拦更不可能漏)。
 async function postWuZhao(path, payload){
 	const roots = [];
 	const endpoints = [];
@@ -673,7 +660,6 @@ class WuZhaoMain extends Component{
 				return;
 			}
 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
-				// horosa_panel_ready_v1:pan 落定 = 中栏与右栏(皆由 pan 派生)画完的那一次 setState。
 				markPanelReady('cnyibu');
 				saveModuleAISnapshotLazy('wuzhao', ()=>buildSnapshotText(pan));
 			});
@@ -1271,7 +1257,6 @@ class WuZhaoMain extends Component{
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
 				<TabPane tab="概览" key="overview">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'overview'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(this.sectionsByKey(['qipan', 'shishi']))}
@@ -1281,7 +1266,6 @@ class WuZhaoMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="六位" key="positions">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'positions'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(this.sectionsByKey(['zhao', 'muxiang', 'huoxiang', 'tuxiang', 'jinxiang', 'shuixiang']))}
@@ -1289,15 +1273,12 @@ class WuZhaoMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="断辞" key="duanci">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'duanci'}>{() => this.renderDuanci()}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="君子小人" key="junzi">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'junzi'}>{() => this.renderJunzi()}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="纳甲" key="najia">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'najia'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(this.sectionsByKey(['najia']))}
@@ -1306,7 +1287,6 @@ class WuZhaoMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="神煞行神" key="shensha">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'shensha'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(this.sectionsByKey(['shensha', 'xingshen']))}
@@ -1315,7 +1295,6 @@ class WuZhaoMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="类占" key="leizhan">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'leizhan'}>{() => this.renderLeizhan()}</FreezeSubTab>
 				</TabPane>
 			</Tabs>

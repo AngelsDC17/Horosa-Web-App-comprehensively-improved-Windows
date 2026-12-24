@@ -1,0 +1,19 @@
+--- a/astropy/tests/test_india_extra_tables.py
++++ b/astropy/tests/test_india_extra_tables.py
+@@ -9,6 +9,7 @@ from flatlib import const
+ from astrostudy.india import extra_tables as E
+ from astrostudy.india.india_chart_kernel import IndiaChartKernel
+ from astrostudy.india.jyotish_engine import build_jyotish
++from win_float_golden import golden_equal
+ 
+ CHART = dict(date='1975/02/10', time='21:15:00', zone='-08:00', lat='47n36', lon='122w20', hsys=5,
+              zodiacal=1, tradition=False, predictive=False, siderealMode='lahiri')
+@@ -283,7 +284,7 @@ def golden_snapshot():
+ def test_tables_match_the_golden_chart(name):
+     with open(GOLDEN_PATH, encoding='utf-8') as handle:
+         golden = json.load(handle)
+-    assert golden_snapshot()['charts'][name] == golden['charts'][name]
++    assert golden_equal(golden_snapshot()['charts'][name], golden['charts'][name])
+ 
+ 
+ def test_ashtakoota_pairs_match_the_golden():

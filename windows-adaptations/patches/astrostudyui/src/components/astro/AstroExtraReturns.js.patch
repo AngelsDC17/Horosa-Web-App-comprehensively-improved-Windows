@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/astro/AstroExtraReturns.js
++++ b/astrostudyui/src/components/astro/AstroExtraReturns.js
+@@ -16,6 +16,7 @@ const methodNoteLines = (k) => (typeof astroAiSnapshot.buildMethodNoteLines ===
+ import * as AstroConst from '../../constants/AstroConst';
+ import styles from '../../css/styles.less';
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ const Option = Select.Option;
+ // 可选星体:回到本命黄经的地心平均间隔(水金地心平均与太阳同为一年,火星约 2 年一回但逆行年份前后差数月)
+@@ -157,7 +158,7 @@ class AstroExtraReturns extends Component{
+ 		this.setState({ loading: true });
+ 		const r = await fetchReturns(this.props.value, this.state.body, this.state.count);
+ 		if(!this._mounted || seq !== this._loadSeq) return;
+-		this.setState({ data: r, dataSig: resultSig, loading: false, requestKey: key });
++		this.setState({ data: r, dataSig: resultSig, loading: false, requestKey: key }, ()=>{ markPanelReady('direction'); });
+ 	}
+ 
+ 	changeBody(v){ this.setState({ body: v, requestKey: '' }, this.load); }

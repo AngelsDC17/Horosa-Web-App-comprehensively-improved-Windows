@@ -1,0 +1,22 @@
+--- a/astrostudyui/src/components/astro/AstroYearSystem129.js
++++ b/astrostudyui/src/components/astro/AstroYearSystem129.js
+@@ -12,6 +12,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils
+ import { XQSelect as Select, XQSideNote } from '../xq-ui';
+ import styles from '../../css/styles.less';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ // 快照构造器住在 utils/yearSystem129(页面 / AI 重算等各处同一来源);这里转出给旧引用方。
+ export { buildYearSystem129SnapshotText };
+@@ -51,7 +52,10 @@ class AstroYearSystem129 extends Component{
+ 	componentDidUpdate(prevProps){
+ 		if(prevProps.value !== this.props.value || prevProps.showAstroMeaning !== this.props.showAstroMeaning || prevProps.showPlanetHouseInfo !== this.props.showPlanetHouseInfo){
+ 			this.rebuild();
+-			if(prevProps.value !== this.props.value){ this.saveAISnapshot(); }
++			if(prevProps.value !== this.props.value){
++				markPanelReady('direction');
++				this.saveAISnapshot();
++			}
+ 		}
+ 	}
+ 

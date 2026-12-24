@@ -1,7 +1,3 @@
-// horosa_win_shell_copy_v1 金标(v3.12.0,Windows-only):外部连接面板的终端说法按宿主切换。
-//   · Windows 桌面版(UA 含 Windows NT):REST 示例用 curl.exe(Windows PowerShell 5.1 里 curl 是 Invoke-WebRequest 别名,
-//     原样复制 `curl -s -H …` 会报参数错);终端命令确认文案说 PATH / horosa.cmd,不提 ~/.local/bin。
-//   · 其它宿主(macOS / jsdom 缺省 UA):逐字节同上游 —— 上游 aiToolsRestPanel / aiToolsCliPanel 的断言原样成立。
 import { restCurlExample, restOpenApiCurl, cliShimConfirmCopy } from '../ExternalAgentPanel';
 
 const ST = { token: 'T', restUrl: 'http://127.0.0.1:1/api/v1' };
@@ -23,7 +19,6 @@ test('Windows 宿主:终端命令确认文案说 PATH / horosa.cmd,不提 ~/.loc
 	expect(s).toContain('PATH');
 	expect(s).toContain('新开一个终端窗口');
 	expect(s).not.toContain('~/.local/bin');
-	// 状态里还没有路径时的兜底说法(不写成裸 'horosa.cmd' 字面量:存储键注册表扫描器按「引号 + horosa.」认键)
 	const fallback = cliShimConfirmCopy({});
 	expect(fallback).toContain('星阙安装目录里的 horosa.cmd 所在目录');
 	expect(fallback).not.toContain('~/.local/bin');

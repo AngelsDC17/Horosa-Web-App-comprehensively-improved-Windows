@@ -1,0 +1,12 @@
+--- a/astropy/tests/test_xuanshi_persons_graph_order.py
++++ b/astropy/tests/test_xuanshi_persons_graph_order.py
+@@ -25,7 +25,8 @@ _SNIPPET = (
+ def _run(seed):
+     env = dict(os.environ)
+     env['PYTHONHASHSEED'] = str(seed)
+-    out = subprocess.run([sys.executable, '-c', _SNIPPET], capture_output=True, text=True, env=env, timeout=120)
++    env['PYTHONIOENCODING'] = 'utf-8'
++    out = subprocess.run([sys.executable, '-c', _SNIPPET], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env, timeout=120)
+     assert out.returncode == 0, out.stderr[-400:]
+     return out.stdout.strip().splitlines()[-1]
+ 

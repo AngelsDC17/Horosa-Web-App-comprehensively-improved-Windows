@@ -1,0 +1,132 @@
+--- a/astrostudyui/src/components/kinastro/main/compute.js
++++ b/astrostudyui/src/components/kinastro/main/compute.js
+@@ -14,6 +14,20 @@ import { notePendingTime, pendingTimePatch } from '../../../utils/pendingTimeDra
+ import { chartDayBoundary } from '../../../utils/dayBoundaryResolve';
+ import { postKinAstro, buildSnapshotText, kinAstroSnapshotMeta, saveKinAstroAISnapshots } from './snapshot';
+ import { normalizeGanzhiInput } from './ziweiChart';
++import React from 'react';
++import { armStepPrefetch } from '../../../utils/stepPrefetchArm';
++import { chartSCUEnabled } from '../../../utils/perfFlags';
++import { markPanelReady } from '../../../utils/perfMark';
++import { readKinCenterContent } from './ziweiChart';
++
++const MemoSlot = React.memo(function KinAstroMemoSlot(props){
++	return props.render();
++}, function kinAstroSlotEqual(prev, next){
++	if(!chartSCUEnabled()){
++		return false;
++	}
++	return prev.pan === next.pan && prev.fields === next.fields && prev.sig === next.sig;
++});
+ 
+ export const computeMethods = {
+ 	// AI 导出/挂载实时取数:导出侧派发 refresh 事件,这里用当前盘即时构建快照并回填,
+@@ -309,7 +323,9 @@ export const computeMethods = {
+ 	async fetchPan(fields){
+ 		if(this.config.native){
+ 			this.requestSeq += 1;
+-			this.setState({ loading: false, pan: null });
++			this.setState({ loading: false, pan: null }, ()=>{
++				markPanelReady(this.props.hostModuleKey || this.config.moduleKey);
++			});
+ 			return;
+ 		}
+ 		const payload = this.buildPayload(fields);
+@@ -341,7 +357,9 @@ export const computeMethods = {
+ 				return;
+ 			}
+ 			this.setState({ pan, loading: false }, ()=>{
++				markPanelReady(this.props.hostModuleKey || this.config.moduleKey);
+ 				saveKinAstroAISnapshots(this.config, pan, this.tiebanFrameworkSuffix(pan), this.props.hostModuleKey, this.props.fields);
++				try{ armStepPrefetch('local-settle', { fieldsOverride: fields, skipChart: true }); }catch(e){ }
+ 			});
+ 		}catch(e){
+ 			if(this._inFlightSig === sig){
+@@ -359,6 +377,87 @@ export const computeMethods = {
+ 		this.setState({ rightPanelTab: key });
+ 	},
+ 
++	kinSig(){
++		return [
++			this.config.serviceKey,
++			this.state.gender,
++			this.state.tiebanSchool, this.state.tiebanKeSystem, this.state.tiebanKe,
++			this.state.tiebanTwinFen, this.state.tiebanGuofang,
++			readKinCenterContent(this.config.serviceKey),
++		].join('|');
++	},
++
++	snapshotText(){
++		const pan = this.state.pan;
++		const sig = this.kinSig();
++		if(this._snapCache && this._snapCache.pan === pan && this._snapCache.sig === sig){
++			return this._snapCache.text;
++		}
++		const base = buildSnapshotText(pan);
++		const suffix = this.tiebanFrameworkSuffix(pan);
++		const text = suffix ? `${base}\n\n${suffix}` : base;
++		this._snapCache = { pan, sig, text };
++		return text;
++	},
++
++	visibleTabsOf(snapshot){
++		const pan = this.state.pan;
++		const sig = this.kinSig();
++		if(this._tabsCache && this._tabsCache.pan === pan && this._tabsCache.sig === sig
++			&& this._tabsCache.snapshot === snapshot){
++			return this._tabsCache.tabs;
++		}
++		const tabs = this.config.tabs.filter((item)=>{
++			if(item.key === 'yanfa'){
++				return this.config.serviceKey === 'xianqin';
++			}
++			if(!pan){
++				return item.key === 'overview' || item.key === 'snapshot';
++			}
++			if(item.key === 'snapshot'){
++				return !!snapshot;
++			}
++			if(item.key === 'classics'){
++				const classics = pan && pan.classics;
++				return !!(classics && classics.sections && classics.sections.length);
++			}
++			if(item.key === 'settings'){
++				return this.config.serviceKey === 'cetian';
++			}
++			if(item.key === 'framework'){
++				return this.config.serviceKey === 'tieban' && !!pan;
++			}
++			return this.getTabSections(item.key).length > 0;
++		});
++		this._tabsCache = { pan, sig, snapshot, tabs };
++		return tabs;
++	},
++
++	memoOpts(name, obj){
++		const sig = JSON.stringify(obj);
++		const store = this._optsMemo || (this._optsMemo = {});
++		const cur = store[name];
++		if(cur && cur.sig === sig){
++			return cur.value;
++		}
++		store[name] = { sig, value: obj };
++		return obj;
++	},
++
++	renderCenterSlot(){
++		if(this.config.native){
++			return this.renderCenter();
++		}
++		return (
++			<MemoSlot
++				pan={this.state.pan}
++				fields={this.props.fields}
++				sig={this.kinSig()}
++				render={()=>this.renderCenter()}
++			/>
++		);
++	},
++
+ 	// 一掌经右栏页签由它自己的组件画;这里记当前页,底部快捷栏才能点得到、亮得对。
+ 	setYizhangjingTab(key){
+ 		this.setState({ yizhangjingTab: key });

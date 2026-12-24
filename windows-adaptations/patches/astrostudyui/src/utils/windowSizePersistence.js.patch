@@ -1,0 +1,25 @@
+--- a/astrostudyui/src/utils/windowSizePersistence.js
++++ b/astrostudyui/src/utils/windowSizePersistence.js
+@@ -96,8 +96,12 @@ function isTauriWindow(win){
+ 	return Boolean(win && (win.__TAURI__ || win.__TAURI_INTERNALS__));
+ }
+ 
++function isDesktopShellWindow(win){
++	return Boolean(win && win.horosaDesktop);
++}
++
+ export function restoreWindowSize(win = typeof window !== 'undefined' ? window : null){
+-	if(!win || isTauriWindow(win)){
++	if(!win || isTauriWindow(win) || isDesktopShellWindow(win)){
+ 		return false;
+ 	}
+ 	const saved = readSavedWindowSize(win);
+@@ -122,7 +126,7 @@ export function restoreWindowSize(win = typeof window !== 'undefined' ? window :
+ }
+ 
+ export function installWindowSizePersistence(win = typeof window !== 'undefined' ? window : null){
+-	if(!win || win.__horosaWindowSizePersistenceInstalled){
++	if(!win || win.__horosaWindowSizePersistenceInstalled || isDesktopShellWindow(win)){
+ 		return false;
+ 	}
+ 	win.__horosaWindowSizePersistenceInstalled = true;

@@ -1,0 +1,41 @@
+--- a/astrostudyui/src/components/mundane/main/cycleCards.js
++++ b/astrostudyui/src/components/mundane/main/cycleCards.js
+@@ -12,6 +12,8 @@ import MundaneCycleTables from '../MundaneCycleTables';
+ import { pressable } from '../../../utils/pressable';
+ import { SIGN_KEYS, ELEMENT_COLOR, pGlyph, sGlyph, CYCLE_PAIRS, CYCLE_ASPECTS, BARBAULT_SETS, BARBAULT_HARMONICS, currentYear, clampYear, yearLabel, computeAges } from './tables';
+ import { CARD, CARD_TITLE, MUNDANE_PAGE_SETTINGS } from './cards';
++import { FreezeSubTab } from '../../comp/FreezeInactive';
++import { markPanelReady } from '../../../utils/perfMark';
+ const Option = XQSelect.Option;
+ const TabPane = XQTabs.TabPane;
+ 
+@@ -419,17 +421,21 @@ export const cycleCardMethods = {
+ 		const tabs = this.mundaneRightTabList(type);
+ 		let active = this.state.mundaneRightTab || tabs[0].value;
+ 		if(!tabs.some((t) => t.value === active)){ active = tabs[0].value; }
++		if(chart && chart !== this._readyChart){
++			this._readyChart = chart;
++			markPanelReady('auxchart');
++		}
+ 		return (
+ 			<XQTabs activeKey={active} className="horosa-inspector-tabs horosa-content-tabs"
+ 				onChange={(k) => this.setState({ mundaneRightTab: k })}>
+-				{tabs.map((t) => {
+-					const content = this.mundaneTabContent(t.value, chart, extra, type);
+-					return (
+-						<TabPane tab={t.label} key={t.value}>
+-							<div style={{ fontSize: 13 }}>{content || <div style={{ fontSize: 12, color: 'var(--horosa-text-secondary)', padding: '8px 2px' }}>暂无内容,请先排盘。</div>}</div>
+-						</TabPane>
+-					);
+-				})}
++				{tabs.map((t) => (
++					<TabPane tab={t.label} key={t.value}>
++						<FreezeSubTab active={active === t.value}>{()=>{
++							const content = this.mundaneTabContent(t.value, chart, extra, type);
++							return <div style={{ fontSize: 13 }}>{content || <div style={{ fontSize: 12, color: 'var(--horosa-text-secondary)', padding: '8px 2px' }}>暂无内容,请先排盘。</div>}</div>;
++						}}</FreezeSubTab>
++					</TabPane>
++				))}
+ 			</XQTabs>
+ 		);
+ 	},

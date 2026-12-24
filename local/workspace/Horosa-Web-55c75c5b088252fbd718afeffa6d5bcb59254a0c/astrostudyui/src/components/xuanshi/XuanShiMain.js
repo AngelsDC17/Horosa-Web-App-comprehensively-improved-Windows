@@ -206,12 +206,8 @@ export default class XuanShiMain extends React.Component {
 	async loadSummary() {
 		if (this.state.summary || this.state.summaryLoading) { return; }
 		this.setState({ summaryLoading: true, summaryErr: '' });
-		// v3.0.1 perf R3(玄学史首屏):总览与「玄典甄选/玄学名家/事件」4 个请求互不依赖。原来是
-		// 「await 总览 → 再发其余 3 个」的串行瀑布;现改为**同时发起**(纯发起时机,内容/结果不变),
-		// 总览仍门控主体渲染、其余 3 个到达即填充。关开关(horosa.perf.firstLoadParallel=0)回到原串行。
 		const parallel = firstLoadParallelEnabled();
 		const fireTasters = () => {
-			// 失败静默,不挡总览主体;序号守卫:重试再发一轮时,上一轮迟到的回包不覆盖
 			const __seq = (this._tasterSeq = (this._tasterSeq || 0) + 1);
 			fetchDaily().then((d) => { if (__seq === this._tasterSeq && d && !d.err && (d.title || d.blurb)) { this.setState({ daily: d }); } }).catch(() => {});
 			fetchEvents({ page: 1, page_size: 6 }).then((r) => { if (__seq !== this._tasterSeq) { return; } this.setState({ featured: (r && r.items) || [] }); }).catch(() => {});
@@ -220,8 +216,6 @@ export default class XuanShiMain extends React.Component {
 		if (parallel) { fireTasters(); }
 		try {
 			const summary = await fetchSummary();
-			// horosa_panel_ready_v1:总览门控主体渲染,summary 落定即首屏「画完」终点
-			// (其余 3 路到达即填充,不门控);失败终态同样盖章 —— 错误横幅画出也终结本次交互。
 			this.setState({ summary, summaryLoading: false }, () => { markPanelReady('xuanshi'); });
 		} catch (e) {
 			this.setState({ summaryLoading: false, summaryErr: `${e && e.message ? e.message : e}` }, () => { markPanelReady('xuanshi'); });

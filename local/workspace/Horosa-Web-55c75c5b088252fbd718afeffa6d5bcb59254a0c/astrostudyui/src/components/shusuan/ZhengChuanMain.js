@@ -40,7 +40,6 @@ export { deriveDadingYearPillars } from '../../utils/zhengchuanDadingLocal';
 const sharedModelMemo = createSignatureMemo(4);
 
 class ZhengChuanMain extends Component {
-	// horosa_shusuan_native_scu_v1(PERF-R9;v3.5.1 起与上游 [R3-A6] 守卫合一 —— 语义同 wrapperPropsEqual,单一实现防双 sCU)
 	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
 	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
 	shouldComponentUpdate(nextProps, nextState){
@@ -353,10 +352,6 @@ class ZhengChuanMain extends Component {
 				size="small"
 				className="horosa-huangji-tabs horosa-zhengchuan-tabs"
 			>
-				{/* horosa_freeze_subtabs_v1:诸目【首渲照旧全渲】(eager —— forceRender 那条契约
-			    逐字保留:选项只影响某一目时,那一目首次也必已渲过),此后【非激活的目不再
-			    跟着父重渲】。冻结≠卸载:DOM/滚动位置/展开态全留,切回去拿本轮最新 children
-			    立刻渲一帧,不重挂载、不闪烁、零陈旧。 */}
 			{list.map((x) => (
 				<TabPane tab={x.label} key={x.key} forceRender>
 					<FreezeSubTab active={active === x.key} eager>{x.node}</FreezeSubTab>

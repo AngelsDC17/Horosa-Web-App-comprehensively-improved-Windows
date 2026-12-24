@@ -5,9 +5,6 @@ import { baziAgeText } from './baziAgeText';
 import { addDisplayYears } from '../../utils/dateStrSafe';
 import { resolveStarCharger } from './starChargerLazy';
 import DateTime from '../comp/DateTime';
-// horosa_stable_react_keys_v1(PERF-R9):本文件的 React key 已从 randomStr(8) 改为内容派生的稳定 key。
-// 随机 key 每次渲染都变 → React 无法 diff → 整棵子树卸载重建。此标记供 apply.sh 的
-// 幂等守卫与发布哨兵定位;删除它会让重同步后无法自动还原本改动。
 
 function gongName(gong12, palace, part){
 	return gong12 && gong12[palace] && gong12[palace][part] && gong12[palace][part].name

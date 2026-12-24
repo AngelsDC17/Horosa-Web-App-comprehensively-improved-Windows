@@ -61,9 +61,6 @@ def test_suite_env_does_not_depend_on_outer_pythonpath():
 def test_vendor_suite_passes(name, cwd, args):
     assert cwd.is_dir(), f"{name}: 目录不在 {cwd}"
     env = _suite_env(os.environ)
-    # horosa_subprocess_utf8_v1(Windows 侧移植适配;#109 row 90 同族):子进程打印中文(用例名、月柱 / 年柱),Windows 管道按
-    # locale 码页(cp1252 / GBK)编解码 ⇒ 父进程读线程 UnicodeDecodeError、输出变空;月柱交节回归自己再起引擎子进程同样解码失败而红。
-    # 子进程按 UTF-8 模式跑(与发货运行时的 -X utf8 同口径,孙进程随环境继承),父进程按 UTF-8 解码;macOS 上本就 UTF-8,行为不变。
     env["PYTHONUTF8"] = "1"
     cmd = [sys.executable, "-B"] + args
     if args[:2] == ["-m", "pytest"]:

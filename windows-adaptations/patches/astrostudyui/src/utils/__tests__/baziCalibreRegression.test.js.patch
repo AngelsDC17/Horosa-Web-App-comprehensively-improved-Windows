@@ -1,0 +1,14 @@
+--- a/astrostudyui/src/utils/__tests__/baziCalibreRegression.test.js
++++ b/astrostudyui/src/utils/__tests__/baziCalibreRegression.test.js
+@@ -39,7 +39,10 @@ describe('本地历法域外不出错月柱', ()=>{
+ 		const panel = readSource(path.join(SRC, 'components/cntradition/BaZiLuckFlowPanel.js'));
+ 		expect(panel).toContain('if(isLunarJsYearReliable(year) && isLunarJsYearReliable(year + 1)){');
+ 		expect(panel).toContain('const years = [year, addDisplayYears(year, 1)]');
+-		expect(panel).toContain('const monthItems = buildMonthItems(year, dayStem, this.state.jieqiYears);');
++		expect(panel).toMatch(/const monthItems = (?:buildMonthItems|this\.monthItemsOf)\(year, dayStem, this\.state\.jieqiYears\);/);
++		if(panel.includes('const monthItems = this.monthItemsOf(')){
++			expect(panel).toContain('()=>buildMonthItems(yearItem, dayStem, jieqiYears));');
++		}
+ 	});
+ });
+ 

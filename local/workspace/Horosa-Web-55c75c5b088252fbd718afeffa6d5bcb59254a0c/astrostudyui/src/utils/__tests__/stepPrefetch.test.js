@@ -181,8 +181,6 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
 	// 改为 kentang deterministic 15 条逐条枚举 + 通用计算端点族 + /bazi 精确条目。
 	test('允许集快照(增删须过此关)', () => {
 		expect(PREFETCH_ALLOWED_PATHS).toEqual([
-			// [Windows-only] '/chart3d':3D 星盘状态路由(v3.5.0 起),AstroChartMain3D 步进预取
-			// 声明它;上游列表无此路由,Windows 补位(requestDedupe 落桶同款一行)。
 			'/chart', '/chart3d', '/predict/', '/ziwei/', '/liureng/',
 			'/india/', '/germany/', '/modern/', '/astroextra/', '/nongli/', '/jieqi/',
 			'/bazi/birth', '/bazi/direct',
@@ -247,14 +245,9 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
 	});
 });
 
-
-// ── horosa_pump_fastfirst_v1(PERF-R12 W3a①)—— 风暴期派发金标 ─────────────────────────
-// 病根断言:scheduleIdle 回退 250ms > 160ms 连点窗 ⇒ 每代任务都在下一代作废前到不了
-// 执行点 = 风暴期零派发(这正是验收表「超窗尾」的机理,jsdom 无 rIC 恰好构成同构台架)。
-describe('horosa_pump_fastfirst_v1:风暴期首任务快发', () => {
+describe('风暴期首任务快发', () => {
 	const mkTask = (name, onRun) => ({ name, path: '/qimen/pan', run: () => { onRun(); return Promise.resolve(); } });
 	const drain = async (ms) => {
-		// 老式假计时器:按 40ms 步进推进 + 三重微任务清洗,让 run().finally 的 gap 计时器得以注册/触发
 		for (let t = 0; t < ms; t += 40) {
 			jest.advanceTimersByTime(40);
 			await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
@@ -264,9 +257,6 @@ describe('horosa_pump_fastfirst_v1:风暴期首任务快发', () => {
 	beforeEach(() => { jest.useFakeTimers(); });
 	afterEach(() => { jest.useRealTimers(); });
 
-	// (v3.7.1 重钉:上游 horosa_prefetch_pump_livelock_v1[排干旧代+500ms 保底]落地后,关闸态
-	//  不再是「风暴期零派发」—— 那正是上游修掉的病。fast-first 的分辨力契约改钉【首发延迟】:
-	//  关=首拍等 rIC 降级 250ms(jsdom),40ms 窗内必无派发;开=32ms 让帧即发。)
 	test('关闸态:submit 后 40ms 窗内零派发(首拍仍等空闲降级档)', async () => {
 		window.localStorage.setItem('horosa.perf.stepPrefetchFastFirst', '0');
 		let ran = 0;
@@ -275,8 +265,8 @@ describe('horosa_pump_fastfirst_v1:风暴期首任务快发', () => {
 		const at40 = ran;
 		await drain(400);
 		window.localStorage.removeItem('horosa.perf.stepPrefetchFastFirst');
-		expect(at40).toBe(0);                       // 40ms 内没发(无 fast-first)
-		expect(ran).toBeGreaterThanOrEqual(1);      // 但 livelock 修保底,稍后必发(不再饿死)
+		expect(at40).toBe(0);
+		expect(ran).toBeGreaterThanOrEqual(1);
 	});
 
 	test('开闸态:submit 后 40ms 窗内首任务已派发(32ms 让帧)', async () => {
@@ -298,7 +288,7 @@ describe('horosa_pump_fastfirst_v1:风暴期首任务快发', () => {
 	test('32ms 窗内代际置换:旧代 fast 任务照旧丢弃(代际检查保留在回调内)', async () => {
 		let ranA = 0; let ranB = 0;
 		submitStepPrefetch([mkTask('A', () => { ranA += 1; })]);
-		jest.advanceTimersByTime(10);            // < FAST_FIRST_DELAY_MS
+		jest.advanceTimersByTime(10);
 		submitStepPrefetch([mkTask('B', () => { ranB += 1; })]);
 		await drain(200);
 		expect(ranA).toBe(0);
@@ -313,8 +303,7 @@ describe('horosa_pump_fastfirst_v1:风暴期首任务快发', () => {
 	});
 });
 
-// ── horosa_pump_skew_v1(PERF-R12 W3a③)—— 计划形状金标 ──────────────────────────────
-describe('horosa_pump_skew_v1:同向连击计划偏斜', () => {
+describe('同向连击计划偏斜', () => {
 	const { reportStepUnit } = require('../stepPrefetchArm');
 	const seedStreak = (n, dir = 1, unit = 'd') => {
 		for (let i = 0; i < n; i += 1) { reportStepUnit('astrochart', unit, dir); }
@@ -325,22 +314,22 @@ describe('horosa_pump_skew_v1:同向连击计划偏斜', () => {
 		seedStreak(3, 1, 'd');
 		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 1, depth: 3 }, ASTRO_STATE);
 		const names = dirsOf(tasks).join('|');
-		expect(names).not.toMatch(/-1d/);          // 反向任务被丢
-		expect(names).toMatch(/\+4d/);             // 前伸到 depth+1
+		expect(names).not.toMatch(/-1d/);
+		expect(names).toMatch(/\+4d/);
 	});
 
 	test('方向翻转即重置:反向 settle 后计划回标准形(带反向覆盖)', () => {
 		seedStreak(3, 1, 'd');
-		reportStepUnit('astrochart', 'd', -1);     // 翻转 → 重置为 count=1
+		reportStepUnit('astrochart', 'd', -1);
 		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: -1, depth: 3 }, ASTRO_STATE);
-		expect(dirsOf(tasks).join('|')).toMatch(/\+1d/);   // 标准形保留反向覆盖(+1 相对 -dir)
+		expect(dirsOf(tasks).join('|')).toMatch(/\+1d/);
 	});
 
 	test('换档重置 + dir 缺省重置(选步长路径永不偏斜)', () => {
 		seedStreak(3, 1, 'd');
-		reportStepUnit('astrochart', 'M');         // 无 dir → 删除连击态
+		reportStepUnit('astrochart', 'M');
 		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 1, depth: 3 }, ASTRO_STATE);
-		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);    // 标准形
+		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);
 	});
 
 	test('kill-switch:horosa.perf.stepPrefetchSkew=0 时连击也不偏', () => {
@@ -354,6 +343,6 @@ describe('horosa_pump_skew_v1:同向连击计划偏斜', () => {
 	test('dir=0 武装计划(选完步长对称窗)不受连击影响', () => {
 		seedStreak(5, 1, 'd');
 		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 0, depth: 3 }, ASTRO_STATE);
-		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);    // 对称形保留
+		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);
 	});
 });

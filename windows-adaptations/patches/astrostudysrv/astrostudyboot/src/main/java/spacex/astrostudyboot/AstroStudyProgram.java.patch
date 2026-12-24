@@ -1,0 +1,111 @@
+--- a/astrostudysrv/astrostudyboot/src/main/java/spacex/astrostudyboot/AstroStudyProgram.java
++++ b/astrostudysrv/astrostudyboot/src/main/java/spacex/astrostudyboot/AstroStudyProgram.java
+@@ -25,7 +25,7 @@ import spacex.basecomm.model.AppInfo;
+ 
+ @SpringBootApplication(exclude={MongoAutoConfiguration.class,MongoDataAutoConfiguration.class})
+ @EnableAutoConfiguration(exclude={DataSourceAutoConfiguration.class,MongoAutoConfiguration.class,MongoDataAutoConfiguration.class})
+-@ImportResource("classpath:conf/spring-config.xml")
++@ImportResource(value = "classpath:conf/spring-config.xml", reader = AstroStudyProgram.HorosaFastXmlReader.class)
+ public class AstroStudyProgram {
+ 
+ 	public static void main(String[] args) {
+@@ -45,6 +45,7 @@ public class AstroStudyProgram {
+ 		info.channel = ClientChannel.Server.getCode() + "";
+ 		HttpHelper.setAppInfo(info);
+ 		mainMark(profile, "main.appinfo_done");
++		startPreSpringPrewarm();
+ 		
+ 		SpringApplicationBuilder builder = new SpringApplicationBuilder(AstroStudyProgram.class).web(WebApplicationType.SERVLET);
+ 		mainMark(profile, "main.builder_done");
+@@ -137,4 +138,91 @@ public class AstroStudyProgram {
+ 		};
+ 	}
+ 
++	private static boolean prewarmEnabled() {
++		String v = System.getenv("HOROSA_JAVA_PREWARM");
++		if (v == null) {
++			return true;
++		}
++		String t = v.trim();
++		return !("0".equals(t) || "false".equalsIgnoreCase(t) || "off".equalsIgnoreCase(t));
++	}
++
++	@FunctionalInterface
++	interface PrewarmStep {
++		void run() throws Throwable;
++	}
++
++	private static void prewarmStep(PrewarmStep r) {
++		try {
++			r.run();
++		} catch (Throwable ignore) {
++		}
++	}
++
++	private static void startPrewarmThread(String name, Runnable body) {
++		if (!prewarmEnabled()) {
++			return;
++		}
++		try {
++			Thread t = new Thread(body, name);
++			t.setDaemon(true);
++			t.setPriority(Thread.MIN_PRIORITY);
++			t.start();
++		} catch (Throwable ignore) {
++		}
++	}
++
++	private static void startPreSpringPrewarm() {
++		String pre = System.getenv("HOROSA_JAVA_PREWARM_PRE");
++		if (pre != null && ("0".equals(pre.trim()) || "false".equalsIgnoreCase(pre.trim()))) {
++			return;
++		}
++		startPrewarmThread("horosa-prewarm-pre", () -> {
++			prewarmStep(() -> new java.security.SecureRandom().nextInt());
++			prewarmStep(() -> javax.net.ssl.SSLContext.getDefault());
++			prewarmStep(() -> java.net.InetAddress.getLocalHost());
++			prewarmStep(() -> new org.yaml.snakeyaml.Yaml().load("horosa: 1"));
++			prewarmStep(() -> new com.fasterxml.jackson.databind.ObjectMapper()
++					.writeValueAsString(java.util.Collections.singletonMap("horosa", Integer.valueOf(1))));
++		});
++	}
++
++	@Bean
++	public CommandLineRunner horosaFirstRequestPrewarm() {
++		return (args) -> startPrewarmThread("horosa-prewarm-post", () -> {
++			final ClassLoader cl = AstroStudyProgram.class.getClassLoader();
++			final String[] classes = {
++					"spacex.astrostudy.helper.QiMengHelper",
++					"boundless.security.SecurityUtility",
++					"boundless.security.GCMUtility",
++					"boundless.security.RSAUtility",
++					"boundless.spring.help.interceptor.ResponseCrypto",
++					"boundless.utility.JsonUtility",
++					"boundless.net.http.HttpClientUtility",
++					"spacex.astrostudy.helper.NongliHelper",
++					"spacex.astrostudycn.model.OnlyFourColumns",
++					"spacex.astrostudy.helper.predict.PlanetSignPredictHelper",
++			};
++			for (final String cn : classes) {
++				prewarmStep(() -> {
++					try {
++						Class.forName(cn, true, cl);
++					} catch (ClassNotFoundException e) {
++					}
++				});
++			}
++		});
++	}
++
++	public static class HorosaFastXmlReader extends org.springframework.beans.factory.xml.XmlBeanDefinitionReader {
++		public HorosaFastXmlReader(org.springframework.beans.factory.support.BeanDefinitionRegistry registry) {
++			super(registry);
++			String v = System.getenv("HOROSA_XML_VALIDATE");
++			String t = v == null ? "" : v.trim();
++			if (!("1".equals(t) || "true".equalsIgnoreCase(t) || "on".equalsIgnoreCase(t))) {
++				setValidating(false);
++				setNamespaceAware(true);
++			}
++		}
++	}
+ }

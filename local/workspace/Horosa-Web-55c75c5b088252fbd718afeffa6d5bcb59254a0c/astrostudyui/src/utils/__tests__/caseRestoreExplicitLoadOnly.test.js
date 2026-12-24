@@ -82,10 +82,6 @@ const ENTRIES = {
 	divination: (module)=>{ const s = getDivinationSavedCasePayload(module); return s ? { marker: s.payload.marker, key: s.caseVersion } : null; },
 };
 
-// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):
-// `path.join` / `path.relative` 在 Windows 返回反斜杠分隔 ⇒ 下方 `/components\/zeri\//` 过滤恒不中(择日宿主清单塌成空集,
-// 整组择日入口用例连带红)、WHOLE_RECORD_EMITS / SET_CURRENT_CASE_SITES 两张 POSIX 键登记表恒查不中(macOS 恒绿)。
-// 归一到 POSIX 再过滤 / 比对;判据语义零放宽(仍是「全仓每个点都登记、登记表不过期」)。
 const toPosix = (p)=>p.split(path.sep).join('/');
 const relPosix = (from, to)=>toPosix(path.relative(from, to));
 

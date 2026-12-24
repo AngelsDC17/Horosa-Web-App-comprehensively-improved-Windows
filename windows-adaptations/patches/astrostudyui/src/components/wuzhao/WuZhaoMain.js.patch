@@ -1,0 +1,85 @@
+--- a/astrostudyui/src/components/wuzhao/WuZhaoMain.js
++++ b/astrostudyui/src/components/wuzhao/WuZhaoMain.js
+@@ -20,6 +20,8 @@ import { stepPrefetchEnabled, kentangCacheEnabled } from '../../utils/perfFlags'
+ import { cachedKentangFetch } from '../../utils/kentangCache';
+ import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
+ import { formatHumanValue } from '../../utils/humanReadableFields';
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import WuZhaoBoard from './WuZhaoBoard';
+ 
+ import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
+@@ -658,6 +660,7 @@ class WuZhaoMain extends Component{
+ 				return;
+ 			}
+ 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
++				markPanelReady('cnyibu');
+ 				saveModuleAISnapshotLazy('wuzhao', ()=>buildSnapshotText(pan));
+ 			});
+ 		}catch(e){
+@@ -1254,32 +1257,46 @@ class WuZhaoMain extends Component{
+ 		return (
+ 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
+ 				<TabPane tab="概览" key="overview">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(this.sectionsByKey(['qipan', 'shishi']))}
+-						{this.renderRows([{ title: '孤虚关籥将军', rows: flagRows.length ? flagRows : [{ label: '标记', value: '无' }] }])}
+-						{this.renderShifaDetail()}
+-					</div>
++					<FreezeSubTab active={activeKey === 'overview'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(this.sectionsByKey(['qipan', 'shishi']))}
++							{this.renderRows([{ title: '孤虚关籥将军', rows: flagRows.length ? flagRows : [{ label: '标记', value: '无' }] }])}
++							{this.renderShifaDetail()}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="六位" key="positions">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(this.sectionsByKey(['zhao', 'muxiang', 'huoxiang', 'tuxiang', 'jinxiang', 'shuixiang']))}
+-					</div>
++					<FreezeSubTab active={activeKey === 'positions'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(this.sectionsByKey(['zhao', 'muxiang', 'huoxiang', 'tuxiang', 'jinxiang', 'shuixiang']))}
++						</div>
++					)}</FreezeSubTab>
++				</TabPane>
++				<TabPane tab="断辞" key="duanci">
++					<FreezeSubTab active={activeKey === 'duanci'}>{() => this.renderDuanci()}</FreezeSubTab>
++				</TabPane>
++				<TabPane tab="君子小人" key="junzi">
++					<FreezeSubTab active={activeKey === 'junzi'}>{() => this.renderJunzi()}</FreezeSubTab>
+ 				</TabPane>
+-				<TabPane tab="断辞" key="duanci">{this.renderDuanci()}</TabPane>
+-				<TabPane tab="君子小人" key="junzi">{this.renderJunzi()}</TabPane>
+ 				<TabPane tab="纳甲" key="najia">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(this.sectionsByKey(['najia']))}
+-						{classic ? this.renderLiuqinFen(classic) : null}
+-					</div>
++					<FreezeSubTab active={activeKey === 'najia'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(this.sectionsByKey(['najia']))}
++							{classic ? this.renderLiuqinFen(classic) : null}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="神煞行神" key="shensha">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(this.sectionsByKey(['shensha', 'xingshen']))}
+-						{this.renderWeijie()}
+-					</div>
++					<FreezeSubTab active={activeKey === 'shensha'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(this.sectionsByKey(['shensha', 'xingshen']))}
++							{this.renderWeijie()}
++						</div>
++					)}</FreezeSubTab>
++				</TabPane>
++				<TabPane tab="类占" key="leizhan">
++					<FreezeSubTab active={activeKey === 'leizhan'}>{() => this.renderLeizhan()}</FreezeSubTab>
+ 				</TabPane>
+-				<TabPane tab="类占" key="leizhan">{this.renderLeizhan()}</TabPane>
+ 			</Tabs>
+ 		);
+ 	}

@@ -1,0 +1,22 @@
+--- a/astrostudyui/src/utils/__tests__/mcpBridgeStress.test.js
++++ b/astrostudyui/src/utils/__tests__/mcpBridgeStress.test.js
+@@ -104,8 +104,16 @@ describe('外部桥挂死工具(压测实抓 R1:桥串行队列无超时)', ()=>
+ 		expect(man[2]._meta).toBeUndefined();
+ 		expect(man[3]._meta).toEqual({ 'anthropic/requiresUserInteraction': true, 'io.horosa/timeoutMs': 300000 });
+ 		// 键名与壳同一个
+-		const shell = require('fs').readFileSync(require('path').join(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/src/mcp_server.rs'), 'utf8');
+-		expect(shell).toMatch(/TOOL_TIMEOUT_META_KEY: &str = "io\.horosa\/timeoutMs"/);
+-		expect(shell).toMatch(/MAX_TOOL_TIMEOUT: Duration = Duration::from_secs\(1800\)/);
++		const tauriShell = require('path').join(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/src/mcp_server.rs');
++		if(require('fs').existsSync(tauriShell)){
++			const shell = require('fs').readFileSync(tauriShell, 'utf8');
++			expect(shell).toMatch(/TOOL_TIMEOUT_META_KEY: &str = "io\.horosa\/timeoutMs"/);
++			expect(shell).toMatch(/MAX_TOOL_TIMEOUT: Duration = Duration::from_secs\(1800\)/);
++		}else{
++			const core = require(require('path').join(__dirname, '../../../../../../../desktop_installer_bundle/electron/mcp-core.js'));
++			expect(core.TOOL_TIMEOUT_META_KEY).toBe('io.horosa/timeoutMs');
++			expect(core.MAX_TOOL_TIMEOUT_MS).toBe(1800 * 1000);
++			expect(['long_one', 'short_one', 'plain', 'asks'].map((n)=>core.declaredTimeoutIn(man, n))).toEqual([600000, null, null, 300000]);
++		}
+ 	});
+ });

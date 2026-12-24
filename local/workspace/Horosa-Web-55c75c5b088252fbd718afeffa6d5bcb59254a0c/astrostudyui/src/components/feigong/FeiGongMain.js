@@ -280,7 +280,6 @@ class FeiGongMain extends Component {
 		const dayZhi = inputs.useDayGZ ? c.dayZhi : inputs.dayZhi;
 		const ju = buildJu({ zhi: qz, dayGan, dayZhi });
 		if(!ju){ clearModuleAISnapshot('feigong'); return this.setState({ error: '起支非法,不可定局', ju: null }); }
-		// horosa_panel_ready_v1:ju 落定 = 飞宫盘(中栏)与断语(右栏)画完的那一次 setState。
 		this.setState({ ju, error: '' }, ()=>{ markPanelReady('cnyibu'); this.saveSnap(); });
 	}
 	setSettings(patch){
@@ -498,9 +497,6 @@ class FeiGongMain extends Component {
 		);
 		const wait = (t)=><div style={{ color: 'var(--horosa-text-secondary)', fontSize: 12, padding: '6px 2px' }}>{t}</div>;
 		return (
-			// horosa_freeze_subtabs_v1:右栏辅目冻结。原为非受控 Tabs → 改受控
-			// (activeKey 取 state.auxTab,缺省即原首目;onChange 记进 state),切页行为逐字不变,
-			// 只是让 FreezeSubTab 拿得到 active。冻结≠卸载,切回即拿最新 children 立刻重画。
 			<Tabs size="small" className="horosa-fg-aux horosa-cnx-aux"
 				activeKey={this.state.auxTab || 'zhuke'}
 				onChange={(k)=>this.setState({ auxTab: k })}>

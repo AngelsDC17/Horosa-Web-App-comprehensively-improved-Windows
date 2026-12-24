@@ -1,0 +1,228 @@
+--- a/astrostudyui/src/components/calendar/TongshuMain.js
++++ b/astrostudyui/src/components/calendar/TongshuMain.js
+@@ -16,6 +16,9 @@ import { sanyuanLiexiuDay, sanyuanYearPoints } from './tongshu/sanyuanLiexiu';
+ import { wutuMonth } from './tongshu/wutu';
+ import { xuankongDay, xuankongForHour } from './tongshu/xuankong';
+ import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
++import { techniqueResultCacheEnabled } from '../../utils/perfFlags';
++import { markInteractionStart, markPanelReady } from '../../utils/perfMark';
++import { calendarPanelShouldUpdate } from './NongLiMain';
+ import { civilMonthDays, civilJdnOfYmd } from '../../utils/civilCalendar';
+ import { civilJdnOfDateStr } from '../../utils/dateStrSafe';
+ import { pressable } from '../../utils/pressable';
+@@ -25,26 +28,48 @@ const MODULE = 'calendar-tongshu';
+ function verdictTone(level) { return level === 'good' ? 'is-good' : (level === 'bad' ? 'is-bad' : 'is-neutral'); }
+ 
+ // 董公中栏：本月逐日值日（建除 + 金神七煞/三吉星 + 所选用事宜/忌），点击选日。
+-function DonggongMonth({ y, m, activeYmd, event, onPick }) {
+-	// 本月真实存在的日号(民用历单源:1500-02 有 29 日,1582-10 没有 5–14 日)
+-	const rows = [];
+-	for (const d of civilMonthDays(y, m)) {
+-		const r = donggongDay({ y, m, d });
+-		const yv = yongshiVerdict(buildHuangliDay(y, m, d), event);
+-		const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+-		rows.push(
+-			<div key={d} className={`horosa-tongshu-dayrow ${ymd === activeYmd ? 'is-active' : ''} ${yv.level === 'yi' ? 'is-yi-day' : (yv.level === 'ji' || yv.level === 'conflict' ? 'is-ji-day' : '')}`} {...pressable(()=> onPick(ymd))}>
+-				<span className='horosa-tongshu-dayrow-d'>{d}</span>
+-				<span className='horosa-tongshu-dayrow-gz'>{r.dayGZ}</span>
+-				<span className='horosa-tongshu-dayrow-jc'>{r.jianchu}</span>
+-				{yv.level === 'yi' ? <Tag className='horosa-huangli-tag is-good'>宜{event}</Tag> : null}
+-				{yv.level === 'ji' ? <Tag className='horosa-huangli-tag is-bad'>忌{event}</Tag> : null}
+-				{yv.level === 'conflict' ? <Tag className='horosa-huangli-tag is-bad'>{event}·宜忌相冲</Tag> : null}
+-				{r.jinshen.hit ? <Tag className='horosa-huangli-tag is-bad'>金神七煞</Tag> : null}
+-				{r.sanxing ? <Tag className='horosa-huangli-tag is-good'>{r.sanxing}</Tag> : null}
+-			</div>,
+-		);
++const TS_MEM = new Map();
++const TS_MEM_MAX = 256;
++function tsMemo(key, build) {
++	if (!techniqueResultCacheEnabled()) { return build(); }
++	if (TS_MEM.has(key)) { return TS_MEM.get(key); }
++	const val = build();
++	TS_MEM.set(key, val);
++	if (TS_MEM.size > TS_MEM_MAX) {
++		const first = TS_MEM.keys().next().value;
++		if (first !== undefined) { TS_MEM.delete(first); }
+ 	}
++	return val;
++}
++
++function donggongMonthData(y, m, event) {
++	return tsMemo(`dg|${y}|${m}|${event || ''}`, ()=>{
++		const out = [];
++		for (const d of civilMonthDays(y, m)) {
++			out.push({
++				d,
++				ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
++				r: donggongDay({ y, m, d }),
++				yv: yongshiVerdict(buildHuangliDay(y, m, d), event),
++			});
++		}
++		return out;
++	});
++}
++
++function DonggongMonth({ y, m, activeYmd, event, onPick }) {
++	const rows = donggongMonthData(y, m, event).map(({ d, ymd, r, yv })=> (
++		<div key={d} className={`horosa-tongshu-dayrow ${ymd === activeYmd ? 'is-active' : ''} ${yv.level === 'yi' ? 'is-yi-day' : (yv.level === 'ji' || yv.level === 'conflict' ? 'is-ji-day' : '')}`} {...pressable(()=> onPick(ymd))}>
++			<span className='horosa-tongshu-dayrow-d'>{d}</span>
++			<span className='horosa-tongshu-dayrow-gz'>{r.dayGZ}</span>
++			<span className='horosa-tongshu-dayrow-jc'>{r.jianchu}</span>
++			{yv.level === 'yi' ? <Tag className='horosa-huangli-tag is-good'>宜{event}</Tag> : null}
++			{yv.level === 'ji' ? <Tag className='horosa-huangli-tag is-bad'>忌{event}</Tag> : null}
++			{yv.level === 'conflict' ? <Tag className='horosa-huangli-tag is-bad'>{event}·宜忌相冲</Tag> : null}
++			{r.jinshen.hit ? <Tag className='horosa-huangli-tag is-bad'>金神七煞</Tag> : null}
++			{r.sanxing ? <Tag className='horosa-huangli-tag is-good'>{r.sanxing}</Tag> : null}
++		</div>
++	));
+ 	return <div className='horosa-tongshu-month'>{rows}</div>;
+ }
+ 
+@@ -99,7 +124,7 @@ function DonggongDetail({ y, m, d, event }) {
+ 
+ // 奇门叠数：12 时辰各自叠数与吉凶（出行择时），点击看诗解。选中时辰由 TongshuMain 持有。
+ function QimenPanes({ y, m, d, selHour, onSelHour }) {
+-	const r = qimenDieShuDay({ y, m, d });
++	const r = tsMemo(`qm|${y}|${m}|${d}`, ()=> qimenDieShuDay({ y, m, d }));
+ 	const active = selHour ? r.rows.find((x)=> x.hourZhi === selHour) : (r.rows.find((x)=> x.jx === '吉') || r.rows[0]);
+ 	return {
+ 		mid: (
+@@ -141,14 +166,15 @@ function QimenPanes({ y, m, d, selHour, onSelHour }) {
+ 
+ // 三垣列宿：本日天帝加临 + 距最近加临 + 十六吉曜按「用事类」高亮断语库。
+ function SanyuanPanes({ y, m, d, use = '建宅', onPick }) {
+-	const r = sanyuanLiexiuDay({ y, m, d });
+-	const points = sanyuanYearPoints(y);
++	const r = tsMemo(`sy|${y}|${m}|${d}`, ()=> sanyuanLiexiuDay({ y, m, d }));
++	const yearPts = (yy)=> tsMemo(`syp|${yy}`, ()=> sanyuanYearPoints(yy));
++	const points = yearPts(y);
+ 	const hitNames = new Set(r.hitStars.map((s)=> s.name));
+ 	const USE_FIELDS = ['建宅', '安葬', '修造', '造命'];
+ 	const useField = USE_FIELDS.includes(use) ? use : '建宅';
+ 	// 距最近天帝加临日（含跨年前后）：跨 y-1/y/y+1 三年取全部点位求最小天差。
+ 	const sel = civilJdnOfYmd(y, m, d);   // 民用历日序数(跨改历不多算 10 天)
+-	const allPts = [...sanyuanYearPoints(y - 1), ...points, ...sanyuanYearPoints(y + 1)];
++	const allPts = [...yearPts(y - 1), ...points, ...yearPts(y + 1)];
+ 	let nearest = null;
+ 	allPts.forEach((p)=>{
+ 		const diff = civilJdnOfDateStr(p.ymd) - sel;
+@@ -205,7 +231,7 @@ function SanyuanPanes({ y, m, d, use = '建宅', onPick }) {
+ 
+ // 天元乌兔：本月逐日乌兔值星（太阳/太阴/九星），点击选日。
+ function WutuPanes({ y, m, d, onPick }) {
+-	const M = wutuMonth({ y, m, d });
++	const M = tsMemo(`wt|${y}|${m}|${d}`, ()=> wutuMonth({ y, m, d }));
+ 	const activeYmd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+ 	const active = M.rows.find((r)=> r.ymd === activeYmd) || M.rows[0];
+ 	const starCls = (jx)=> (jx === 'good' ? 'is-good' : 'is-bad');
+@@ -256,9 +282,9 @@ function xkTagCls(jx) { return jx === 'good' ? 'is-good' : (jx === 'bad' ? 'is-b
+ 
+ // 三元玄空：12 时辰玄空日课（五吉/日课吉凶），点击看四柱卦象。
+ function XuankongPanes({ y, m, d, mingYear, selHour, onSelHour }) {
+-	const D = xuankongDay({ y, m, d }, mingYear);
++	const D = tsMemo(`xk|${y}|${m}|${d}|${mingYear || ''}`, ()=> xuankongDay({ y, m, d }, mingYear));
+ 	const hz = selHour || (D.rows.find((x)=> x.level.jx === 'good') || D.rows[0]).hourZhi;
+-	const full = xuankongForHour({ y, m, d, hourZhi: hz }, mingYear);
++	const full = tsMemo(`xkh|${y}|${m}|${d}|${hz}|${mingYear || ''}`, ()=> xuankongForHour({ y, m, d, hourZhi: hz }, mingYear));
+ 	const P = full.pillars;
+ 	// rel 为完整五机名（生入/克入/同旺/生成/合十/生出/克出/无关），按进神吉·退神凶着色。
+ 	const rowOf = (label, p, rel)=> (
+@@ -313,15 +339,6 @@ function XuankongPanes({ y, m, d, mingYear, selHour, onSelHour }) {
+ }
+ 
+ class TongshuMain extends Component {
+-	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
+-	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
+-	shouldComponentUpdate(nextProps, nextState){
+-		if(nextState !== this.state){
+-			return true;
+-		}
+-		return !wrapperPropsEqual(this.props, nextProps);
+-	}
+-
+ 	constructor(props) {
+ 		super(props);
+ 		const settings = loadTongshuSettings();
+@@ -329,23 +346,39 @@ class TongshuMain extends Component {
+ 		this.onSettingChange = this.onSettingChange.bind(this);
+ 		this.onDateChange = this.onDateChange.bind(this);
+ 		this.pickDay = this.pickDay.bind(this);
++		this.onSelHour = this.onSelHour.bind(this);
+ 		this.saveAISnapshot = this.saveAISnapshot.bind(this);
+ 		this.handleSnapshotRefreshRequest = this.handleSnapshotRefreshRequest.bind(this);
+ 	}
+ 
+ 	ymd() { return this.state.date.format('YYYY-MM-DD'); }
+ 
+-	onSettingChange(patch) {
+-		const settings = { ...this.state.settings, ...patch };
+-		saveTongshuSettings(settings);
+-		this.setState({ settings }, this.saveAISnapshot);
++	settle() {
++		this.saveAISnapshot();
++		markPanelReady('calendar');
+ 	}
+ 
+-	onDateChange(dt) { this.setState({ date: dt.value }, this.saveAISnapshot); }
++	onSettingChange(patch) {
++		markInteractionStart('calendar');
++		const settings = { ...this.state.settings, ...patch };
++		saveTongshuSettings(settings);
++		this.setState({ settings }, ()=> this.settle());
++	}
++
++	onDateChange(dt) {
++		markInteractionStart('calendar');
++		this.setState({ date: dt.value }, ()=> this.settle());
++	}
+ 
+ 	pickDay(ymd) {
++		markInteractionStart('calendar');
+ 		const dt = new DateTime().parse(`${ymd} 12:00:00`, 'yyyy-MM-dd HH:mm:ss');
+-		this.setState({ date: dt }, this.saveAISnapshot);
++		this.setState({ date: dt }, ()=> this.settle());
++	}
++
++	onSelHour(h) {
++		markInteractionStart('calendar');
++		this.setState({ qimenHour: h }, ()=> { this.settle(); this.saveAISnapshot(); });
+ 	}
+ 
+ 	saveAISnapshot() {
+@@ -366,6 +399,7 @@ class TongshuMain extends Component {
+ 			window.addEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
+ 		}
+ 		this.saveAISnapshot();
++		markPanelReady('calendar');
+ 	}
+ 
+ 	componentWillUnmount() {
+@@ -374,6 +408,10 @@ class TongshuMain extends Component {
+ 		}
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState) {
++		return calendarPanelShouldUpdate(this.props, nextProps, this.state, nextState);
++	}
++
+ 	renderPanes() {
+ 		const s = this.state.settings;
+ 		const ymd = this.ymd();
+@@ -387,7 +425,7 @@ class TongshuMain extends Component {
+ 			};
+ 		}
+ 		if (s.school === 'qimen') {
+-			return QimenPanes({ y, m, d, selHour: this.state.qimenHour, onSelHour: (h)=> this.setState({ qimenHour: h }, this.saveAISnapshot) });
++			return QimenPanes({ y, m, d, selHour: this.state.qimenHour, onSelHour: this.onSelHour });
+ 		}
+ 		if (s.school === 'sanyuanliexiu') {
+ 			return SanyuanPanes({ y, m, d, use: s.liexiuUse, onPick: this.pickDay });
+@@ -396,7 +434,7 @@ class TongshuMain extends Component {
+ 			return WutuPanes({ y, m, d, onPick: this.pickDay });
+ 		}
+ 		if (s.school === 'sanyuan') {
+-			return XuankongPanes({ y, m, d, mingYear: s.mingYear, selHour: this.state.qimenHour, onSelHour: (h)=> this.setState({ qimenHour: h }, this.saveAISnapshot) });
++			return XuankongPanes({ y, m, d, mingYear: s.mingYear, selHour: this.state.qimenHour, onSelHour: this.onSelHour });
+ 		}
+ 		const school = TONGSHU_SCHOOL_MAP[s.school] || {};
+ 		const stub = <div className='horosa-empty-hint'>「{school.label}」正在开发中，敬请期待。</div>;

@@ -1,0 +1,63 @@
+--- a/astrostudyui/src/components/lrzhan/main/rightTabs.js
++++ b/astrostudyui/src/components/lrzhan/main/rightTabs.js
+@@ -19,6 +19,7 @@ import { FreezeSubTab } from '../../comp/FreezeInactive';
+ import { QIZHENG_PLANET_COLOR, QIZHENG_WUXING_COLOR } from './ganzhiHelpers';
+ import { buildReferenceDocumentText, buildOverviewReferenceText, filterBiFaListByQuery } from './referenceOverview';
+ import { LiuRengRefCard, LiuRengRefEmpty, LiuRengRefFacts, LiuRengRefGroupTitle } from '../LiuRengRefCard';
++import { buildQiZhengItems } from './ganzhiHelpers';
+ const TabPane = Tabs.TabPane;
+ 
+ export const rightTabMethods = {
+@@ -387,8 +388,8 @@ export const rightTabMethods = {
+ 			xiaojuMainItems,
+ 			xiaojuReferenceItems,
+ 			overviewItems,
+-			qizhengItems,
+-			metaItems,
++			chart,
++			displayRunYear,
+ 		} = refData;
+ 		const ctx = refBundle && refBundle.context ? refBundle.context : null;
+ 		// 「小局」已并入「格局」tab(旧 key 'xiaoju' 归一到 'dage',免旧状态落空白页)
+@@ -432,7 +433,9 @@ export const rightTabMethods = {
+ 					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="信息" key="meta">
+-					<FreezeSubTab active={activeTabKey === 'meta'}>{() => (
++					<FreezeSubTab active={activeTabKey === 'meta'}>{()=>{
++					const metaItems = this.buildQuickMetaItems(displayRunYear);
++					return (
+ 					<div className="horosa-liureng-reference-tab-body">
+ 						{metaItems && metaItems.length ? metaItems.map((group)=>(
+ 							<Card key={`meta_${group.title}`} size='small' style={{ marginBottom: 8 }} title={group.title}>
+@@ -451,7 +454,8 @@ export const rightTabMethods = {
+ 							</Card>
+ 						)}
+ 					</div>
+-					)}</FreezeSubTab>
++					);
++					}}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="毕法" key="bifa">
+ 					<FreezeSubTab active={activeTabKey === 'bifa'}>{() => this.renderBiFaTab(ctx)}</FreezeSubTab>
+@@ -499,7 +503,9 @@ export const rightTabMethods = {
+ 					<FreezeSubTab active={activeTabKey === 'xiang'}>{() => this.renderXiangTab(ctx)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="七政" key="qizheng">
+-					<FreezeSubTab active={activeTabKey === 'qizheng'}>{() => (
++					<FreezeSubTab active={activeTabKey === 'qizheng'}>{()=>{
++					const qizhengItems = buildQiZhengItems(chart);
++					return (
+ 					<div className="horosa-liureng-reference-tab-body">
+ 						{qizhengItems && qizhengItems.length ? (
+ 							<Card size='small'>
+@@ -553,7 +559,8 @@ export const rightTabMethods = {
+ 							</Card>
+ 						)}
+ 					</div>
+-					)}</FreezeSubTab>
++					);
++					}}</FreezeSubTab>
+ 				</TabPane>
+ 			</Tabs>
+ 		);

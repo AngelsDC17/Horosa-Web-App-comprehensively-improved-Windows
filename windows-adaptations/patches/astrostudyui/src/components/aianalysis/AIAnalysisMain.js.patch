@@ -1,0 +1,58 @@
+--- a/astrostudyui/src/components/aianalysis/AIAnalysisMain.js
++++ b/astrostudyui/src/components/aianalysis/AIAnalysisMain.js
+@@ -64,6 +64,8 @@ import { pruneHiddenHistorySelection as pruneHiddenHistorySelectionImpl, syncCon
+ import { renderMaterialModal as renderMaterialModalImpl, renderTemplateModal as renderTemplateModalImpl, renderBundlePreviewModal as renderBundlePreviewModalImpl, renderFolderDrawer as renderFolderDrawerImpl, renderBundleModal as renderBundleModalImpl, renderProviderSwitchModal as renderProviderSwitchModalImpl, renderProviderModal as renderProviderModalImpl, renderTemplatePreviewDrawer as renderTemplatePreviewDrawerImpl } from './main/dialogs';
+ import { openConversation as openConversationImpl, ensureConversationRecord as ensureConversationRecordImpl, updateConversationMeta as updateConversationMetaImpl, handleSend as handleSendImpl, applyBundle as applyBundleImpl, handleBranchFromMessage as handleBranchFromMessageImpl } from './main/conversationFlow';
+ import { exportWorkspaceBackupInner as exportWorkspaceBackupInnerImpl, pruneBundleRefs as pruneBundleRefsImpl, fetchModelsAndEmbeddings as fetchModelsAndEmbeddingsImpl } from './main/workspaceActions';
++import { FreezeSubTab } from '../comp/FreezeInactive';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ const { Dragger } = Upload;
+ const { TabPane } = Tabs;
+@@ -546,7 +548,9 @@ function AIAnalysisMain(props){
+ 	React.useEffect(()=>{
+ 		if(props.hook){
+ 			props.hook.fun = ()=>{
+-				loadWorkspace({ keepConversation: true });
++				loadWorkspace({ keepConversation: true }).then(()=>{
++					markPanelReady('aianalysis');
++				}).catch(()=>{ });
+ 			};
+ 		}
+ 	}, [props.hook, loadWorkspace]);
+@@ -1325,25 +1329,35 @@ function AIAnalysisMain(props){
+ 					style={{ height: '100%', minHeight: 0 }}
+ 				>
+ 					<TabPane tab={<span>{SECONDARY_TABS[0].icon}分析</span>} key="analysis">
++						<FreezeSubTab active={innerTab === 'analysis'}>{()=>(
+ 						<div className={styles.pane}>{renderAnalysisPane()}</div>
++					)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab={<span>{SECONDARY_TABS[1].icon}历史</span>} key="history">
++						<FreezeSubTab active={innerTab === 'history'}>{()=>(
+ 						<div className={styles.pane}>
+ 							{deepLoading ? <div style={{ padding: '4px 12px', color: 'var(--horosa-text-secondary, #999)', fontSize: 12 }}>会话记录载入中…</div> : null}
+ 							{renderHistoryPane()}
+ 						</div>
++					)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab={<span>{SECONDARY_TABS[2].icon}资料</span>} key="materials">
++						<FreezeSubTab active={innerTab === 'materials'}>{()=>(
+ 						<div className={styles.pane}>
+ 							{deepLoading ? <div style={{ padding: '4px 12px', color: 'var(--horosa-text-secondary, #999)', fontSize: 12 }}>资料库载入中…</div> : null}
+ 							{renderMaterialsPane()}
+ 						</div>
++					)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab={<span>{SECONDARY_TABS[3].icon}模版</span>} key="templates">
++						<FreezeSubTab active={innerTab === 'templates'}>{()=>(
+ 						<div className={styles.pane}>{renderTemplatesPane()}</div>
++					)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab={<span>{SECONDARY_TABS[4].icon}设置</span>} key="settings">
++						<FreezeSubTab active={innerTab === 'settings'}>{()=>(
+ 						<div className={styles.pane}>{renderSettingsPane()}</div>
++					)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab={<span>{SECONDARY_TABS[5].icon}进阶</span>} key="advanced">
+ 						<div className={styles.pane}>{renderAdvancedPane()}</div>

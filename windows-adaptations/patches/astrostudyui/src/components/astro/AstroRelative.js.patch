@@ -1,0 +1,98 @@
+--- a/astrostudyui/src/components/astro/AstroRelative.js
++++ b/astrostudyui/src/components/astro/AstroRelative.js
+@@ -27,6 +27,8 @@ import UpdatingBadge from '../common/UpdatingBadge';
+ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
+ import { recordSeedsForFieldWrite } from '../../utils/newChartSeeds';
+ import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
++import { FreezeSubTab } from '../comp/FreezeInactive';
++import { markPanelReady } from '../../utils/perfMark';
+ import { getLocalChart } from '../../utils/localcharts';
+ import QuickDockBar from '../common/QuickDockBar';
+ 
+@@ -662,6 +664,7 @@ class AstroRelative extends Component{
+ 			if(sentTab !== this.state.currentTab){
+ 				return;
+ 			}
++			markPanelReady('relativechart');
+ 			let hook = this.state.hook[sentTab];
+ 			if(hook && hook.fun){
+ 				hook.fun(res);
+@@ -813,6 +816,7 @@ class AstroRelative extends Component{
+ 							style={{ height: height }}
+ 						>
+ 							<TabPane tab="比较盘" key="Comp">
++								<FreezeSubTab active={this.state.currentTab === 'Comp'}>
+ 									<AstroCompare
+ 										value={hook.Comp.result}
+ 									height={height}
+@@ -833,8 +837,10 @@ class AstroRelative extends Component{
+ 										aspects={this.props.aspects}
+ 										hook={hook.Comp}	
+ 									/>
++								</FreezeSubTab>
+ 							</TabPane>
+ 							<TabPane tab="组合盘" key="Composite">
++								<FreezeSubTab active={this.state.currentTab === 'Composite'}>
+ 									<AstroComposite 
+ 										relativeContext={this.relativeContextFor('Composite')}
+ 										wheelArt={this.props.wheelArt}
+@@ -857,8 +863,10 @@ class AstroRelative extends Component{
+ 										aspects={this.props.aspects}
+ 										hook={hook.Composite}	
+ 									/>
++								</FreezeSubTab>
+ 							</TabPane>
+ 							<TabPane tab="影响盘" key="Synastry">
++								<FreezeSubTab active={this.state.currentTab === 'Synastry'}>
+ 									<AstroSynastry 
+ 										relativeContext={this.relativeContextFor('Synastry')}
+ 										wheelArt={this.props.wheelArt}
+@@ -881,8 +889,10 @@ class AstroRelative extends Component{
+ 										aspects={this.props.aspects}
+ 										hook={hook.Synastry}	
+ 									/>
++								</FreezeSubTab>
+ 							</TabPane>
+ 							<TabPane tab="时空中点盘" key="TimeSpace">
++								<FreezeSubTab active={this.state.currentTab === 'TimeSpace'}>
+ 									<AstroTimeSpace 
+ 										relativeContext={this.relativeContextFor('TimeSpace')}
+ 										wheelArt={this.props.wheelArt}
+@@ -905,8 +915,10 @@ class AstroRelative extends Component{
+ 										aspects={this.props.aspects}
+ 										hook={hook.TimeSpace}	
+ 									/>
++								</FreezeSubTab>
+ 							</TabPane>
+ 								<TabPane tab="马克斯盘" key="Marks">
++									<FreezeSubTab active={this.state.currentTab === 'Marks'}>
+ 										<AstroMarks 
+ 										relativeContext={this.relativeContextFor('Marks')}
+ 											wheelArt={this.props.wheelArt}
+@@ -929,21 +941,26 @@ class AstroRelative extends Component{
+ 										aspects={this.props.aspects}
+ 										hook={hook.Marks}	
+ 										/>
++									</FreezeSubTab>
+ 								</TabPane>
+ 								<TabPane tab="关系量化" key="Score">
++									<FreezeSubTab active={this.state.currentTab === 'Score'}>
+ 										<AstroRelativeScore
+ 											params={this.genParams()}
+ 											height={height}
+ 											onResult={(r)=>{ hook.Score.result = r; this.saveRelativeSnapshot(); }}
+ 										/>
++									</FreezeSubTab>
+ 								</TabPane>
+ 								<TabPane tab="八重合" key="Ashtakoota">
++									<FreezeSubTab active={this.state.currentTab === 'Ashtakoota'}>
+ 										<AstroAshtakoota
+ 											params={this.genParams()}
+ 											height={height}
+ 											maleDefault={maleSideOf(this.state.chartA && this.state.chartA.record.gender, this.state.chartB && this.state.chartB.record.gender)}
+ 											onResult={(r)=>{ hook.Ashtakoota.result = r; this.saveRelativeSnapshot(); }}
+ 										/>
++									</FreezeSubTab>
+ 								</TabPane>
+ 
+ 							</Tabs>

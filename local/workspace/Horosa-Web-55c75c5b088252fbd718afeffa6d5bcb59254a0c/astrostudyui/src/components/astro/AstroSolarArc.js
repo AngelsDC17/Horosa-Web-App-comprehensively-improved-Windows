@@ -29,7 +29,6 @@ class AstroSolarArc extends Component{
 
 		this.unmounted = false;
 
-		// horosa_no_mutate_chart_params_v1:同 genNatalParams —— 在副本上派生 date/time,不写共享盘对象。
 		const srcParams = (this.props.value && this.props.value.params) ? this.props.value.params : {};
 		let qryparam = { ...srcParams };
 		if(qryparam.birth){
@@ -128,11 +127,6 @@ class AstroSolarArc extends Component{
 	}
 
 	genNatalParams(chartObj){
-		// horosa_no_mutate_chart_params_v1(PERF-R9 Ship 6):此前是 `let qryparam = chartObj.params`
-		// 然后直接 `qryparam.date = …` —— 就地变异**共享的盘对象**。副作用是真的:
-		// AstroExtraCommon.chartRequestKey 把 params.date/time 计入请求键,于是「本技法有没有被挂载过」
-		// 会改变其它技法的缓存键。改为在本地副本上派生(birth 仍是唯一真源,chartParams 侧本就有同款回退),
-		// 盘对象自此只读 —— 这也是任何按引用比较的 memo/sCU 能成立的前提。
 		const src = (chartObj && chartObj.params) ? chartObj.params : {};
 		let qryparam = { ...src };
 		if(qryparam.birth){
@@ -204,7 +198,6 @@ class AstroSolarArc extends Component{
 		};
 
 		this.setState(st, ()=>{
-			// horosa_panel_ready_v1:推运盘数据落定(中栏盘 + 右栏相位同源于 st.dirChart)的唯一提交点。
 			markPanelReady('direction');
 			const chartValue = chartValueAtRequest;
 			saveModuleAISnapshotLazy('solararc', ()=>buildPredictiveSnapshotText(chartValue, st.params, result, 'solararc'), this.snapshotMeta());

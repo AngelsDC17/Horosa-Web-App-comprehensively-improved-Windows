@@ -1,15 +1,3 @@
-// horosa_prefetch_runtime_whitelist_v1 金标(PERF-R9 Ship 7)——「白名单是运行时闸,不是注释」。
-//
-// 病根(本轮之前):任务契约是 {name, run},run 是不可内省的闭包 —— PREFETCH_ALLOWED_PATHS /
-// PREFETCH_FORBIDDEN_MARKERS 只是文档 + 一个 jest 快照,submitStepPrefetch 从不看 URL。
-// 于是任何登记方都能把【随机起卦 / 取现时 / 流式】端点塞进预取队列而无人察觉;而预取这些
-// 端点 = 把随机结果或「此刻」钉死进缓存 = 功能性降级(比慢更糟)。
-//
-// 本文件钉两层:
-//   ① 提交层:声明 path 不在白名单(或命中禁词)的任务【丢弃】,零执行;
-//   ② 运行层(纵深防御,因为 path 是自述的):预取作用域内,request.js / chartFetch.js
-//      对不合格 URL 直接拒发 —— 「任务谎报 path」也漏不出去。
-// 两层的拒绝都累加进 prefetchRefusalCount,故「零泄漏」可被机械断言。
 import {
 	submitStepPrefetch, __resetStepPrefetch, prefetchRefusalCount,
 	isPrefetchPathAllowed, guardPrefetchUrl, isInPrefetchScope, normalizePrefetchPath,
@@ -17,10 +5,6 @@ import {
 import request from '../request';
 import { fetchChartWithRetry } from '../chartFetch';
 
-// 题面点名的七类:随机骰子 / 地占 / 太玄(seedInBody) / 荆诀 / AI 流式 / 天文馆(取现时) / moira。
-// (v3.7.1 收敛:G6 精确豁免退役 —— 七政规则预热改上游链式单任务[任务体内 await 续段发请求,
-//  白名单只见声明路径 '/chart'],'/qizheng/moira' 回归恒拦;太玄按上游政策表 seedInBody 入禁,
-//  五兆按政策表 deterministic 入准[组件层判 ganzhi;kentangCache 随机档缓存守卫仍在]。)
 const FORBIDDEN_TASK_PATHS = [
 	'/predict/dice',
 	'/geomancy/reading',
@@ -49,7 +33,7 @@ describe('🔴 第①层:提交即拦 —— 随机/取现时/流式端点零执
 			run: () => { ran.push(p); return Promise.resolve(); },
 		})));
 		await wait(1200);
-		expect(ran).toEqual([]);                                   // 零执行
+		expect(ran).toEqual([]);
 		expect(prefetchRefusalCount() - before).toBe(FORBIDDEN_TASK_PATHS.length);
 	});
 
@@ -99,7 +83,7 @@ describe('🔴 第②层:纵深防御 —— 任务谎报 path 也漏不出去',
 				.then((v) => { settled = v; }),
 		}]);
 		await wait(1200);
-		expect(settled).toBeUndefined();                     // 没发出去,也没抛给调用方
+		expect(settled).toBeUndefined();
 		expect(prefetchRefusalCount()).toBeGreaterThan(before);
 	});
 
@@ -130,15 +114,12 @@ describe('🔴 第②层:纵深防御 —— 任务谎报 path 也漏不出去',
 
 describe('🔴 白名单判定本身', () => {
 	test('禁词优先于允许前缀:moira 全族恒拦(v3.7.1 起 G6 豁免退役,链式预热不经白名单)', () => {
-		// /qizheng/ 前缀本身不在允许集(bazi 精准化同轮收窄);kentang 侧走 /qizhengkin/pan。
 		expect(isPrefetchPathAllowed('/qizhengkin/pan')).toBe(true);
 		expect(isPrefetchPathAllowed('/qizheng/moira')).toBe(false);
 		expect(isPrefetchPathAllowed(`${ROOT}/qizheng/moira?x=1`)).toBe(false);
 		expect(isPrefetchPathAllowed('/qizheng/moira/extra')).toBe(false);
 		expect(isPrefetchPathAllowed('/aimoira/pan')).toBe(false);
-		// [Windows-only] /chart3d:3D 状态路由补位(上游列表无此路由;AstroChartMain3D 声明它)。
 		expect(isPrefetchPathAllowed('/chart3d/state')).toBe(true);
-		// bazi 精准化:读端点可预取,族内写端点默认拒。
 		expect(isPrefetchPathAllowed('/bazi/birth')).toBe(true);
 		expect(isPrefetchPathAllowed('/bazi/pattern')).toBe(false);
 	});

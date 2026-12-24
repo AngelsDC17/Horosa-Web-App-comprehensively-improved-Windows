@@ -16,10 +16,6 @@ const protocol = require(path.join(HEADLESS, 'protocol'));
 const rest = require(path.join(HEADLESS, 'rest'));
 const cli = require(path.join(HEADLESS, 'cli'));
 
-// horosa_win_shell_const_v1(Windows 侧移植适配):Windows 壳是 Electron,MCP / REST / 终端命令的同名常量住在
-// desktop_installer_bundle/electron/{mcp-core,rest-api,horosa-cli}.js(纯 JS,直接 require 取值)。Tauri 源缺席时 ① / ② 与它们逐项对拍,
-// 判据零放宽(同一组常量、同一份用例表、同一份 OpenAPI 请求头、同一种投页预算)。逐句换取值处而不另起一组:
-// 上游再加读 Rust 源的断言,在 Windows 上会直接红(找不到文件),不会静默少测。
 const ELECTRON_SRC = path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron');
 const EL = fs.existsSync(TAURI_SRC) ? null : {
 	core: require(path.join(ELECTRON_SRC, 'mcp-core.js')),
@@ -91,7 +87,6 @@ describe('① 与桌面壳逐项对拍', ()=>{
 			const elDoc = EL.rest.openapiDoc([{ name: 'create_chart_record', level: 'additive', inputSchema: { type: 'object' } }, { name: 'list_records', level: 'read', inputSchema: { type: 'object', properties: { query: { type: 'string' } } } }], '9.9.9');
 			expect(elDoc.paths['/tools/create_chart_record'].post.parameters.find((x)=>x.name === 'Idempotency-Key')).toMatchObject({ in: 'header', required: false, schema: { type: 'string', maxLength: 200 } });
 			expect(elDoc.paths['/tools/list_records'].post.parameters.some((x)=>x.name === 'Idempotency-Key')).toBe(false);
-			// 两份文档逐字同形(路径 / 参数 / 错误状态表 / 错误体结构)
 			expect(elDoc.paths).toEqual(doc.paths);
 			expect(elDoc.components).toEqual(doc.components);
 		}else{ expect(restRs).toMatch(/"name": "Idempotency-Key", "in": "header"/); }
@@ -110,7 +105,6 @@ describe('① 与桌面壳逐项对拍', ()=>{
 		const er = EL ? '' : /pub const ERROR_RESPONSES: \[\(&str, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
 		expect(EL ? EL.rest.ERROR_RESPONSES : Array.from(er.matchAll(/\("(\d+)",\s*"([^"]+)"\)/g)).map((m)=>[m[1], m[2]])).toEqual(rest.ERROR_RESPONSES);
 		if(EL){
-			// 行为两边同:数字码 → 字符串;text=0 只在成功且有 data 时去正文;超限 429 / 超时 504
 			expect(EL.rest.rpcErrorName(-32602)).toBe(rest.rpcErrorName(-32602));
 			expect(EL.rest.rpcErrorName(1)).toBe(rest.rpcErrorName(1));
 			const both = (r, drop)=>[EL.rest.toolResultBodyOpts(r, drop), rest.toolResultBody(r, { dropText: drop })];

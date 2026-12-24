@@ -1,0 +1,12 @@
+--- a/astrostudysrv/boundless/src/main/java/boundless/utility/ProgArgsHelper.java
++++ b/astrostudysrv/boundless/src/main/java/boundless/utility/ProgArgsHelper.java
+@@ -41,6 +41,9 @@ public class ProgArgsHelper {
+ 		if(StringUtility.isNullOrEmpty(orgv)){
+ 			return "";
+ 		}
++		if(orgv.indexOf("$127.0.0.1") < 0 && orgv.indexOf("$LOCALHOST") < 0){
++			return orgv.replace("$APP_PATH", ApplicationUtility.getAppPath());
++		}
+ 		String[] ips = IPUtility.getLocalIps();
+ 		if(ips == null || ips.length == 0){
+ 			return orgv.replace("$APP_PATH", ApplicationUtility.getAppPath());

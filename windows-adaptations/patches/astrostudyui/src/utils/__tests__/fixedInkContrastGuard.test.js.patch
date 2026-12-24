@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/fixedInkContrastGuard.test.js
++++ b/astrostudyui/src/utils/__tests__/fixedInkContrastGuard.test.js
+@@ -679,7 +679,7 @@ function classInk(){
+ function allHits(){
+ 	const out = [];
+ 	FILES.forEach((f)=>{
+-		const rel = path.relative(SRC, f);
++		const rel = path.relative(SRC, f).split(path.sep).join('/');
+ 		const src = fs.readFileSync(f, 'utf8');
+ 		if(rel.endsWith('.js')){
+ 			if(!/color|background/i.test(src) || NON_DOM.some(([nf])=>nf === rel)){ return; }

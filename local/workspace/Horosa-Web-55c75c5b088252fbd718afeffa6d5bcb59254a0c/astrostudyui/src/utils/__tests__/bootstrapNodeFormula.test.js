@@ -8,8 +8,6 @@ const SH = path.join(ROOT, 'scripts/mac/bootstrap_and_run.sh');
 const body = ()=>fs.readFileSync(SH, 'utf8').split('\n').filter((l)=>!/^\s*#/.test(l)).join('\n');
 const ensureNode = (s)=>{ const i = s.indexOf('ensure_node() {'); return i < 0 ? '' : s.slice(i, s.indexOf('\n}\n', i)); };
 
-// horosa_win_shell_layout_v1(Windows 侧移植适配):scripts/mac/bootstrap_and_run.sh 是 macOS 的 Homebrew 一键部署脚本,不随 Windows 仓发
-// (Windows 的源码一键起停是 local/Horosa_Local_Windows.bat/.ps1,由发布自检「local launchers」门核)。只在脚本缺席时跳过前两条;判别条照跑。
 const itMac = fs.existsSync(SH) ? it : it.skip;
 
 describe('一键部署装 Node 的公式', ()=>{

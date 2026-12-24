@@ -1,0 +1,14 @@
+--- a/astrostudysrv/boundless/src/main/java/boundless/log/AppLoggers.java
++++ b/astrostudysrv/boundless/src/main/java/boundless/log/AppLoggers.java
+@@ -182,6 +182,11 @@ public class AppLoggers {
+ 	 * 必须经 StrSubstitutor 递归替换,替换失败或仍含 ${ 时退回 user.home 下的缺省目录。
+ 	 */
+ 	static String resolvedBaseDir(){
++		String prop = System.getProperty("horosa.log.basedir");
++		if(!StringUtility.isNullOrEmpty(prop)){
++			String p = prop.replace('\\', '/');
++			return p.endsWith("/") ? p : p + "/";
++		}
+ 		String b = null;
+ 		try{
+ 			b = config.getStrSubstitutor().replace("${basedir}");

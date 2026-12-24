@@ -224,12 +224,6 @@ class KinAstroMain extends Component{
 		return !wrapperPropsEqual(this.props, nextProps);
 	}
 
-	// horosa_prefetch_registry_v1(PERF-R10 P6):数算/其他/演禽 的步进预取登记。
-	// 「已步进 fields」走与真点完全相同的 buildPayload+postKinAstro 路径(缓存键
-	// serviceKey|payload 逐字节同键);native 技法(参评/河洛/正传/一掌经,本地引擎)
-	// 与构参失败一律返回 [](零网络)。登记键 = 页签归属键(v3.6.0 起随上游 hostModuleKey
-	// 语义:被宿主页嵌用时按宿主键登记,与 setRuntimeKinAstroTechnique/markPanelReady 同源);
-	// 换轨跨模块键(mingother↔yanqin)时必须迁移登记,否则新键查不到预取器。
 	_syncStepPrefetcher(){
 		const key = this.props.hostModuleKey || this.config.moduleKey;
 		if(this._stepPrefetchKey === key && this._stepPrefetcher){
@@ -247,7 +241,7 @@ class KinAstroMain extends Component{
 				return [{
 					name: sk,
 					path: `/${sk}/pan`,
-					run: ()=> postKinAstro(sk, payload).catch(()=>{ /* 预取失败静默 */ }),
+					run: ()=> postKinAstro(sk, payload).catch(()=>{ }),
 				}];
 			}catch(e){
 				return [];

@@ -1,0 +1,91 @@
+--- a/astrostudyui/src/components/cntradition/MainDirection.js
++++ b/astrostudyui/src/components/cntradition/MainDirection.js
+@@ -2,7 +2,6 @@ import { Component } from 'react';
+ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ import { Row, Col, Divider, Popover} from 'antd';
+ import { XQCard as Card, XQTabs as Tabs } from '../xq-ui';
+-import { randomStr } from '../../utils/helper';
+ import { BaZiMsg } from '../../msg/bazimsg';
+ import { baziAgeText } from './baziAgeText';
+ import { parseYearFromDateStr, addDisplayYears } from '../../utils/dateStrSafe';
+@@ -53,7 +52,7 @@ class MainDirection extends Component{
+ 		let doms = [];
+ 		if(cols){
+ 			let row = (
+-				<Row key={randomStr(8)}>
++				<Row key="pillar">
+ 					{cols}
+ 				</Row>
+ 			);
+@@ -61,7 +60,7 @@ class MainDirection extends Component{
+ 		}
+ 		if(ganCols){
+ 			let row = (
+-				<Row key={randomStr(8)}>
++				<Row key="stem">
+ 					{ganCols}
+ 				</Row>
+ 			);
+@@ -69,7 +68,7 @@ class MainDirection extends Component{
+ 		}
+ 		if(ziCols){
+ 			let row = (
+-				<Row key={randomStr(8)}>
++				<Row key="branch">
+ 					{ziCols}
+ 				</Row>
+ 			);
+@@ -84,7 +83,7 @@ class MainDirection extends Component{
+ 			}
+ 		if(spans.length > 0){
+ 			let content = (
+-				<Col key={randomStr(8)} span={24}>
++				<Col key="taisui" span={24}>
+ 					<div>岁：&emsp;{spans.join('，')}</div>
+ 				</Col>
+ 			);
+@@ -92,7 +91,7 @@ class MainDirection extends Component{
+ 		}
+ 		if(taisuiCols.length > 0){
+ 			let row = (
+-				<Row key={randomStr(8)}>
++				<Row key="taisui">
+ 					{taisuiCols}
+ 				</Row>
+ 			);
+@@ -126,7 +125,7 @@ class MainDirection extends Component{
+ 
+ 		if(spans.length > 0){
+ 			let content = (
+-				<Col key={randomStr(8)} span={24}>
++				<Col key={titleStr} span={24}>
+ 					<div>{titleStr}：&emsp;{spans.join('，')}</div>
+ 				</Col>
+ 			);
+@@ -170,7 +169,7 @@ class MainDirection extends Component{
+ 					</div>
+ 				)
+ 				let titlerow = (
+-					<Popover content={popcontent} title={(sub.ganzi || '') + ' ' + dirtm + ' ' + this.ageText(age + i)} key={randomStr(8)}>
++					<Popover content={popcontent} title={(sub.ganzi || '') + ' ' + dirtm + ' ' + this.ageText(age + i)} key={i}>
+ 						<Row key={`s11-${i}`}>
+ 							<Col span={4}>{sub.ganzi || ''}</Col>
+ 							<Col span={6}>{sub.naying || ''}</Col>
+@@ -186,14 +185,14 @@ class MainDirection extends Component{
+ 
+ 			let maingods = this.genGodsDom(mainDirect);
+ 			let title = (
+-				<div key={randomStr(8)}>
++				<div key="mainDirect">
+ 					<Row>
+ 						<Col span={12}>{[mainDirect.ganzi, mainDirect.ganziPhase].filter(Boolean).join('-')}</Col>
+ 						<Col span={12}>{[mainDirect.naying, mainDirect.nayingPhase].filter(Boolean).join('-')}</Col>
+-						<Col span={12} key={randomStr(8)}>
++						<Col span={12} key="stem">
+ 							{describeStemBranch(mainDirect.stem)}
+ 						</Col>
+-						<Col span={12} key={randomStr(8)}>
++						<Col span={12} key="branch">
+ 							{describeStemBranch(mainDirect.branch)}
+ 						</Col>
+ 				</Row>

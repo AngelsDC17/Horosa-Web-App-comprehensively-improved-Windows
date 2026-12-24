@@ -389,10 +389,6 @@ export const panelMethods = {
 		const muted = { color: 'var(--horosa-astro-muted, #928b82)', fontSize: 13 };
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-guazhan-tabs">
-				{/* horosa_freeze_subtabs_v1:右栏 6 个子面板此前全内联 —— 首次激活后永久挂载,
-				    之后每次改时间/点爻/切流派都把另外 5 个看不见的面板(装卦大表、断诀、占类、
-				    参考典籍)一并 reconcile。函数式 children:未激活过的面板连元素都不建;
-				    已激活过的切回时拿本轮最新 analysis 立即渲一帧,不卸载、不重取、不丢滚动位置。 */}
 				<TabPane tab="概览" key="overview">
 					<FreezeSubTab active={activeKey === 'overview'}>{()=>(
 					<div className="horosa-guazhan-info-card" style={scrollStyle}>

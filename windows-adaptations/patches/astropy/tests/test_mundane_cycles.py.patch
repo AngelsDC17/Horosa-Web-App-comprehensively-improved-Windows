@@ -1,0 +1,19 @@
+--- a/astropy/tests/test_mundane_cycles.py
++++ b/astropy/tests/test_mundane_cycles.py
+@@ -8,6 +8,7 @@ import pytest
+ from astrostudy import chart_details as C
+ from astrostudy import directed_figures as D
+ from astrostudy import mundane_cycles as M
++from win_float_golden import golden_equal
+ 
+ CHART = {'date': '1975/02/10', 'time': '21:15:00', 'zone': '-08:00', 'lat': '47n36', 'lon': '122w20', 'hsys': 3, 'targetDate': '2000/06/15'}
+ 
+@@ -279,7 +280,7 @@ def golden_cases():
+ 
+ def test_golden_samples():
+     with open(GOLDEN_PATH, encoding='utf-8') as handle:
+-        assert json.loads(json.dumps(golden_cases())) == json.load(handle)
++        assert golden_equal(json.loads(json.dumps(golden_cases())), json.load(handle))
+ 
+ 
+ ARIES_2025 = {'date': '2025/03/20', 'time': '09:01:00', 'zone': '+00:00', 'lat': '51n30', 'lon': '0w07', 'hsys': 3}

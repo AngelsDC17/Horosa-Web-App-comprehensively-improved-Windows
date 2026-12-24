@@ -1,0 +1,36 @@
+--- a/astrostudyui/src/utils/__tests__/sourceSetManifest.test.js
++++ b/astrostudyui/src/utils/__tests__/sourceSetManifest.test.js
+@@ -8,7 +8,7 @@ const SRC = path.resolve(__dirname, '..', '..');
+ const UI = path.resolve(SRC, '..');
+ const REPO = path.resolve(UI, '..', '..');
+ const FACADES = Object.keys(SOURCE_SETS);
+-const ASTROPY = path.join(REPO, 'Horosa-Web', 'astropy');
++const ASTROPY = path.join(UI, '..', 'astropy');
+ const PY_FACADES = Object.keys(PY_SOURCE_SETS);
+ const pyModule = (rel)=>rel.replace(/\.py$/, '').split('/').join('.');
+ 
+@@ -185,13 +185,13 @@ describe('拆成子模块的大文件 · 登记表合同', ()=>{
+ 		expect({ depth, min }).toEqual({ depth: 0, min: 0 });
+ 	});
+ 
+-	it('🔴 发布前自检与检查器读的是同一份登记表', ()=>{
++	(fs.existsSync(path.join(REPO, 'Horosa_Desktop_Installer', 'scripts', 'preflight', 'lib.sh')) ? it : it.skip)('🔴 发布前自检与检查器读的是同一份登记表', ()=>{
+ 		const lib = fs.readFileSync(path.join(REPO, 'Horosa_Desktop_Installer', 'scripts', 'preflight', 'lib.sh'), 'utf8');
+ 		expect(lib).toContain('PF_SRC_SETS_JSON="${REPO_ROOT}/Horosa-Web/astrostudyui/scripts/source-sets.json"');
+ 		expect(lib).toContain('pf_src_set_check');
+ 		const tool = require(path.join(REPO, 'Horosa_Desktop_Installer', 'scripts', 'source_sets.js'));
+ 		FACADES.forEach((rel)=>{ expect(tool.sourceSetFiles(path.join(SRC, rel))).toEqual(sourceSetFiles(path.join(SRC, rel))); });
+-		Object.keys(PY_SOURCE_SETS).forEach((rel)=>{ const f = path.join(REPO, 'Horosa-Web', 'astropy', rel); expect(tool.sourceSetFiles(f)).toEqual(sourceSetFiles(f)); });
++		Object.keys(PY_SOURCE_SETS).forEach((rel)=>{ const f = path.join(ASTROPY, rel); expect(tool.sourceSetFiles(f)).toEqual(sourceSetFiles(f)); });
+ 	});
+ });
+ 
+@@ -403,7 +403,7 @@ describe('读源码的测试 · 写法合同(全集读法不许被绕过 / 截
+ 				if(new RegExp(`['"\`]${segs[segs.length - 2]}['"\`]\\s*,\\s*['"\`]${segs[segs.length - 1].replace('.', '\\.')}['"\`]`).test(src)){ return true; }
+ 				return [...src.matchAll(/['"\`](\.\.?\/[^'"\`\n]+)['"\`]/g)].some((m)=>path.resolve(path.dirname(f), m[1]) === path.join(SRC, rel));
+ 			}).map(([rel])=>rel);
+-			const rel = path.relative(SRC, f);
++			const rel = path.relative(SRC, f).split(path.sep).join('/');
+ 			if(named.length && !WHOLE_TREE_WALKERS[rel]){ bad.push(`${rel} → ${named.join(' ')}`); }
+ 		});
+ 		expect(bad).toEqual([]);

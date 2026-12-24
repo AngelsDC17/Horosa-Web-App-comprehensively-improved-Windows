@@ -20,9 +20,6 @@ import { XQSelect, XQTable, XQEmpty, XQSpin, XQSwitch } from '../xq-ui';
 import AstroChart from '../astro/AstroChart';
 import UranianFrameWheel from './UranianFrameWheel';
 
-// horosa_frames_scu_v1(PERF-R9 Ship 6):六宫框 sCU(与 UranianDialMain 同款全键浅比)。
-// 父容器 AstroGermany 的子页签无冻结层 → 隐藏时也会随父重渲(内含标准盘 AstroChart + 落宫表)。
-// 全键浅比:漏键=该更新时不更新,故不用固定白名单;显示开关数组按内容比;state 变化一律照渲。
 const FRAMES_SCU_COMPARATORS = {
 	chartDisplay: sameDisplayList,
 	planetDisplay: sameDisplayList,
@@ -189,7 +186,7 @@ export default class UranianHouseFrames extends Component {
 		if (this.props.hook) this.props.hook.fun = () => { if (!this.unmounted) { this.load(); this._measure(); } };
 	}
 	shouldComponentUpdate(nextProps, nextState){
-		if (!chartSCUEnabled()) return true;  // kill-switch
+		if (!chartSCUEnabled()) return true;
 		if (nextState !== this.state) return true;
 		return !framesPropsEqual(this.props, nextProps);
 	}
@@ -238,8 +235,6 @@ export default class UranianHouseFrames extends Component {
 			if (!chartObj || !m) { settleTrigger(this, 'load', framesTrig, false); }   // request 吞错 resolve 空 → 同参允许重试
 			const tnp = (m && m.tnp) || [];
 			const points = collectPoints(chartObj, tnp);
-			// horosa_panel_ready_v1:六宫框子盘的中栏(框盘)+右栏(落宫表)全部由 points/houseFrames 派生,
-			// 两个分支各自都是「面板数据落定」的那一次 setState。
 			if (m && m.houseFrames && m.houseFrames.frames){
 				this.setState({ points, houseFrames: m.houseFrames, degraded: false, loading: false }, ()=>{ markPanelReady('auxchart'); });
 			} else {

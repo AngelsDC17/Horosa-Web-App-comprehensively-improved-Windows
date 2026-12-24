@@ -1,0 +1,107 @@
+--- a/astrostudyui/src/components/guolao/main/quickPanels.js
++++ b/astrostudyui/src/components/guolao/main/quickPanels.js
+@@ -13,6 +13,15 @@ import { buildGuolaoAspectRows } from './aspectsNodeMode';
+ import { paramsWithMoiraTransit } from './params';
+ import { stemBranchForYear, yearFromParams, baziStemBranch, baziText, lunarText, buildQuickPlanetRows, buildGodRowsFromChart, normalizeGodRows } from './snapshot';
+ 
++export const GuoLaoChartSkeleton = ()=>(
++	<div className="horosa-guolao-chart-skeleton" aria-busy="true">
++		<div className="horosa-guolao-chart-skeleton-ring" />
++		<div className="horosa-guolao-chart-skeleton-ring is-mid" />
++		<div className="horosa-guolao-chart-skeleton-ring is-core" />
++		<div className="horosa-guolao-chart-skeleton-hint">排盘中…</div>
++	</div>
++);
++
+ export const quickPanelMethods = {
+ 	renderMoiraSection(title, children, extraClass = ''){
+ 		return (
+@@ -486,9 +495,24 @@ export const quickPanelMethods = {
+ 	// 化曜/虚实/命曜/流曜/相位 五类信息面板原本没有——注入为右栏常驻 tab(信息不得仅在
+ 	// 快捷弹层可见);格局/神煞面板已有同源信息,不重复注入(格局弹窗仍留盘面徽标入口)。
+ 	buildMoiraExtraTabs(){
++		const sig = [
++			this.state.chartStyle,
++			this.state.electionData,
++			this.shownMoiraTransitChartObj(),
++			this.state.moiraRules,
++			this.state.electionOptions,
++			this.props.fields,
++			this.state.moiraTransitTime,
++			this.state.chartObj,
++		];
++		if(this._extraTabsValue && this._extraTabsSig
++			&& this._extraTabsSig.length === sig.length
++			&& this._extraTabsSig.every((v, i)=>v === sig[i])){
++			return this._extraTabsValue;
++		}
+ 		const wrap = (node)=>(<div className="horosa-guolao-moira">{node}</div>);
+ 		const electionTabs = this.state.chartStyle === GUOLAO_CHART_STYLE_PICK ? [
+-			{ key: 'election', label: '择日', children: wrap(
++			{ key: 'election', label: '择日', children: ()=>wrap(
+ 				<GuoLaoElectionTable
+ 					electionData={this.state.electionData}
+ 					transitChartObj={this.shownMoiraTransitChartObj()}
+@@ -497,20 +521,23 @@ export const quickPanelMethods = {
+ 					declination={this.resolveElectionDeclination()}
+ 				/>
+ 			) },
+-			{ key: 'electionSearch', label: '搜索', children: wrap(
++			{ key: 'electionSearch', label: '搜索', children: ()=>wrap(
+ 				<GuoLaoElectionSearch
+ 					fields={this.props.fields}
+-					transitParams={paramsWithMoiraTransit(this.props.fields, this.state.moiraTransitTime)}
++					transitParams={this.memoTransitParams()}
+ 					onPickMoment={(row)=>this.onPickElectionMoment(row)}
+ 				/>
+ 			) },
+ 		] : [];
+ 		// 化曜/虚实/命曜/流曜 四 tab 已裁撤:化曜=概览生年化曜+星曜表已有;虚实=概览「虚实四柱」
+ 		// 卡;命曜/流曜=星曜 tab 本命/流年两节已有——信息不重复设 tab(用户钦定)。
+-		return [
++		const tabs = [
+ 			...electionTabs,
+-			{ key: 'aspects', label: '相位', children: wrap(this.renderQuickAspects()) },
++			{ key: 'aspects', label: '相位', children: ()=>wrap(this.renderQuickAspects()) },
+ 		];
++		this._extraTabsSig = sig;
++		this._extraTabsValue = tabs;
++		return tabs;
+ 	},
+ 
+ 	renderMoiraQuickModal(){
+@@ -556,19 +583,26 @@ export const quickPanelMethods = {
+ 	},
+ 
+ 	renderGuolaoChartSkeleton(){
+-		return (
+-			<div className="horosa-guolao-chart-skeleton" aria-busy="true">
+-				<div className="horosa-guolao-chart-skeleton-ring" />
+-				<div className="horosa-guolao-chart-skeleton-ring is-mid" />
+-				<div className="horosa-guolao-chart-skeleton-ring is-core" />
+-				<div className="horosa-guolao-chart-skeleton-hint">排盘中…</div>
+-			</div>
+-		);
++		return <GuoLaoChartSkeleton />;
+ 	},
+ 
+ 	// 神煞筛选清单=数据驱动:从当前盘 godHits/transitGodHits 现场收集全字集(后端 rule 引擎
+ 	// 实际会画的字远多于固定序表——固定序只作排序前缀,新字追加,保证「选择全面+全联动」)。
+ 	collectGodNamePools(){
++		const rules = this.state.moiraRules;
++		const co = this.state.chartObj;
++		const tco = this.shownMoiraTransitChartObj();
++		if(this._godPools && this._godPoolsRules === rules && this._godPoolsChart === co && this._godPoolsTransit === tco){
++			return this._godPools;
++		}
++		this._godPoolsRules = rules;
++		this._godPoolsChart = co;
++		this._godPoolsTransit = tco;
++		this._godPools = this.computeGodNamePools();
++		return this._godPools;
++	},
++
++	computeGodNamePools(){
+ 		// 与盘面绝对同源:盘面神煞环已切到 rules 引擎(godHits/transitGodHits,Moira prop 规则本尊),
+ 		// 清单从同一 hits 收集(全集 ~107 字,勾选与盘一一联动);rules 未到回退历法 ziGods。
+ 		const rules = this.state.moiraRules || {};

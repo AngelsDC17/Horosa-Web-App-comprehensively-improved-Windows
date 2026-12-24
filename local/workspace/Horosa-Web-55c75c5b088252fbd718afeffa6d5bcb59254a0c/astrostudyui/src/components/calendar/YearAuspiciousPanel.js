@@ -21,7 +21,6 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose }) 
 		[visible, year, events],
 	);
 
-	// 选项条只随「含丧葬」开关变化，无须每次父组件重渲都重建一遍数组。
 	const catOptions = useMemo(
 		()=> (includeBurial ? EVENT_CATEGORIES : NON_SENSITIVE).map((c)=> ({ label: c.label, value: c.key })),
 		[includeBurial],

@@ -330,7 +330,6 @@ export const rightPanelMethods = {
 				    ② 与左栏共用 this.timeHook,隐藏实例把左栏实例的注册顶掉,起盘读到的是隐藏控件的旧时刻;
 				    ③ 污染死开关审计指纹(取 innerHTML,隐藏子树照样计入)→ 快轮「有反应」全是这块的假活。
 				    整块已删;三档改由左栏可见控件承接(太乙流派节的「盘式 / 古法公式」、选项节的「宫制」)。 */}
-
 				<Tabs
 					activeKey={rightPanelTab}
 					onChange={(key)=>this.setState({ rightPanelTab: key })}
@@ -339,13 +338,6 @@ export const rightPanelMethods = {
 					className="horosa-sanshi-right-tabs"
 					style={{ marginTop: 8, flex: 1, minHeight: 0, overflow: 'hidden' }}
 				>
-					{/* horosa_freeze_subtabs_v1:外层 5 页签。注意本组的 Tabs 已带 destroyInactiveTabPane —— 那
-					    只让 antd 不【挂载】非激活面板,但 children 是父 render 里的内联 JSX,**求值照跑**:
-					    「太乙」页那段 computeTaiyiShuli/computeGeju/computeVictory/computeFenye/computeShenSuan
-					    的 IIFE、「六壬」页 6 个内层面板、「遁甲」页 8 宫 buildQimenBaGongPanelData,以前每次父
-					    重渲(切时间/改选项/换任一页签)全部白跑一遍。函数式 FreezeSubTab 把求值推到「本面板
-					    真被渲染」那一刻:非激活 → 函数不调用 = 真零成本;激活 → 拿本轮最新 children 立刻渲,
-					    内容与旧行为逐字一致(冻结≠卸载,与 destroyInactiveTabPane 的既有卸载语义互不干涉)。 */}
 					<TabPane tab="概览" key="overview">
 						<FreezeSubTab active={rightPanelTab === 'overview'}>{()=>(
 						<Card bordered={false} bodyStyle={{ padding: '16px 3px 12px 0' }} className="horosa-sanshi-kv-host">
@@ -737,9 +729,6 @@ export const rightPanelMethods = {
 					</TabPane>
 					<TabPane tab="紫微四化" key="ziweisihua">
 						{/* onSnapshotState:上报盘+大运/流年选中态 → 快照产 [紫微四化] 段 */}
-						{/* eager:本面板 componentDidMount 会发紫微盘请求并经 onSnapshotState 回报快照段,
-						    绝不由本 wrapper 再加一层「延迟首渲」(挂载时机仍完全由外层 destroyInactiveTabPane
-						    决定,与改动前一字不差);只取「冻结非激活期重渲」这一项收益。 */}
 						<FreezeSubTab active={rightPanelTab === 'ziweisihua'} eager>
 							<SanShiZiWeiSihua fields={this.getZiweiSihuaFields()} onSnapshotState={this.handleZiweiSihuaSnapshotState} />
 						</FreezeSubTab>

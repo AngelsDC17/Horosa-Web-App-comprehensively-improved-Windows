@@ -1,0 +1,44 @@
+--- a/astrostudyui/src/divination/zeri/__tests__/zeriTechniqueParity.test.js
++++ b/astrostudyui/src/divination/zeri/__tests__/zeriTechniqueParity.test.js
+@@ -626,17 +626,30 @@ describe('内嵌页口径 × 扫描口径:四个内嵌页的每个可改键都
+ 	});
+ 
+ 	test('锁定的控件在内嵌页里置灰,宿主把锁定表交给内嵌页;锁定判据带控件当前值(与控件 value 同一表达式)', ()=>{
++		const hostWired = (t)=>t.indexOf('zeriLocked={this.props.zeriLocked}') >= 0 && t.indexOf('zeriRestoredLocks={this._zeriRestoredLocks}') >= 0;
++		const sliceLockedForm = (t, k)=>{
++			const d = t.match(new RegExp(`const (\\w+) = zeriLockProps\\(p\\.zeriLocked, '${k}', p\\.(\\w+), p\\.zeriRestoredLocks\\);`));
++			if(!d){ return false; }
++			const lock = d[1];
++			const prop = d[2];
++			expect([k, new RegExp(`value=\\{p\\.${prop}\\}[^\\n]*?disabled=\\{!!${lock}\\.disabled\\}`).test(t)]).toEqual([k, true]);
++			expect([k, t.indexOf(`title={${lock}.title}`) >= 0]).toEqual([k, true]);
++			expect([k, t.indexOf(`${prop}={this.state.${k}}`) >= 0, hostWired(t)]).toEqual([k, true, true]);
++			return true;
++		};
+ 		const lockedIn = (file, keys)=>{
+ 			const t = read(file);
+ 			keys.forEach((k)=>{
+ 				// 同一行 <Select … value={V} … disabled={!!zeriLockProps(this.props.zeriLocked, 'k', V, 标记).disabled}>:V 两处逐字相同;
+ 				// 第四参 = 本页载入存案时记下的显式存案标记(不再按「值不等」推定来自存案)
+-				const re = new RegExp(`value=\\{([^{}]*)\\}[^\\n]*?disabled=\\{!!zeriLockProps\\(this\\.props\\.zeriLocked, '${k}', ([^,{}]*), this\\._zeriRestoredLocks\\)\\.disabled\\}`);
++				const re = new RegExp(`value=\\{([^{}]*)\\}[^\\n]*?disabled=\\{!!zeriLockProps\\(this\\.props\\.zeriLocked, '${k}', ([^,{}]*), (this\\._zeriRestoredLocks|this\\.props\\.zeriRestoredLocks)\\)\\.disabled\\}`);
+ 				const m = t.match(re);
++				if(!m && sliceLockedForm(t, k)){ return; }
+ 				expect([k, !!m]).toEqual([k, true]);
+ 				expect([k, m[2].trim()]).toEqual([k, m[1].trim()]);
+ 				// 悬停说明同一判据(载入存案时的提示)
+-				expect([k, t.indexOf(`title={zeriLockProps(this.props.zeriLocked, '${k}', ${m[2].trim()}, this._zeriRestoredLocks).title}`) >= 0]).toEqual([k, true]);
++				expect([k, t.indexOf(`title={zeriLockProps(this.props.zeriLocked, '${k}', ${m[2].trim()}, ${m[3]}).title}`) >= 0]).toEqual([k, true]);
++				if(m[3] !== 'this._zeriRestoredLocks'){ expect([k, hostWired(t)]).toEqual([k, true]); }
+ 			});
+ 			// 全文件不许有不带当前值 / 不带存案标记的锁定判据
+ 			expect(t.match(/zeriLockProps\(this\.props\.zeriLocked, '\w+'\)/g)).toBe(null);
+@@ -794,7 +807,7 @@ function dayBoundaryScanFiles(){
+ 		if(!/^\.\.?\//.test(r.from)){ return; }
+ 		const base = path.join(path.dirname(rel(r.file)), r.from);
+ 		const f = fs.existsSync(`${base}.js`) ? `${base}.js` : (fs.existsSync(path.join(base, 'index.js')) ? path.join(base, 'index.js') : null);
+-		if(f){ set.add(path.relative(SRC, f)); }
++		if(f){ set.add(path.relative(SRC, f).split(path.sep).join('/')); }
+ 	});
+ 	// 拆成子模块的引擎:子模块逐个文件一起扫(只扫门面的话,搬进子模块的回落写法逃出本检查)
+ 	Array.from(set).forEach((r)=>{ sourceSetFiles(path.join(SRC, r)).forEach((f)=>set.add(path.relative(SRC, f))); });

@@ -1,0 +1,10 @@
+--- a/astropy/requirements.txt
++++ b/astropy/requirements.txt
+@@ -1,7 +1,6 @@
+ cherrypy
+ jsonpickle
+ pyswisseph
+-flatlib==0.2.3.post3
+ pendulum>=3.0,<4
+ streamlit>=1.35,<2
+ pandas>=2.2,<3

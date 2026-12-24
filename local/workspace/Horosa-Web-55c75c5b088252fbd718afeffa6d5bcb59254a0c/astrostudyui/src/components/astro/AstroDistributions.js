@@ -197,7 +197,6 @@ class AstroDistributions extends Component {
 				return;
 			}
 			clearLoadFailure(this);
-			// horosa_panel_ready_v1:界推运表(本技法唯一可见内容)落定的那一次 setState。
 			this.setState({ result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: k }, ()=>{ markPanelReady('direction'); });
 		}catch(e){
 			if(!this._mounted || seq !== this._loadSeq) return;

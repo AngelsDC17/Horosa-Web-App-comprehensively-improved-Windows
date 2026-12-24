@@ -60,9 +60,6 @@ class AstroChartMain3D extends Component{
 		this.state = {
 			centerMode: 'geo',
 			tabH: null,   // [右栏满高] 实测 tabs 内容高;null=回退旧扣高公式
-			// horosa_freeze_subtabs_v1:右栏 5 个子页签原为 defaultActiveKey(非受控),
-			// 拿不到 activeKey 就无法冻结。改受控:初值仍是 '1'(信息),onChange 记进 state,
-			// 用户可见行为逐字不变。
 			sideTab: '1',
 			immersive: false,   // 页内全屏:收右栏与标题行,画布铺满本页(双击画布 / 按钮进出,Esc 退出)
 		}
@@ -142,8 +139,6 @@ class AstroChartMain3D extends Component{
 
 	// —— WS-2 全行星中心盘(中心体切换) ——
 
-	/** /chart3d/state 构参:fields 的 date/time/zone/ad/lat/lon(与 fieldsToParams 同格式)。
-	 *  fieldsOverride 供步进预取传【已步进 fields】——与真点共用同一构参路径 = 缓存键逐字节同键。 */
 	buildChart3DParams(center, fieldsOverride){
 		const f = fieldsOverride || this.props.fields;
 		if(!f || !f.date || !f.date.value || !f.time || !f.time.value || !f.lat || !f.lon){
@@ -253,15 +248,6 @@ class AstroChartMain3D extends Component{
 			&& this.props.value && !this.props.value.err){
 			this.applyCenterMode(this.state.centerMode);
 		}
-		// horosa_panel_ready_v1:3D 盘没有「数据落定的 setState」可挂 —— chartObj 由 models/astro
-		// 推给 props,右栏各表由它同步派生,中栏是 WebGL 画布(three.js 自有 rAF 循环)。
-		// 故就绪点取「携带新 chartObj 的这次 React 提交完成」,markPanelReady 内的双 rAF 再把
-		// 落点推到下一个绘制帧。⚠ 口径说明:它计入 React 侧右栏画完 + 引擎收到新数据后的首帧,
-		// 但**不**保证 3D 换系动画播完(那是动画时长,不属于「画完」预算)。
-		// ⚠ currentTab 守卫必需:本组件**同时**被 JieQiChartsMain 当作「XX3D盘」子页签复用
-		// (那里不传 currentTab)。markPanelReady 消费的是全局唯一的交互起点,不设防的话
-		// 节气页里的这个实例会把 'jieqichart' 那次交互抢走、记成 'astrochart3D' —— 记错格
-		// 比不记更坏。只有 pages/index.js 顶层那一个实例(传 currentTab)才打点。
 		if(this.props.currentTab === 'astrochart3D' && prevProps.value !== this.props.value){
 			markPanelReady('astrochart3D');
 		}
@@ -308,9 +294,6 @@ class AstroChartMain3D extends Component{
 
 	componentDidMount(){
 		window.addEventListener('keydown', this.onImmersiveKeyDown);
-		// horosa_prefetch_registry_v1(PERF-R10 P6):3D 星盘步进预取 —— 仅非地心中心盘打后端
-		// (geo=纯前端引擎零网络);构参与真点同一 buildChart3DParams 路径(fieldsOverride 版),
-		// fetchChart3DState 自带 stateMem+在途合流,叠加 dedupe '/chart3d' 前缀三层落桶。
 		this._stepPrefetcher = (steppedFields)=>{
 			try{
 				const center = this.state.centerMode;
@@ -320,7 +303,7 @@ class AstroChartMain3D extends Component{
 				return [{
 					name: `chart3d:${center}`,
 					path: '/chart3d/state',
-					run: ()=> fetchChart3DState(params, { silent: true, retry: { retries: 0 } }).catch(()=>{ /* 预取失败静默 */ }),
+					run: ()=> fetchChart3DState(params, { silent: true, retry: { retries: 0 } }).catch(()=>{ }),
 				}];
 			}catch(e){
 				return [];
@@ -362,6 +345,7 @@ class AstroChartMain3D extends Component{
 		let height = this.props.height ? this.props.height : 760;
 		let chartHeight = Math.max(visualFloorPx(360), height - 28);
 		let tabHeight = this.state.tabH || (height - 252);
+
 		let showzodical = true;
 		let showhsys = true;
 		let showdateselector = true;
@@ -392,14 +376,6 @@ class AstroChartMain3D extends Component{
 			showhsys = false;
 		}
 
-		// horosa_freeze_subtabs_v1 ★复核补丁(horosa_controlled_tab_clamp_v1):
-		// 右栏 Tabs 已从 defaultActiveKey(非受控)改为受控 activeKey。受控之下,
-		// 「希腊点」(key '4')是**条件渲染**的面板(showlots=false 时整个 TabPane 不存在)——
-		// 一旦 activeKey 指向一个不存在的面板,rc-tabs 的兜底(把 activeKey 拉回现存面板)
-		// 只写内部 state,受控模式下被外部 activeKey 覆盖回来 → 右栏**整块空白、无页签高亮**。
-		// 非受控时代 rc-tabs 自己就能纠偏,所以这是「受控化」带来的新风险,必须在这里补齐。
-		// 计算态钳位(不 setState,避免 render 里改状态):面板不存在就回落到「信息」。
-		// showlots 目前由静态 prop hidelots 决定(顶层实例恒 true),故正常路径下逐字不变。
 		const sideTab = (!showlots && this.state.sideTab === '4') ? '1' : this.state.sideTab;
 
 		let needChart3D = false;
@@ -530,11 +506,6 @@ class AstroChartMain3D extends Component{
 					<div className="horosa-3d-tabs-fill" ref={this.attachSideTabsRO}>
 					{/* 非地心时右栏四页签仍是地心盘(/chart3d/state 只重算球体与轨道)→ 明说,不再让帮助的「整盘重算」误导 */}
 					{this.state.centerMode && this.state.centerMode !== 'geo' ? <div className="horosa-3d-geo-note">以下信息 / 相位 / 行星 / 希腊点为地心盘（换心只作用于 3D 球体与轨道；单击提示按黄道设置取座）</div> : null}
-					{/* horosa_freeze_subtabs_v1：右栏 5 个面板此前全内联 —— 首次激活后永久挂载，
-					    此后每次改时间/改宫制/切中心体都把看不见的相位表、行星表、希腊点表一并重渲，
-					    直接吃掉「右栏画完」的预算。函数式 children：从未激活过的面板连元素都不建；
-					    已激活过的在非激活期跳过 re-render，切回时拿本轮最新 chartObj 立即渲一帧
-					    —— 不卸载、不重取、不丢滚动位置。 */}
 					<XQTabs activeKey={sideTab} onChange={this.changeSideTab} tabPosition='top' className="horosa-3d-tabs">
 						<TabPane tab="信息" key="1">
 							<FreezeSubTab active={sideTab === '1'}>{()=>(
@@ -576,9 +547,6 @@ class AstroChartMain3D extends Component{
 						) : null}
 						<TabPane tab="显示" key="5">
 							{/* WS-1:显示设置迁右栏(替代画布内 lil-gui);engineTick=chartObj 变化触发面板重同步 */}
-							{/* ⚠ 本面板 eager：它挂载即向 3D 引擎同步显示开关（getEngine/engineTick 属对外注册型副作用），
-							    延迟首渲会让「显示」设置在用户第一次点开该页签之前不生效 —— 那是功能降级。
-							    故只取冻结语义（非激活期不重渲）、不取延迟首渲。 */}
 							<FreezeSubTab active={sideTab === '5'} eager>
 								<Astro3DSettingsPanel
 									getEngine={()=>this.chart3dRef && this.chart3dRef.astro3d}

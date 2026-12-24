@@ -1,0 +1,121 @@
+--- a/astrostudyui/src/components/jieqi/JieQiChartsMain.js
++++ b/astrostudyui/src/components/jieqi/JieQiChartsMain.js
+@@ -31,11 +31,36 @@ import UpdatingBadge from '../common/UpdatingBadge';
+ import { paramsToFields, hookBirthSig, fieldsToState } from './main/fields';
+ import { getSeedCacheKey, getJieqiFourColumns, compactJieqiSeedResult, mergeJieqiRows, cacheJieqiSeedRows, findJieqiRow, loadJieqiChart, mergeJieQiCharts, isJieQiChartCompatible } from './main/charts';
+ import { buildJieQiSnapshotText, parseJieQiTab, buildJieQiCurrentSnapshotText, tabNeedsJieqiCharts, jieqiSnapshotMeta } from './main/snapshot';
+-export { hookBirthSig } from './main/fields';
++import { markPanelReady } from '../../utils/perfMark';
++import { prefetchJieqiYearNeighbors } from '../../utils/preciseCalcBridge';
++export { hookBirthSig, warmJieqiYear } from './main/fields';
+ export { mergeJieQiCharts, isJieQiChartCompatible } from './main/charts';
+ export { buildJieQiSnapshotText, buildJieQiSnapshotForRecordFields, buildJieQiCurrentSnapshotText } from './main/snapshot';
+ 
+ const TabPane = Tabs.TabPane;
++
++function sameArrayByRef(a, b){
++	if(a.length !== b.length){ return false; }
++	for(let i=0; i<a.length; i++){
++		if(a[i] !== b[i]){ return false; }
++	}
++	return true;
++}
++function shallowSame(a, b){
++	if(a === b){ return true; }
++	if(!a || !b || typeof a !== 'object' || typeof b !== 'object'){ return false; }
++	const ka = Object.keys(a);
++	const kb = Object.keys(b);
++	if(ka.length !== kb.length){ return false; }
++	for(let i=0; i<ka.length; i++){
++		const k = ka[i];
++		if(!Object.prototype.hasOwnProperty.call(b, k)){ return false; }
++		if(a[k] === b[k]){ continue; }
++		if(Array.isArray(a[k]) && Array.isArray(b[k]) && sameArrayByRef(a[k], b[k])){ continue; }
++		return false;
++	}
++	return true;
++}
+ const {Option, OptGroup} = Select
+ // 3D 盘懒加载(见上方 makeLazyBoundary 引用处的说明:绝不可改回静态 import)
+ const AstroChartMain3D = makeLazyBoundary(
+@@ -44,15 +69,6 @@ const AstroChartMain3D = makeLazyBoundary(
+ );
+ 
+ export class JieQiChartsMain extends Component{
+-	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
+-	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
+-	shouldComponentUpdate(nextProps, nextState){
+-		if(nextState !== this.state){
+-			return true;
+-		}
+-		return !wrapperPropsEqual(this.props, nextProps);
+-	}
+-
+ 	constructor(props) {
+ 		super(props);
+ 
+@@ -269,10 +285,15 @@ export class JieQiChartsMain extends Component{
+ 		this.setState({
+ 			fields: flds,
+ 		});
+-		if(needsCharts){
+-			this.requestJieQiCharts(seedParams, seq, this.state.currentTab);
+-		}
+-		return this.requestJieQiBazi(seedParams, seq);
++		const chartsPromise = needsCharts
++			? this.requestJieQiCharts(seedParams, seq, this.state.currentTab)
++			: null;
++		const baziPromise = this.requestJieQiBazi(seedParams, seq);
++		Promise.all([chartsPromise, baziPromise]).then(()=>{
++			if(this.unmounted){ return; }
++			markPanelReady('jieqichart');
++		}).catch(()=>{ });
++		return baziPromise;
+ 	}
+ 
+ 	async requestJieQiCharts(seedParams, seedSeq, tab){
+@@ -380,6 +401,9 @@ export class JieQiChartsMain extends Component{
+ 		const seq = ++this.baziRequestSeq;
+ 		const reqPromise = (async()=>{
+ 			const fullResult = await fetchPreciseJieqiYear(seedParams);
++			if(fullResult){
++				prefetchJieqiYearNeighbors(seedParams);
++			}
+ 			if(!fullResult || this.unmounted){
+ 				return fullResult;
+ 			}
+@@ -659,7 +683,12 @@ export class JieQiChartsMain extends Component{
+ 			return dom;
+ 		}
+ 
+-		let cols = this.state.result.jieqi24.map((item, idx)=>{
++		const src = this.state.result.jieqi24;
++		if(this._jieqi24Memo && this._jieqi24Memo.src === src){
++			return this._jieqi24Memo.dom;
++		}
++
++		let cols = src.map((item, idx)=>{
+ 			const fourCols = getJieqiFourColumns(item);
+ 			const key = item && item.jieqi ? item.jieqi : `jieqi_${idx}`;
+ 			const yearCol = fourCols && fourCols.year ? fourCols.year : null;
+@@ -728,6 +757,7 @@ export class JieQiChartsMain extends Component{
+ 				{cols}
+ 			</Row>
+ 		);
++		this._jieqi24Memo = { src, dom };
+ 		return dom;
+ 	}
+ 
+@@ -910,6 +940,12 @@ export class JieQiChartsMain extends Component{
+ 		}
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState){
++		if(!shallowSame(this.props, nextProps)){ return true; }
++		if(!shallowSame(this.state, nextState)){ return true; }
++		return false;
++	}
++
+ 	componentDidUpdate(prevProps){
+ 		const fieldsChanged = prevProps.fields !== this.props.fields;
+ 		const planetChanged = prevProps.planetDisplay !== this.props.planetDisplay;

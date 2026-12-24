@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/astro/AstroDistributions.js
++++ b/astrostudyui/src/components/astro/AstroDistributions.js
+@@ -21,6 +21,7 @@ import * as astroAiSnapshot from '../../utils/astroAiSnapshot';
+ import UpdatingBadge from '../common/UpdatingBadge';
+ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ const Option = Select.Option;
+ const birthHeaderLines = (c) => (typeof astroAiSnapshot.buildPredictiveBirthHeaderLines === 'function' ? astroAiSnapshot.buildPredictiveBirthHeaderLines(c) : []);
+@@ -196,7 +197,7 @@ class AstroDistributions extends Component {
+ 				return;
+ 			}
+ 			clearLoadFailure(this);
+-			this.setState({ result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: k });
++			this.setState({ result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: k }, ()=>{ markPanelReady('direction'); });
+ 		}catch(e){
+ 			if(!this._mounted || seq !== this._loadSeq) return;
+ 			parkLoadFailure(this, k);

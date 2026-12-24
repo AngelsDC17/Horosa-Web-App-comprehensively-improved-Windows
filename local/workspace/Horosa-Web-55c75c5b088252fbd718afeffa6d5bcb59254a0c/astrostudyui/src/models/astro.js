@@ -51,10 +51,6 @@ registerOptionChartTaskBuilder((variantFields, astroState)=>{
 // 具名导出(仅供金标):键等性锁要机械验证「预取构出的 param ≡ 用户真点会发出的 param」,
 // 私有函数测不到 —— 导出不改任何运行时行为(dva 只吃 default)。
 
-// PERF-R8 P0(纯观测,horosa_interaction_span_v1 配套):排盘 saga 成功提交 chartObj 后打
-// refresh-end mark,并与 pages/index.js 的 horosa:tab:*:refresh-start 配 measure ——
-// DevTools Performance 面板可把「点击→显示」分解为 后端+网络(start→end)与
-// 前端渲染(end→render-complete)。失败静默,零行为影响。
 function markChartRefreshEnd(){
 	try{
 		if(typeof performance !== 'undefined' && performance.mark){
@@ -66,7 +62,7 @@ function markChartRefreshEnd(){
 				}
 			}
 		}
-	}catch(e){ /* observation only */ }
+	}catch(e){ }
 }
 
 const model = {
@@ -209,6 +205,7 @@ const model = {
 			zone: { value: now.zone, name: ['zone'] },
 		},
 	},
+
 
 	reducers: {
 		// 用户操作触发的 fields 写入(左栏 / 表单 / 显示设置 / 跳转到盘…):与 save 相同,另把「用户已动手」代次 +1。
@@ -547,21 +544,13 @@ const model = {
 
 		},
 
-
-		// [Windows-ahead] perf T-6(speculativePrecompute):排盘表单编辑期的「只暖缓存」预计算。
-		// 参数构造与下方 *fetch 逐字节一致(date/time/ad/zone/cid + includePrimaryDirection),但结果
-		// 只进 services/astro 的 chartMem/chartInflight —— 不落任何 state、不关抽屉、不触发 hook、
-		// 不弹错误。用户点「提交」时 *fetch 的 fetchChart 直接命中缓存或加入在途请求 →
-		// 点击→显示 ≈ 渲染耗时。任何失败静默(投机性质,正式路径行为不变)。
-		// 派发点=AstroFormComp/ChartFormData 的 livePrecompute 防抖(五层 §22);效应缺席时
-		// dva 对未知 type 静默无操作 = 机制整体哑死,故本效应随派发点一体保全。
 		*precomputeFetch({ payload: values }, { call, select }){
 			try{
 				if(!speculativePrecomputeEnabled()){ return; }
 				if(!values || !values.date || typeof values.date.format !== 'function'){ return; }
 				if(values.lon === undefined || values.lon === null || values.lon === ''
 					|| values.lat === undefined || values.lat === null || values.lat === ''){
-					return; // 表单未填完整,预取无意义(且避免以半参数占缓存槽)
+					return;
 				}
 				const param = {
 					...values,
@@ -578,7 +567,6 @@ const model = {
 				param.includePrimaryDirection = shouldIncludePrimaryDirection(astroState);
 				yield call(service.fetchChart, param, { silent: true, disableLoading: true });
 			}catch(e){
-				// speculative only — never surface
 			}
 		},
 
@@ -944,12 +932,11 @@ const model = {
 					type: 'save',
 					payload: { chartObj: Result },
 				});
-				markChartRefreshEnd();   // horosa_interaction_span_v1:快车道不打 end = 三族报伪造渲染时间(R9 Ship0a)
-				// 武装+投机全是优化:整块 try —— 任何异常静默,绝不许碰快车道主流程。
+				markChartRefreshEnd();
 				try{
 					if(stepHint){
 						// settle 后预取「下一步」:用户已停手+主盘已回,天然错峰(风暴防护在调度器内)
-						reportStepUnit(astroState.currentTab, stepHint.unit, stepHint.dir);   // horosa_pump_skew_v1:dir 供连击计量
+						reportStepUnit(astroState.currentTab, stepHint.unit, stepHint.dir);
 						submitStepPrefetch(buildStepPrefetchTasks(fieldValues, { ...stepHint, depth: stepPrefetchDepth() }, astroState));
 					}else if(stepPrefetchArmEnabled() && shouldArmForTab(astroState.currentTab)){
 						// R4-B2:无向 settle(初盘/确定/改设置/切回)也武装当前档位 ±depth ——
@@ -988,7 +975,7 @@ const model = {
 			// 同快车道分支:优化整块 try,异常静默不碰主流程。
 			try{
 				if(stepHint){
-					reportStepUnit(astroState.currentTab, stepHint.unit, stepHint.dir);   // horosa_pump_skew_v1:dir 供连击计量
+					reportStepUnit(astroState.currentTab, stepHint.unit, stepHint.dir);
 					submitStepPrefetch(buildStepPrefetchTasks(fieldValues, { ...stepHint, depth: stepPrefetchDepth() }, astroState));
 				}else if(stepPrefetchArmEnabled() && shouldArmForTab(astroState.currentTab)){
 					// R4-B2:无向 settle 也武装(同快车道分支)。

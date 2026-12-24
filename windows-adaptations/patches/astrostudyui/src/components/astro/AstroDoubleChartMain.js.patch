@@ -1,0 +1,141 @@
+--- a/astrostudyui/src/components/astro/AstroDoubleChartMain.js
++++ b/astrostudyui/src/components/astro/AstroDoubleChartMain.js
+@@ -9,6 +9,7 @@ import AntisciaInfo from '../relative/AntisciaInfo';
+ import * as AstroConst from '../../constants/AstroConst';
+ import * as AstroText from '../../constants/AstroText';
+ import { randomStr, } from '../../utils/helper';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import '../../css/styles.less';
+ 
+ const TabPane = Tabs.TabPane;
+@@ -28,9 +29,22 @@ class AstroCompare extends Component{
+ 		super(props);
+ 
+ 		this.state = {
+-			result: this.props.value,
++			activeTab: '1',
+ 		}
+ 
++		this.changeTab = this.changeTab.bind(this);
++	}
++
++	changeTab(key){
++		this.setState({ activeTab: key });
++	}
++
++	static getDerivedStateFromProps(props, state){
++		const resobj = props.value ? props.value : {};
++		if((state.activeTab === '2' && !resobj.antiscias) || (state.activeTab === '3' && !resobj.midpoints)){
++			return { activeTab: '1' };
++		}
++		return null;
+ 	}
+ 
+ 	render(){
+@@ -52,6 +66,11 @@ class AstroCompare extends Component{
+ 			overflowX:'hidden',
+ 		};
+ 
++		let activeTab = this.state.activeTab;
++		if((activeTab === '2' && !showAntiscia) || (activeTab === '3' && !showMidpoint)){
++			activeTab = '1';
++		}
++
+ 		return (
+ 			<div>
+ 				<Row gutter={6}>
+@@ -65,54 +84,60 @@ class AstroCompare extends Component{
+ 						/>
+ 					</Col>
+ 					<Col span={7}>
+-						<Tabs defaultActiveKey="1" tabPosition='top'>
++						<Tabs activeKey={activeTab} onChange={this.changeTab} tabPosition='top'>
+ 							<TabPane tab="相位" key="1">
+-								<AspectInfo 
+-									value={this.props.value}
+-									title={title}
+-									innerTitle={innerTitle}
+-									height={height-20}
+-									planetDisplay={this.props.planetDisplay}
+-									lotsDisplay={this.props.lotsDisplay}
+-									dirChart={resobj.dir}
++								<FreezeSubTab active={activeTab === '1'}>{()=>(
++									<AspectInfo
++										value={this.props.value}
++										title={title}
++										innerTitle={innerTitle}
++										height={height-20}
++										planetDisplay={this.props.planetDisplay}
++										lotsDisplay={this.props.lotsDisplay}
++										dirChart={resobj.dir}
+ 										natualChart={resobj.natual}
+ 										showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+ 										showAstroMeaning={this.props.showAstroMeaning}
+ 									/>
+-								</TabPane>
++								)}</FreezeSubTab>
++							</TabPane>
+ 							{
+ 								showAntiscia && (
+ 									<TabPane tab="映点" key="2">
+-										<AntisciaInfo 
+-											value={resobj}
+-											title={title}
+-											innerTitle={innerTitle}
+-											height={height-20}
+-											planetDisplay={this.props.planetDisplay}
+-											lotsDisplay={this.props.lotsDisplay}
+-											dirChart={resobj.dir}
+-											natualChart={resobj.natual}
+-											showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-											showAstroMeaning={this.props.showAstroMeaning}
+-										/>
++										<FreezeSubTab active={activeTab === '2'}>{()=>(
++											<AntisciaInfo
++												value={resobj}
++												title={title}
++												innerTitle={innerTitle}
++												height={height-20}
++												planetDisplay={this.props.planetDisplay}
++												lotsDisplay={this.props.lotsDisplay}
++												dirChart={resobj.dir}
++												natualChart={resobj.natual}
++												showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++												showAstroMeaning={this.props.showAstroMeaning}
++											/>
++										)}</FreezeSubTab>
+ 									</TabPane>
+ 								)
+ 							}
+ 							{
+ 								showMidpoint && (
+ 									<TabPane tab="中点" key="3">
+-										<MidpointInfo 
+-											value={resobj.midpoints}
+-											title={title}
+-											innerTitle={innerTitle}
+-											height={height-20}
+-											planetDisplay={this.props.planetDisplay}
+-											lotsDisplay={this.props.lotsDisplay}
+-											dirChart={resobj.dir}
+-											natualChart={resobj.natual}
+-											showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-											showAstroMeaning={this.props.showAstroMeaning}
+-										/>
++										<FreezeSubTab active={activeTab === '3'}>{()=>(
++											<MidpointInfo
++												value={resobj.midpoints}
++												title={title}
++												innerTitle={innerTitle}
++												height={height-20}
++												planetDisplay={this.props.planetDisplay}
++												lotsDisplay={this.props.lotsDisplay}
++												dirChart={resobj.dir}
++												natualChart={resobj.natual}
++												showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++												showAstroMeaning={this.props.showAstroMeaning}
++											/>
++										)}</FreezeSubTab>
+ 									</TabPane>
+ 								)
+ 							}

@@ -48,7 +48,6 @@ public class LoopbackDirectProxySelectorTest {
 	private String savedHttpPort;
 	private ServerSocket fakeHttpOnlyProxy;
 	private Thread fakeProxyThread;
-	// horosa_win_socks_abort_v1:假代理收到的连接数(复现前提的平台无关判据,见 rawSocketToLoopbackStaysDirectUnderSystemSocksProxy)
 	private final java.util.concurrent.atomic.AtomicInteger proxyHits = new java.util.concurrent.atomic.AtomicInteger();
 
 	@Before
@@ -182,9 +181,6 @@ public class LoopbackDirectProxySelectorTest {
 				s.connect(dest, 3000);
 				fail("预期 SOCKS 握手失败(复现前提不成立)");
 			} catch (SocketException expected) {
-				// horosa_win_socks_abort_v1:Windows 上假代理回完 400 即关连接,JDK 的 SOCKS 客户端读回包时先收到
-				// WSAECONNABORTED / WSAECONNRESET(「An established connection was aborted…」,文字不含 socks)——
-				// 复现前提改为「报 SOCKS 握手错误,或这次连接确实先进了假代理」;修复段的断言不变。
 				assertTrue("应是 SOCKS 握手错误:" + expected,
 						String.valueOf(expected.getMessage()).toLowerCase().contains("socks") || proxyHits.get() > 0);
 			}

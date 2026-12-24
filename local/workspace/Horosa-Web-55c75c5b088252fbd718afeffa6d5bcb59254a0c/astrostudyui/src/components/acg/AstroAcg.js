@@ -402,8 +402,6 @@ class AstroAcg extends Component {
 		if (this.unmounted || seq !== this._acgSeq) return;
 		if(!data){ return; }   // 空载荷守卫:request() 吞错 resolve undefined(网络层失败),此次不更新、重试即恢复
 		const acgData = data[Constants.ResultKey];
-		// horosa_panel_ready_v1:占星地图(辅盘·占星地图子页)的地图层 + 右栏线表全部由 acgData 派生,
-		// 这一次 setState 即「面板数据落定」。技法键=顶层页签 auxchart(唯一宿主 loc/LocAstroMain)。
 		this.setState({ acgData }, ()=>{
 			markPanelReady('auxchart');
 		});

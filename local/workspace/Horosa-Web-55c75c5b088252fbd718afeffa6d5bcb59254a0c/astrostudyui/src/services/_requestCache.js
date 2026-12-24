@@ -65,10 +65,7 @@ function storeFor(ns, max){
 }
 
 // 确定性纯计算 POST + 同参去重 + LRU 结果缓存。
-// cacheOptions: { ns?: string(默认=url), max?: number, enabled?: boolean,
-//                 key?: string —— 显式缓存键(PERF-R10 horosa_moira_stable_key_v1:body 里携带
-//                 非确定性字段[随机 chartId 等]时,调用方以「决定响应的最小参数集」自供键,
-//                 否则同参永不命中 = 缓存退化) }
+// cacheOptions: { ns?: string(默认=url), max?: number, enabled?: boolean }
 // requestOptions.cache === false(或 resultCache === false)也可临时关闭缓存(与 astro.js fetchChart 行为一致);
 // 与去重层同一判据 cacheBypassed。
 export function cachedPost(url, values, requestOptions, cacheOptions){
@@ -104,9 +101,6 @@ export function cachedPost(url, values, requestOptions, cacheOptions){
 	return req.then((rsp)=>clonePlain(rsp));
 }
 
-// [horosa_guolao_render_slice_v1] 同步窥探:某 ns 下给定 key 当前是否已有缓存果(不含在途)。
-// 只用于「命中路径合并中间 setState」类调度决策 —— 窥探为真随后真取必命中(mem 只被 LRU 逐出,
-// 同一同步段内不会);窥探为假走旧路径 = 恒安全。不返回值本体,零拷贝成本。
 export function peekCachedPost(ns, key){
 	const s = registry.get(ns);
 	return !!(s && key && s.mem.has(`${key}`));

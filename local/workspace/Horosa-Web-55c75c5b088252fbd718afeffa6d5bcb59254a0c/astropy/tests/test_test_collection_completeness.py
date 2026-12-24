@@ -12,7 +12,6 @@ import test_vendor_suites_gate as vendor_gate
 _ASTROPY = Path(__file__).resolve().parent.parent
 _WEB = _ASTROPY.parent
 _REPO = _WEB.parent
-# horosa_win_layout_webdir_v1:产品目录名按实际检出取(Windows 仓里产品源在 local/workspace/Horosa-Web-<sha>/,不叫 Horosa-Web)
 _WEBDIR = _WEB.name
 _COLLECTED = f"{_WEBDIR}/astropy/tests/"
 

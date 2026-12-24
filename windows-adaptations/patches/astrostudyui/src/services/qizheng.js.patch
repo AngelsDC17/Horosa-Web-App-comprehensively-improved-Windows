@@ -1,0 +1,24 @@
+--- a/astrostudyui/src/services/qizheng.js
++++ b/astrostudyui/src/services/qizheng.js
+@@ -7,8 +7,20 @@ import { registerProcessCache } from '../utils/processCacheRegistry';
+ // 七政四余是确定性纯计算(同 params 必产同结果);对其加「同参复用 + 在途合并」让重开/来回切瞬时,
+ // 命中返回的是同一结果的深拷贝(与直连逐值等价、只更快)。不同 params → 不同 key → 重新请求。
+ 
++export function stableMoiraKey(values){
++	try{
++		const v = values || {};
++		return JSON.stringify({ params: v.params || null, transitParams: v.transitParams || null });
++	}catch(e){
++		return '';
++	}
++}
++
+ export function fetchMoiraQizhengRules(values, requestOptions){
+-	return cachedPost(`${ServerRoot}/qizheng/moira`, values || {}, requestOptions, { ns: 'qizheng/moira' });
++	return cachedPost(`${ServerRoot}/qizheng/moira`, values || {}, requestOptions, {
++		ns: 'qizheng/moira',
++		key: stableMoiraKey(values),
++	});
+ }
+ 
+ // ken 后端 /qizhengkin/pan 不走 AstroHelper 缓存层 → 这里在前端做同参去重 + LRU(48 条)。

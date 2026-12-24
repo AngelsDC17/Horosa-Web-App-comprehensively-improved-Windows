@@ -199,16 +199,13 @@ class SanShiUnitedMain extends Component{
 				this.restoreOptionsFromCurrentCase();
 				this.handleExternalFieldsSync(fields, chartObj);
 			};
-			// PERF-R9 Ship 7:三式合参同为【两段式】—— stage-1(/nongli/time)先回来才能推三盘。
-			// 与主 /chart 无关,在 /chart 返回之前并行发出即把 stage-1 摘出关键路径。
-			// 闸:horosa.perf.prewarmRequests(关=此函数不被调用,逐字节旧序)。标记 horosa_sanshi_prewarm_hook_v1。
 			this.props.hook.prewarmRequests = (flds)=>{
 				if(this.unmounted){
 					return;
 				}
 				try{
 					this.prefetchNongliForFields(flds || this.props.fields);
-				}catch(e){ /* 预热失败无害 */ }
+				}catch(e){ }
 			};
 			// 择日宿主代点首盘(加性:未起盘态 sync 只存草稿=用户定版语义,宿主 pick 语义
 			// 是「点击即起盘看盘」——经此显式起;主页 hook 不调 plot=零影响)。
@@ -273,9 +270,6 @@ class SanShiUnitedMain extends Component{
 		//         + 太乙盘'。两 HTTP 经 kentangCache 收口=预取即入缓存,真步进网络归零;
 		// 六壬纯本地零网络无需预热。登记进共享调度器(白名单闸/latest-wins/预算),
 		// armStepPrefetch 全局武装链(选步长/settle/切页签)登记后自动生效。
-		// [Windows-only 增量] 第二条任务 sanshi:jieqiseed 保留(我方 R9 Ship7 首创):
-		// 链式任务把 this.jieqiYearSeeds 现值传给 fetchQimenPan,但**不会去补缺失的年种子**;
-		// 跨年步进时缺种子那一步仍要现付 /jieqi/year。两者互补,不重复(端点不同、键不同)。
 		this._sanshiStepPrefetcher = (steppedFields)=>{
 			if(this.unmounted || !steppedFields){
 				return [];
@@ -342,7 +336,7 @@ class SanShiUnitedMain extends Component{
 						});
 					}
 				}
-			}catch(e){ /* 种子构参失败静默跳过 */ }
+			}catch(e){ }
 			return tasks;
 		};
 		registerStepPrefetcher('sanshiunited', this._sanshiStepPrefetcher);

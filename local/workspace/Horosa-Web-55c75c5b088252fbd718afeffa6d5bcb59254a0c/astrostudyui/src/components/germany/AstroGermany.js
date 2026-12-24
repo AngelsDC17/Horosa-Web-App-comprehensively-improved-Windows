@@ -37,10 +37,6 @@ class AstroGermany extends Component{
 		}
 	}
 
-	// horosa_aux_render_slice_v1(A1):德占容器 sCU —— 宿主任意无关 setState 都会带着相同 props
-	// 重渲本容器(Tabs + 四个 FreezeSubTab 子页整棵 reconcile)。全部自有 props 机械浅比
-	// (函数型 props 视为恒等,见 wrapperPropsEqual);state 变(切子页签)一律照渲。
-	// kill-switch 同 chartSCU(horosa.perf.chartSCU=0 → 恒重渲旧行为,wrapperPropsEqual 内建)。
 	shouldComponentUpdate(np, ns){
 		if (ns !== this.state) return true;
 		return !wrapperPropsEqual(this.props, np);
@@ -91,11 +87,6 @@ class AstroGermany extends Component{
 
 		return (
 			<div className="horosa-aux-module-page xq-chart-renderer xq-chart-renderer-germany">
-				{/* horosa_freeze_subtabs_v1(PERF-R9 Ship 6 复核补齐):量化盘四个子页各包一层 FreezeSubTab。
-				    本 Tabs 早已受控(activeKey),但 children 全内联 —— 只要在「行星中点」页动一下设置,
-				    隐藏着的 90°中点盘(千行 render + 盘 SVG)/图形星历/六宫框也会整棵 reconcile 一遍。
-				    函数式 children:未激活过的子页连元素都不建;激活过后切走只冻结不卸载(state/DOM 全留),
-				    切回时拿本轮最新 props 立刻渲一帧。kill-switch: horosa.perf.freezeSubTabs。 */}
 				<Tabs activeKey={activeKey} onChange={this.changeTab} className="horosa-content-tabs horosa-germany-subtabs">
 					<TabPane tab="行星中点" key="Midpoint">
 						<FreezeSubTab active={activeKey === 'Midpoint'}>{()=>(

@@ -1,0 +1,81 @@
+--- a/astrostudyui/src/components/dice/DiceMain.js
++++ b/astrostudyui/src/components/dice/DiceMain.js
+@@ -25,6 +25,8 @@ import styles from '../../css/styles.less';
+ import DateTime from '../comp/DateTime';
+ import moment from 'moment';
+ import { classicalBackendOverrides, classicalGlobalValue, chartOrbOverridesFromFields } from '../../utils/classicalChartGlobals';
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ 
+ const TabPane = Tabs.TabPane;
+ const Option = Select.Option;
+@@ -232,6 +234,7 @@ class DiceMain extends Component{
+ 			planet: null,
+ 			sign: null,
+ 			house: null,
++			chartTab: 'touzichart',
+ 		}
+ 
+ 		if(this.props.hook){
+@@ -325,7 +328,7 @@ class DiceMain extends Component{
+ 			sign: result.sign,
+ 		};
+ 
+-		this.setState(st);
++		this.setState(st, ()=>{ markPanelReady('auxchart'); });
+ 		const diceTxt = this.state.txt;
+ 		this._lastDiceSnapshotInput = { params, result, text: diceTxt };
+ 		saveModuleAISnapshotLazy('otherbu', ()=>buildDiceSnapshotText(params, result, diceTxt), diceSnapshotMeta(params));
+@@ -640,29 +643,35 @@ class DiceMain extends Component{
+ 				<Row gutter={14} className='horosa-dice-layout'>
+ 					<Col span={17} className='horosa-dice-chart-panel'>
+ 						<Tabs
++							activeKey={this.state.chartTab}
++							onChange={(k)=>this.setState({ chartTab: k })}
+ 							defaultActiveKey='touzichart' tabPosition='bottom'
+ 							style={{ height: height }}						
+ 						>
+ 								<TabPane tab="骰子盘" key="touzichart">
+-									<AstroChart value={this.state.diceChart} 
+-										wheelArt={this.props.wheelArt}
+-										keyPlanets={keyPlanets}
+-										chartDisplay={chartDisp}
+-										planetDisplay={planetDisp}
+-										lotsDisplay={this.props.lotsDisplay}
+-										showAstroMeaning={this.props.showAstroMeaning}
+-										height={chartHeight}
+-									/>
++									<FreezeSubTab active={this.state.chartTab === 'touzichart'}>{() => (
++										<AstroChart value={this.state.diceChart}
++											wheelArt={this.props.wheelArt}
++											keyPlanets={keyPlanets}
++											chartDisplay={chartDisp}
++											planetDisplay={planetDisp}
++											lotsDisplay={this.props.lotsDisplay}
++											showAstroMeaning={this.props.showAstroMeaning}
++											height={chartHeight}
++										/>
++									)}</FreezeSubTab>
+ 								</TabPane>
+ 								<TabPane tab="天象盘" key="chart">
+-									<AstroChart value={this.state.chart} 
+-										wheelArt={this.props.wheelArt}
+-										chartDisplay={this.props.chartDisplay}
+-										planetDisplay={this.props.planetDisplay}
+-										lotsDisplay={this.props.lotsDisplay}
+-										showAstroMeaning={this.props.showAstroMeaning}
+-										height={chartHeight}
+-									/>
++									<FreezeSubTab active={this.state.chartTab === 'chart'}>{() => (
++										<AstroChart value={this.state.chart}
++											wheelArt={this.props.wheelArt}
++											chartDisplay={this.props.chartDisplay}
++											planetDisplay={this.props.planetDisplay}
++											lotsDisplay={this.props.lotsDisplay}
++											showAstroMeaning={this.props.showAstroMeaning}
++											height={chartHeight}
++										/>
++									)}</FreezeSubTab>
+ 								</TabPane>
+ 						</Tabs>
+ 					</Col>

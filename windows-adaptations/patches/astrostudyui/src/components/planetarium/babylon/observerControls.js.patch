@@ -1,0 +1,37 @@
+--- a/astrostudyui/src/components/planetarium/babylon/observerControls.js
++++ b/astrostudyui/src/components/planetarium/babylon/observerControls.js
+@@ -5,6 +5,7 @@ import { convertLatToStr, convertLonToStr } from '../../astro/AstroHelper';
+ import { dstAwareZoneAt } from '../../../utils/timezone';
+ import { fixedPopupFrame } from '../../../utils/zoomDomain';
+ import { STALE_SCENE_SIG } from './sceneParams';
++import { planetariumTimeEditDebounceEnabled } from '../../../utils/perfFlags';
+ 
+ export const observerControlMethods = {
+ 	getEffectiveFields(){
+@@ -174,12 +175,24 @@ export const observerControlMethods = {
+ 			document.removeEventListener('mousedown', this._onTimeEditorDocMouseDown, true);
+ 		}
+ 		this.playbackLastFrameTime = null;   // 换了时刻:上次播放 / 暂停那一帧作废(见 setupPlayback 暂停分支)
++		const confirmed = !!(res && res.confirmed);
++		const fireRequest = ()=>{
++			if(this._isUnmounted){ return; }
++			this.requestState({ requestKind: 'full', reason: 'time-edit', syncLabel: '重算此时天空...' });
++		};
+ 		this.setState({
+ 			time: dt,
+ 			selected: null,
+ 			speed: 0,
+-			...(res && res.confirmed ? { timeEditorOpen: false } : {}),
+-		}, ()=>this.requestState({ requestKind: 'full', reason: 'time-edit', syncLabel: '重算此时天空...' }));
++			...(confirmed ? { timeEditorOpen: false } : {}),
++		}, ()=>{
++			if(this._timeEditDebounce){ clearTimeout(this._timeEditDebounce); this._timeEditDebounce = null; }
++			if(confirmed || !planetariumTimeEditDebounceEnabled()){
++				fireRequest();
++			}else{
++				this._timeEditDebounce = setTimeout(()=>{ this._timeEditDebounce = null; fireRequest(); }, 220);
++			}
++		});
+ 	},
+ 
+ 	// 双击时间行键入 14 位数字 → 与编辑面板「确定」同路(confirmed=true:暂停播放 + 全量重取该时刻天象)。

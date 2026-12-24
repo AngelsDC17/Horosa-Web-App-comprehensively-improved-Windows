@@ -154,8 +154,6 @@ describe('antd 栅格视口断点白名单(同病:按物理视口 matchMedia)', 
 // 这三页一处视口宽高媒体查询都不许有(空白名单)。
 describe('壳内三页零视口宽高媒体查询', ()=>{
 	const WEB = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/web');
-	// horosa_win_shell_layout_v1(Windows 侧移植适配):Tauri 壳的三页不在本仓库;Windows 壳(Electron)自带的是启动窗口与下载进度窗两页
-	// (desktop_installer_bundle/electron,样式内联在页面里)。同一条规矩照查这两页 —— 它们同样按实测布局空间换版式,不许写视口宽高媒体查询。
 	const HAS_TAURI_WEB = fs.existsSync(WEB);
 	const WIN_SHELL = path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron');
 	const WIN_PAGES = ['loading.html', 'update-progress.html'];
@@ -174,7 +172,6 @@ describe('壳内三页零视口宽高媒体查询', ()=>{
 		const found = {};
 		WIN_PAGES.forEach((f)=>{ Object.assign(found, countsIn(fs.readFileSync(path.join(WIN_SHELL, f), 'utf8'), f)); });
 		expect(Object.keys(found)).toEqual([]);
-		// 判据自证:同一把尺子认得出宽度查询(否则上面的空集可能只是没扫到)
 		expect(Object.keys(countsIn('@media (max-width: 720px) { .a { color: red; } }', 'probe.css')).length).toBe(1);
 	});
 });

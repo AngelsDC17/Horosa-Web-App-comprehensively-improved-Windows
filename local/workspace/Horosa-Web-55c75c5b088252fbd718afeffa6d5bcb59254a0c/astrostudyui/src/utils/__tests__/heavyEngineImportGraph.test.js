@@ -51,11 +51,6 @@ function isHeavy(spec){ return HEAVY_ENGINES.some((re) => re.test(spec)); }
 
 // 只有这些「引擎宿主」允许把引擎放在自己的同步图里 —— 用户点进它们就是为了看那张图,
 // 引擎与页面同 chunk 是合理的。每条必须写明理由(空理由即红,见下方测试)。
-// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):
-// `path.relative` 在 Windows 返回反斜杠分隔(`components\astro3d\AstroChartMain3D.js`),
-// 而下面 ENGINE_HOSTS 的键是 POSIX 写法 ⇒ 键查不中 ⇒ **合法的引擎宿主豁免失效**,
-// 3D 星盘页被误报成违规(macOS 上恒绿,只在 Windows 假红)。统一归一为 POSIX 再查。
-// 仓内同类先例:chartFreeContract / quickDockContract 两个契约测试同 marker。
 const relPosix = (from, to) => path.relative(from, to).split(path.sep).join('/');
 
 const ENGINE_HOSTS = {

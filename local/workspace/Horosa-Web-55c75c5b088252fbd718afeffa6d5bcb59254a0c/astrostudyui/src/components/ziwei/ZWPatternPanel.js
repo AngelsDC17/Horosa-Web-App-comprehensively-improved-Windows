@@ -21,10 +21,6 @@ class ZWPatternPanel extends Component {
 		this.setState((s) => ({ expanded: { ...s.expanded, [name]: !s.expanded[name] } }));
 	}
 
-	// horosa_ziwei_pattern_scu_v1:本面板输出只由 props.patterns(后端/本地引擎每次产新数组)与
-	// 本地展开态 state.expanded 决定。父级因无关 state 重渲时,原先会连带重跑数十条格局的
-	// sort + map + opToText 全量翻译。任一真正变化即照常渲染;未知/新增 props 由键数比兜底。
-	// kill-switch 同 chartSCU。
 	shouldComponentUpdate(nextProps, nextState) {
 		if (!chartSCUEnabled()) {
 			return true;

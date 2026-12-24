@@ -1,0 +1,88 @@
+--- a/astrostudyui/src/utils/stepPrefetch.js
++++ b/astrostudyui/src/utils/stepPrefetch.js
+@@ -35,7 +35,7 @@
+ //     · 一拍之内先把旧代 entry 全部丢干净,直接执行遇到的第一个当代任务(丢旧不耗拍);
+ //     · rIC timeout 2000→500:繁忙期每 ~500ms 保底一拍,配合上一条即「连点稳态仍在派发」。
+ //   验收硬指标:20 连点期间预取派发 ≥15(jest fake-timer + 真机 interact_probe 双验)。
+-import { stepPrefetchEnabled, stepSelectPrefetchEnabled } from './perfFlags';
++import { stepPrefetchEnabled, stepSelectPrefetchEnabled, stepPrefetchFastFirstEnabled, stepPrefetchPumpGapEnabled } from './perfFlags';
+ 
+ /** 允许预取的端点前缀(显式白名单;哨兵对照此数组,增删须同步测试)
+  *  —— kentang 各技法 /{key}/pan【逐条枚举,绝不通配】:通配 '/*\/pan' 会把 seedInBody 族
+@@ -46,6 +46,7 @@ import { stepPrefetchEnabled, stepSelectPrefetchEnabled } from './perfFlags';
+  *  (=seedInBody,Windows 版把它放进白名单是漏洞,此处按 Mac 政策表修正,禁词兜底)。 */
+ export const PREFETCH_ALLOWED_PATHS = [
+ 	'/chart',        // 共享出盘(chartMem+requestDedupe 双层承接;含 chart12/chart13 前缀)
++	'/chart3d',
+ 	'/predict/',     // 推运(dice 由 FORBIDDEN 拦)
+ 	'/ziwei/',       // 紫微
+ 	'/liureng/',     // 六壬/金口诀共用神将
+@@ -81,6 +82,7 @@ export const PREFETCH_FORBIDDEN_MARKERS = [
+ 	'dice', 'gua', 'tarot', 'geomancy', 'aianalysis', 'heartbeat', 'planetarium',
+ 	'taixuan',     // 太玄(蓍法种子在体,预取恐钉死起课 —— Mac 政策表 seedInBody)
+ 	'jingjue',     // 荆诀(揲蓍种子在体,同上)
++	'lingqi',
+ 	'cast', 'shake', 'random',            // 起卦/摇卦/随机类动作
+ 	'sse', 'stream',                      // 流式(AI 分析)
+ 	'moira',                              // 七政 Moira 流年:默认过运时刻=「现在」
+@@ -94,6 +96,9 @@ export const PREFETCH_FORBIDDEN_MARKERS = [
+ const BUDGET_PER_SETTLE = 12;
+ // 自适应间隔下限:任务间至少 80ms;实际间隔取 max(80, 上个任务耗时) —— 重端点自然拉长错峰。
+ const MIN_GAP_MS = 80;
++const FAST_FIRST_DELAY_MS = 32;
++const CACHE_SERVED_MS = 8;
++const PUMP_GAP_CAP_MS = 120;
+ 
+ let generation = 0;
+ let running = false;
+@@ -192,7 +197,7 @@ function pump(){
+ 		return;
+ 	}
+ 	running = true;
+-	scheduleIdle(()=>{
++	const beat = ()=>{
+ 		// horosa_prefetch_pump_livelock_v1:一拍之内先丢干净旧代,直接执行遇到的第一个当代任务
+ 		// —— 丢旧代不消耗拍(旧行为「丢一个→排下一拍」在连点下把每一拍都浪费在丢弃上)。
+ 		let entry = queue.shift();
+@@ -219,12 +224,30 @@ function pump(){
+ 			.catch(()=>{ /* 预取失败静默:回到冷即付现状,正式请求自会兜底 */ })
+ 			.finally(()=>{
+ 				lastTaskDurationMs = Date.now() - startedAt;
++				let gapMs = Math.max(MIN_GAP_MS, lastTaskDurationMs);
++				if(stepPrefetchPumpGapEnabled()){
++					gapMs = lastTaskDurationMs < CACHE_SERVED_MS ? 0 : Math.min(gapMs, PUMP_GAP_CAP_MS);
++				}
+ 				setTimeout(()=>{
+ 					running = false;
+ 					pump();
+-				}, Math.max(MIN_GAP_MS, lastTaskDurationMs));
++				}, gapMs);
+ 			});
+-	});
++	};
++	let fastHead = false;
++	if(stepPrefetchFastFirstEnabled()){
++		for(let i = 0; i < queue.length; i += 1){
++			if(queue[i].gen === generation){
++				fastHead = !!queue[i].fastFirst;
++				break;
++			}
++		}
++	}
++	if(fastHead){
++		setTimeout(beat, FAST_FIRST_DELAY_MS);
++	}else{
++		scheduleIdle(beat);
++	}
+ }
+ 
+ /**
+@@ -257,7 +280,7 @@ export function submitStepPrefetch(tasks, opts){
+ 	const budget = opts && Number.isInteger(opts.budget) && opts.budget > 0
+ 		? Math.min(opts.budget, 5)
+ 		: BUDGET_PER_SETTLE;
+-	queue = accepted.slice(0, budget).map((t)=>({ ...t, gen }));
++	queue = accepted.slice(0, budget).map((t, i)=>({ ...t, gen, fastFirst: i < 2 }));
+ 	pump();
+ }
+ 

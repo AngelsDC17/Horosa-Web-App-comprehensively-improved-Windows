@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/legacyEngineFloor.test.js
++++ b/astrostudyui/src/utils/__tests__/legacyEngineFloor.test.js
+@@ -42,7 +42,7 @@ async function compiledAll(){
+ }
+ 
+ describe('下限表', ()=>{
+-	test('跟桌面壳最低系统版本一致', ()=>{
++	(fs.existsSync(path.join(UI_ROOT, '..', '..', floor.FLOOR.configFile)) ? test : test.skip)('跟桌面壳最低系统版本一致', ()=>{
+ 		const conf = JSON.parse(fs.readFileSync(path.join(UI_ROOT, '..', '..', floor.FLOOR.configFile), 'utf8'));
+ 		const min = conf.bundle && conf.bundle.macOS && conf.bundle.macOS.minimumSystemVersion;
+ 		expect(min).toBe(floor.FLOOR.macos);

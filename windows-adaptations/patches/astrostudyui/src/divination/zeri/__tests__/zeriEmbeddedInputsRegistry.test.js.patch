@@ -1,0 +1,10 @@
+--- a/astrostudyui/src/divination/zeri/__tests__/zeriEmbeddedInputsRegistry.test.js
++++ b/astrostudyui/src/divination/zeri/__tests__/zeriEmbeddedInputsRegistry.test.js
+@@ -69,6 +69,7 @@ const REGISTRY = {
+ 	ziwei: {
+ 		...each(['result', 'rules', 'indicator', 'cnt', 'tips', 'tonglianHi'], 'derived'),
+ 		...each(['centerInfoVisible', 'dualView', 'luckSel'], 'ui'),
++		rightTab: 'ui',
+ 		...each(ZIWEI_PAGE_SCAN_KEYS, 'page'),
+ 		brightnessSource: ex('亮度条件按基表值判;亮度源只改显示层增减'),
+ 		liunianSihuaGan: ex('流年四化取干是运限推演层;择日条件只判候选时刻的本命盘'),

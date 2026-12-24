@@ -261,7 +261,6 @@ export const rendererSceneMethods = {
 			}
 		});
 
-		// perf:planetariumRenderGating —— 循环体抽成具名 _renderTick(可停/起 + 静止降帧 + metrics 节流),内容不变。
 		this._startRenderLoop();
 		this.resizeHandler = ()=>{
 			if(this.engine){

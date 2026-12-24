@@ -4,24 +4,17 @@ import { buildKentangEndpoint } from '../integrations/kentang/serviceRoot';
 import { cachedKentangFetch } from '../utils/kentangCache';
 import { scriptQueryVariants, ensureScriptConverter } from '../utils/scriptMode';
 
-// horosa_kentang_result_cache_v1 —— 玄史幂等只读端点缓存。
-// 原为**无上限、永不淘汰**的普通对象:玄典/名家/事件详情逐条 slug 各存一份完整正文,
-// 长会话里只涨不落。改为与 services/_kentangResultCache / _requestCache 同形的有界 LRU(96 条),
-// 命中/未命中语义一字不变(仍是「同 action+payload 复用同一 Promise 结果」)。
 const XUANSHI_CACHE_MAX = 96;
 const _requestCache = new Map();
 
 function _cacheGet(key){
 	if(!_requestCache.has(key)){ return undefined; }
-	// LRU:命中即挪到队尾(最近使用),淘汰恒从队首。
 	const val = _requestCache.get(key);
 	_requestCache.delete(key);
 	_requestCache.set(key, val);
 	return val;
 }
 
-// 缓存表作实参传入(pushCache(map, …) 同形):写点留在发请求的函数里,进程内缓存发现合同据此认得它
-// (该表在合同豁免表里登记为 services/xuanshi.js|_requestCache;写点藏进无实参的 helper 会让豁免条目判过期)。
 function _cacheSet(cache, key, val){
 	if(!key || val === undefined || val === null){ return; }
 	if(cache.has(key)){ cache.delete(key); }
@@ -82,15 +75,10 @@ export async function postXuanShiCached(action, payload) {
 export const fetchSummary = () => postXuanShiCached('summary', {});
 export const fetchEvents = (p) => postXuanShi('events', p);
 export const fetchEvent = (event_id) => postXuanShiCached('event', { event_id });
-// horosa_xuanshi_longtext_ondemand_v1:celestial / microchronology / figures / stories 四个
-// 幂等只读大响应改走 memo 变体(同 action+payload 复用)——库是只读 bundle,无随机/无 now/无副作用,
-// 同参恒同结果;筛选来回切、面包屑往返因此不再重复付整包传输与 JSON.parse。
-// (daily / map / search / timeline 等含日期或检索语义的端点保持不缓存,不在本轮内。)
 export const fetchCelestial = (p) => postXuanShiCached('celestial', p);
 export const fetchCelestialEvent = (event_id) => postXuanShiCached('celestial_event', { event_id });
 export const fetchDecadeOmens = (p) => postXuanShiCached('decade_omens', p || {});
 export const fetchMicrochronology = (p) => postXuanShiCached('microchronology', p);
-// 微年表长文本按需取回(列表被 limit 截断后的兜底路径)
 export const fetchFigures = (p) => postXuanShiCached('figures', p);
 export const fetchFigure = (slug) => postXuanShiCached('figure', { slug });
 export const fetchTechniques = (p) => postXuanShiCached('techniques', p || {});

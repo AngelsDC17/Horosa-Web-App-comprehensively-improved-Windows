@@ -26,7 +26,6 @@ class AstroLunationPhase extends Component{
 
 	componentDidUpdate(prevProps){
 		if(prevProps.value !== this.props.value){
-			// horosa_panel_ready_v1:本技法无自有请求,数据整份派生自 chartObj —— 「落定」= 拿到新盘那次提交。
 			markPanelReady('direction');
 			this.rebuild();
 			this.saveAISnapshot();

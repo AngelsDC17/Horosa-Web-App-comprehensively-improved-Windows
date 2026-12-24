@@ -39,16 +39,9 @@ import { buildZiweiBirthParams, localEngineMemoKey, sanPanMemoTag } from './main
 export { buildZiweiBirthParams, warmZiweiBirth, buildZiweiSnapshotForParams, ZW_ENGINE_SWITCH_KEYS, applyZiweiRecordOverride, localEngineMemoKey } from './main/headless';
 const TabPane = Tabs.TabPane;
 
-// 稳定空值(避免每次 render 新建字面量 → 下游 sCU/绘制守卫的引用比恒不等)。
-// 三个消费者(ZiWeiChart.drawChart / ZWLuckPanel.render / buildZiWeiInfoData)在
-// houses/nongli 缺省时都提前 return,不会写入这两个对象,故共享安全。
 const ZW_EMPTY_CHART = {};
 const ZW_EMPTY_PATTERNS = [];
 
-// horosa_ziwei_state_slice_v1:本组件 render 实际消费的 state 键。
-// indicator(仅 ZWChart 指示器句柄回传,render 从不读)与 cnt(历史遗留,零读取)变化时,
-// 旧的「nextState !== this.state 即返 true」会把 12 宫 SVG + 右栏四页签全部重渲一遍。
-// 取向仍是「宁可多渲、绝不漏渲」:只有**确认 render 不读**的键才判无关,其余任何键(含未知新增键)一律判「变了」。
 const ZW_RENDER_IRRELEVANT_STATE_KEYS = { indicator: true, cnt: true };
 function ziweiStateAffectsRender(prev, next){
 	if(prev === next){
@@ -60,7 +53,7 @@ function ziweiStateAffectsRender(prev, next){
 	const prevKeys = Object.keys(prev);
 	const nextKeys = Object.keys(next);
 	if(prevKeys.length !== nextKeys.length){
-		return true;   // 键集合变了 → 保守判「变了」
+		return true;
 	}
 	for(let i = 0; i < nextKeys.length; i += 1){
 		const k = nextKeys[i];
@@ -74,7 +67,6 @@ function ziweiStateAffectsRender(prev, next){
 	}
 	return false;
 }
-
 
 
 class ZiWeiMain extends Component{
@@ -94,8 +86,6 @@ class ZiWeiMain extends Component{
 			// 运限单一真值源（需求1）：命盘九宫格与运限 tab(ZWLuckPanel) 共读写；默认空＝无运限(本命四化+自化)。
 			// dirIndex / luckMingIndex / 各宫运限标签 / 四化滑窗 全由 luckSel 派生(见 render)。
 			luckSel: emptyLuckSel(),
-			// horosa_freeze_subtabs_v1:右栏四页签改【受控】(原 defaultActiveKey 非受控 → 无从冻结)。
-			// 初值 'info' 与原 defaultActiveKey 逐字一致 = 首屏所见零变化。
 			rightTab: 'info',
 		};
 
@@ -117,7 +107,6 @@ class ZiWeiMain extends Component{
 		this.onLuckSelChange = this.onLuckSelChange.bind(this);
 		this.onTonglianHighlight = this.onTonglianHighlight.bind(this);
 		this.handleSnapshotRefreshRequest = this.handleSnapshotRefreshRequest.bind(this);
-		// 稳定回调:原先是 render 内联箭头(每次 render 新引用)→ 下游 sCU 的 props 比恒不等,memo 形同虚设。
 		this.onRightTabChange = this.onRightTabChange.bind(this);
 		this.openAiAnalysis = this.openAiAnalysis.bind(this);
 
@@ -153,8 +142,6 @@ class ZiWeiMain extends Component{
 					if(!params){
 						return [];
 					}
-					// 与 requestZiWei 完全同一入口(同 url、同 body、同缓存层)—— 差一字节即白预取。
-					// silent + retry:0:后端重启窗口绝不退避风暴。
 					const opts = { silent: true, retry: { retries: 0 } };
 					return [{
 						name: 'ziwei:birth',
@@ -188,12 +175,6 @@ class ZiWeiMain extends Component{
 			if(Object.prototype.hasOwnProperty.call(patch, '__stepHint')){
 				delete patch.__stepHint;
 			}
-			// horosa_panel_ready_v1 配对起点:紫微【左栏】(ZiWeiInput:改时间/流派/传本开关/杂曜显示…)
-			// 全部走本方法 → dispatch('astro/save') + 直调 requestZiWei,**不经** pages/index.js 的
-			// changeCond,故那里的 markInteractionStart 覆盖不到它 → 起点缺失时 markPanelReady 因
-			// stepT0===0 静默丢弃,左栏这条最高频路径将永远量不到一条样本。与 calendar 族
-			// (NongLiMain/TongshuMain「本页时间条不经 pages/index.js」)同一处置。
-			// 判据与下方真正触发重排的分支逐字同源,故不会为「只落 fields、不重排」的调用留悬空起点。
 			if(confirmed || !Object.prototype.hasOwnProperty.call(field || {}, '__confirmed')){
 				markInteractionStart('ziwei');
 			}
@@ -278,9 +259,6 @@ class ZiWeiMain extends Component{
 		const sel = this.state.luckSel || emptyLuckSel();
 		const isSame = sel.daxian && sel.daxian.mingIndex === value;
 		const noDeeper = !sel.liunian && !sel.liuyue && !sel.liuri && !sel.liushi;
-		// horosa_panel_ready_v1 配对起点:点大限是【纯本地】setState(不发请求、不经 pages/index.js
-		// changeCond),此前起点/终点两头皆无 → 这条路径在验收台架里是**零样本**(既非通过也非失败,
-		// 而是根本没量)。起点紧贴真正会落数的 setState 之前打,早退分支不留悬空起点。
 		if(isSame && noDeeper){
 			markInteractionStart('ziwei');
 			this.setState({ luckSel: emptyLuckSel() }, ()=>{ markPanelReady('ziwei'); });
@@ -411,11 +389,6 @@ class ZiWeiMain extends Component{
 			updating: false,
 		};
 
-		// horosa_panel_ready_v1:本次交互的**唯一**落数点 —— 中栏(12 宫 SVG,读 result/luckSel)与
-		// 右栏(命盘/运限/格局,读 result/rules/luckSel)同吃这一次 setState,故接在它的回调上即
-		// 「中栏+右栏都拿到最终数据」。上面本地引擎段(calcZiwei+deriveSanPan+detectPatterns,50-200ms)
-		// 是本次 setState **之前**的同步开销,因而被完整计入本段。markPanelReady 内部再用双 rAF
-		// 逼近「本帧已绘」。技法 key 用顶层页签的 'ziwei'(与 pages/index.js markInteractionStart 同源)。
 		this.setState(st, ()=>{
 			markPanelReady('ziwei');
 			// R4-B2(b′):紫微步进走本地漏斗(onFieldsChange→astro/save+直调本方法,不经
@@ -573,26 +546,20 @@ class ZiWeiMain extends Component{
 		});
 	}
 
-	// horosa_freeze_subtabs_v1:右栏页签受控切换。仅记 rightTab,不触发任何请求/重排。
 	onRightTabChange(key){
 		if(key === this.state.rightTab){
 			return;
 		}
-		// horosa_panel_ready_v1 配对起点:owner 验收口径含「换页签」,而右栏换页签是纯本地 setState,
-		// 不经 changeCond → 不打起点就永远量不到。首次激活某页签时 FreezeSubTab 会在这一帧真正
-		// 首渲该面板(运限轴/格局全表),正是该被计入的那段开销。
 		markInteractionStart('ziwei');
 		this.setState({ rightTab: key }, ()=>{ markPanelReady('ziwei'); });
 	}
 
-	// 稳定引用的「AI解读」跳转(原为 ZWLuckPanel 的内联 onAi 箭头)。
 	openAiAnalysis(){
 		this.navigateFeature('aianalysis');
 	}
 
 	// 运限 tab(ZWLuckPanel) 受控上报：直接落 luckSel 单一真值源（与九宫格同源）。选运限层即清童限高亮(互斥)。
 	onLuckSelChange(next){
-		// horosa_panel_ready_v1 配对起点:运限页签点 大限/流年/流月/流日/流时 chip 的落点(纯本地)。
 		markInteractionStart('ziwei');
 		this.setState({ luckSel: next || emptyLuckSel(), tonglianHi: null }, ()=>{ markPanelReady('ziwei'); });
 	}
@@ -658,7 +625,6 @@ class ZiWeiMain extends Component{
 		if(ln){
 			sel = luckSelectLiunian(chart, ln, sel);
 		}
-		// horosa_panel_ready_v1 配对起点:快捷栏「运限对齐今天」(纯本地,同 onChangeDirection 口径)。
 		markInteractionStart('ziwei');
 		this.setState({ luckSel: sel }, ()=>{ markPanelReady('ziwei'); });
 	}
@@ -731,10 +697,6 @@ class ZiWeiMain extends Component{
 	// WP-H-2 极速化:重 wrapper sCU —— 全 props 机械浅比(函数型跳过,详 wrapperPropsEqual);
 	// state 任一引用变照常重渲(setState 恒换引用,此比既完整又廉价)。
 	// 收益:宿主因无关状态重渲时,本重组件整树不再白跑。关 chartSCU 开关 = 恒重渲旧行为。
-	// horosa_ziwei_state_slice_v1:state 由「引用比」细化为「按键浅比 + 白名单剔无关键」。
-	// 变化点仅一个:只有 indicator / cnt 变(render 不读它们)时不再整树重渲;其余任何 state 变化
-	// (result/rules/luckSel/updating/tips/centerInfoVisible/rightTab/未知新键)行为与之前逐字一致。
-	// kill-switch 同 chartSCU:关掉 → 回到「state 引用一变即重渲」的旧行为。
 	shouldComponentUpdate(nextProps, nextState){
 		if(nextState !== this.state){
 			if(!chartSCUEnabled()){
@@ -927,7 +889,6 @@ class ZiWeiMain extends Component{
 			height = height - 40
 		}
 
-		// 无盘时用模块级稳定空对象(原为每次 render 新建 {} → 下游引用比恒不等 → 白重绘)。
 		let chart = this.state.result ? this.state.result.chart : ZW_EMPTY_CHART;
 		// 晚子双盘(WP-8):当日盘为 primary、次日盘挂 chart.dualAlt;选「次日盘」则下游全用 dualAlt(luck/info/盘面一致)。
 		const dualAlt = chart && chart.dualAlt ? chart.dualAlt : null;
@@ -1001,9 +962,6 @@ class ZiWeiMain extends Component{
 						</div>
 						<div className="horosa-inspector-panel horosa-astro-content-panel horosa-ziwei-info-panel">
 							{/* 星阙金 W1 试点:XQTabs 自带 xq-tabs 基线(金 ink-bar 2px+三态字色);W2 全量收编 content-tabs 族 */}
-						{/* horosa_freeze_subtabs_v1:受控 Tabs + 每面板 FreezeSubTab。
-						    非激活面板在父组件重渲(切时间/改选项/点大限)时跳过 re-render;
-						    冻结≠卸载 —— 已渲染过的面板保留 DOM/实例/滚动位置与展开态,切回即拿最新 children 渲一帧。*/}
 						<Tabs activeKey={this.state.rightTab} onChange={this.onRightTabChange} tabPosition='top' className="horosa-content-tabs horosa-ziwei-tabs">
 								<TabPane tab="命盘" key="info">
 									<FreezeSubTab active={this.state.rightTab === 'info'}>

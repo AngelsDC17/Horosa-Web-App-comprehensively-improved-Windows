@@ -1,0 +1,11 @@
+--- a/astropy/astrostudy/dianji/figures.py
++++ b/astropy/astrostudy/dianji/figures.py
+@@ -36,6 +36,8 @@ class FigureError(Exception):
+ 
+ def root() -> str:
+     base = os.environ.get("HOROSA_DATA_DIR")
++    if not base and os.name == "nt" and os.environ.get("LOCALAPPDATA"):
++        base = os.path.join(os.environ["LOCALAPPDATA"], "HorosaDesktop")
+     if not base:
+         home = os.path.expanduser("~")
+         base = os.path.join(home, "Library", "Application Support", "Horosa") if home and home != "~" else "/tmp"

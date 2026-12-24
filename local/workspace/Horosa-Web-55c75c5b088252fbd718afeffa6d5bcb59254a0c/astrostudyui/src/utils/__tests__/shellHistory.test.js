@@ -5,8 +5,6 @@
  */
 const path = require('path');
 
-// horosa_win_shell_layout_v1(Windows 侧移植适配):这份台账翻译器是 Tauri 壳「偏好设置 / 诊断中心」两页共用的脚本,
-// Windows 壳(Electron)没有这两页,也就没有这个文件。只在 Tauri 壳源缺席时跳过;壳源在场(macOS)逐字照跑。
 const HISTORY_FILE = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/web/shell_history.js');
 const HAS_TAURI_WEB = require('fs').existsSync(HISTORY_FILE);
 const History = HAS_TAURI_WEB ? require(HISTORY_FILE) : null;

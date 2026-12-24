@@ -34,7 +34,6 @@ export const rightPanelMethods = {
 		const summary = reading && reading.summary;
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-content-tabs horosa-tarot-tabs">
-				{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 				<TabPane tab="总览" key="overview">
 					<FreezeSubTab active={activeKey === 'overview'}>{() => (
 					<div className="horosa-tarot-reading">

@@ -259,10 +259,6 @@ export const requestMethods = {
 		}
 
 		this.setState(st, ()=>{
-			// horosa_panel_ready_v1:金口诀「画完」= 中栏四位盘(本次 st)+ 右栏「流年」段(requestRunYear
-			// 的二段 setState)都落定。requestRunYear 有多条早退分支(缺出生/年份校验 Modal),挂在它
-			// 返回的 promise 上两态都能收口;markPanelReady 自带 generation 去重,重复调用为空操作。
-			// tabKey 用顶层页签 key 'cnyibu'(金口诀是「其他」页内的子页面),与 markInteractionStart 同名。
 			const markReady = ()=>{ markPanelReady('cnyibu'); };
 			Promise.resolve(this.requestRunYear()).then(markReady, markReady);
 			// 快照的五行须与页面实际所用一致（手选档下不能再写日干的 wx，否则快照与右栏两张表）。

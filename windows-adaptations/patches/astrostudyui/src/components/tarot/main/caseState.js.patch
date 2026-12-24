@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/tarot/main/caseState.js
++++ b/astrostudyui/src/components/tarot/main/caseState.js
+@@ -17,6 +17,7 @@ import { cardElement } from '../engine/cardSchema';
+ import { settingsFromState, statePatchFromSavedSettings } from '../engine/settingsMap';
+ import { resolveSeed, deckDefaults, TAROT_PAGE_SETTINGS } from './settings';
+ import { seedDisplayText } from '../../../utils/trueRandom';
++import { markPanelReady } from '../../../utils/perfMark';
+ 
+ export const caseStateMethods = {
+ 	handleSnapshotRefreshRequest(evt){
+@@ -54,6 +55,7 @@ export const caseStateMethods = {
+ 		if(seed === undefined || seed === null || seed === ''){ return; }
+ 		const reading = buildReading(this.state.deckId, this.state.spreadType, `${seed}`, settingsFromState(this.state));
+ 		this.setState({ reading, lastSeed: `${seed}`, drawn: null }, () => {
++			markPanelReady('tarot');
+ 			saveModuleAISnapshotLazy('tarot', () => buildReadingText(this.state.reading, this.state.question, { clarifier: !!this.state.clarifierShown }));
+ 		});
+ 	},

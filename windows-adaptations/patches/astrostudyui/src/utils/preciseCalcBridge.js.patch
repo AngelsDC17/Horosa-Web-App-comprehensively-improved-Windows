@@ -1,0 +1,33 @@
+--- a/astrostudyui/src/utils/preciseCalcBridge.js
++++ b/astrostudyui/src/utils/preciseCalcBridge.js
+@@ -11,6 +11,7 @@ import {
+ } from './localCalcCache';
+ import { buildLocalBaziResult } from './baziLunarLocal';
+ import { buildLocalJieqiYearSeed, getDayGanZhi } from './localNongliAdapter';
++import { neighborPrefetchEnabled } from './perfFlags';
+ import { registerProcessCache } from './processCacheRegistry';
+ import { dateKeyOfStr, parseDateParts } from './dateStrSafe';
+ import { normalizeZone } from './zoneText';
+@@ -464,6 +465,22 @@ export async function fetchPreciseJieqiYear(params){
+ 	return req;
+ }
+ 
++let jieqiNeighborGeneration = 0;
++export function prefetchJieqiYearNeighbors(params){
++	try{
++		if(!neighborPrefetchEnabled()){ return; }
++		const base = normalizeJieqiParams(params);
++		const year = parseInt(base.year, 10);
++		if(!Number.isFinite(year)){ return; }
++		const gen = ++jieqiNeighborGeneration;
++		const fire = (y)=>{
++			if(gen !== jieqiNeighborGeneration){ return Promise.resolve(null); }
++			return fetchPreciseJieqiYear({ ...base, year: `${y}` }).catch(()=>null);
++		};
++		setTimeout(()=>{ fire(year + 1).then(()=>fire(year - 1)); }, 250);
++	}catch(e){ }
++}
++
+ export async function fetchPreciseJieqiSeed(params){
+ 	const reqParams = buildJieqiSeedRequestParams(normalizeJieqiParams(params));
+ 	const requiredTerms = reqParams.jieqis;

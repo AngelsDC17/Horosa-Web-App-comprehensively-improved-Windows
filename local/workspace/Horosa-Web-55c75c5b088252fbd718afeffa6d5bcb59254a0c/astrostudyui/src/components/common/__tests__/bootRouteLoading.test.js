@@ -5,8 +5,6 @@ import fs from 'fs';
 import path from 'path';
 import { captureBootSplashHtml, BootRouteLoadingView } from '../BootRouteLoading';
 
-// horosa_boot_route_loading_v1(Windows overlay 用例):页面代码块载入期间的占位 = 启动骨架本身,不是一行裸的「loading...」。
-
 function docWithSplash(){
 	const doc = document.implementation.createHTMLDocument('t');
 	doc.body.innerHTML = '<div id="root"><!-- c --><div id="horosa-boot-splash" class="horosa-sg"><div class="horosa-sg-art"><svg><path d="M0 0L1 1"/></svg></div><h1>正在打开星阙</h1></div>'

@@ -1,0 +1,21 @@
+--- a/astrostudyui/src/utils/__tests__/helpers/namedImports.js
++++ b/astrostudyui/src/utils/__tests__/helpers/namedImports.js
+@@ -19,12 +19,15 @@ const { PARSE_OPTS } = require('./importGraph');
+ const CODE_EXT = /\.jsx?$/;
+ const NON_CODE = /\.(less|css|json|png|jpe?g|gif|svg|md|txt|wasm|woff2?|ttf)$/i;
+ 
++const pathOf = (p)=>((path.sep !== '/' && `${p}`.indexOf('\\') < 0) ? path.posix : path);
++const joinRel = (dir, spec)=>(path.sep === '/' ? path.resolve(dir, spec) : pathOf(dir).join(dir, spec));
++
+ function resolveSpec(fromFile, spec, exists, srcRoot){
+ 	let base = null;
+-	if(spec.startsWith('./') || spec.startsWith('../')){ base = path.resolve(path.dirname(fromFile), spec); }
+-	else if(spec.startsWith('@/') && srcRoot){ base = path.join(srcRoot, spec.slice(2)); }
++	if(spec.startsWith('./') || spec.startsWith('../')){ base = joinRel(path.dirname(fromFile), spec); }
++	else if(spec.startsWith('@/') && srcRoot){ base = pathOf(srcRoot).join(srcRoot, spec.slice(2)); }
+ 	if(!base || NON_CODE.test(spec)){ return null; }
+-	for(const c of [base, `${base}.js`, `${base}.jsx`, path.join(base, 'index.js'), path.join(base, 'index.jsx')]){
++	for(const c of [base, `${base}.js`, `${base}.jsx`, pathOf(base).join(base, 'index.js'), pathOf(base).join(base, 'index.jsx')]){
+ 		if(CODE_EXT.test(c) && exists(c)){ return c; }
+ 	}
+ 	return null;

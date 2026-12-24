@@ -257,12 +257,6 @@ export const rightPanelMethods = {
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs horosa-kinastro-tabs">
 				{visibleTabs.map((item)=>(
 					<TabPane tab={item.label} key={item.key}>
-						{/* horosa_freeze_subtabs_v1:右栏子页签冻结。此前每个 TabPane 的内容都在
-						    本方法里【当场求值】(getTabSections 过滤全段 + renderRows 造出全部行,
-						    铁板 7 目、南极 7 目、蠢子 7 目一次全造),而用户只看得见一目。
-						    改函数式:未激活的目连元素都不创建;已看过的目保持挂载(DOM/滚动位置/
-						    展开态全在),只是父组件重渲时不再穿透;切回去时拿本轮最新 children
-						    立刻渲一帧 —— 不重新挂载、不重取、不闪烁、零陈旧。 */}
 						<FreezeSubTab active={activeKey === item.key}>
 							{()=>(
 								item.key === 'snapshot' ? (

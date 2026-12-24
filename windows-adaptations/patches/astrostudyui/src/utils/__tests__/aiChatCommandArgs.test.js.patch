@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/aiChatCommandArgs.test.js
++++ b/astrostudyui/src/utils/__tests__/aiChatCommandArgs.test.js
+@@ -17,7 +17,7 @@ const zhang = { id: 'local-1', sourceType: 'chart', title: '张三', record: { n
+ const li = { id: 'local-2', sourceType: 'chart', title: '李四', record: { name: '李四', updatedAt: '2026-01-02T00:00:00Z' } };
+ const lisi4 = { id: 'local-3', sourceType: 'chart', title: '李四四', record: { name: '李四四', updatedAt: '2026-01-03T00:00:00Z' } };
+ const li5 = { id: 'local-4', sourceType: 'chart', title: '李五', record: { name: '李五', updatedAt: '2026-01-04T00:00:00Z' } };
+-const flush = ()=>new Promise((r)=>setTimeout(r, 15));
++const flush = async ()=>{ await new Promise((r)=>setTimeout(r, 15)); for(let i = 0; i < 3; i++){ await new Promise((r)=>setTimeout(r, 0)); } };
+ // 等到条件成立(最多 2 秒):命令执行链里有几拍 setTimeout,全量并跑抢核时固定 15 ms 会等不到
+ const settle = async (pred, ms = 2000)=>{ const t0 = Date.now(); while(!pred() && Date.now() - t0 < ms){ await new Promise((r)=>setTimeout(r, 5)); } };
+ let host;

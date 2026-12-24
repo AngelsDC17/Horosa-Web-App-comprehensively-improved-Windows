@@ -1,0 +1,92 @@
+--- a/astrostudyui/src/components/shenyishu/ShenYiShuMain.js
++++ b/astrostudyui/src/components/shenyishu/ShenYiShuMain.js
+@@ -15,6 +15,8 @@ import { postKentang } from '../../services/kentangPost';   // 本机优先、
+ import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
+ import { formatHumanValue } from '../../utils/humanReadableFields';
+ import { parseFieldsDateTimeWithDayBoundary } from '../../utils/fieldsDateTime';   // 起盘参数(含时区与全局日界 / 晚子时)与五兆 / 皇极同源
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ 
+ import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
+ import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
+@@ -320,6 +322,27 @@ class ShenYiShuMain extends Component{
+ 		};
+ 	}
+ 
++	getStepPrefetchTasks(steppedFields){
++		try{
++			const dt = parseFieldsDateTimeWithDayBoundary(steppedFields);
++			if(!dt){ return []; }
++			const payload = {
++				...dt,
++				hourSource: this.state.hourSource,
++				manualHour: this.state.hourSource === 'auto' ? dt.hour : this.state.manualHour,
++				seasonSource: this.state.seasonSource,
++				manualSeason: this.state.manualSeason,
++			};
++			return [{
++				name: 'shenyishu',
++				path: '/shenyishu/pan',
++				run: ()=> postShenYiShu('pan', payload).catch(()=>{ }),
++			}];
++		}catch(e){
++			return [];
++		}
++	}
++
+ 	async fetchPan(fields){
+ 		const payload = this.buildPanPayload(fields);
+ 		if(!payload){
+@@ -339,6 +362,7 @@ class ShenYiShuMain extends Component{
+ 				return;
+ 			}
+ 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
++				markPanelReady('cnyibu');
+ 				saveModuleAISnapshotLazy('shenyishu', ()=>buildSnapshotText(pan));
+ 			});
+ 		}catch(e){
+@@ -608,25 +632,33 @@ class ShenYiShuMain extends Component{
+ 		return (
+ 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
+ 				<TabPane tab="概览" key="overview">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(sections.slice(0, 6))}
+-					</div>
++					<FreezeSubTab active={activeKey === 'overview'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(sections.slice(0, 6))}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="干支" key="pillars">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(sections.slice(1, 3))}
+-					</div>
++					<FreezeSubTab active={activeKey === 'pillars'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(sections.slice(1, 3))}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="五行" key="wuxing">
+-					{this.renderWuxing()}
++					<FreezeSubTab active={activeKey === 'wuxing'}>{() => this.renderWuxing()}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="兵占" key="military">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(sections.slice(4, 6))}
+-					</div>
++					<FreezeSubTab active={activeKey === 'military'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(sections.slice(4, 6))}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="神煞" key="shensha">
+-					<div className="horosa-huangji-section-list">{this.renderShensha()}{this.renderRows(sections.slice(7, 8))}</div>
++					<FreezeSubTab active={activeKey === 'shensha'}>{() => (
++						<div className="horosa-huangji-section-list">{this.renderShensha()}{this.renderRows(sections.slice(7, 8))}</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 			</Tabs>
+ 		);

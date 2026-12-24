@@ -345,46 +345,27 @@ export function stepSelectPrefetchEnabled(){
 export function agentBatchSelectEnabled(){
 	return flagEnabled('horosa.perf.agentBatchSelect');
 }
-// ═══ Windows-only 闸族(与上游同步时整块保全,哨兵逐函数钉;上游收编某项后按 #49 就地删行) ═══
-// 关闭方法同上:safeLocalStorageSet(对应键名, '0') 后刷新。
-// (措辞刻意不把首参写成带引号字面量 —— [V4] 存储键穷举哨兵机械扫描 set/get 调用的引号
-//  首参,注释里的占位串也会被当真键抓红;horosa.perf. 前缀族已在 storageKeyRegistry 登记。)
 
-// PERF-R9 Ship 6:城市大库 chunk(3.85MB)空闲预载。关=打开经纬度选择器时才现场下载+解析。
 export function cityDbIdlePreloadEnabled(){
 	return flagEnabled('horosa.perf.cityDbIdlePreload');
 }
 
-// PERF-R12 W3a①(horosa_pump_fastfirst_v1):泵首任务快发 —— rIC 在快速连点下饥饿,
-// 首目标组(≤2 任务)改 setTimeout(32ms) 让出一帧即发;与上游 livelock 修(排干旧代+500ms
-// 保底)互补:fast-first 管首拍要快,保底管长队列持续有拍。关=恒走 rIC 旧调度。
 export function stepPrefetchFastFirstEnabled(){
 	return flagEnabled('horosa.perf.stepPrefetchFastFirst');
 }
 
-// PERF-R12 W3a③(horosa_pump_skew_v1):同向连点 ≥3 且间隔 <2s 时,计划丢反向换前伸
-// (+4/+5)—— 反向目标(刚渲染过的那张)本就温在缓存,丢弃零损,前伸纯赚;
-// 翻向/换页/换档/dir=0/停 >2s 即重置。只改 settle 路径 plan 形状,白名单与预算结构不动。
 export function stepPrefetchSkewEnabled(){
 	return flagEnabled('horosa.perf.stepPrefetchSkew');
 }
 
-// PERF-R13 F1(horosa_pump_gap_v1,Windows-ahead):泵拍间隔按「上个任务是否真去了网络」分档 ——
-// 缓存直供(<8ms)零间隔;真网络任务 max(80, 耗时) 封顶 120ms。旧节拍给缓存命中也等满 80ms,
-// 一轮 ±3 武装 12 任务空转 ~1s,重端点技法在 2.5s 步进节奏下 +2 目标常常没轮到(真机验收
-// p95 250-490ms 的 miss 全出自这里)。只改调度节拍,任务集合/白名单/预算/代际不动。关=旧节拍。
 export function stepPrefetchPumpGapEnabled(){
 	return flagEnabled('horosa.perf.stepPrefetchPumpGap');
 }
 
-// PERF-R12 W3d-G5(horosa_guolao_render_slice_v1):七政 bundle 全命中路径的中间 setState 合并
-// —— 流年盘+Moira 规则都已在缓存时跳过中间帧,终态一次落齐(字节一致,少一整轮重渲);
-// 规则缓存窥探为假(冷/在途)⇒ 保留中间帧,流年环照旧先行上屏。关=恒两段式。
 export function guolaoMergedPaintEnabled(){
 	return flagEnabled('horosa.perf.guolaoMergedPaint');
 }
 
-// —— FE-9 天文馆五闸(渲染门控/按需渲染/空闲心跳/指标节流/时间编辑防抖) ——
 export function planetariumRenderGatingEnabled(){
 	return flagEnabled('horosa.perf.planetariumRenderGating');
 }
@@ -405,14 +386,10 @@ export function planetariumTimeEditDebounceEnabled(){
 	return flagEnabled('horosa.perf.planetariumTimeEditDebounce');
 }
 
-// FE-2:确定性纯计算技法结果「同参复用 + 在途合并」(紫微本盘/七政等;严禁随机/取现时端点,
-// 判据见 _requestCache.js 头注)。关=每次直连后端。
 export function techniqueResultCacheEnabled(){
 	return flagEnabled('horosa.perf.techniqueResultCache');
 }
 
-// FE-11:页面首载互不依赖请求并行发起(玄学史四 fetch/占星首屏独立预取)。关=原串行顺序。
 export function firstLoadParallelEnabled(){
 	return flagEnabled('horosa.perf.firstLoadParallel');
 }
-

@@ -39,7 +39,6 @@ it('没向 AI 开放的窗口逐个登记在案', ()=>{
 	const found = {};
 	let open = 0;
 	walk(SRC, []).forEach((f)=>{
-		// horosa_win_path_sep_v1(Windows 版):相对路径一律写成正斜杠再比(登记表与目录前缀都是正斜杠写法)
 		const rel = path.relative(SRC, f).split(path.sep).join('/');
 		if(USER_DIRS.some((d)=>rel.startsWith(d))){ return; }
 		const src = fs.readFileSync(f, 'utf8');

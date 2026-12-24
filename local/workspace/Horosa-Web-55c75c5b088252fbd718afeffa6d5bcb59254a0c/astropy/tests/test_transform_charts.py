@@ -6,7 +6,7 @@ import swisseph
 from flatlib import const
 
 from astrostudy import transform_charts as T
-from win_float_golden import golden_equal   # horosa_win_float_golden_v1
+from win_float_golden import golden_equal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GOLDEN = json.load(open(os.path.join(HERE, 'data', 'golden_transform_charts.json'), encoding='utf-8'))
@@ -226,8 +226,6 @@ def test_everything_matches_the_full_golden():
     current = full_snapshot()
     assert sorted(current) == sorted(golden)
     for key in golden:
-        # horosa_win_float_golden_v1(Windows 侧移植适配):金标是在另一套数学库上录的,本机浮点末位与并列行次序不同;
-        # 按 win_float_golden 的口径比(浮点差 1e-4 以内,整数、文字、布尔、键集合、行数仍须相等)。
         assert golden_equal(current[key], golden[key]), key
 
 

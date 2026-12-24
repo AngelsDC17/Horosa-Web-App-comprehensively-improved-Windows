@@ -1,0 +1,30 @@
+--- a/astrostudyui/src/components/zeri/QimenZeriMain.js
++++ b/astrostudyui/src/components/zeri/QimenZeriMain.js
+@@ -20,6 +20,7 @@ import { scanQimen, explainQimenAt, buildQimenScanSeeds } from '../../divination
+ import { buildQimenZeriSnapshotExtra } from '../../divination/zeri/qimenZeriSnapshot';
+ import { qimenZeriSchemeStore } from '../../divination/zeri/schemeStore';
+ import { leadingYearOf } from '../../utils/dateStrSafe';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ function initialTree(){
+ 	return { ...newQimenGroup('all'), children: [newQimenLeaf('pattern_ji')] };
+@@ -425,16 +426,16 @@ export default class QimenZeriMain extends Component{
+ 			if(this.unmounted || !scanRunIsCurrent(this, run)){
+ 				return;
+ 			}
+-			this.setState({ scanning: false, progress: null, results: res.intervals, truncated: res.truncated });
++			this.setState({ scanning: false, progress: null, results: res.intervals, truncated: res.truncated }, ()=>{ markPanelReady('zeri'); });
+ 		}catch(e){
+ 			if(this.unmounted || !scanRunIsCurrent(this, run)){
+ 				return;
+ 			}
+ 			if(e && e.name === 'AbortError'){
+ 				// 取消:已扫出的部分结果留着,但标明只是部分(表头 / 存案 / 快照都写「只扫到 某刻」,不冒充完整结果)
+-				this.setState({ scanning: false, progress: null, results: this.state.results || [], cancelled: { at: this._scanAt || '' } });
++				this.setState({ scanning: false, progress: null, results: this.state.results || [], cancelled: { at: this._scanAt || '' } }, ()=>{ markPanelReady('zeri'); });
+ 			}else{
+-				this.setState({ scanning: false, progress: null, scanErr: (e && e.message) || '找局失败' });
++				this.setState({ scanning: false, progress: null, scanErr: (e && e.message) || '找局失败' }, ()=>{ markPanelReady('zeri'); });
+ 			}
+ 		}
+ 	}

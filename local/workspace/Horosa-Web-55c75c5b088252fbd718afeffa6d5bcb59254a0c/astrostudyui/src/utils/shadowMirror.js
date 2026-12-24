@@ -15,11 +15,6 @@ import { safeLocalStorageGet, safeLocalStorageSet, archiveCorruptStorageValue } 
 import { currentWindowIsIndependent } from '../components/common/MultiInstanceNotice';
 import { pushRecordRevision } from './recordRevisions';
 
-// horosa_shadow_mirror_electron_v1(Windows 对位;建议上游知悉):上游把「双保险副本」的
-// 壳侧文件镜像走 Tauri invoke —— Electron 壳没有 __TAURI__,不对位则该特性在 Windows
-// **静默不存在**(发布说明承诺的数据保险死件)。对位=同语义三件套:壳层 IPC 原子写
-// (tmp+fsync+rename,与 Rust 端同款)+ preload 桥 + 本适配层;白名单/恢复规则逐字对齐。
-// jest/浏览器无 horosaDesktop ⇒ 返回 null 走原 Tauri 判定,上游测试与 Mac 行为零改变。
 function electronShadowBridge(){
 	try{
 		const d = typeof window !== 'undefined' ? window.horosaDesktop : null;

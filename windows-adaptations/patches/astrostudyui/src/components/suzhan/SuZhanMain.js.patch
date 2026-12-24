@@ -1,0 +1,59 @@
+--- a/astrostudyui/src/components/suzhan/SuZhanMain.js
++++ b/astrostudyui/src/components/suzhan/SuZhanMain.js
+@@ -21,6 +21,8 @@ import { XQTabs as Tabs, XQSideSection  } from '../xq-ui';
+ import XQIcon from '../xq-icons';
+ // 最小尺寸是屏幕可读意图(物理 px),壳缩放 z 下按 1/z 折算成布局 px;z=1 恒等。
+ import { visualFloorPx } from '../../utils/zoomDomain';
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import { ASC_RA_MODE_IMPROVED, ASC_RA_MODE_CLASSIC, loadSuzhanAscRaMode, withAscRaModeRoot, ascRaModeSnapshotLine } from '../../utils/ascRaMode';
+ 
+ const { TabPane } = Tabs;
+@@ -560,6 +562,10 @@ class SuZhanMain extends Component{
+ 		if(this.isEmbeddedReadOnly()){
+ 			return;
+ 		}
++		if(prevProps.value !== this.props.value || prevProps.fields !== this.props.fields
++			|| prevProps.planetDisplay !== this.props.planetDisplay || prevProps.chartDisplay !== this.props.chartDisplay){
++			markPanelReady('cnyibu');
++		}
+ 		if(this.restoreFromCurrentCase(false)){
+ 			return;
+ 		}
+@@ -694,21 +700,27 @@ class SuZhanMain extends Component{
+ 	}
+ 
+ 	renderRightPanel(){
+-		const snapshot = buildSuzhanSnapshotText(this.props.value, this.props.fields, this.props.planetDisplay);
++		const activeKey = this.state.rightPanelTab;
+ 		return (
+-			<Tabs activeKey={this.state.rightPanelTab} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-suzhan-tabs">
++			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-suzhan-tabs">
+ 				<TabPane tab="概览" key="overview">
+-					<div className="horosa-suzhan-info-card">
+-						{this.renderInfoRows()}
+-					</div>
++					<FreezeSubTab active={activeKey === 'overview'}>{() => (
++						<div className="horosa-suzhan-info-card">
++							{this.renderInfoRows()}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="宫宿" key="houses">
+-					<div className="horosa-suzhan-line-list">
+-						{this.renderHouseSuRows()}
+-					</div>
++					<FreezeSubTab active={activeKey === 'houses'}>{() => (
++						<div className="horosa-suzhan-line-list">
++							{this.renderHouseSuRows()}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="快照" key="snapshot">
+-					<pre className="horosa-suzhan-snapshot">{snapshot}</pre>
++					<FreezeSubTab active={activeKey === 'snapshot'}>{() => (
++						<pre className="horosa-suzhan-snapshot">{buildSuzhanSnapshotText(this.props.value, this.props.fields, this.props.planetDisplay)}</pre>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 			</Tabs>
+ 		);

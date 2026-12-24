@@ -1,0 +1,111 @@
+--- a/astrostudyui/src/models/astro.js
++++ b/astrostudyui/src/models/astro.js
+@@ -26,6 +26,7 @@ import { applyZiweiRecordSettings, restoreZiweiUserSeed, dropZiweiSessionTablesU
+ import { newChartSeedValue } from '../utils/newChartSeeds';
+ import { newEmptyFields, fieldsToParams } from './astro/fields';
+ import { shouldIncludePrimaryDirection, isValidChartResponse, showChartServiceError, closeAllDrawer, takeChartCommitTicket, chartCommitTicketLive, buildStepPrefetchTasks, hooking, now } from './astro/chartFlow';
++import { speculativePrecomputeEnabled } from '../utils/perfFlags';
+ export { fieldsToParams as __fieldsToParamsForTest } from './astro/fields';
+ export { buildStepPrefetchTasks as __buildStepPrefetchTasksForTest } from './astro/chartFlow';
+ 
+@@ -50,6 +51,20 @@ registerOptionChartTaskBuilder((variantFields, astroState)=>{
+ // 具名导出(仅供金标):键等性锁要机械验证「预取构出的 param ≡ 用户真点会发出的 param」,
+ // 私有函数测不到 —— 导出不改任何运行时行为(dva 只吃 default)。
+ 
++function markChartRefreshEnd(){
++	try{
++		if(typeof performance !== 'undefined' && performance.mark){
++			performance.mark('horosa:chart:refresh-end');
++			if(performance.getEntriesByType && performance.measure){
++				const starts = performance.getEntriesByType('mark').filter((m)=>m.name.indexOf(':refresh-start') >= 0);
++				if(starts.length){
++					performance.measure('horosa:chart:refresh', starts[starts.length - 1].name, 'horosa:chart:refresh-end');
++				}
++			}
++		}
++	}catch(e){ }
++}
++
+ const model = {
+ 	namespace: 'astro',
+ 	state:{
+@@ -529,6 +544,32 @@ const model = {
+ 
+ 		},
+ 
++		*precomputeFetch({ payload: values }, { call, select }){
++			try{
++				if(!speculativePrecomputeEnabled()){ return; }
++				if(!values || !values.date || typeof values.date.format !== 'function'){ return; }
++				if(values.lon === undefined || values.lon === null || values.lon === ''
++					|| values.lat === undefined || values.lat === null || values.lat === ''){
++					return;
++				}
++				const param = {
++					...values,
++					date: values.date.format('YYYY/MM/DD'),
++					time: values.date.format('HH:mm:ss'),
++					ad: values.date.ad,
++					zone: values.date.zone,
++					cid: null,
++				};
++				if(param.pdaspects && param.pdaspects instanceof String){
++					param.pdaspects = JSON.parse(param.pdaspects);
++				}
++				const astroState = yield select((state)=>state.astro);
++				param.includePrimaryDirection = shouldIncludePrimaryDirection(astroState);
++				yield call(service.fetchChart, param, { silent: true, disableLoading: true });
++			}catch(e){
++			}
++		},
++
+ 		*fetch({ payload: values }, { call, put, select }){
+ 			const commitTicket = takeChartCommitTicket();   // 第一个 yield 之前取号(主盘提交代次)
+ 			const param = {
+@@ -567,6 +608,7 @@ const model = {
+ 					drawerVisible: drawer,
+                 },
+             });
++			markChartRefreshEnd();
+ 
+ 			if(values.nohook){
+ 				return;
+@@ -744,6 +786,7 @@ const model = {
+ 					...(values.__pendingCurrentChart ? { currentChart: values.__pendingCurrentChart, ...(values.drawerVisible ? { drawerVisible: values.drawerVisible } : {}) } : {}),
+                 },
+             });
++			markChartRefreshEnd();
+ 
+ 			if(values.nohook){
+ 				return;
+@@ -889,11 +932,11 @@ const model = {
+ 					type: 'save',
+ 					payload: { chartObj: Result },
+ 				});
+-				// 武装/预取全是优化:整块 try —— 任何异常静默,绝不许碰快车道主流程。
++				markChartRefreshEnd();
+ 				try{
+ 					if(stepHint){
+ 						// settle 后预取「下一步」:用户已停手+主盘已回,天然错峰(风暴防护在调度器内)
+-						reportStepUnit(astroState.currentTab, stepHint.unit);
++						reportStepUnit(astroState.currentTab, stepHint.unit, stepHint.dir);
+ 						submitStepPrefetch(buildStepPrefetchTasks(fieldValues, { ...stepHint, depth: stepPrefetchDepth() }, astroState));
+ 					}else if(stepPrefetchArmEnabled() && shouldArmForTab(astroState.currentTab)){
+ 						// R4-B2:无向 settle(初盘/确定/改设置/切回)也武装当前档位 ±depth ——
+@@ -914,6 +957,7 @@ const model = {
+ 					fields: fld,
+                 },
+             });
++			markChartRefreshEnd();
+ 
+ 			if(values.nohook){
+ 				return;
+@@ -931,7 +975,7 @@ const model = {
+ 			// 同快车道分支:优化整块 try,异常静默不碰主流程。
+ 			try{
+ 				if(stepHint){
+-					reportStepUnit(astroState.currentTab, stepHint.unit);
++					reportStepUnit(astroState.currentTab, stepHint.unit, stepHint.dir);
+ 					submitStepPrefetch(buildStepPrefetchTasks(fieldValues, { ...stepHint, depth: stepPrefetchDepth() }, astroState));
+ 				}else if(stepPrefetchArmEnabled() && shouldArmForTab(astroState.currentTab)){
+ 					// R4-B2:无向 settle 也武装(同快车道分支)。

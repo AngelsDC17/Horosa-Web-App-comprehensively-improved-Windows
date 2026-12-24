@@ -1,0 +1,23 @@
+--- a/astrostudyui/src/components/fengshui/LiqiWorkspace.js
++++ b/astrostudyui/src/components/fengshui/LiqiWorkspace.js
+@@ -7,6 +7,7 @@ import { XQSelect, XQSegmented, XQInputNumber, XQClamp } from '../xq-ui';
+ import { XQCurrentMark } from '../xq-icons';
+ import CompactTimeField from '../comp/CompactTimeField';
+ import DateTime from '../comp/DateTime';
++import { getLayoutViewportHeight } from '../../utils/shellZoom';
+ import LuoshuGrid from './charts/LuoshuGrid';
+ import TwentyFourShanRing from './charts/TwentyFourShanRing';
+ import EightPalaceDisk from './charts/EightPalaceDisk';
+@@ -549,9 +550,10 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
+ 		}
+ 		if (school === 'zeri') { return renderZeriChart(); }
+ 		if (school === 'luopan') {
+-			// 罗盘直径吃满中栏可用面积(min(宽,高)-边距;容器即视口约束,天然不超屏);量测未就绪时回退 760。
++			const viewportH = getLayoutViewportHeight();
++			const viewportCap = viewportH > 200 ? viewportH - 24 : Infinity;
+ 			const dialSize = (chartBox.w > 120 && chartBox.h > 120)
+-				? Math.max(640, Math.floor(Math.min(chartBox.w, chartBox.h)) - 16)
++				? Math.max(640, Math.floor(Math.min(chartBox.w, chartBox.h, viewportCap)) - 16)
+ 				: 760;
+ 			// 🔴 用 effLayers（盘式过滤后）而非 lp.layers：三元盘明载没有人盘中针/天盘缝针廿四山、
+ 			//    也没有七十二龙/一百二十龙/六十龙分金——切档时盘面上这些层必须真的消失。

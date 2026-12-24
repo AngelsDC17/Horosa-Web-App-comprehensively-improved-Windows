@@ -26,10 +26,6 @@ const TABLE_FILE = path.join(WEB, 'shell_hant_table.js');
 const EN_TABLE_FILE = path.join(WEB, 'shell_en_table.js');
 const PAGES = ['index.html', 'settings.html', 'diagnostics.html'];
 
-// horosa_win_shell_layout_v1(Windows 侧移植适配):这一组核的是 Tauri 壳自带三页(web/)与 Rust 壳源,Windows 壳(Electron)没有这些文件。
-// Electron 侧同一套合同在 desktop_installer_bundle/electron/shell-text.test.js(① 文案表 / ③ 字表新鲜度 / ④ 两页先载 shell-script.js /
-// ⑥ 页面就地转:正文属性转、keep 区与输入值不转、后写入跟着转、切回放回原文)+ 发布自检「shell script mode」门(gen-shell-hant-table.cjs --check)。
-// 只在 Tauri 壳源缺席时跳过;壳源在场(macOS)逐字照跑。
 const HAS_TAURI_WEB = fs.existsSync(path.join(WEB, 'shell_script.js'));
 const shell = HAS_TAURI_WEB ? require(path.join(WEB, 'shell_script.js')) : null;
 const RUN_RE = HAS_TAURI_WEB ? new RegExp(shell.RUN_SOURCE, 'g') : null;

@@ -1,0 +1,43 @@
+--- a/astrostudyui/src/utils/localRecordStore.js
++++ b/astrostudyui/src/utils/localRecordStore.js
+@@ -199,6 +199,7 @@ export function createLocalRecordStore(config){
+ 		if(raw !== null && raw === lastRawText && lastParsedList){
+ 			return lastParsedList.slice();
+ 		}
++		noteRawSeenForVersion(raw);
+ 		const ary = safeParseJson(raw, CORRUPT);
+ 		if(!(ary instanceof Array)){
+ 			// 键在、内容却解析不出 / 不是数组(截断、手改、外部工具误写):不能当空库 —— 当空,下一次保存就把原内容
+@@ -302,7 +303,25 @@ export function createLocalRecordStore(config){
+ 	// 改为如实返回 { persisted, reason:'ok'|'memory-mode'|'quota'|'storage-error' }:
+ 	// - quota 终败**不再粘死内存模式**(用户删几条/清缓存后下一次写自动重试真储存);
+ 	// - memory-mode / storage-error 走降级事件+横幅(会话内数据仍可用,不逐次弹错)。
++	let writeVersion = 0;
++	function getWriteVersion(){
++		return writeVersion;
++	}
++	let versionSeenRaw = null;
++	let versionSeenInit = false;
++	function noteRawSeenForVersion(raw){
++		if(!versionSeenInit){
++			versionSeenInit = true;
++			versionSeenRaw = raw;
++			return;
++		}
++		if(raw !== versionSeenRaw){
++			versionSeenRaw = raw;
++			writeVersion += 1;
++		}
++	}
+ 	function writeRaw(list){
++		writeVersion += 1;
+ 		const next = list instanceof Array ? list.slice() : [];
+ 		memoryList = next;
+ 		if(fallbackToMemoryStore){
+@@ -1039,5 +1058,5 @@ export function createLocalRecordStore(config){
+ 		trashWriteLocked = false;
+ 	}
+ 
+-	return { list, listTags, getPaged, getByCid, upsert, remove, setPin, moveRecord, setFlag, setTags, touchRecord, exportBackup, importBackup, validateBackupEnvelope, previewImportBackup, getHealth, listTrash, countLiveTrash, restoreFromTrash, restoreRecord, restoreFromDeletedLog, purgeTrashItem, clearTrash, backfillMissingField, countMissingField, __resetForTests };
++	return { list, listTags, getPaged, getByCid, upsert, remove, setPin, moveRecord, setFlag, setTags, touchRecord, exportBackup, importBackup, validateBackupEnvelope, previewImportBackup, getHealth, listTrash, countLiveTrash, restoreFromTrash, restoreRecord, restoreFromDeletedLog, purgeTrashItem, clearTrash, backfillMissingField, countMissingField, __resetForTests, getWriteVersion };
+ }

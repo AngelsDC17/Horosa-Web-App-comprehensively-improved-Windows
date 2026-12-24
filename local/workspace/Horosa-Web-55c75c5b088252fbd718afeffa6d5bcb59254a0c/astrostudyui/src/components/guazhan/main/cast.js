@@ -109,10 +109,6 @@ export const castMethods = {
 		this.setState({
 			guaDesc: desc,
 		}, ()=>{
-			// horosa_panel_ready_v1:六爻的落定点。任何一次交互(改时间→requestNongli→genTimeGua、
-			// 点爻、起卦)最终都收束到「取卦辞回来」这一次 setState —— 中栏卦象(yao/currentGua)
-			// 在更早一次 setState 已落,右栏断卦(getLiuyaoAnalysis 由 yao+nongli 同步派生)与卦辞
-			// 面板在本次落完。故这里是本族最后一次绘制提交。
 			markPanelReady('guazhan');
 		});
 	},

@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/astro/AstroPlanetaryArc.js
++++ b/astrostudyui/src/components/astro/AstroPlanetaryArc.js
+@@ -16,6 +16,7 @@ import { natalClassicalParams, transitOrbDefault, followTransitOrb } from './Ast
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
+ import { pruneStaleClassicalParams } from '../../utils/classicalChartGlobals';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ const Option = Select.Option;
+ export const ARC_SOURCES = [AstroConst.MOON, AstroConst.MERCURY, AstroConst.VENUS, AstroConst.MARS, AstroConst.JUPITER, AstroConst.SATURN, AstroConst.SUN];
+@@ -208,6 +209,7 @@ class AstroPlanetaryArc extends Component{
+ 		if(params.dirZone){ dt.setZone(params.dirZone); }
+ 		if(!this._mounted) return;
+ 		this.setState({ dirChart: result, dirChartSig, params: { ...params, datetime: dt } }, () => {
++			markPanelReady('direction');
+ 			saveModuleAISnapshotLazy('planetaryarc', ()=>formatArcSnapshot(result, '行星弧（Planetary Arc）', '行星弧：以所选天体的二次推运移动量为弧推进全盘。', this.props.value), { module: 'planetaryarc' });
+ 		});
+ 	}

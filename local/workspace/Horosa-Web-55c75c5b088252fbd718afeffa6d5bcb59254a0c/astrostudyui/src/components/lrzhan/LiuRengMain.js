@@ -50,19 +50,10 @@ export { buildLiuRengReferenceContext, matchDaGeReferences, matchXiaoJuReference
 export { buildLiuRengSnapshotText } from './main/snapshot';
 
 
-// horosa_kentang_result_cache_v1 —— /liureng/gods + /liureng/runyear 的结果缓存**提升到模块级**。
-// 原为 per-instance(this.godsCache 等):每次切走六壬页 → 组件卸载 → 缓存连同在途 Promise 一起蒸发,
-// 切回来整趟往返重付。这两个端点是确定性纯计算(key=genGodsParams/genRunYearParams 的 JSON,
-// 即请求体本身:'YYYY-MM-DD'/'HH:mm' 格式化字串 + 经纬/时区/性别/日界开关,无 Date 对象、无随机、
-// 无「现在时刻」依赖),故跨实例复用与直连逐值等价。
-// ns 显式写死在下面四个常量名里(**不**由 URL 派生:ServerRoot 端口每次后端启动随机,URL 派生的
-// ns 会跨会话碎片化)。上限沿用原调用点的 72 / 96(pushCache 逐条传入,未改)。
-// 关 horosa.perf.techniqueResultCache → 构造函数回到 new Map()(=今日的 per-instance 行为,逐字一致)。
 const LIURENG_GODS_MEM = new Map();
 const LIURENG_GODS_INFLIGHT = new Map();
 const LIURENG_RUNYEAR_MEM = new Map();
 const LIURENG_RUNYEAR_INFLIGHT = new Map();
-// 模块级共享后这四张表即「进程内同参复用」缓存:照上游惯例登记清空函数(只供审计仪器取样前清空;产品运行期从不调用,零行为变化)。
 registerProcessCache('liureng.godsRunyear', ()=>{ LIURENG_GODS_MEM.clear(); LIURENG_GODS_INFLIGHT.clear(); LIURENG_RUNYEAR_MEM.clear(); LIURENG_RUNYEAR_INFLIGHT.clear(); });
 
 // 起课口径的 state 键(择日宿主经 hook.getCastOptions 取;变了经 onPageCalibreChange 告知宿主)
@@ -118,7 +109,6 @@ class LiuRengMain extends Component{
 		this.timeHook = {};
 		this.pendingFields = null;
 		this.birthYearGanZiCache = {};
-		// horosa_kentang_result_cache_v1:命中模块级 LRU(切页往返 0 请求);关闸=每实例独立 Map(旧行为)。
 		const lrShareCache = techniqueResultCacheEnabled();
 		this.godsCache = lrShareCache ? LIURENG_GODS_MEM : new Map();
 		this.godsInflight = lrShareCache ? LIURENG_GODS_INFLIGHT : new Map();
@@ -231,7 +221,6 @@ class LiuRengMain extends Component{
 			// R4-B2(horosa_prefetch_registry_v1):/liureng/gods 是确定性纯计算(同时刻恒同神将)
 			// → 登记步进预取,武装线(选步长/settle/切页)±depth 全窗经共享调度器构造发出
 			// (享白名单闸/latest-wins/预算;S3 收敛:本地裸发路径退役为薄壳,见 prefetchStepSelect)。
-			// 🔴 只登记「按时间起课」这条确定性链;六壬页若走随机/摇课起课路径,其参数不经本构造。
 			if(stepPrefetchEnabled()){
 				this._liurengStepPrefetcher = (steppedFields)=>{
 					if(this.unmounted || !steppedFields){
@@ -425,10 +414,6 @@ class LiuRengMain extends Component{
 									<div className="horosa-side-panel-subtitle">大格、小局与参考条目</div>
 								</div>
 							</div>
-							{/* horosa_liureng_render_slice_v1(L2):七政/信息两组条目原在此处每轮 render 先算好
-							    (buildQiZhengItems + buildQuickMetaItems),而消费方只有各自 FreezeSubTab 面板 ——
-							    非激活时算完即弃。改传原料(chart/displayRunYear),调用下沉进对应 thunk:面板激活才算;
-							    freezeSubTabs 开关关闭 = thunk 每轮照跑 = 旧行为,无新旗标。 */}
 							{this.renderReferenceTabs({
 								refSummary,
 								refBundle,

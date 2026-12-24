@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/guazhan/main/cast.js
++++ b/astrostudyui/src/components/guazhan/main/cast.js
+@@ -16,6 +16,7 @@ import { setNongliLocalCache } from '../../../utils/localCalcCache';
+ import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../../utils/dayBoundary';
+ import { matchesUserQuery } from '../../../utils/scriptMode';
+ import { guaDescIdsOf, fetchGuaDescByIds, GUAZHAN_PAGE_SETTINGS } from './snapshot';
++import { markPanelReady } from '../../../utils/perfMark';
+ 
+ export const castMethods = {
+ 	clickTimeGua(fields){
+@@ -107,6 +108,8 @@ export const castMethods = {
+ 		if(nowKey !== key){ return; }
+ 		this.setState({
+ 			guaDesc: desc,
++		}, ()=>{
++			markPanelReady('guazhan');
+ 		});
+ 	},
+ 

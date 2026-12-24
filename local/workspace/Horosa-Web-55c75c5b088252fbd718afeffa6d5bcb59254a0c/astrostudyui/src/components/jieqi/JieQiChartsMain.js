@@ -39,18 +39,6 @@ export { buildJieQiSnapshotText, buildJieQiSnapshotForRecordFields, buildJieQiCu
 
 const TabPane = Tabs.TabPane;
 
-// horosa_shallow_scu_v1:逐键浅比较。**未知即"变了"** —— 键数不同 / 任一键引用不同 → 返回 false
-// (调用方据此 return true 照常渲染)。绝不做深比较,绝不放过任何不确定的字段。
-//
-// ★复核补丁(horosa_scu_arraywise_v1):只按引用比会让本 sCU **永久空转**。
-//   pages/index.js:667 `let aryfields = convertToArray(fields);` 在 AstroIndex 每次 render 里
-//   重新建数组 → 传下来的 fieldsAry 引用恒变 → shallowSame 恒 false → sCU 恒返 true,
-//   等于没加。而 convertToArray 只是把 fields 的**同一批子对象**塞进新数组(helper.js:548
-//   `res.push(obj[key])`),元素引用在 fields 未变时逐个不变。故对数组降一级做**逐元素引用**比:
-//   长度相等且每个元素 === → 判同。这仍然是纯引用语义(不看元素内部字段),
-//   与"宁可多渲、绝不漏渲"取向一致 —— 元素对象只要被换过引用就立刻判"变了"。
-//   同款问题在 utils/chartUpdateGuard.js 的 wrapperPropsEqual 上也存在(它对 fieldsAry 走
-//   Object.is),那是共享件、不在本轮授权范围,已在汇报里点名交主控。
 function sameArrayByRef(a, b){
 	if(a.length !== b.length){ return false; }
 	for(let i=0; i<a.length; i++){
@@ -81,9 +69,6 @@ const AstroChartMain3D = makeLazyBoundary(
 );
 
 export class JieQiChartsMain extends Component{
-	// v3.6.0 收敛注(#78 双 sCU 防复发):上游同类内也带一份通用 wrapperPropsEqual 渲染守卫,
-	// 与本类内另一份我方细化守卫重复(JS 后者静默胜出)。按「单一 sCU」纪律移除上游份,
-	// 我方守卫语义为其超集(state 引用变照常放行 + 页面专属无关键剔除)。
 	constructor(props) {
 		super(props);
 
@@ -304,14 +289,10 @@ export class JieQiChartsMain extends Component{
 			? this.requestJieQiCharts(seedParams, seq, this.state.currentTab)
 			: null;
 		const baziPromise = this.requestJieQiBazi(seedParams, seq);
-		// horosa_panel_ready_v1:本族的「画完」不是单点 —— 中栏 24 节气总览来自 bazi 请求,
-		// 右栏盘来自 charts 请求,两者各自 setState。故取**两者都落定**之后为就绪点
-		// (命中缓存的一路会立即 resolve,不影响另一路)。markPanelReady 内部双 rAF 逼近本帧已绘,
-		// 且同一次交互只记第一条;markInteractionStart 未打过时(挂载首刷)自动空转。
 		Promise.all([chartsPromise, baziPromise]).then(()=>{
 			if(this.unmounted){ return; }
 			markPanelReady('jieqichart');
-		}).catch(()=>{ /* 失败不记样本 */ });
+		}).catch(()=>{ });
 		return baziPromise;
 	}
 
@@ -421,8 +402,6 @@ export class JieQiChartsMain extends Component{
 		const reqPromise = (async()=>{
 			const fullResult = await fetchPreciseJieqiYear(seedParams);
 			if(fullResult){
-				// PERF-R8 P3:当前年取到后静默预取 year±1(同参仅换年;幂等三层缓存;
-				// generation 门控防连点风暴)→ 年份步进=命中即时。失败静默。
 				prefetchJieqiYearNeighbors(seedParams);
 			}
 			if(!fullResult || this.unmounted){
@@ -704,9 +683,6 @@ export class JieQiChartsMain extends Component{
 			return dom;
 		}
 
-		// horosa_jieqi24_memo_v1:中栏总览只取决于 jieqi24 这一个数组(纯数据 → 纯 JSX,无 props/state
-		// 其它入参)。数组引用没变时复用上次的元素树 —— 24 张卡 ×2 行干支/纳音的 map 不再重算,
-		// 也让 React 对这段直接走 bailout。数据一变(合并出新数组)引用即变,立刻重建,不会陈旧。
 		const src = this.state.result.jieqi24;
 		if(this._jieqi24Memo && this._jieqi24Memo.src === src){
 			return this._jieqi24Memo.dom;
@@ -964,10 +940,6 @@ export class JieQiChartsMain extends Component{
 		}
 	}
 
-	// horosa_shallow_scu_v1:本组件此前**无 sCU**,父层(pages/index.js)任何一次 re-render 都会
-	// 让这棵 1800 行的树连同 24 张卡片 + 右栏盘整树重算。这里只做「props 与 state 都逐键同引用
-	// 才跳过」的最保守判断:任何键的引用变化(含 result/fields/time/hook)一律返回 true 照常渲染,
-	// 键数不同也返回 true。因此只会跳过**输入完全没变**的重复渲染,不可能漏更新。
 	shouldComponentUpdate(nextProps, nextState){
 		if(!shallowSame(this.props, nextProps)){ return true; }
 		if(!shallowSame(this.state, nextState)){ return true; }

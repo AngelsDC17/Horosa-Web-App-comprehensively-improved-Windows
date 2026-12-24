@@ -315,8 +315,6 @@ class IndiaChartMain extends Component{
 			this.lastDashaRequestKey = '';
 			this.lastObservedFieldsKey = '';
 			this.mainIndiaChartRef = null;
-			// horosa_india_fields_memo_v1 / horosa_india_settings_memo_v1 的实例级缓存槽
-			// (见 withIndiaOptionFields / resolveDateTime / resolveSplitItems 上的注释)。
 			this._optionFieldsMemo = null;
 			this._optionFieldsMemoSrc = null;
 			this._optionFieldsMemoKey = null;
@@ -368,21 +366,14 @@ class IndiaChartMain extends Component{
 				delete rest.chartnum;
 				return rest;
 			};
-			// PERF-R9 Ship 7:/india/chart 与主 /chart 互不依赖(印占盘只吃 fields + 本页选项)——
-			// 在 /chart 返回【之前】并行发出:latency 从「网络 + 技法」变「max(网络, 技法)」。
-			// silent(requestIndiaChartData 内置)、丢结果、绝不 setState。
-			// 闸:horosa.perf.prewarmRequests(模型层判定,关=此函数不被调用,逐字节旧序)。
 			this.props.hook.prewarmRequests = (flds)=>{
 				try{
 					const params = this.buildIndiaPrefetchParams(flds || this.props.fields);
 					if(params){
-						requestIndiaChartData(params).catch(()=>{ /* 预热静默 */ });
+						requestIndiaChartData(params).catch(()=>{ });
 					}
-				}catch(e){ /* 预热失败无害 */ }
+				}catch(e){ }
 			};
-			// horosa_prefetch_registry_v1(PERF-R9 Ship 7):/india/chart 是确定性纯计算
-			// (同 生辰+分盘/大运体系 恒同盘)→ 登记步进预取。
-			// 🔴 登记必须在组件内:分盘号/大运体系/ayanamsa 全在 this.state,模块级构不出同键 body。
 			if(stepPrefetchEnabled()){
 				registerStepPrefetcher('indiachart', (steppedFields)=>{
 					const params = this.buildIndiaPrefetchParams(steppedFields);
@@ -400,9 +391,6 @@ class IndiaChartMain extends Component{
 
 	}
 
-	// PERF-R9 Ship 7:预热/预取的构参权威入口 —— 与 requestDashaChart 首点【同一路径】
-	// (withIndiaOptionFields → cloneIndiaFieldsForJyotish → fieldsToParams + chartnum)。
-	// 差一个字节 indiaChartCache 的键就不同 = 白预取。构不出参时返 null(静默跳过)。
 	buildIndiaPrefetchParams(fields){
 		try{
 			const src = this.withIndiaOptionFields(fields || this.props.fields);
@@ -467,8 +455,6 @@ class IndiaChartMain extends Component{
 			: AstroConst.INDIA_NODE_TYPE_DEFAULT;
 		let jyotishFields = this.state.activeJyotishFields || fields;
 		let chartHeight = '100%';
-		// horosa_india_settings_memo_v1:原地 new DateTime() 改走实例 memo(逻辑逐字同源,
-		// 见 resolveDateTime),使左栏设置面板的 value prop 引用稳定。
 		const datetm = this.resolveDateTime(fields);
 			const currentHook = this.state.hook[this.state.currentTab] || this.state.hook.Natal;
 			const indiaChartStyle = AstroConst.normalizeIndiaChartStyle(this.props.indiaChartStyle);
@@ -476,9 +462,6 @@ class IndiaChartMain extends Component{
 			const indiaPlanetDisplayMode = AstroConst.normalizeIndiaPlanetDisplay(this.state.indiaPlanetDisplayMode);
 			const indiaCounterClockwise = this.state.indiaCounterClockwise !== false;
 			const indiaLagnaRef = AstroConst.normalizeIndiaLagnaRef(this.state.indiaLagnaRef);
-			// horosa_india_settings_memo_v1:splitItems/splitOptions 原每帧重建两个数组
-			// (内容恒定,只是引用每次都变 → 「当前分盘」Select 的 options 白重建、memo 恒失配)。
-			// 改走 resolveSplitItems 一次性 memo,内容逐字同源。
 			const splitItems = this.resolveSplitItems();
 			const splitOptions = this._splitOptionsMemo;
 

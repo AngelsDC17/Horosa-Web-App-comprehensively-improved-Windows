@@ -1,7 +1,6 @@
 // 星运页(组件类在这里;模块级助手按职责拆在 main/ 下):snapshot(主限法 / 法达表的 AI 快照正文与它用到的文字件)
 //   · fetchFields(主限法取盘字段、推运响应解包与主限法子页签判定)。读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import { Component } from 'react';
-// PERF-R9 Ship 7(Windows-ahead):技法步进预取登记 + 主限请求预热(预热两件在 ./pdWarm,见该文件头;import 与用法同轮核,gotcha #84)。
 import { stepPrefetchEnabled } from '../../utils/perfFlags';
 import { registerStepPrefetcher } from '../../utils/stepPrefetch';
 import { warmPrimaryDirection, buildPrimaryDirectionRequestPure } from './pdWarm';
@@ -67,7 +66,6 @@ const AstroPDSphere = makeLazyBoundary(
 );
 
 const TabPane = Tabs.TabPane;
-
 class AstroDirectMain extends Component{
 	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
 	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
@@ -213,8 +211,6 @@ class AstroDirectMain extends Component{
 					hook[this.state.currentTab].fun(chartobj);
 				}
 			};
-			// PERF-R9 Ship 7:主限 /predict/pd 不依赖主 /chart,在其返回前并行发出(silent、丢结果、不 setState);
-			// 闸 horosa.perf.prewarmRequests(模型层判定,关=不调用,逐字节旧序)。
 			this.props.hook.prewarmRequests = (flds)=>{
 				if(this.unmounted){
 					return;
@@ -224,17 +220,13 @@ class AstroDirectMain extends Component{
 				}
 				try{
 					warmPrimaryDirection(this.props.chartObj, flds || this.props.fields);
-				}catch(e){ /* 预热失败无害:正式请求自兜底 */ }
+				}catch(e){ }
 			};
-			// horosa_prefetch_registry_v1(PERF-R9 Ship 7):主限推运 /predict/pd 是确定性纯计算
-			// (同 盘+主限配置 恒同表)→ 登记步进预取。构参走与首点同一 pure builder。
-			// 🔴 登记必须在组件内:pd 配置来自组件所在页的 props/盘面态,模块级构不出同键 body。
 			if(stepPrefetchEnabled()){
 				registerStepPrefetcher('direction', (steppedFields)=>{
 					if(this.unmounted || !isPrimaryDirectionTabKey(this.state.currentTab)){
 						return [];
 					}
-					// 只有 date/time 随步进走;pd 配置取当前盘面 —— 与真点下一步时的 body 逐字节同键。
 					if(!buildPrimaryDirectionRequestPure(this.props.chartObj, steppedFields, {})){
 						return [];
 					}
@@ -547,7 +539,6 @@ class AstroDirectMain extends Component{
 		this.syncCurrentSubTab();
 		this.ensurePrimaryDirectionReady();
 		this.saveDirectionSnapshot();
-		// (原 horosa_pdsphere_lazy_v1 空闲预热已退役:上游 idleWarm 是超集,卸载时会 cancel;见本文件顶部。)
 		// 底部空白根治:静态 props.height-20 比实际工作区矮(链上全满仅本模块 inline 高偏矮)→ Tabs/表格
 		// 皆按偏矮值设死高度,页底留空白(用户实告 主限法 页底空条)。改测根容器真高驱动各页签高度。
 		this.measureRootHeight();

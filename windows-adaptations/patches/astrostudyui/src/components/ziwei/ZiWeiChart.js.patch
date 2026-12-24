@@ -1,0 +1,96 @@
+--- a/astrostudyui/src/components/ziwei/ZiWeiChart.js
++++ b/astrostudyui/src/components/ziwei/ZiWeiChart.js
+@@ -4,11 +4,47 @@ import { currentScriptMode } from '../../utils/scriptMode';
+ import React, { Component } from 'react';
+ import {randomStr, setupFloatingTooltip} from '../../utils/helper';
+ import * as AstroConst from '../../constants/AstroConst';
+-import { chartDrawGuardEnabled } from '../../utils/perfFlags';
++import { chartDrawGuardEnabled, chartSCUEnabled } from '../../utils/perfFlags';
+ import { sameJsonContent } from '../../utils/sameContent';
+ import ZWChart from './ZWChart';
+ import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
+ 
++const ZW_CHART_DERIVED_ARRAY_PROPS = { luckSihuaLayers: true, luckLabelLayers: true };
++
++function zwLuckArrayEqual(a, b){
++	if(a === b){
++		return true;
++	}
++	if(!Array.isArray(a) || !Array.isArray(b)){
++		return a === b;
++	}
++	if(a.length !== b.length){
++		return false;
++	}
++	for(let i = 0; i < a.length; i += 1){
++		const x = a[i];
++		const y = b[i];
++		if(x === y){
++			continue;
++		}
++		if(!x || !y || typeof x !== 'object' || typeof y !== 'object'){
++			return false;
++		}
++		const xk = Object.keys(x);
++		const yk = Object.keys(y);
++		if(xk.length !== yk.length){
++			return false;
++		}
++		for(let j = 0; j < xk.length; j += 1){
++			const k = xk[j];
++			if(x[k] !== y[k]){
++				return false;
++			}
++		}
++	}
++	return true;
++}
++
+ class ZiWeiChart extends Component{
+ 	constructor(props) {
+ 		super(props);
+@@ -187,6 +223,44 @@ class ZiWeiChart extends Component{
+ 		this.zwchart.draw();
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState){
++		if(!chartSCUEnabled()){
++			return true;
++		}
++		if(nextState !== this.state){
++			return true;
++		}
++		const prev = this.props;
++		const next = nextProps;
++		if(prev === next){
++			return false;
++		}
++		if(!prev || !next){
++			return true;
++		}
++		const pk = Object.keys(prev);
++		const nk = Object.keys(next);
++		if(pk.length !== nk.length){
++			return true;
++		}
++		for(let i = 0; i < nk.length; i += 1){
++			const k = nk[i];
++			const a = prev[k];
++			const b = next[k];
++			if(a === b){
++				continue;
++			}
++			if(ZW_CHART_DERIVED_ARRAY_PROPS[k]){
++				if(zwLuckArrayEqual(a, b)){
++					continue;
++				}
++				return true;
++			}
++			return true;
++		}
++		return false;
++	}
++
+ 	setupToolTip(divTooltip){
+ 		if(divTooltip){
+ 			setupFloatingTooltip(divTooltip, {

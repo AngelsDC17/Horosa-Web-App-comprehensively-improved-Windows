@@ -1,0 +1,38 @@
+--- a/astrostudyui/src/components/germany/UranianDialStyle.js
++++ b/astrostudyui/src/components/germany/UranianDialStyle.js
+@@ -1,4 +1,5 @@
+ import { safeLocalStorageSet } from '../../utils/safeStorage';
++import { memoEnabled } from '../../utils/memoBySignature';
+ // 汉堡 90°中点盘显示偏好 = 组件 state + 专用 localStorage（镜像 GuoLaoChartStyle）。
+ // 显示偏好不进 app.js globalSetup（那是跨技法全局开关专用）；切换即时重绘、不触发后端重取。
+ 
+@@ -79,12 +80,16 @@ function parseDialStyle(v){
+ // 流派合法集;非法回退 classic。
+ const SCHOOL_SET = new Set(['classic', 'pure', 'uranian', 'cosmo']);
+ 
++let _dispCache = null;
++let _dispCacheRaw = null;
++
+ export function getStoredUranianDisplay(){
+ 	try {
+ 		const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
+ 		if (!raw) return { ...DEFAULTS };
++		if (_dispCache && raw === _dispCacheRaw && memoEnabled()) return { ..._dispCache };
+ 		const obj = JSON.parse(raw) || {};
+-		return {
++		const parsed = {
+ 			dialStyle: parseDialStyle(obj.dialStyle),
+ 			dialBase: VALID_BASES.indexOf(Number(obj.dialBase)) >= 0 ? Number(obj.dialBase) : DEFAULTS.dialBase,
+ 			showTnp: obj.showTnp === undefined ? DEFAULTS.showTnp : !!obj.showTnp,
+@@ -125,6 +130,11 @@ export function getStoredUranianDisplay(){
+ 			mpCoord: (obj.mpCoord === 'ra' || obj.mpCoord === 'decl') ? obj.mpCoord : DEFAULTS.mpCoord,
+ 			focusFactor: typeof obj.focusFactor === 'string' ? obj.focusFactor : DEFAULTS.focusFactor,
+ 		};
++		if (memoEnabled()){
++			_dispCache = parsed;
++			_dispCacheRaw = raw;
++		}
++		return { ...parsed };
+ 	} catch (e) {
+ 		return { ...DEFAULTS };
+ 	}

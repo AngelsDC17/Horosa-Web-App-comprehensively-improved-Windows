@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/astro/AstroPersianDirected.js
++++ b/astrostudyui/src/components/astro/AstroPersianDirected.js
+@@ -24,6 +24,7 @@ import CompactTimeField from '../comp/CompactTimeField';
+ import { SideColumn, SidePanelHead, WheelSplit } from './progPageLayout';
+ import { XQSelect as Select } from '../xq-ui';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
++import { markPanelReady } from '../../utils/perfMark';
+ import { TIME_LORD_YEAR_TYPES } from '../../utils/timeLordYears';
+ 
+ const Option = Select.Option;
+@@ -335,7 +336,7 @@ class AstroPersianDirected extends Component{
+ 			const dt = tm.parse(params.datetime, 'YYYY-MM-DD HH:mm:ss');
+ 			if(params.dirZone){ dt.setZone(params.dirZone); }
+ 			if(!this._mounted) return;
+-			this.setState({ dirChart: result, dirChartSig, params: { ...params, datetime: dt } });
++			this.setState({ dirChart: result, dirChartSig, params: { ...params, datetime: dt } }, ()=>{ markPanelReady('direction'); });
+ 		}catch(e){ /* ignore */ }
+ 	}
+ 

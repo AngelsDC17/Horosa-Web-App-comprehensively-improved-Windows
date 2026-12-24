@@ -87,9 +87,6 @@ describe('快捷键', ()=>{
 		expect(dup).toEqual(['mod+s']);
 	});
 	it('系统菜单里的页面命令:命令号在表里,快捷键逐条一致,菜单文案 = 命令名', ()=>{
-		// horosa_menu_page_commands_v1(Windows 版):壳是 Electron,菜单里那十条的表在 desktop_installer_bundle/electron/menu-commands.js
-		// (文案在同目录 shell-strings.json);这里按同一把尺对它 —— 命令号在主界面命令表里、快捷键逐条一致、菜单文案 = 命令名。
-		// 壳目录不随产品源入库:两种壳都不在的检出里这一条不比(发布自检的 shell script mode 门另核壳侧的表)。
 		const winShell = path.resolve(SRC, '../../../../../desktop_installer_bundle/electron');
 		const shell = path.resolve(SRC, '../../../Horosa_Desktop_Installer/src-tauri');
 		const onWin = fs.existsSync(path.join(winShell, 'menu-commands.js'));
@@ -99,8 +96,7 @@ describe('快捷键', ()=>{
 			? require(path.join(winShell, 'menu-commands.js')).PAGE_COMMAND_ITEMS.map((x)=>[null, x.text, x.command, x.accelerator])
 			: [...fs.readFileSync(path.join(shell, 'src/ui_menu.rs'), 'utf8').matchAll(/\("(menu\.[a-z_]+)", "([a-z.]+)", Some\("([^"]+)"\)\)/g)];
 		if(onWin){
-			// 壳自己占着的键(缩放 / 全屏 / 退出)不许与页面命令撞;菜单文案三种界面语言俱全
-			const own = [...fs.readFileSync(path.join(winShell, 'main.js'), 'utf8').matchAll(/accelerator: '([^']+)'/g)].map((m)=>m[1].toLowerCase().replace('commandorcontrol', 'mod').replace('cmdorctrl', 'mod'));
+			const own = [...fs.readFileSync(path.join(winShell, 'app/menu.js'), 'utf8').matchAll(/accelerator: '([^']+)'/g)].map((m)=>m[1].toLowerCase().replace('commandorcontrol', 'mod').replace('cmdorctrl', 'mod'));
 			expect(own).toEqual(expect.arrayContaining(['mod+=', 'mod+-', 'mod+0']));
 			keys.forEach((k)=>expect(own).not.toContain(k));
 			rows.forEach(([, text])=>expect({ text, ok: !!(strings[text] && strings[text].hans && strings[text].hant && strings[text].en) }).toEqual({ text, ok: true }));

@@ -8,7 +8,7 @@ import pytest
 from astrostudy import chart_details as C
 from astrostudy import directed_figures as D
 from astrostudy import mundane_cycles as M
-from win_float_golden import golden_equal   # horosa_win_float_golden_v1
+from win_float_golden import golden_equal
 
 CHART = {'date': '1975/02/10', 'time': '21:15:00', 'zone': '-08:00', 'lat': '47n36', 'lon': '122w20', 'hsys': 3, 'targetDate': '2000/06/15'}
 
@@ -280,8 +280,6 @@ def golden_cases():
 
 def test_golden_samples():
     with open(GOLDEN_PATH, encoding='utf-8') as handle:
-        # horosa_win_float_golden_v1(Windows 侧移植适配):金标是在另一套数学库上录的,本机浮点末位与并列行次序不同;
-        # 按 win_float_golden 的口径比(浮点差 1e-4 以内,整数、文字、布尔、键集合、行数仍须相等)。
         assert golden_equal(json.loads(json.dumps(golden_cases())), json.load(handle))
 
 

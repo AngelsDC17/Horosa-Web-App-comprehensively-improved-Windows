@@ -30,22 +30,6 @@ const EXEMPT = [
 	},
 ];
 
-// horosa_win_shell_free_scan_v1(Windows 侧移植适配;建议上游化 Mac)
-//
-// 原实现 `execSync("grep -rnaE --include='*.js' " + JSON.stringify(pattern) + " …")` 在 Windows 必失效:
-// Node 的 execSync 在 Windows 走 **cmd.exe**,而 `JSON.stringify` 产出的是**双引号**串 ——
-// cmd 不按 POSIX 规则处理双引号内的反斜杠,于是 `\\.` 被吃掉,正则到达 grep 时成了
-// `style.(left|top|right|bottom)[[:space:]]*=|.style('(left|top)'`,括号不配对 ⇒
-// grep 报 "Unmatched ( or \(" 非零退出 ⇒ 走进 catch 拿到空 stdout ⇒ **扫描结果恒为空集**。
-// 空集会让「已收口写回点逐一在位」判红、也会让新增违规**永远查不出来**(假绿方向更危险)。
-// 实测复现:同一命令在本仓直接跑即报 Unmatched,hits=0。
-//
-// 修法:换成**纯 Node 等价扫描**(fs 递归 + 同义正则),语义逐条对齐、判据零放宽:
-//   · `-r` 递归 components/utils/pages  · `--include='*.js'` 只看 .js
-//   · POSIX `[[:space:]]` ≡ JS `\s`     · `-a` 二进制当文本:Node 按 utf8 读天然如此
-//   · 输出仍是 {file, line, text},且 **file 用 POSIX 分隔符**(下方 EXEMPT/期望表都是正斜杠写法,
-//     这一步不做归一就会重蹈 pathsep 覆辙 —— 仓内同类先例见 horosa_win_pathsep_posix_v1)。
-// 顺带更稳:不再依赖机器上是否装了 grep、PATH 里是哪一个 grep。
 const SCAN_DIRS = ['components', 'utils', 'pages'];
 const SCAN_RE = /style\.(left|top|right|bottom)\s*=|\.style\('(left|top)'/;
 
@@ -185,8 +169,6 @@ const POINTER_EXEMPT = {
 	'components/comp/DateTimeSelector.js': '按住拖动调时间单位:只取同一指针前后两次 clientX / clientY 之差计档(两端同域相减),换域只改每档手感、不影响落到哪个值',
 };
 
-// horosa_win_shell_free_scan_v1(第二处,v3.11.0 上游新增的 T6 指针读数扫描同病同修:grep 外壳在 Windows 必失效 ⇒ 空集假绿)。
-// 纯 Node 等价:递归 components/pages 的 .js,逐行按同义 JS 正则(POSIX `[[:space:]]` ≡ `\\s`)匹配;file 相对 SRC、POSIX 分隔符。
 const POINTER_RE = new RegExp(POINTER_PATTERN.replace(/\[\[:space:\]\]/g, '\\s'));
 function scanPointerReads(){
 	const files = {};
@@ -272,7 +254,6 @@ describe('T6 指针 / 物理视口读数必须过换域件', () => {
 	});
 
 	it('🔴 可拖动对话框只许用本仓的 comp/DragModal(第三方同名小件把视觉域位移直接写进 translate,缩放档下不跟手)', () => {
-		// horosa_win_shell_free_scan_v1(第三处):纯 Node 扫 components/pages/layouts 的 .js,任何 `from 'drag-modal'` 即红。
 		const offenders = [];
 		['components', 'pages', 'layouts'].forEach((d) => {
 			walkJs(path.join(SRC, d), []).forEach((full) => {

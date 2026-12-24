@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/xiaochengtu/__tests__/xiaochengtuRender.test.js
++++ b/astrostudyui/src/components/xiaochengtu/__tests__/xiaochengtuRender.test.js
+@@ -63,7 +63,14 @@ describe('小成图 · 渲染冒烟', ()=>{
+ 		inst.state = { ...inst.state, settings: { qiguaFa: 'manual', qiguaShu: 'tiandi', yongGong: 1, piKoujing: 'zheng' }, qi: QI };
+ 		const aux = inst.renderAux(buildPan(QI));
+ 		const panes = aux.props.children.filter(Boolean);
+-		const paneOf = (k)=>panes.find((c)=>c && c.key === k);
++		const paneOf = (k)=>{
++			const pane = panes.find((c)=>c && c.key === k);
++			const inner = pane && pane.props ? pane.props.children : null;
++			if(inner && inner.props && typeof inner.props.children === 'function'){
++				return { props: { children: inner.props.children() } };
++			}
++			return pane;
++		};
+ 		const yq = renderToStaticMarkup(<div>{paneOf('yingqi').props.children}</div>);
+ 		expect(yq).toContain('两分·半月(升降)');
+ 		expect(yq).toContain('两分·阴阳(定支)');

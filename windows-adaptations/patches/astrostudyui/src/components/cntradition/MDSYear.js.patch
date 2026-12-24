@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/cntradition/MDSYear.js
++++ b/astrostudyui/src/components/cntradition/MDSYear.js
+@@ -1,6 +1,5 @@
+ import { Component } from 'react';
+ import { Row, Col, Popover} from 'antd';
+-import { randomStr } from '../../utils/helper';
+ import { BaZiMsg } from '../../msg/bazimsg';
+ import { baziAgeText } from './baziAgeText';
+ import { addDisplayYears } from '../../utils/dateStrSafe';
+@@ -99,7 +98,7 @@ class MDSYear extends Component{
+ 				</div>
+ 			)
+ 			return (
+-				<Popover title={(sub.ganzi || '') + '，公元' + y + '年，' + baziAgeText(nowage, this.props.ageStyle)} key={randomStr(8)}
++				<Popover title={(sub.ganzi || '') + '，公元' + y + '年，' + baziAgeText(nowage, this.props.ageStyle)} key={`year-${idx}`}
+ 					content={condom}
+ 				>
+ 					<Row key={`s2-${idx}`} style={{width: '100%'}}>

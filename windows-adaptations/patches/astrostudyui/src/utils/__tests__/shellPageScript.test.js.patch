@@ -1,0 +1,23 @@
+--- a/astrostudyui/src/utils/__tests__/shellPageScript.test.js
++++ b/astrostudyui/src/utils/__tests__/shellPageScript.test.js
+@@ -26,8 +26,9 @@ const TABLE_FILE = path.join(WEB, 'shell_hant_table.js');
+ const EN_TABLE_FILE = path.join(WEB, 'shell_en_table.js');
+ const PAGES = ['index.html', 'settings.html', 'diagnostics.html'];
+ 
+-const shell = require(path.join(WEB, 'shell_script.js'));
+-const RUN_RE = new RegExp(shell.RUN_SOURCE, 'g');
++const HAS_TAURI_WEB = fs.existsSync(path.join(WEB, 'shell_script.js'));
++const shell = HAS_TAURI_WEB ? require(path.join(WEB, 'shell_script.js')) : null;
++const RUN_RE = HAS_TAURI_WEB ? new RegExp(shell.RUN_SOURCE, 'g') : null;
+ 
+ // JS:去掉注释(认得出字符串 / 模板字符串里的 //)
+ function stripJsComments(src){
+@@ -216,7 +217,7 @@ function renderEnTable(t){
+ 		+ '})(typeof window !== \'undefined\' ? window : null);\n';
+ }
+ 
+-describe('壳自带页面 · 界面语言', ()=>{
++(HAS_TAURI_WEB ? describe : describe.skip)('壳自带页面 · 界面语言', ()=>{
+ 	it('⑥ 英文表 = 现有源码重新生成的结果,每一句都有译文,手写表里没有多余的', ()=>{
+ 		const now = buildEnTable();
+ 		expect(now.missing).toEqual([]);

@@ -51,26 +51,10 @@ function infoPair(label, value){
 	);
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// horosa_bazi_info_split_v1（PERF-R9 Ship 6·八字族）
-//
-// 病灶：右栏信息面板旧来是一个整块组件。用户在中栏下方行运条点一格（大运/流年/流月/流日）
-// 只改动 flowSelection，而 flowSelection **只被「神煞」一节消费**；旧结构却把
-// 起盘信息 / 五行力量 / 格局用神 / 盲派 / 纳音古法 / 月令司令 / 三元宫位 全部重渲一遍
-// —— 点一次就白跑一次，正好压在 owner 要的「点击→中右栏画完 ≤1s」预算上。
-//
-// 修法：按「输入依赖」把面板切成三个各自带 sCU 的相邻子块（DOM 顺序与旧版逐字一致）：
-//   1) BaZiInfoStaticSections —— 依赖 value / fields / school / zodiacBoundary
-//   2) BaZiFlowGodsSection    —— 依赖 value / flowSelection / shenshaGroups（点选行运时只有它重渲;
-//                                神煞分组须由组合层转交,子块里的 this.props 只有组合层给的那几个）
-//   3) BaZiInfoAuxSection     —— 依赖 value
-// 三个 sCU 一律「拿不准就判变」：任一列出的输入引用不等即返 true，父组件每次都用最新 props
-// 构造它们 —— 该更新时必更新，零陈旧、零降级。渲染方法体逐字照搬旧版（props 名不变）。
-// ═══════════════════════════════════════════════════════════════════════════════
 class BaZiInfoStaticSections extends Component{
 	shouldComponentUpdate(nextProps){
 		if(!chartSCUEnabled()){
-			return true;   // kill-switch 沿用既有 horosa.perf.chartSCU
+			return true;
 		}
 		return nextProps.value !== this.props.value
 			|| nextProps.fields !== this.props.fields
@@ -397,17 +381,15 @@ class BaZiInfoStaticSections extends Component{
 class BaZiFlowGodsSection extends Component{
 	shouldComponentUpdate(nextProps){
 		if(!chartSCUEnabled()){
-			return true;   // kill-switch 沿用既有 horosa.perf.chartSCU
+			return true;
 		}
 		return nextProps.value !== this.props.value
 			|| nextProps.flowSelection !== this.props.flowSelection
 			|| nextProps.shenshaGroups !== this.props.shenshaGroups
-			// horosa_slice_prop_cover_v1:上游 v3.13.1 起 renderFlowGods 读天医口径,切片必须收到并比较它
 			|| nextProps.tianyiSchool !== this.props.tianyiSchool;
 	}
 
 	renderFlowGods(bazi){
-		// 神煞面板显示「当前所选 大运/流年/流月/流日」之神煞（四柱神煞已在细盘呈现，此处不重复）。
 		const four = bazi.fourColumns || {};
 		const sel = this.props.flowSelection || {};
 		const rows = [
@@ -416,7 +398,6 @@ class BaZiFlowGodsSection extends Component{
 			['流月', sel.monthPillar],
 			['流日', sel.dayPillar],
 		];
-		// flowSelection 的 pillar 来自 normalizePillar：{ganzi, stem(字符串), branch(字符串), ...}
 		const pgan = (p) => p ? (typeof p.stem === 'string' ? p.stem : (p.stem && p.stem.cell) || (p.ganzi ? p.ganzi.charAt(0) : '')) : '';
 		const pzhi = (p) => p ? (typeof p.branch === 'string' ? p.branch : (p.branch && p.branch.cell) || (p.ganzi ? p.ganzi.charAt(1) : '')) : '';
 		const any = rows.some(([, p]) => pgan(p) || pzhi(p));
@@ -444,7 +425,7 @@ class BaZiFlowGodsSection extends Component{
 class BaZiInfoAuxSection extends Component{
 	shouldComponentUpdate(nextProps){
 		if(!chartSCUEnabled()){
-			return true;   // kill-switch 沿用既有 horosa.perf.chartSCU
+			return true;
 		}
 		return nextProps.value !== this.props.value;
 	}
@@ -479,8 +460,6 @@ class BaZiInfoAuxSection extends Component{
 
 class BaZiAppInfoPanel extends Component{
 	render(){
-		// 组合层：DOM 顺序与旧版逐字一致（起盘…月令司令 → 神煞 → 三元宫位），
-		// 三个子块各自按输入依赖决定是否重渲（见 horosa_bazi_info_split_v1）。
 		return (
 			<div className="horosa-bazi-app-info-panel">
 				<BaZiInfoStaticSections

@@ -518,12 +518,6 @@ export class BaZiLegacyMain extends Component{
 }
 
 export class BaZiLegacyInfoPanel extends Component{
-	// horosa_freeze_subtabs_v1 接线（八字·传统视图右栏 8 子页签）。
-	// 旧码是 defaultActiveKey 非受控 → 拿不到 active，无法冻结；先改受控（activeKey + onChange 记进
-	// 本地 state），行为与非受控一致（初值仍是 'overview'，点击仍切页），再逐个包 FreezeSubTab。
-	// 收益：切时间/改选项时，用户看不见的 7 个面板（大运/小运/神煞/卦释/十二长生/天干/地支，
-	// 每个都是整表渲染）不再陪着重渲。冻结≠卸载：切回时组件实例、DOM、内部 state
-	// （如 BaZiZhangSheng 的流派/天干下拉选择、滚动位置）原样保留，且立刻拿最新 value 渲一帧。
 	constructor(props){
 		super(props);
 		this.state = {

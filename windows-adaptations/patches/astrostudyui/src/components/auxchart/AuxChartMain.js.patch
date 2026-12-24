@@ -1,0 +1,210 @@
+--- a/astrostudyui/src/components/auxchart/AuxChartMain.js
++++ b/astrostudyui/src/components/auxchart/AuxChartMain.js
+@@ -1,4 +1,8 @@
+ import { Component } from 'react';
++import { warmGermanyMidpoint } from '../germany/AstroMidpoint';
++import { stepPrefetchEnabled } from '../../utils/perfFlags';
++import { registerStepPrefetcher } from '../../utils/stepPrefetch';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ import { XQTabs as Tabs } from '../xq-ui';
+ import QuickDockBar from '../common/QuickDockBar';
+@@ -104,6 +108,26 @@ class AuxChartMain extends Component{
+ 			this.props.hook.fun = (fields, chartObj)=>{
+ 				this.callCurrentHook(fields, chartObj);
+ 			};
++			this.props.hook.prewarmRequests = (flds)=>{
++				if(this.findTab() !== 'germanytech'){
++					return;
++				}
++				try{
++					warmGermanyMidpoint(flds || this.props.fields);
++				}catch(e){ }
++			};
++			if(stepPrefetchEnabled()){
++				registerStepPrefetcher('auxchart', (steppedFields)=>{
++					if(this.findTab() !== 'germanytech' || !steppedFields){
++						return [];
++					}
++					return [{
++						name: 'germany:midpoint',
++						path: '/germany/midpoint',
++						run: ()=> warmGermanyMidpoint(steppedFields),
++					}];
++				});
++			}
+ 		}
+ 	}
+ 
+@@ -181,6 +205,7 @@ class AuxChartMain extends Component{
+ 						style={{ height: '100%' }}
+ 					>
+ 						<TabPane tab="量化盘" key="germanytech">
++							<FreezeSubTab active={tab === 'germanytech'}>{()=>(
+ 							<AstroGermany
+ 								onChange={this.props.onChange}
+ 								fields={this.props.fields}
+@@ -195,9 +220,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.germanytech}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="十三分盘" key="hellenastro">
++							<FreezeSubTab active={tab === 'hellenastro'}>{()=>(
+ 							<HellenAstroMain
+ 								planetListStyle={this.props.planetListStyle}   /* 行星列表密度透传 */
+ 								voidClassical={this.props.voidClassical}   /* 宿主链补传:此前断在辅盘,空亡古典义 / 仅本垣擢升互容 两档在派生盘页恒按关(会话态键,无 localStorage 兜底) */
+@@ -218,9 +245,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.hellenastro}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="十二分盘" key="dwadasamsa">
++							<FreezeSubTab active={tab === 'dwadasamsa'}>{()=>(
+ 							<Dwadasamsa12Main
+ 								planetListStyle={this.props.planetListStyle}   /* 行星列表密度透传 */
+ 								voidClassical={this.props.voidClassical}   /* 宿主链补传:此前断在辅盘,空亡古典义 / 仅本垣擢升互容 两档在派生盘页恒按关(会话态键,无 localStorage 兜底) */
+@@ -240,9 +269,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.dwadasamsa}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="占星地图" key="locastro">
++							<FreezeSubTab active={tab === 'locastro'}>{()=>(
+ 							<LocAstroMain
+ 								value={this.props.chart}
+ 								onChange={this.props.onChange}
+@@ -255,9 +286,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.locastro}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="重置盘" key="relocation">
++							<FreezeSubTab active={tab === 'relocation'}>{()=>(
+ 							<AstroRelocationLab
+ 								value={this.props.chart}
+ 								fields={this.props.fields}
+@@ -273,9 +306,11 @@ class AuxChartMain extends Component{
+ 								showAstroMeaning={this.props.showAstroMeaning}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="调波盘" key="harmonic">
++							<FreezeSubTab active={tab === 'harmonic'}>{()=>(
+ 							<AstroHarmonicLab
+ 								value={this.props.chart}
+ 								fields={this.props.fields}   /* 派生快照 meta 源:缺 fields → 挂载健康核对恒 unknown(换本命也不告警) */
+@@ -287,9 +322,11 @@ class AuxChartMain extends Component{
+ 								lotsDisplay={this.props.lotsDisplay}
+ 								showAstroMeaning={this.props.showAstroMeaning}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="龙盘" key="draconic">
++							<FreezeSubTab active={tab === 'draconic'}>{()=>(
+ 							<AstroDraconicLab
+ 								value={this.props.chart}
+ 								fields={this.props.fields}   /* 同上:派生快照 meta 源 */
+@@ -301,9 +338,11 @@ class AuxChartMain extends Component{
+ 								lotsDisplay={this.props.lotsDisplay}
+ 								showAstroMeaning={this.props.showAstroMeaning}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="骰子" key="otherbu">
++							<FreezeSubTab active={tab === 'otherbu'}>{()=>(
+ 							<OtherBuMain
+ 								wheelArt={this.props.wheelArt}
+ 								height={childHeight}
+@@ -316,9 +355,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.otherbu}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="卜卦盘" key="horary">
++							<FreezeSubTab active={tab === 'horary'}>{()=>(
+ 							<HoraryMain
+ 								wheelArt={this.props.wheelArt}   /* 盘面美术 / 外环样式随「设置→星盘设置」全局变更(壳内订阅同步) */
+ 								chartStyle={this.props.chartStyle}
+@@ -332,9 +373,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.horary}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="择日盘" key="election">
++							<FreezeSubTab active={tab === 'election'}>{()=>(
+ 							<ElectionMain
+ 								wheelArt={this.props.wheelArt}   /* 盘面美术 / 外环样式随「设置→星盘设置」全局变更(壳内订阅同步) */
+ 								chartStyle={this.props.chartStyle}
+@@ -348,9 +391,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.election}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="世俗盘" key="mundane">
++							<FreezeSubTab active={tab === 'mundane'}>{()=>(
+ 							<MundaneMain
+ 								wheelArt={this.props.wheelArt}   /* 盘面美术 / 外环样式随「设置→星盘设置」全局变更(壳内订阅同步) */
+ 								chartStyle={this.props.chartStyle}
+@@ -364,9 +409,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.mundane}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="巴比伦" key="babylon">
++							<FreezeSubTab active={tab === 'babylon'}>{()=>(
+ 							<BabylonMain
+ 								fields={this.props.fields}
+ 								fieldsAry={this.props.fieldsAry}
+@@ -379,9 +426,11 @@ class AuxChartMain extends Component{
+ 								hook={this.state.hook.babylon}
+ 								dispatch={this.props.dispatch}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="变换盘" key="transformchart">
++							<FreezeSubTab active={tab === 'transformchart'}>{()=>(
+ 							<AstroTransformLab
+ 								value={this.props.chart}
+ 								fields={this.props.fields}   /* 同上:派生快照 meta 源 */
+@@ -393,9 +442,11 @@ class AuxChartMain extends Component{
+ 								lotsDisplay={this.props.lotsDisplay}
+ 								showAstroMeaning={this.props.showAstroMeaning}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 
+ 						<TabPane tab="黄道制" key="zodiacsystems">
++							<FreezeSubTab active={tab === 'zodiacsystems'}>{()=>(
+ 							<AstroZodiacLab
+ 								value={this.props.chart}
+ 								fields={this.props.fields}   /* 同上:派生快照 meta 源 */
+@@ -407,6 +458,7 @@ class AuxChartMain extends Component{
+ 								lotsDisplay={this.props.lotsDisplay}
+ 								showAstroMeaning={this.props.showAstroMeaning}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 					</Tabs>
+ 					{this.renderQuickDock()}

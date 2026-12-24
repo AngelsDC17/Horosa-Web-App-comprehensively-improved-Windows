@@ -626,18 +626,10 @@ describe('内嵌页口径 × 扫描口径:四个内嵌页的每个可改键都�
 	});
 
 	test('锁定的控件在内嵌页里置灰,宿主把锁定表交给内嵌页;锁定判据带控件当前值(与控件 value 同一表达式)', ()=>{
-		// horosa_win_slice_form_v1(Windows 侧移植适配):六壬 / 三式合一的左栏在我方渲染切片里是子组件,切片内 this 不是宿主,
-		// 存案标记经 props 进入。两种切片形与上游原形三形皆认:
-		//   上游原形   zeriLockProps(this.props.zeriLocked, 'k', V, this._zeriRestoredLocks)(TaiYiMain 等未切片宿主)
-		//   类切片形   zeriLockProps(this.props.zeriLocked, 'k', V, this.props.zeriRestoredLocks)(三式合一 horosa_sanshi_render_slice_v1)
-		//   函数局部形 const L = zeriLockProps(p.zeriLocked, 'k', p.X, p.zeriRestoredLocks); … title={L.title} … value={p.X} … disabled={!!L.disabled}
-		//              (六壬 horosa_liureng_render_slice_v1 的 LiuRengInputPanel)
-		// 判据零放宽:第三参仍须与同一行 Select 的 value 逐字相同、第四参仍须是存案标记、title 与 disabled 同一判据;两种切片形另钉
-		// 宿主把原值交给切片(zeriLocked={this.props.zeriLocked} / zeriRestoredLocks={this._zeriRestoredLocks};局部形再钉 X={this.state.k})。
 		const hostWired = (t)=>t.indexOf('zeriLocked={this.props.zeriLocked}') >= 0 && t.indexOf('zeriRestoredLocks={this._zeriRestoredLocks}') >= 0;
 		const sliceLockedForm = (t, k)=>{
 			const d = t.match(new RegExp(`const (\\w+) = zeriLockProps\\(p\\.zeriLocked, '${k}', p\\.(\\w+), p\\.zeriRestoredLocks\\);`));
-			if(!d){ return false; }   // 认不出局部形 → 照走上游原判据(原样红)
+			if(!d){ return false; }
 			const lock = d[1];
 			const prop = d[2];
 			expect([k, new RegExp(`value=\\{p\\.${prop}\\}[^\\n]*?disabled=\\{!!${lock}\\.disabled\\}`).test(t)]).toEqual([k, true]);
@@ -815,9 +807,6 @@ function dayBoundaryScanFiles(){
 		if(!/^\.\.?\//.test(r.from)){ return; }
 		const base = path.join(path.dirname(rel(r.file)), r.from);
 		const f = fs.existsSync(`${base}.js`) ? `${base}.js` : (fs.existsSync(path.join(base, 'index.js')) ? path.join(base, 'index.js') : null);
-		// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):`path.relative` 在 Windows 返回反斜杠分隔
-		// (`components\dunjia\DunJiaCalc.js`),而 zeriFiles() 与下方期望表 / DB_PENDING 都是 POSIX 写法 ⇒ 技法引擎
-		// 「不在扫描面」、同一文件以两种写法各进 Set 一次(macOS 恒绿)。归一到 POSIX 再入集合;扫描面零变化。
 		if(f){ set.add(path.relative(SRC, f).split(path.sep).join('/')); }
 	});
 	// 拆成子模块的引擎:子模块逐个文件一起扫(只扫门面的话,搬进子模块的回落写法逃出本检查)

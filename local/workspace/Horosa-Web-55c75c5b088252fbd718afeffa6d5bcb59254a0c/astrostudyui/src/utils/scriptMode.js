@@ -22,7 +22,6 @@ import {
 } from './scriptConvert/scriptMatch';
 import { spanAcrossScripts, mapUnitIndexBetween } from './scriptConvert/scriptMatch';
 import { BOARD_SCOPE, GLYPH_PAGES, GLYPH_SCOPE } from './scriptConvert/enGlyphText';
-// horosa_win_english_hyphen_v1(Windows 版):窄控件上的英文长词给软连字符断点(内核没有断词词典;别的平台与用例环境里是恒等)
 import { hyphenForControl } from './winEnglishHyphen';
 
 export const SCRIPT_HANS = 'hans';

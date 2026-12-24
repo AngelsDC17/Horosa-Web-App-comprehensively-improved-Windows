@@ -1,0 +1,16 @@
+--- a/astrostudyui/src/divination/zeri/__tests__/zeriLockRestoreMarks.test.js
++++ b/astrostudyui/src/divination/zeri/__tests__/zeriLockRestoreMarks.test.js
+@@ -125,8 +125,12 @@ describe('六壬 / 太乙 / 三式内嵌页:存案标记只由载入存案置、
+ 		const t = readSource(path.join(SRC, 'components', 'sanshi', 'SanShiUnitedMain.js'));
+ 		expect(t).toMatch(/this\._zeriRestoredLocks = zeriRestoredLockMarks\(this\.props\.zeriLocked, normalizedOptions\)/);
+ 		expect(t).toMatch(/this\._zeriRestoredLocks = clearZeriLockMarks\(this\._zeriRestoredLocks, partial\)/);
++		const sliceForm = t.includes('zeriRestoredLocks={this._zeriRestoredLocks}');
++		const marksOf = (form)=>(form ? 'this\\.props\\.zeriRestoredLocks' : 'this\\._zeriRestoredLocks');
++		const count = (k, marks)=>(t.match(new RegExp(`zeriLockProps\\(this\\.props\\.zeriLocked, '${k}', [^)]*, ${marks}\\)`, 'g')) || []).length;
+ 		Object.keys(SANSHI_ZERI_LOCKED).forEach((k)=>{
+-			expect([k, (t.match(new RegExp(`zeriLockProps\\(this\\.props\\.zeriLocked, '${k}', [^)]*, this\\._zeriRestoredLocks\\)`, 'g')) || []).length]).toEqual([k, 2]);
++			expect([k, count(k, marksOf(sliceForm))]).toEqual([k, 2]);
++			expect([k, count(k, marksOf(!sliceForm))]).toEqual([k, 0]);
+ 		});
+ 	});
+ });

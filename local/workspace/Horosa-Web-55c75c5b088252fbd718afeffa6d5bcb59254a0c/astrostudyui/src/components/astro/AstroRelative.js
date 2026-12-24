@@ -664,10 +664,6 @@ class AstroRelative extends Component{
 			if(sentTab !== this.state.currentTab){
 				return;
 			}
-			// horosa_panel_ready_v1:合盘结果落定(当前子页签的盘 + 其右栏皆由 hook[tab].result 派生)的提交点。
-			// ★ 顶层页签 key 是 'relativechart'(pages/index.js:829),不是 'direction' —— 必须与
-			// markInteractionStart(currentTab) 同名,否则合盘的样本会被记到星运名下(观测串族)。
-			// (置于 sentTab 守卫之后:结果落在别的子页签时不算本次交互画完。)
 			markPanelReady('relativechart');
 			let hook = this.state.hook[sentTab];
 			if(hook && hook.fun){
@@ -813,10 +809,6 @@ class AstroRelative extends Component{
 				<Row className="horosa-relative-chart-row" style={{marginTop: 10, position: 'relative'}} ref={this.chartRowRef}>{/* 只有一列:不要栅格间距(右侧页签条才贴得到窗口右边) */}
 					<Col span={24}>
 						{this.state.updating && hook[this.state.currentTab] && hook[this.state.currentTab].result ? <UpdatingBadge /> : null}
-						{/* horosa_freeze_subtabs_v1:六个合盘子页签此前全部常驻重渲(每次排盘/改选项都画 6 套)。
-						    state.currentTab 本就由 changeTab 与 antd 同步,直接拿来做 active;
-						    Tabs 仍保持原非受控写法(defaultActiveKey),行为逐字不变。
-						    冻结≠卸载:切回时拿本轮最新 children 立即渲一帧,不重发请求、不丢状态。 */}
 						<Tabs 
 							defaultActiveKey={this.state.currentTab} tabPosition='right'
 							onChange={this.changeTab}

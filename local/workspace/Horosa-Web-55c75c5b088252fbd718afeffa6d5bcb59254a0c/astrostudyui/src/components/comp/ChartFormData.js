@@ -55,13 +55,9 @@ export default class ChartFormData extends Component{
 		this.clickOk = this.clickOk.bind(this);
 		this.clickReturn = this.clickReturn.bind(this);
 
-		// perf T-6(speculativePrecompute):表单编辑期防抖预取的调度句柄。
 		this.livePrecomputeTimer = null;
 	}
 
-	// perf T-6:字段每次变更后 300ms 防抖,把「点提交会发出的同一份参数」提前交给
-	// onLivePrecompute(由挂载方决定去暖哪个缓存;未传该 prop = 完全无行为,零影响)。
-	// 只读 state.fields 快照转平值,不改任何表单状态。
 	scheduleLivePrecompute(){
 		if(!this.props.onLivePrecompute){
 			return;
@@ -79,7 +75,6 @@ export default class ChartFormData extends Component{
 				}
 				this.props.onLivePrecompute(params);
 			}catch(e){
-				// speculative only — never surface
 			}
 		}, 300);
 	}
@@ -278,8 +273,6 @@ export default class ChartFormData extends Component{
 	}
 
 	clickOk(){
-		// perf T-6:真提交在即,取消未触发的防抖预取(在途请求的合并由 services 层保证,
-		// 这里只是避免提交后再发一次冗余投机请求)。
 		if(this.livePrecomputeTimer){
 			clearTimeout(this.livePrecomputeTimer);
 			this.livePrecomputeTimer = null;

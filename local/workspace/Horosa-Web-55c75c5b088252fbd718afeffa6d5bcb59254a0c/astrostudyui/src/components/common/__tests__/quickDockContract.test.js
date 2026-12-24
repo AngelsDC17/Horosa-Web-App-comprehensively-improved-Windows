@@ -193,9 +193,6 @@ describe('QuickDockBar 组件契约(本盘动作栏:全站三组同序)', () => 
 describe('全站快捷栏静态契约(源码扫描)', () => {
 	const files = listMainFiles();
 	const read = (f)=>readSource(f);
-	// horosa_win_pathsep_posix_v1:path.relative 在 Windows 返回反斜杠分隔,与下方
-	// WHITELIST/EXEMPT 的正斜杠字面量不匹配 → 白名单页被误判为 offender、契约测试假红。
-	// 归一到 POSIX 分隔符再比对(macOS path.sep='/' 时为 no-op,行为逐字节不变;跨平台 bug,建议上游化 Mac)。
 	const relPosix = (f)=>path.relative(COMPONENTS_DIR, f).split(path.sep).join('/');
 
 	test('裸 dock 标记只允许出现在保形白名单(其余页必须走 QuickDockBar)', () => {
@@ -284,19 +281,6 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
 		expect(container).toContain('getQuickDockConfig');
 		expect(container).not.toContain('TarotMain');
 		expect(container).not.toContain('runChildAction');
-		// horosa_win_pathsep_posix_v1(同补丁承载,单键纪律 #29):
-		// 「容器零硬编码分支」守的是:容器不得按子页 if/else 拼快捷栏配置(那会让新增子页
-		// 必须同时改容器,正是本契约要根除的耦合)。原判据用 `tab === 'suzhan'` 这个**字符串代理**
-		// 来表达它。PERF-R9 Ship 6 之后该代理会误伤:子页签冻结的可见性判定天然就是
-		// `<FreezeSubTab active={tab === 'xxx'}>`,那与快捷栏无关(它决定「哪个子页可见」,
-		// 不决定「快捷栏放什么」)。
-		// 因此这里**只剥掉 FreezeSubTab 的 active 判定**再查 —— 守卫对任何**其它**形式的
-		// 按子页硬编码分支仍然完全有效(已复核:容器内 14 处 `tab ===` 全部是 active 判定,
-		// runChildAction 为 0,配置仍由子页自述)。
-		// ⚠️ 不要把这条断言整条删掉:它是「新增子页不必改容器」这一架构性质的唯一自动守卫。
-		// ⚠️ v3.9.0 教训:本收窄此前**只存在于工作区、没进任何补丁**,靠「上游一直没碰这个文件」
-		//    苟活了好几轮;上游 v3.9.0 第一次改它,port 就把它静默抹掉了(靠本测试转红才发现)。
-		//    现已并入 pathsep 补丁受五层契约保护 —— 任何 Windows-only 改动都必须进补丁,无例外。
 		const dockRelevant = container.replace(/active=\{\s*tab === '[A-Za-z0-9_]+'\s*\}/g, '');
 		expect(dockRelevant.includes("tab === 'suzhan'")).toBe(false);
 	});

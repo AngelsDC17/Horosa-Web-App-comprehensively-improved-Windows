@@ -362,10 +362,6 @@ class TaiXuanMain extends Component{
 		this.setState({ seed: defaultSeed() });
 	}
 
-	// horosa_prefetch_registry_v1(PERF-R10 P6):供 CnYiBuMain 'cnyibu' 预取器按活跃子页转发。
-	// v3.7.1 政策收敛:/taixuan/pan 按政策表 seedInBody 入【预取禁入】(缓存仍可:同 body 恒同果)
-	// —— 旧「seed 取当前值与真点同键」的预取在政策上被否(把带种子的盘提前钉热=旧口径漏洞),
-	// 本方法保留(cnyibu 转发契约位)但恒返空:任务从源头不产生,而非依赖白名单闸事后拒发。
 	getStepPrefetchTasks(){
 		return [];
 	}
@@ -392,7 +388,6 @@ class TaiXuanMain extends Component{
 				return;
 			}
 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
-				// horosa_panel_ready_v1:pan 落定 = 中栏与右栏(皆由 pan 派生)画完的那一次 setState。
 				markPanelReady('cnyibu');
 				saveModuleAISnapshotLazy('taixuan', ()=>buildSnapshotText(pan));
 			});
@@ -628,7 +623,6 @@ class TaiXuanMain extends Component{
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
 				<TabPane tab="概览" key="overview">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'overview'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{/* 概览=「起盘」节(sections[0]);玄首/方州部家归各自页签,避免「玄首」节在两个页签重复显示。 */}
@@ -637,7 +631,6 @@ class TaiXuanMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="玄首" key="head">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'head'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(pan ? (pan.sections || []).slice(1, 3) : [])}
@@ -645,7 +638,6 @@ class TaiXuanMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="表" key="lines">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'lines'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(pan ? (pan.sections || []).slice(3, 4) : [])}
@@ -653,7 +645,6 @@ class TaiXuanMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="全文" key="fulltext">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'fulltext'}>{() => (
 						<div className="horosa-huangji-section-list">{this.renderAllLines()}</div>
 					)}</FreezeSubTab>

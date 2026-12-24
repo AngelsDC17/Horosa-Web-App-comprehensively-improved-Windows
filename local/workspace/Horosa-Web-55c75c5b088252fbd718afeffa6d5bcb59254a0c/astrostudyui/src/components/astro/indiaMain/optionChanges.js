@@ -63,9 +63,6 @@ export const optionChangeMethods = {
 		if(values && values.confirmed === false){
 			return;
 		}
-		// 🔴 复核修:withIndiaOptionFields 现在**会缓存并复用**返回对象(horosa_india_fields_memo_v1),
-		// 原地 `flds.chartnum = {}` 等于往那个被 render/子组件共享的缓存对象里塞键(改前每次都是新对象,
-		// 就地写无害)。改成不可变复制:内容逐字等价,且缓存对象保持只读、不被污染。
 		flds = {
 			...flds,
 			chartnum: { value: this.state.currentFractal },
@@ -294,9 +291,6 @@ export const optionChangeMethods = {
 		this.setState({ indiaCounterClockwise: !!checked });
 	},
 
-	// horosa_india_settings_memo_v1:datetm 原来每帧 new 一个 DateTime,拿它当 prop 的
-	// SpaceTimePanel 于是每帧必重渲。按「日期|时刻|时区」三元组做实例级 memo:三者任一变即重建,
-	// 全同则复用同一实例(该实例只作为受控显示值下传,不由本组件写)。
 	resolveDateTime(fields){
 		const key = (fields && fields.date && fields.time)
 			? `${fields.date.value.format('YYYY-MM-DD')} ${fields.time.value.format('HH:mm:ss')}|${fields.zone ? fields.zone.value : ''}`
@@ -316,9 +310,6 @@ export const optionChangeMethods = {
 		return datetm;
 	},
 
-	// horosa_india_settings_memo_v1:分盘清单只由 state.hook 的 key/fractal/txt 派生,
-	// 而 hook 的这三项在构造后恒定(只有 fun 会被子盘实例回填,不进本清单)→ 算一次即可。
-	// 原来每帧重建两个数组,顺带让「当前分盘」Select 的 options 每帧换引用。
 	resolveSplitItems(){
 		if(!this._splitItemsMemo){
 			const splitItems = [];
@@ -369,30 +360,14 @@ export const optionChangeMethods = {
 		);
 	},
 
-	// horosa_india_fields_memo_v1(PERF-R9 Ship 6):无 override 的调用(render 每帧一次 +
-	// 每次 componentDidUpdate 一次)此前**恒新建**一个 fields 对象 → 任何下游 memo/sCU 拿它做
-	// 引用比都必然失配,等于白比。这里对「无 override」路径做实例级 memo:
-	//   缓存键 = 源 fields 引用 + 本方法读取的全部 state 值(逐项列全 —— 漏一项就会返回陈旧对象,
-	//   那是「该更新时不更新」的正确性事故,比慢严重得多;新增读取的 state 必须同步加进 KEY)。
-	// 带 override 的调用(切流派/宫制/岁差/交点/年份/起座/过运日 的即时重取)一律绕过缓存:既不读也不写,
-	// 语义与改前逐字一致。
 	withIndiaOptionFields(fields, optionOverrides = {}){
 		if(!fields){
 			return fields;
 		}
-		// 🔴 复核修:memo 只有**一个**槽位,而 buildIndiaPrefetchParams(步进预取/预热)会拿
-		// steppedFields(另一个对象)来调本方法 —— 那会把 render 路径的槽位挤掉,下一帧 render 必然
-		// 未命中 → 重新造对象 → 下游拿 fields 做引用比的 memo / sCU 每帧失配,白包。
-		// 故槽位只服务「当前 props.fields」这条渲染主路径;预取/其它源一律绕过(返回新对象,内容不变)。
 		const memoable = fields === this.props.fields
 			&& (!optionOverrides || Object.keys(optionOverrides).length === 0);
 		let memoKey = null;
 		if(memoable){
-			// 依赖表 = 下方实际读取的全部 state(逐项按引用比:对象值 indiaVargaVariantMap / indiaDashaVariants /
-			// prashnaCast 经 setState 换新对象即失效;旧版拼字符串对对象只得 '[object Object]',故改逐项 ===)。
-			// 后 9 项(年长/流派/分盘变体/大运变体/Karaka/Yuddha/年盘口径/三旗/问事)此前漏列 —— 它们的处理函数
-			// 走「setState → withIndiaOptionFields(this.props.fields) 无 override」路径,漏列即取回陈旧对象(起卦/清卦
-			// 无 dispatch 往返,结果整个不生效)。
 			memoKey = [
 				this.state.indiaHsysValue,
 				this.state.indiaAyanamsaValue,

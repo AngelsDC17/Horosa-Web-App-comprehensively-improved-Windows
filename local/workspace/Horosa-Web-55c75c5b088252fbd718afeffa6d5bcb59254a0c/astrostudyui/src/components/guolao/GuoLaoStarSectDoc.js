@@ -28,9 +28,6 @@ function Table({ head, rows }){
 	);
 }
 
-// horosa_guolao_doc_static_rows_v1(PERF-R9 Ship 6):六张表的行数据全部由**模块级静态常量**
-// (guolaoData 的 SU28/PALACE_LORD/…)派生,与 props/state 无关 —— 原先每次 render 都重算一遍
-// (七政左栏每次改选项/切时间都会重渲本组件),现提到模块级只算一次。行内容逐字节不变。
 const SU28_ROWS = SU28.map((s, i)=>[i + 1, s, SU28_DISTANCE[i] + '°', SU28_DEGREE_LORD[i]]);
 const PALACE_ROWS = DIZHI.map((z)=>{ const p = PALACE_LORD[z]; return [z, p[0], p[1], p[2] === '—' ? '—' : `${p[1]==='—'?'':''}${p[2]}${p[3]}`]; });
 const DIGNITY_ROWS = Object.keys(DIGNITY_TABLE).map((star)=>[star, ...DIGNITY_TABLE[star]]);
@@ -43,13 +40,9 @@ export default class GuoLaoStarSectDoc extends Component {
 	constructor(props){
 		super(props);
 		this.state = { open: false };
-		// 首次打开前不构造 Modal 子树(未打开过=用户从没见过,不构成降级);打开过之后
-		// 永久保留(粘性),开关行为与今天逐帧一致。
 		this._everOpen = false;
 	}
 
-	// horosa_guolao_doc_scu_v1:本组件**零 props**(调用点 <GuoLaoStarSectDoc />),唯一输入是
-	// state.open。故父组件(GuoLaoInput→GuoLaoChartMain)因任何无关原因重渲时,本子树可完全跳过。
 	shouldComponentUpdate(nextProps, nextState){
 		return nextState.open !== this.state.open;
 	}

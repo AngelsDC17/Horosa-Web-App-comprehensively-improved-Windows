@@ -1,0 +1,27 @@
+--- a/astrostudyui/src/components/astro/indiaChart/request.js
++++ b/astrostudyui/src/components/astro/indiaChart/request.js
+@@ -5,6 +5,7 @@ import DateTime from '../../comp/DateTime';
+ import * as AstroConst from '../../../constants/AstroConst';
+ import request from '../../../utils/request';
+ import * as Constants from '../../../utils/constants';
++import { INDIA_TABLE_SETTINGS } from '../../../utils/indiaExtraTables';
+ 
+ const indiaChartCache = new Map();
+ const INDIA_CHART_CACHE_MAX = 64;   // LRU 上限:印占 payload 大(yogas+多级dasha+varga+shadbala),会话内键空间随分盘/过运日/大运派别/ayanamsa 发散,须封顶防越用越占内存(全仓唯一曾漏上限者)。
+@@ -160,6 +161,16 @@ export function fieldsToParams(fields, overrides = {}){
+ 	return params;
+ }
+ 
++export function buildIndiaWarmParams(fields){
++	const overrides = { dashaSystem: AstroConst.INDIA_DASHA_SYSTEM_DEFAULT };
++	try{
++		const saved = INDIA_TABLE_SETTINGS.load() || {};
++		if(AstroConst.normalizeIndiaStageMode(saved.indiaStageMode) === 'tripataki'){ overrides.tripataki = 1; }
++	}catch(e){
++	}
++	return fieldsToParams(fields, overrides);
++}
++
+ export function resolveIndiaFractal(chartnum, hook){
+ 	let fractal = parseInt(chartnum, 10);
+ 	if(Number.isNaN(fractal) || fractal <= 0){

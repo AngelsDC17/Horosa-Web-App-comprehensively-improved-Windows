@@ -182,7 +182,6 @@ class PlanetariumBabylon extends Component{
 		if(Object.keys(DEFAULT_LAYERS).some((k)=>savedView.layers[k] !== DEFAULT_LAYERS[k])){ restore.layers = { ...DEFAULT_LAYERS, ...savedView.layers }; }
 		if(savedView.viewMode !== this.state.viewMode){ restore.viewMode = savedView.viewMode; }
 		if(Object.keys(restore).length){ this.setState(restore); }
-		// perf:planetariumRenderGating —— 窗口隐藏/最小化时暂停 Babylon 渲染循环(可见时一字不动);恢复即重绘实况帧。
 		this._onVisibility = ()=>{ this._applyRenderActivity(); };
 		document.addEventListener('visibilitychange', this._onVisibility);
 		this.bootstrapState();
@@ -218,7 +217,6 @@ class PlanetariumBabylon extends Component{
 		}
 		if(prevState.speed !== this.state.speed){
 			this.setupPlayback();
-			// perf:planetariumRenderGating —— 播放中恒满帧;停播时回落到静止降帧。
 			if(this.renderer){ this.renderer.setPlaying(this.state.speed !== 0); }
 		}
 		if(prevState.viewMode !== this.state.viewMode && this.renderer){

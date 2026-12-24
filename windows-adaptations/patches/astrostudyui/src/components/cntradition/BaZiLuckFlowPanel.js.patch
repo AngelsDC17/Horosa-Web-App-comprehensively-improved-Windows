@@ -1,0 +1,217 @@
+--- a/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
++++ b/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
+@@ -1,4 +1,5 @@
+ import { Component } from 'react';
++import { markInteractionStart } from '../../utils/perfMark';
+ import { parseYearFromDateStr, addDisplayYears, displayYearDiff, parseDateParts } from '../../utils/dateStrSafe';
+ import { civilLocalDate, civilYmdOfLocalDate } from '../../utils/civilCalendar';
+ import { julianDayIndex } from '../../utils/julianDayIndex';
+@@ -444,9 +445,39 @@ function buildDayItems(monthItem, dayStem){
+ 	});
+ }
+ 
++const DERIVE_CACHE_MAX = 4;
++function memoDerive(store, keys, compute){
++	for(let i = 0; i < store.length; i++){
++		const entry = store[i];
++		if(entry.keys.length !== keys.length){
++			continue;
++		}
++		let same = true;
++		for(let k = 0; k < keys.length; k++){
++			if(entry.keys[k] !== keys[k]){
++				same = false;
++				break;
++			}
++		}
++		if(same){
++			return entry.out;
++		}
++	}
++	const out = compute();
++	store.unshift({ keys, out });
++	if(store.length > DERIVE_CACHE_MAX){
++		store.length = DERIVE_CACHE_MAX;
++	}
++	return out;
++}
++
+ class BaZiLuckFlowPanel extends Component{
+ 	constructor(props){
+ 		super(props);
++		this._luckStore = [];
++		this._yearStore = [];
++		this._monthStore = [];
++		this._dayStore = [];
+ 		this.state = {
+ 			luckId: '',
+ 			yearId: '',
+@@ -459,6 +490,26 @@ class BaZiLuckFlowPanel extends Component{
+ 		this.emitSelection = this.emitSelection.bind(this);
+ 	}
+ 
++	luckItemsOf(value, dayStem, showXiaoyun, ageStyle){
++		return memoDerive(this._luckStore, [value, dayStem, showXiaoyun, ageStyle],
++			()=>buildLuckItems(value, dayStem, showXiaoyun, ageStyle));
++	}
++
++	yearItemsOf(luck, dayStem, ageStyle){
++		return memoDerive(this._yearStore, [luck, dayStem, ageStyle],
++			()=>buildYearItems(luck, dayStem, ageStyle));
++	}
++
++	monthItemsOf(yearItem, dayStem, jieqiYears){
++		return memoDerive(this._monthStore, [yearItem, dayStem, jieqiYears],
++			()=>buildMonthItems(yearItem, dayStem, jieqiYears));
++	}
++
++	dayItemsOf(monthItem, dayStem){
++		return memoDerive(this._dayStore, [monthItem, dayStem],
++			()=>buildDayItems(monthItem, dayStem));
++	}
++
+ 	componentDidMount(){
+ 		if(!this.props.fullValue && this.props.onLoad){
+ 			this.props.onLoad();
+@@ -496,7 +547,7 @@ class BaZiLuckFlowPanel extends Component{
+ 
+ 	resetSelection(value){
+ 		const dayStem = this.getDayStem(value);
+-		const luckItems = buildLuckItems(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
++		const luckItems = this.luckItemsOf(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
+ 		// 「今天」按本盘时区的钟面(不在本盘时区的电脑上,本机日期可能已差一天)
+ 		const zone = this.props.jieqiParams && this.props.jieqiParams.zone;
+ 		const now = DateTime.wallClockForChart(zone);
+@@ -509,11 +560,11 @@ class BaZiLuckFlowPanel extends Component{
+ 			}
+ 			return flowYear >= item.startYear && flowYear < addDisplayYears(item.startYear, 10);
+ 		}) || luckItems[0];
+-		const years = buildYearItems(luck, dayStem, this.props.ageStyle);
++		const years = this.yearItemsOf(luck, dayStem, this.props.ageStyle);
+ 		const year = years.find((item)=>item.year === flowYear) || years[0];
+-		const months = buildMonthItems(year, dayStem, this.state.jieqiYears);
++		const months = this.monthItemsOf(year, dayStem, this.state.jieqiYears);
+ 		const month = months.find((item)=>now >= item.startDate && now < item.endDate) || months[0];
+-		const days = buildDayItems(month, dayStem);
++		const days = this.dayItemsOf(month, dayStem);
+ 		const day = days.find((item)=>item.date && item.date.getFullYear() === now.getFullYear() && item.date.getMonth() === now.getMonth() && item.date.getDate() === now.getDate()) || days[0];
+ 		this.setState({
+ 			luckId: luck ? luck.id : '',
+@@ -529,18 +580,20 @@ class BaZiLuckFlowPanel extends Component{
+ 	}
+ 
+ 	emitSelection(){
++		const userInitiated = !!this._userFlowClick;
++		this._userFlowClick = false;
+ 		if(!this.props.onSelectionChange || !this.props.fullValue){
+ 			return;
+ 		}
+ 		const value = this.props.fullValue || {};
+ 		const dayStem = this.getDayStem(value);
+-		const luckItems = buildLuckItems(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
++		const luckItems = this.luckItemsOf(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
+ 		const luck = luckItems.find((item)=>item.id === this.state.luckId) || luckItems[0];
+-		const yearItems = buildYearItems(luck, dayStem, this.props.ageStyle);
++		const yearItems = this.yearItemsOf(luck, dayStem, this.props.ageStyle);
+ 		const year = yearItems.find((item)=>item.id === this.state.yearId) || yearItems[0];
+-		const monthItems = buildMonthItems(year, dayStem, this.state.jieqiYears);
++		const monthItems = this.monthItemsOf(year, dayStem, this.state.jieqiYears);
+ 		const month = monthItems.find((item)=>item.id === this.state.monthId) || monthItems[0];
+-		const dayItems = buildDayItems(month, dayStem);
++		const dayItems = this.dayItemsOf(month, dayStem);
+ 		const day = dayItems.find((item)=>item.id === this.state.dayId) || dayItems[0];
+ 		const isSmall = luck && luck.type === 'small';
+ 		this.props.onSelectionChange({
+@@ -558,15 +611,15 @@ class BaZiLuckFlowPanel extends Component{
+ 			yearPillar: year ? ((isSmall && year.liunianPillar) ? year.liunianPillar : year.pillar) : null,
+ 			monthPillar: month && month.pillar ? month.pillar : null,
+ 			dayPillar: day && day.pillar ? day.pillar : null,
+-		});
++		}, userInitiated);
+ 	}
+ 
+ 	currentSelectedYear(){
+ 		const value = this.props.fullValue || {};
+ 		const dayStem = this.getDayStem(value);
+-		const luckItems = buildLuckItems(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
++		const luckItems = this.luckItemsOf(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
+ 		const luck = luckItems.find((item)=>item.id === this.state.luckId) || luckItems[0];
+-		const yearItems = buildYearItems(luck, dayStem, this.props.ageStyle);
++		const yearItems = this.yearItemsOf(luck, dayStem, this.props.ageStyle);
+ 		const year = yearItems.find((item)=>item.id === this.state.yearId) || yearItems[0];
+ 		return year && year.year ? year.year : null;
+ 	}
+@@ -656,6 +709,11 @@ class BaZiLuckFlowPanel extends Component{
+ 
+ 	renderAxis(label, badge, items, selectedId, onClick, className){
+ 		const hasSelected = items.some((it)=>it.id === selectedId);
++		const pick = (item)=>{
++			markInteractionStart('bazi');
++			this._userFlowClick = true;
++			onClick(item);
++		};
+ 		return (
+ 			<div className={`horosa-bazi-flow-row ${className || ''}`}>
+ 				<div className="horosa-bazi-flow-label">
+@@ -663,8 +721,8 @@ class BaZiLuckFlowPanel extends Component{
+ 					{badge ? <span>{badge}</span> : null}
+ 				</div>
+ 				<div className="horosa-bazi-flow-axis" role="radiogroup" aria-label={label}
+-					onKeyDown={(e)=>this.onAxisKeyDown(e, items, selectedId, onClick)}>
+-					{items.map((item, idx)=>this.renderItem(item, item.id === selectedId, ()=>onClick(item), (hasSelected ? item.id === selectedId : idx === 0) ? 0 : -1))}
++					onKeyDown={(e)=>this.onAxisKeyDown(e, items, selectedId, pick)}>
++					{items.map((item, idx)=>this.renderItem(item, item.id === selectedId, ()=>pick(item), (hasSelected ? item.id === selectedId : idx === 0) ? 0 : -1))}
+ 				</div>
+ 			</div>
+ 		);
+@@ -724,13 +782,13 @@ class BaZiLuckFlowPanel extends Component{
+ 			);
+ 		}
+ 		const dayStem = this.getDayStem(value);
+-		const luckItems = buildLuckItems(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
++		const luckItems = this.luckItemsOf(value, dayStem, this.props.showXiaoyun !== false, this.props.ageStyle);
+ 		const luck = luckItems.find((item)=>item.id === this.state.luckId) || luckItems[0];
+-		const yearItems = buildYearItems(luck, dayStem, this.props.ageStyle);
++		const yearItems = this.yearItemsOf(luck, dayStem, this.props.ageStyle);
+ 		const year = yearItems.find((item)=>item.id === this.state.yearId) || yearItems[0];
+-		const monthItems = buildMonthItems(year, dayStem, this.state.jieqiYears);
++		const monthItems = this.monthItemsOf(year, dayStem, this.state.jieqiYears);
+ 		const month = monthItems.find((item)=>item.id === this.state.monthId) || monthItems[0];
+-		const dayItems = buildDayItems(month, dayStem);
++		const dayItems = this.dayItemsOf(month, dayStem);
+ 		const day = dayItems.find((item)=>item.id === this.state.dayId) || dayItems[0];
+ 		return (
+ 			<div
+@@ -738,9 +796,9 @@ class BaZiLuckFlowPanel extends Component{
+ 				style={{ maxHeight: typeof height === 'number' ? height - 22 : undefined }}
+ 			>
+ 				{this.renderAxis('大运', '起运', luckItems, luck ? luck.id : '', (item)=>{
+-					const years = buildYearItems(item, dayStem, this.props.ageStyle);
+-					const months = buildMonthItems(years[0], dayStem, this.state.jieqiYears);
+-					const days = buildDayItems(months[0], dayStem);
++					const years = this.yearItemsOf(item, dayStem, this.props.ageStyle);
++					const months = this.monthItemsOf(years[0], dayStem, this.state.jieqiYears);
++					const days = this.dayItemsOf(months[0], dayStem);
+ 					this.setState({
+ 						luckId: item.id,
+ 						yearId: years[0] ? years[0].id : '',
+@@ -749,8 +807,8 @@ class BaZiLuckFlowPanel extends Component{
+ 					}, this.emitSelection);
+ 				})}
+ 				{this.renderAxis('流年', '', yearItems, year ? year.id : '', (item)=>{
+-					const months = buildMonthItems(item, dayStem, this.state.jieqiYears);
+-					const days = buildDayItems(months[0], dayStem);
++					const months = this.monthItemsOf(item, dayStem, this.state.jieqiYears);
++					const days = this.dayItemsOf(months[0], dayStem);
+ 					this.setState({
+ 						yearId: item.id,
+ 						monthId: months[0] ? months[0].id : '',
+@@ -761,7 +819,7 @@ class BaZiLuckFlowPanel extends Component{
+ 					});
+ 				})}
+ 				{this.renderAxis('流月', '', monthItems, month ? month.id : '', (item)=>{
+-					const days = buildDayItems(item, dayStem);
++					const days = this.dayItemsOf(item, dayStem);
+ 					this.setState({
+ 						monthId: item.id,
+ 						dayId: days[0] ? days[0].id : '',

@@ -1,0 +1,97 @@
+--- a/astrostudyui/src/components/astro/AstroEphemeris.js
++++ b/astrostudyui/src/components/astro/AstroEphemeris.js
+@@ -15,6 +15,8 @@ import * as AstroConst from '../../constants/AstroConst';
+ import * as astroAiSnapshot from '../../utils/astroAiSnapshot';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
++import { FreezeSubTab } from '../comp/FreezeInactive';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ const TabPane = Tabs.TabPane;
+ 
+@@ -174,9 +176,11 @@ class AstroEphemeris extends Component{
+ 			loading: false,
+ 			result: null,
+ 			requestKey: '',
++			viewTab: 'events',
+ 		};
+ 		this.load = this.load.bind(this);
+ 		this.change = this.change.bind(this);
++		this.changeViewTab = this.changeViewTab.bind(this);
+ 	}
+ 
+ 	// AI 导出:星历 tab 导出时响应刷新事件,按页面当前区间/勾选构建快照写回 detail.snapshotText。
+@@ -224,6 +228,10 @@ class AstroEphemeris extends Component{
+ 		}
+ 	}
+ 
++	changeViewTab(key){
++		this.setState({ viewTab: key });
++	}
++
+ 	change(key, value){
+ 		if(key === 'includeTransits'){ DIRECTION_PAGE_SETTINGS.save({ ephemerisTransits: !!value }); }   // 起止日期是输入,不落
+ 		this.setState({[key]: value});
+@@ -253,7 +261,7 @@ class AstroEphemeris extends Component{
+ 			});
+ 			if(!this._mounted || seq !== this._loadSeq) return;
+ 			clearLoadFailure(this);
+-			this.setState({result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key});
++			this.setState({result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key}, ()=>{ markPanelReady('direction'); });
+ 		}catch(e){
+ 			if(!this._mounted || seq !== this._loadSeq) return;
+ 			parkLoadFailure(this, key);   // 失败不记成已完成:窗口期后同一张盘自动重试
+@@ -348,6 +356,7 @@ class AstroEphemeris extends Component{
+ 		this.ensureLoaded();
+ 		const result = this.shownResult() || {};
+ 		const height = this.props.height ? this.props.height - 20 : 720;
++		const viewTab = this.state.viewTab || 'events';
+ 		return (
+ 			<XQSpin spinning={this.state.loading && !this.shownResult()}>
+ 				<div style={{ position: 'relative' }}>
+@@ -355,8 +364,9 @@ class AstroEphemeris extends Component{
+ 				<div className={`${styles.scrollbar} horosa-balbillus-shell`} style={{height, overflow: 'auto', paddingRight: 8}}>
+ 					{this.renderToolbar()}
+ 					{this.renderLimitsNotice()}
+-					<Tabs defaultActiveKey="events" tabPosition="top">
++					<Tabs activeKey={viewTab} onChange={this.changeViewTab} tabPosition="top">
+ 						<TabPane tab="事件" key="events">
++							<FreezeSubTab active={viewTab === 'events'}>{() => (<>
+ 							<div style={cardStyle}>
+ 								<div className="horosa-info-card-title">入座</div>
+ 								{this.renderEvents(result.ingresses, [
+@@ -393,8 +403,10 @@ class AstroEphemeris extends Component{
+ 									{key: 'digit', title: '食分', render: (v, row)=> (v == null ? '—' : <span>{fmtNum(v)}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 4}}>{row.band || ''}</span></span>)},
+ 								])}
+ 							</div>
++							</>)}</FreezeSubTab>
+ 						</TabPane>
+ 						<TabPane tab="行运触发" key="transits">
++							<FreezeSubTab active={viewTab === 'transits'}>{() => (<>
+ 							<div style={cardStyle}>
+ 								{this.renderEvents(result.transitAspects, [
+ 									{key: 'datetime', title: '时间'},
+@@ -404,11 +416,15 @@ class AstroEphemeris extends Component{
+ 									{key: 'orb', title: '误差', render: (v)=>fmtNum(v, 3)},
+ 								])}
+ 							</div>
++							</>)}</FreezeSubTab>
+ 						</TabPane>
+ 						<TabPane tab="每日位置" key="daily">
++							<FreezeSubTab active={viewTab === 'daily'}>{() => (<>
+ 							<div style={cardStyle}>{this.renderDaily(result.dailyPositions)}</div>
++							</>)}</FreezeSubTab>
+ 						</TabPane>
+ 						<TabPane tab="升落现象" key="visibility">
++							<FreezeSubTab active={viewTab === 'visibility'}>{() => (<>
+ 							<div style={cardStyle}>
+ 								<div className="horosa-info-card-title">升落与中天</div>
+ 								{this.renderEvents(result.riseSet, [
+@@ -437,6 +453,7 @@ class AstroEphemeris extends Component{
+ 									{key: 'setting', title: '偕日落', render: (v)=>v && v.datetime ? v.datetime : '-'},
+ 								])}
+ 							</div>
++							</>)}</FreezeSubTab>
+ 						</TabPane>
+ 					</Tabs>
+ 				</div>

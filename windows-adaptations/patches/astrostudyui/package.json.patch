@@ -1,0 +1,15 @@
+--- a/astrostudyui/package.json
++++ b/astrostudyui/package.json
+@@ -11,9 +11,9 @@
+     "umi"
+   ],
+   "scripts": {
+-    "start": "export NODE_OPTIONS=--openssl-legacy-provider && umi dev",
+-    "build": "export NODE_OPTIONS=--openssl-legacy-provider && node scripts/patch-dom-align-zoom.js && umi build && node scripts/scrub-build-paths.js dist && node scripts/write-build-info.js dist && node scripts/inject-preload.js dist && node scripts/check-chunk-dup.js dist && node scripts/legacy-engine-floor.js --dist dist",
+-    "build:file": "export BUILD_FOR_FILE=1 NODE_OPTIONS=--openssl-legacy-provider && node scripts/patch-dom-align-zoom.js && umi build && node scripts/scrub-build-paths.js dist-file && node scripts/write-build-info.js dist-file && node scripts/inject-preload.js dist-file && node scripts/check-chunk-dup.js dist-file && node scripts/legacy-engine-floor.js --dist dist-file",
++    "start": "node scripts/umi-runner.js dev",
++    "build": "node scripts/patch-dom-align-zoom.js && node scripts/umi-runner.js build && node scripts/scrub-build-paths.js dist && node scripts/write-build-info.js dist && node scripts/inject-preload.js dist && node scripts/check-chunk-dup.js dist && node scripts/legacy-engine-floor.js --dist dist",
++    "build:file": "node scripts/patch-dom-align-zoom.js && node scripts/umi-runner.js build --for-file && node scripts/scrub-build-paths.js dist-file && node scripts/write-build-info.js dist-file && node scripts/inject-preload.js dist-file && node scripts/check-chunk-dup.js dist-file && node scripts/legacy-engine-floor.js --dist dist-file",
+     "build:cities": "node scripts/build-cities.js",
+     "build:technique-pinyin": "node scripts/build-technique-pinyin.js",
+     "build:pdf-glyph-fallback": "node scripts/build-pdf-glyph-fallback.js",

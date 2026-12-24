@@ -1,0 +1,66 @@
+--- a/astrostudyui/src/components/comp/ChartFormData.js
++++ b/astrostudyui/src/components/comp/ChartFormData.js
+@@ -55,8 +55,36 @@ export default class ChartFormData extends Component{
+ 		this.clickOk = this.clickOk.bind(this);
+ 		this.clickReturn = this.clickReturn.bind(this);
+ 
++		this.livePrecomputeTimer = null;
+ 	}
+ 
++	scheduleLivePrecompute(){
++		if(!this.props.onLivePrecompute){
++			return;
++		}
++		if(this.livePrecomputeTimer){
++			clearTimeout(this.livePrecomputeTimer);
++		}
++		this.livePrecomputeTimer = setTimeout(()=>{
++			this.livePrecomputeTimer = null;
++			try{
++				const flds = this.state.fields || {};
++				const params = {};
++				for(let key in flds){
++					params[key] = flds[key] ? flds[key].value : undefined;
++				}
++				this.props.onLivePrecompute(params);
++			}catch(e){
++			}
++		}, 300);
++	}
++
++	componentWillUnmount(){
++		if(this.livePrecomputeTimer){
++			clearTimeout(this.livePrecomputeTimer);
++			this.livePrecomputeTimer = null;
++		}
++	}
+ 
+ 	setValue(key, val){
+ 		let flds = this.state.fields;
+@@ -71,6 +99,7 @@ export default class ChartFormData extends Component{
+ 		this.setState({
+ 			fields: flds,
+ 		});
++		this.scheduleLivePrecompute();
+ 	}
+ 
+ 	// 「快捷输入」行提交:同一条 changeBirth 路(date/time 双写 + 夏令时校正)
+@@ -98,6 +127,7 @@ export default class ChartFormData extends Component{
+ 		this.setState({
+ 			fields: flds,
+ 		});
++		this.scheduleLivePrecompute();
+ 	}
+ 
+ 	changeZodiacal(val){
+@@ -243,6 +273,10 @@ export default class ChartFormData extends Component{
+ 	}
+ 
+ 	clickOk(){
++		if(this.livePrecomputeTimer){
++			clearTimeout(this.livePrecomputeTimer);
++			this.livePrecomputeTimer = null;
++		}
+ 		if(this.props.onOk){
+ 			this.submitted = true;
+ 			this.props.onOk(this.state.fields);

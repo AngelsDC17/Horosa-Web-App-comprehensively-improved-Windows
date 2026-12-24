@@ -67,8 +67,6 @@ class AstroDraconicLab extends Component {
 			if(!this._mounted || seq !== this._loadSeq) return;
 			clearLoadFailure(this);
 			const res = unwrapResult(data) || {};
-			// horosa_panel_ready_v1:龙盘中栏(整盘)+右栏(位置/合相表)全由 result 派生,
-			// 这一次 setState 即「面板数据落定」→ 在其回调里盖章(双 rAF 后记,近似本帧已绘)。
 			this.setState({ result: res, resultSig, loading: false, requestKey: key, loadError: '' }, ()=>{
 				markPanelReady('auxchart');
 			});

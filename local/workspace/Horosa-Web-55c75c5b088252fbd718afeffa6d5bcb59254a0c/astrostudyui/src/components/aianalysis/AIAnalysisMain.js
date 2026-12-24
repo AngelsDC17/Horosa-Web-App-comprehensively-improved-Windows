@@ -548,15 +548,9 @@ function AIAnalysisMain(props){
 	React.useEffect(()=>{
 		if(props.hook){
 			props.hook.fun = ()=>{
-				// horosa_panel_ready_v1:AI 分析是流式输出,没有「一次 setState 画完」的点;
-				// 但 owner 要验收的那个动作(左栏切时间/改选项)在本技法上的完整语义就是
-				// predictHook.fun —— 工作区按新盘重载(资料/模版/会话/挂载快照全部落 state)。
-				// loadWorkspace 的 finally 里 setWorkspaceLoading(false) 是最后一次状态提交,
-				// 故 await 之后即为面板落定;markPanelReady 内双 rAF 再推到下一绘制帧。
-				// 流式回答的逐 token 追加**不**计入(那是模型出字速度,不属于渲染预算)。
 				loadWorkspace({ keepConversation: true }).then(()=>{
 					markPanelReady('aianalysis');
-				}).catch(()=>{ /* 失败不记样本 */ });
+				}).catch(()=>{ });
 			};
 		}
 	}, [props.hook, loadWorkspace]);
@@ -1327,12 +1321,6 @@ function AIAnalysisMain(props){
 			{/* 全页 Spin 已摘:曾以 workspaceLoading 包住整个工作区 ——
 			    APP(WKWebView)里大库首读把它顶成「全页转圈很久」。现在首帧直接渲染,
 			    wave2 未到位时资料/历史 pane 顶部各自细提示(deepLoading)。绝不回包全页。 */}
-			{/* horosa_freeze_subtabs_v1:五个 renderXxxPane() 此前在**每次** render 都被无条件调用 ——
-			    打一个字、流式回答每来一段、切任何设置,都会把「历史」「资料」「模版」「设置」四个
-			    看不见的面板(含各自的列表/表单/折叠面板)整套重建一遍。函数式 children 让未激活的
-			    面板连函数都不调用;已激活过的在非激活期跳过 re-render,切回时用本轮最新数据渲一帧,
-			    不卸载、不重取、不丢用户已填的表单与滚动位置。
-			    与上游「首开反卡」的 deepLoading 细提示相容:提示在各自 pane 内,随该 pane 一同求值。 */}
 			<Tabs
 					className={styles.workspaceTabs}
 					tabPosition="right"

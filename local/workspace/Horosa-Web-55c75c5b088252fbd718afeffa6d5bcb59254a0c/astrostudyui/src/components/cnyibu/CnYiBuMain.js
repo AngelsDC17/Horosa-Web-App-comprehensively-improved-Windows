@@ -6,11 +6,6 @@ import { randomStr } from '../../utils/helper';
 import { makeHealingFactory } from '../../utils/lazyBoundary';
 // 十子技法组件级 lazy(照下方 guice 四件既有范式):进「卜·其他」只拉壳+当前子页,
 // 其余子页首次点击才拉(idle 预取与悬停预取照旧);ref 经 React.lazy 透传,dock 判空自动降级。
-// [horosa_lazy_healing_wrap_v1 / PERF-R12 W2.5] 工厂一律过 makeHealingFactory:裸 React.lazy 会把
-// 「更新中途换包 resolve 出的空模块」永久钉进缓存(v3.6.0 辅盘干净安装必炸的同类根),自愈工厂
-// 让坏结果不进缓存、下次真正重试;好路径行为与裸写逐字节等价(含 ref 透传)。
-// ★上游每新增一个子技法都要一并入列(v3.9.0 的 lingqi 即由此补入)—— 漏一个 = 全组唯一没有
-//   自愈的那一个,而它恰恰在更新后首次点击时最容易撞上空模块。
 const SuZhanMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "suzhan-main" */ '../suzhan/SuZhanMain')));
 const JinKouMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "jinkou-main" */ '../jinkou/JinKouMain')));
 const TongSheFaMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "tongshefa-main" */ '../tongshefa/TongSheFaMain')));
@@ -37,13 +32,6 @@ import { CNYIBU_SUBTABS } from '../../constants/SubTabRegistry';
 const TabPane = Tabs.TabPane;
 // 合法子页签集合的单一真值源在 constants/SubTabRegistry(导航层同源)。
 const CNYIBU_VALID_TABS = CNYIBU_SUBTABS;
-// horosa_prefetch_registry_v1(PERF-R10 P6):可步进预取的确定性子页,显式枚举 ——
-// 随机起卦子页(wuzhao 非 ganzhi/jingjue/geomancy/xiaoliuren/guice/dice/**lingqi** 类;塔罗已升一级导航迁出本页)
-// 绝不入列(预取=把随机结果钉死;端点级 FORBIDDEN 双闸仍兜底);jinkou 两阶段(pan 需 nongli
-// 真太阳时种子,来源不走共享桥)暂不入列,待 P0 实测数据决定接线方式;suzhan/tongshefa/feigong
-// 等吃 props.chart(主 /chart±N 武装已覆盖其上游)。
-// ★lingqi(灵棋经,v3.9.0 新增):一掷成卦、起出即冻结,**永不可入列**;且它零网络调用,
-//   连端点都没有 —— 入列毫无收益却会破坏「一时掷之不可再掷」的古法语义。
 const CNYIBU_PREFETCH_TABS = new Set(['huangji', 'taixuan', 'shenyishu']);
 
 function getRuntimeCnYiBuTab(){
@@ -183,8 +171,6 @@ class CnYiBuMain extends Component{
 		this.unmounted = false;
 		// 首渲时子页 ref 尚未挂上,取不到 getQuickDockConfig;挂载后补一拍让 dock 内容就位
 		this.forceUpdate();
-		// horosa_prefetch_registry_v1(PERF-R10 P6):cnyibu 单键注册,按活跃子页转发到子组件的
-		// getStepPrefetchTasks(lazy 子页 ref 未挂/未实现该方法/非确定性子页 → [],零网络)。
 		this._stepPrefetcher = (steppedFields)=>{
 			try{
 				const key = this.state.currentTab;
@@ -324,7 +310,6 @@ class CnYiBuMain extends Component{
 					style={{ height: '100%', minHeight: 0 }}
 				>
 					<TabPane tab="宿盘" key="suzhan">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'suzhan'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<SuZhanMain 
@@ -343,7 +328,6 @@ class CnYiBuMain extends Component{
 					</TabPane>
 
 					<TabPane tab="金口诀" key="jinkou">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'jinkou'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<JinKouMain
@@ -360,7 +344,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="统摄法" key="tongshefa">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'tongshefa'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<TongSheFaMain
@@ -375,7 +358,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="皇极经世" key="huangji">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'huangji'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<HuangJiMain
@@ -392,7 +374,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="五兆" key="wuzhao">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'wuzhao'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<WuZhaoMain
@@ -409,7 +390,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="太玄" key="taixuan">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'taixuan'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<TaiXuanMain
@@ -426,7 +406,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="皇极轨策" key="guice">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'guice'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<GuiceMain
@@ -443,7 +422,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="小六壬" key="xiaoliuren">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'xiaoliuren'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<XiaoLiuRenMain
@@ -460,7 +438,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="小成图" key="xiaochengtu">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'xiaochengtu'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<XiaoChengTuMain
@@ -477,7 +454,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="飞宫小奇门" key="feigong">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'feigong'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<FeiGongMain
@@ -494,7 +470,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="荆诀" key="jingjue">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'jingjue'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<JingJueMain
@@ -511,7 +486,6 @@ class CnYiBuMain extends Component{
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="神易数" key="shenyishu">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'shenyishu'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<ShenYiShuMain
@@ -529,7 +503,6 @@ class CnYiBuMain extends Component{
 					</TabPane>
 
 					<TabPane tab="地占" key="geomancy">
-						{/* horosa_freeze_subtabs_v1: 非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 						<FreezeSubTab active={tab === 'geomancy'}>{() => (
 							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 								<GeomancyMain

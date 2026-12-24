@@ -42,8 +42,6 @@ def _ssl_context():
             return None
 
 
-# horosa_dianji_lazy_ssl_v1(Windows 侧性能;建议上游化):载入 CA 包建上下文约 140 ms(Windows 内嵌运行时实测),原在模块载入时做 ——
-# 典籍服务随后台预热一起装载,这一段就压在预热链上。改为头一次真要联网取影印页时才建(那次请求本身是秒级),之后复用。
 _SSL_CTX = None
 
 
@@ -61,8 +59,6 @@ class ScanError(Exception):
 def cache_root() -> str:
     base = os.environ.get("HOROSA_DATA_DIR")
     if not base and os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        # horosa_win_dianji_data_dir_v1:Windows 上与桌面版其余本机数据同根(%LOCALAPPDATA%\HorosaDesktop),
-        # 不在用户目录里另造 Library\… 一棵树(Python 在 Windows 上按 USERPROFILE 展开 ~),也不落到盘根 \tmp。
         base = os.path.join(os.environ["LOCALAPPDATA"], "HorosaDesktop")
     if not base:
         home = os.path.expanduser("~")

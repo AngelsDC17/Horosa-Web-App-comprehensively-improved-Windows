@@ -18,9 +18,6 @@ import {
 const mk = (name, size)=>({ name, size: size || 1 });
 
 it('🔴 白名单与桌面壳、后端上限三方同源', ()=>{
-	// horosa_win_shell_const_v1(Windows 侧移植适配):Windows 壳是 Electron,同名白名单常量住在
-	// desktop_installer_bundle/electron/desktop-bridge.js(`AI_ANALYSIS_IMPORT_EXTENSIONS = ["txt", …]`,与 Tauri 壳层常量表 src-tauri/src/config.rs 同一正则形);
-	// Tauri config.rs 缺席时读它。判据零放宽:壳层白名单仍必须与前端白名单逐字同集。
 	const shellConfigPath = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/src/config.rs');
 	const electronBridgePath = path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron/desktop-bridge.js');
 	const shellConfig = fs.readFileSync(fs.existsSync(shellConfigPath) ? shellConfigPath : electronBridgePath, 'utf8');

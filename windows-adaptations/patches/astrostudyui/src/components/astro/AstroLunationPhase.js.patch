@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/astro/AstroLunationPhase.js
++++ b/astrostudyui/src/components/astro/AstroLunationPhase.js
+@@ -6,6 +6,7 @@ import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
+ import { buildLunationPhases, buildLunationPhaseSnapshotText, progressedElongAtAge, computeLunationPhase, PHASES_8, LUNATION_DEFAULT_OPTS } from '../../utils/lunationPhase';
+ import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
+ import styles from '../../css/styles.less';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ class AstroLunationPhase extends Component{
+ 	constructor(props){
+@@ -25,6 +26,7 @@ class AstroLunationPhase extends Component{
+ 
+ 	componentDidUpdate(prevProps){
+ 		if(prevProps.value !== this.props.value){
++			markPanelReady('direction');
+ 			this.rebuild();
+ 			this.saveAISnapshot();
+ 		}

@@ -1,0 +1,14 @@
+--- a/astropy/tests/test_native_prewarm_priority.py
++++ b/astropy/tests/test_native_prewarm_priority.py
+@@ -23,6 +23,11 @@ WEB = os.path.join(REPO, 'Horosa-Web')
+ PRIORITY = os.path.join(REPO, 'Horosa_Desktop_Installer', 'config', 'native_prewarm_priority.json')
+ EMBEDDED_PY = os.path.join(REPO, 'runtime', 'mac', 'python', 'bin', 'python3')
+ 
++pytestmark = pytest.mark.skipif(
++    not os.path.exists(PRIORITY),
++    reason='native_prewarm_priority.json (macOS installer asset) is not part of this tree',
++)
++
+ sys.path.insert(0, os.path.dirname(__file__))
+ from test_runtime_deps_slim import FORBIDDEN_RUNTIME_MODULES  # noqa: E402  打包排除表单源
+ 

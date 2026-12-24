@@ -1,0 +1,54 @@
+--- a/astrostudyui/src/utils/perfFlags.js
++++ b/astrostudyui/src/utils/perfFlags.js
+@@ -345,3 +345,51 @@ export function stepSelectPrefetchEnabled(){
+ export function agentBatchSelectEnabled(){
+ 	return flagEnabled('horosa.perf.agentBatchSelect');
+ }
++
++export function cityDbIdlePreloadEnabled(){
++	return flagEnabled('horosa.perf.cityDbIdlePreload');
++}
++
++export function stepPrefetchFastFirstEnabled(){
++	return flagEnabled('horosa.perf.stepPrefetchFastFirst');
++}
++
++export function stepPrefetchSkewEnabled(){
++	return flagEnabled('horosa.perf.stepPrefetchSkew');
++}
++
++export function stepPrefetchPumpGapEnabled(){
++	return flagEnabled('horosa.perf.stepPrefetchPumpGap');
++}
++
++export function guolaoMergedPaintEnabled(){
++	return flagEnabled('horosa.perf.guolaoMergedPaint');
++}
++
++export function planetariumRenderGatingEnabled(){
++	return flagEnabled('horosa.perf.planetariumRenderGating');
++}
++
++export function planetariumOnDemandRenderEnabled(){
++	return flagEnabled('horosa.perf.planetariumOnDemandRender');
++}
++
++export function planetariumIdleHeartbeatEnabled(){
++	return flagEnabled('horosa.perf.planetariumIdleHeartbeat');
++}
++
++export function planetariumMetricsThrottleEnabled(){
++	return flagEnabled('horosa.perf.planetariumMetricsThrottle');
++}
++
++export function planetariumTimeEditDebounceEnabled(){
++	return flagEnabled('horosa.perf.planetariumTimeEditDebounce');
++}
++
++export function techniqueResultCacheEnabled(){
++	return flagEnabled('horosa.perf.techniqueResultCache');
++}
++
++export function firstLoadParallelEnabled(){
++	return flagEnabled('horosa.perf.firstLoadParallel');
++}

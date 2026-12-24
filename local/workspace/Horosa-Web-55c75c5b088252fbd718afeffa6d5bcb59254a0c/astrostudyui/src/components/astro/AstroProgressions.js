@@ -79,7 +79,6 @@ class AstroProgressions extends Component{
 			});
 			if(!this._mounted || seq !== this._loadSeq) return;
 			clearLoadFailure(this);
-			// horosa_panel_ready_v1:推运 结果(中栏盘 + 右栏表同源于 result)落定的那一次 setState。
 			this.setState({ result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key }, ()=>{ markPanelReady('direction'); });
 		}catch(e){
 			// 失败不把 key 记成已完成(改日期失败=永远没反应);泊车该 key,窗口期后自动重试。

@@ -1,0 +1,192 @@
+--- a/astropy/websrv/webchartsrv.py
++++ b/astropy/websrv/webchartsrv.py
+@@ -85,6 +85,17 @@ CORE_SERVICE_SPECS = [
+ ]
+ 
+ 
++POST_GATE_CORE_PREWARM_KEYS = {'electionscan', 'qizhengelectionscan', 'indiaelectionscan'}
++
++
++def _electionscan_postgate_enabled():
++    return os.environ.get('HOROSA_ELECTIONSCAN_POSTGATE', '1').lower() not in ('0', 'false', 'no', 'off')
++
++
++def _postgate_core_keys():
++    return POST_GATE_CORE_PREWARM_KEYS if _electionscan_postgate_enabled() else set()
++
++
+ def _core_lazy_enabled():
+     return os.environ.get('HOROSA_CORE_LAZY', '1') not in ('0', 'false', 'no', 'off')
+ 
+@@ -101,6 +112,22 @@ def mount_core_services():
+ def prewarm_core_services():
+     return _prewarm_specs(CORE_SERVICE_SPECS, "core")
+ 
++
++def _prewarm_core_subset(only_keys=None, exclude_keys=None):
++    skip = _postgate_core_keys()
++    specs = [
++        spec for spec in CORE_SERVICE_SPECS
++        if spec.get("key") not in skip
++        and (only_keys is None or spec.get("key") in only_keys)
++        and (exclude_keys is None or spec.get("key") not in exclude_keys)
++    ]
++    return _prewarm_specs(specs, "core")
++
++
++def prewarm_postgate_core_services():
++    keys = _postgate_core_keys()
++    return _prewarm_specs([spec for spec in CORE_SERVICE_SPECS if spec.get("key") in keys], "core postgate")
++
+ ledger_mark('py.imports_done', t0=_PY_T0)
+ 
+ # 请求级三段计时(HOROSA_PY_CHART_TIMING)并入启动账本:
+@@ -643,6 +670,16 @@ def _request_targets_kentang(req):
+     return (getattr(req, 'script_name', '') or '') in _KENTANG_MOUNTS
+ 
+ 
++EARLY_GATE = threading.Event()
++
++
++def _early_gate_enabled():
++    return os.environ.get('HOROSA_PY_EARLY_GATE', '0').lower() in ('1', 'true', 'yes', 'on')
++
++
++FIRST_SCREEN_CORE_EXCLUDE = frozenset({'cetian'})
++
++
+ _GATE_FIRST_WAIT_LOGGED = [False]
+ 
+ 
+@@ -689,11 +726,17 @@ def _startup_gate_tool():
+     req = cherrypy.request
+     if req.method in ('GET', 'OPTIONS', 'HEAD'):
+         return  # 探活/预检不碰计算与 sid_mode
++    _is_kentang = _request_targets_kentang(req)
++    if _early_gate_enabled() and not _is_kentang and EARLY_GATE.is_set():
++        return
+     # 门真实咬到业务 POST 时记一次(等待时长+路径)——P3-b 分级门的裁决数据
+     # (装机首启 early-nav 下首个 /chart 是否撞门、撞多久;<300ms 则分级门判不做)。纯旁路。
+     _wait_t0 = time.perf_counter()
+     _via = 'full'
+-    if _tiered_gate_enabled() and not _request_targets_kentang(req):
++    if _early_gate_enabled() and not _is_kentang:
++        if EARLY_GATE.wait(timeout=60) and not STARTUP_GATE.is_set():
++            _via = 'early'
++    elif _tiered_gate_enabled() and not _is_kentang:
+         # 核心门 60 秒都没开 = warmup 挂死,兜底放行(同旧);开了就再给卜类段剩余的宽限
+         if CORE_GATE.wait(timeout=60):
+             _opened = _CORE_GATE_OPENED_AT[0]
+@@ -741,16 +784,16 @@ def _warmup_stage_pd():
+         traceback.print_exc()
+ 
+ 
+-def _warmup_stage_core():
++def _warmup_stage_core(only_keys=None, exclude_keys=None, label='core services', seg='py.warmup_core'):
+     # 核心 14 服务预装(开门前):挂载阶段零导入的债在此偿清 —— 门保证业务 POST
+     # 必在预装后,任何请求最早可服务时刻不晚于旧方案;失败留给首个真实请求响亮 500。
+     try:
+         t_core = time.perf_counter()
+-        _c_loaded, _c_failed = prewarm_core_services()
++        _c_loaded, _c_failed = _prewarm_core_subset(only_keys=only_keys, exclude_keys=exclude_keys)
+         _core_ms = (time.perf_counter() - t_core) * 1000.0
+-        print('core services prewarm ready in {0:.3f}s (loaded={1}, failed={2})'.format(
+-            _core_ms / 1000.0, _c_loaded, _c_failed), flush=True)
+-        ledger_mark('py.warmup_core', t0=_PY_T0, ms=_core_ms)
++        print('{3} prewarm ready in {0:.3f}s (loaded={1}, failed={2})'.format(
++            _core_ms / 1000.0, _c_loaded, _c_failed, label), flush=True)
++        ledger_mark(seg, t0=_PY_T0, ms=_core_ms)
+     except Exception:
+         traceback.print_exc()
+ 
+@@ -786,6 +829,11 @@ def _warmup_stage_kentang():
+ 
+ 
+ def _run_warmups():
++    if _early_gate_enabled():
++        _warmup_stage_pd()
++        _warmup_stage_core(exclude_keys=FIRST_SCREEN_CORE_EXCLUDE)
++        ledger_mark('py.gate_early_open', t0=_PY_T0)
++        EARLY_GATE.set()
+     _warm_real_astropy()
+     # PD 段并入并行组(下方),不再恒串行前置 —— 串行档(trusted)保持旧序逐字节不变。
+     # 并行安全性依据:①flatlib 线程本地 sidereal context + 裸调用点 set→use 相邻直线
+@@ -808,13 +856,20 @@ def _run_warmups():
+     elif _par_env == '1':
+         _parallel = True
+     else:
+-        _parallel = os.environ.get('HOROSA_TRUSTED_RUNTIME', '0') != '1'
++        _trusted_env = os.environ.get('HOROSA_TRUSTED_RUNTIME', '0').strip().lower()
++        _parallel = _trusted_env not in ('1', 'true', 'yes', 'on')
+     # PD 入并行组开关。🔴 缺省【关】(2026-08-03 同会话 ladder 实测定档):script 档
+     # (untrusted 并行)PD 入组=并行窗四线程,与同窗 JVM 引导抢核【双输】——py 门开 1440→1857ms、
+     # java_http_ready 2528→3551ms(R3「温启并行双输回串行」同族形态,冷启档同样成立)。
+     # 代码路径保留:显式 HOROSA_PY_PD_PARALLEL=1 才开(装机首启档 Java 未必同窗,可另测再议)。
+     _pd_parallel = _parallel and os.environ.get('HOROSA_PY_PD_PARALLEL', '0') == '1'
+-    if _pd_parallel:
++    if _early_gate_enabled():
++        _stages = (
++            lambda: _warmup_stage_core(only_keys=FIRST_SCREEN_CORE_EXCLUDE, label='core services (rest)', seg='py.warmup_core_rest'),
++            _warmup_stage_india,
++            _warmup_stage_kentang,
++        )
++    elif _pd_parallel:
+         # 冷启/untrusted 并行档:四段真并行,门开时刻 sum(pd+3段) → max(4段)
+         # (R3 三段并行已证 sum→max 大赢;PD ~370-570ms 原恒串行前置,并入再省一段)。
+         _stages = (_warmup_stage_pd, _warmup_stage_core, _warmup_stage_india, _warmup_stage_kentang)
+@@ -843,6 +898,47 @@ def _run_warmups():
+     # 门开绝对时刻显式化(改前基线里门开时刻要靠 warmup 末段推算)。
+     ledger_mark('py.gate_open', t0=_PY_T0)
+     STARTUP_GATE.set()
++    EARLY_GATE.set()
++    if _postgate_core_keys():
++        try:
++            t6 = time.perf_counter()
++            _pg_loaded, _pg_failed = prewarm_postgate_core_services()
++            _pg_ms = (time.perf_counter() - t6) * 1000.0
++            print('postgate core prewarm ready in {0:.3f}s (warmed={1}, failed={2})'.format(
++                _pg_ms / 1000.0, _pg_loaded, _pg_failed), flush=True)
++            ledger_mark('py.warmup_core_postgate', t0=_PY_T0, ms=_pg_ms)
++        except Exception:
++            traceback.print_exc()
++    if os.environ.get('HOROSA_KENTANG_MODULE_PREWARM', '1').lower() not in ('0', 'false', 'no', 'off'):
++        try:
++            t5 = time.perf_counter()
++            from websrv.kentang.registry import prewarm_kentang_modules
++            _mw, _mf = prewarm_kentang_modules()
++            _mw_ms = (time.perf_counter() - t5) * 1000.0
++            print('kentang module prewarm ready in {0:.3f}s (warmed={1}, failed={2})'.format(
++                _mw_ms / 1000.0, _mw, _mf), flush=True)
++            ledger_mark('py.warmup_kentang_modules', t0=_PY_T0, ms=_mw_ms)
++        except Exception:
++            traceback.print_exc()
++    if os.environ.get('HOROSA_XUANSHI_WARMUP', '1').lower() not in ('0', 'false', 'no', 'off'):
++        try:
++            t3 = time.perf_counter()
++            from astrostudy import xuanshi as _xs_wu
++            _xs_wu.global_summary()
++            _xs_ms = (time.perf_counter() - t3) * 1000.0
++            print('xuanshi summary warmup ready in {0:.3f}s'.format(_xs_ms / 1000.0), flush=True)
++            ledger_mark('py.warmup_xuanshi_summary', t0=_PY_T0, ms=_xs_ms)
++        except Exception:
++            traceback.print_exc()
++        try:
++            t4 = time.perf_counter()
++            from astrostudy.xuanshi import celestial as _xs_ce
++            _xs_ce.microchronology(limit=_xs_ce.MICRO_LIST_LIMIT)
++            _mc_ms = (time.perf_counter() - t4) * 1000.0
++            print('xuanshi microchronology warmup ready in {0:.3f}s'.format(_mc_ms / 1000.0), flush=True)
++            ledger_mark('py.warmup_xuanshi_micro', t0=_PY_T0, ms=_mc_ms)
++        except Exception:
++            traceback.print_exc()
+ 
+ 
+ if __name__ == '__main__':
+@@ -877,6 +973,7 @@ if __name__ == '__main__':
+     if not _warmup_sync:
+         threading.Thread(target=_run_warmups, name='horosa-warmup', daemon=True).start()
+     else:
++        EARLY_GATE.set()
+         CORE_GATE.set()
+         STARTUP_GATE.set()
+ 

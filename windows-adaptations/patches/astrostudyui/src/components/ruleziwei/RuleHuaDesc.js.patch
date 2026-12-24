@@ -1,0 +1,31 @@
+--- a/astrostudyui/src/components/ruleziwei/RuleHuaDesc.js
++++ b/astrostudyui/src/components/ruleziwei/RuleHuaDesc.js
+@@ -1,6 +1,5 @@
+ import { Component } from 'react';
+ import { Row, Col, Divider, Popover, } from 'antd';
+-import {randomStr,} from '../../utils/helper';
+ import * as ZWConst from '../../constants/ZWConst';
+ 
+ class RuleHuaDesc extends Component{
+@@ -58,8 +57,8 @@ class RuleHuaDesc extends Component{
+ 			lis.push(li);
+ 		}
+ 		let rulesDom = (
+-			<div key={randomStr(8)} style={{width: 400, height:400, overflow: 'auto'}}>
+-				<ul key={randomStr(8)}>
++			<div key="rules" style={{width: 400, height:400, overflow: 'auto'}}>
++				<ul key="list">
+ 					{lis}
+ 				</ul>
+ 			</div>
+@@ -123,8 +122,8 @@ class RuleHuaDesc extends Component{
+ 		}
+ 
+ 		let rulesDom = (
+-			<div key={randomStr(8)} style={{width: 400, height:400, overflow: 'auto'}}>
+-				<ul key={randomStr(8)}>
++			<div key="rules" style={{width: 400, height:400, overflow: 'auto'}}>
++				<ul key="list">
+ 					{lis}
+ 				</ul>
+ 			</div>

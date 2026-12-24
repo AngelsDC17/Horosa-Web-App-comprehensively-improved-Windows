@@ -1,0 +1,293 @@
+--- a/astrostudyui/src/components/lrzhan/main/inputPanel.js
++++ b/astrostudyui/src/components/lrzhan/main/inputPanel.js
+@@ -13,30 +13,30 @@ import { extractBranch, buildMetaRows } from './birthRunYear';
+ import { QI_METHODS, YUE_JIANG_METHODS, FEN_ZHOU_YE_METHODS } from './castLayout';
+ import { getAppliedBirth } from './panData';
+ import { zeriLockProps } from '../../../divination/zeri/zeriPageCalibre';
++import React, { Component } from 'react';
++import { wrapperPropsEqual } from '../../../utils/chartUpdateGuard';
+ const {Option} = Select;
+ 
+ // 十二长生下拉显示值:手选过 = 那一行五行 / 天干;没手选(随日干)= 「自动」档(五行或十干两种)
+ const wuxingSelectValue = (wuxing, userSet, autoGan)=>(userSet ? wuxing : (autoGan ? 'auto_gan' : 'auto'));
++const WUXING_OPTION_DOMS = Object.freeze([
++	<Option key="wx_auto" value="auto" label="自动" title="自动（随日干五行）">自动（随日干五行）</Option>,
++].concat(LRConst.WuXing.map((item, idx)=>(
++	<Option key={idx} value={item.elem} label={`${item.elem}·${item.ganzi}`}>{item.elem}·{item.ganzi}</Option>
++)), [
++	<Option key="wx_auto_gan" value="auto_gan" label="自动·十干" title="自动（随日干·十干长生）">自动（随日干·十干长生）</Option>,
++], ZHANGSHENG_GANS.map((g, i)=>(
++	<Option key={`wx_gan_${g}`} value={g} label={`十干·${g}`}>{`十干·${g}（${i % 2 === 0 ? '阳顺' : '阴逆'}）`}</Option>
++))));
+ 
+-export const inputPanelMethods = {
+-	genWuXingDoms(){
+-		// 首项「自动」= 页面真实缺省(随日干五行);档名与写法同金口诀页「十二长生五行」(同一组五行,同一个「自动」档):
+-		// 此前下拉里没有「自动」,手选过就回不去,AI 按起课时间建的「自动」档载回后只能显示成一个像手选的五行。
+-		// 收起时不带当下取到的五行(还没起课时根本没有日干;当下用哪一行看右栏十二长生表),免得窄栏里把要紧的字截掉
+-		return [
+-			// 收起时只显示「自动」(label;窄栏 / 放大档里「自动（随日干…」被截成两行半),下拉项里照写全称
+-			<Option key="wx_auto" value="auto" label="自动" title="自动（随日干五行）">自动（随日干五行）</Option>,
+-		].concat(LRConst.WuXing.map((item, idx)=>(
+-			<Option key={idx} value={item.elem} label={`${item.elem}·${item.ganzi}`}>{item.elem}·{item.ganzi}</Option>
+-		)), [
+-			// 十干长生(《三命通会》阳干顺行、阴干逆行;戊随丙生寅、己随丁生酉):随日干一档 + 十干逐一
+-			<Option key="wx_auto_gan" value="auto_gan" label="自动·十干" title="自动（随日干·十干长生）">自动（随日干·十干长生）</Option>,
+-		], ZHANGSHENG_GANS.map((g, i)=>(
+-			<Option key={`wx_gan_${g}`} value={g} label={`十干·${g}`}>{`十干·${g}（${i % 2 === 0 ? '阳顺' : '阴逆'}）`}</Option>
+-		)));
+-	},
++class LiuRengInputPanel extends Component{
++	shouldComponentUpdate(nextProps){
++		return !wrapperPropsEqual(this.props, nextProps);
++	}
+ 
+-	renderInputPanel(wxdoms){
++	render(){
++		const p = this.props;
++		const castLock = zeriLockProps(p.zeriLocked, 'castMethod', p.castMethod, p.zeriRestoredLocks);
+ 		return (
+ 			<div className="horosa-liureng-input-stack">
+ 				<div className="horosa-side-panel-heading">
+@@ -45,22 +45,21 @@ export const inputPanelMethods = {
+ 						<div className="horosa-side-panel-subtitle">时间、地点与起课选项</div>
+ 					</div>
+ 				</div>
+-				{/* [择日宿主] 左栏插槽(主六壬页不传=零渲染) */}
+-				{typeof this.props.renderLeftExtra === 'function' ? this.props.renderLeftExtra() : null}
++				{typeof p.renderLeftExtra === 'function' ? p.renderLeftExtra() : null}
+ 				<XQSideSection iconName={sideSectionIcon('time')} title="时间与地点" collapsible={false}>
+ 					<LiuRengInput
+-						fields={this.props.fields}
+-						onFieldsChange={this.onFieldsChange}
+-						onStepSelect={this.prefetchStepSelect}
+-						timeHook={this.timeHook}
+-						chartType={this.state.chartType}
+-						onChartTypeChange={this.onChartTypeChange}
++						fields={p.fields}
++						onFieldsChange={p.onFieldsChange}
++						onStepSelect={p.onStepSelect}
++						timeHook={p.timeHook}
++						chartType={p.chartType}
++						onChartTypeChange={p.onChartTypeChange}
+ 					/>
+ 				</XQSideSection>
+ 				<XQSideSection iconName={sideSectionIcon('time')} title="卜卦人出生时间" storageKey="liureng.s1" className="horosa-liureng-input-section">
+ 					<LiuRengBirthInput
+-						fields={this.state.birth}
+-						onFieldsChange={this.onBirthChange}
++						fields={p.birth}
++						onFieldsChange={p.onBirthChange}
+ 						requireConfirm={true}
+ 					/>
+ 				</XQSideSection>
+@@ -68,13 +67,13 @@ export const inputPanelMethods = {
+ 					<div className="horosa-liureng-select-grid">
+ 							<label className="horosa-liureng-select-field">
+ 								<span>十二长生</span>
+-								<Select value={wuxingSelectValue(this.state.wuxing, this.state.wuxingUserSet, this.state.wuxingAutoGan)} onChange={this.onWuXingChange} dropdownMatchSelectWidth={false} optionLabelProp="label">
+-									{wxdoms}
++								<Select value={wuxingSelectValue(p.wuxing, p.wuxingUserSet, p.wuxingAutoGan)} onChange={p.onWuXingChange} dropdownMatchSelectWidth={false} optionLabelProp="label">
++									{WUXING_OPTION_DOMS}
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>贵人体系</span>
+-								<Select value={this.state.guireng} onChange={this.onGuiRengChange} dropdownMatchSelectWidth={false}>
++								<Select value={p.guireng} onChange={p.onGuiRengChange} dropdownMatchSelectWidth={false}>
+ 									<Option value={0}>六壬法贵人</Option>
+ 									<Option value={1}>遁甲法贵人</Option>
+ 									<Option value={2}>星占法贵人</Option>
+@@ -84,53 +83,54 @@ export const inputPanelMethods = {
+ 							</label>
+ 							{/* 起课时间算法:缺省真太阳时=后端历来口径(字节零回归);
+ 							    选「直接时间」即与三式合一六壬层(时柱取自吃 timeAlg 的奇门)同口径。
+-							    择日里内嵌的这份不出:扫描引擎恒按真太阳时判,内嵌盘改了只会「所见≠所判」。 */}
+-							{this.usesSavedSettings() ? (
++							    择日里内嵌的这份不出:扫描引擎恒按真太阳时判,内嵌盘改了只会「所见≠所判」。
++							    (切片子组件:宿主 usesSavedSettings() 经 p.showTimeAlg 传入) */}
++							{p.showTimeAlg ? (
+ 								<label className="horosa-liureng-select-field">
+ 									<span>时间算法</span>
+-									<Select value={this.state.timeAlg} onChange={this.onTimeAlgChange} dropdownMatchSelectWidth={false}>
++									<Select value={p.timeAlg} onChange={p.onTimeAlgChange} dropdownMatchSelectWidth={false}>
+ 										<Option value={0}>真太阳时（默认）</Option>
+ 										<Option value={1}>直接时间</Option>
+ 									</Select>
+ 								</label>
+ 							) : null}
+-							<label className="horosa-liureng-select-field" title={zeriLockProps(this.props.zeriLocked, 'castMethod', this.state.castMethod, this._zeriRestoredLocks).title}>
++							<label className="horosa-liureng-select-field" title={castLock.title}>
+ 								<span>起课法</span>
+ 								{/* 择日内嵌:扫描只按正时正将起课,宿主传 zeriLocked 置灰(点结果行时回写锁定值) */}
+-								<Select value={this.state.castMethod} optionLabelProp="label" onChange={this.onCastMethodChange} dropdownMatchSelectWidth={false} disabled={!!zeriLockProps(this.props.zeriLocked, 'castMethod', this.state.castMethod, this._zeriRestoredLocks).disabled}>
++								<Select value={p.castMethod} optionLabelProp="label" onChange={p.onCastMethodChange} dropdownMatchSelectWidth={false} disabled={!!castLock.disabled}>
+ 									{QI_METHODS.map((m)=>(<Option key={m.key} value={m.key} label={m.short || m.name}>{m.name}</Option>))}
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>换将</span>
+-								<Select value={this.state.yueJiangMethod} optionLabelProp="label" onChange={(v)=>this.handleCastField('yueJiangMethod', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.yueJiangMethod} optionLabelProp="label" onChange={(v)=>p.onOptionChange('yueJiangMethod', v)} dropdownMatchSelectWidth={false}>
+ 									{YUE_JIANG_METHODS.map((m)=>(<Option key={m.key} value={m.key} label={m.short || m.name}>{m.name}</Option>))}
+ 								</Select>
+ 							</label>
+-							{this.state.castMethod === 'xuanshi' ? (
++							{p.castMethod === 'xuanshi' ? (
+ 							<label className="horosa-liureng-select-field horosa-liureng-select-field-wide">
+ 								<span>选时·时辰</span>
+-								<Select value={this.state.xuanShiZhi || ''} onChange={(v)=>this.handleCastField('xuanShiZhi', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.xuanShiZhi || ''} onChange={(v)=>p.onOptionChange('xuanShiZhi', v)} dropdownMatchSelectWidth={false}>
+ 									<Option value=''>用正时</Option>
+ 									{LRConst.ZiList.map((z)=>(<Option key={z} value={z}>{z}时</Option>))}
+ 								</Select>
+ 							</label>
+ 							) : null}
+-							{(this.state.castMethod === 'yanshu' || this.state.castMethod === 'baoshu') ? (
++							{(p.castMethod === 'yanshu' || p.castMethod === 'baoshu') ? (
+ 							<label className="horosa-liureng-select-field horosa-liureng-select-field-wide">
+-								<span>{this.state.castMethod === 'baoshu' ? '报数/字数/笔画' : '演数·随感之数'}</span>
+-								<XQInputNumber value={this.state.yanShuNum === '' || this.state.yanShuNum === null || this.state.yanShuNum === undefined ? null : Number(this.state.yanShuNum)} onChange={(v)=>this.handleCastField('yanShuNum', v === null || v === undefined ? '' : String(v))} placeholder='输入数字' style={{ width: '100%' }} />
++								<span>{p.castMethod === 'baoshu' ? '报数/字数/笔画' : '演数·随感之数'}</span>
++								<XQInputNumber value={p.yanShuNum === '' || p.yanShuNum === null || p.yanShuNum === undefined ? null : Number(p.yanShuNum)} onChange={(v)=>p.onOptionChange('yanShuNum', v === null || v === undefined ? '' : String(v))} placeholder='输入数字' style={{ width: '100%' }} />
+ 							</label>
+ 							) : null}
+ 							<label className="horosa-liureng-select-field">
+ 								<span>分昼夜</span>
+-								<Select value={this.state.fenZhouYe} onChange={(v)=>this.handleCastField('fenZhouYe', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.fenZhouYe} onChange={(v)=>p.onOptionChange('fenZhouYe', v)} dropdownMatchSelectWidth={false}>
+ 									{FEN_ZHOU_YE_METHODS.map((m)=>(<Option key={m.key} value={m.key}>{m.name}</Option>))}
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>涉害取舍</span>
+-								<Select value={this.state.seHaiMethod} onChange={(v)=>this.handleCastField('seHaiMethod', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.seHaiMethod} onChange={(v)=>p.onOptionChange('seHaiMethod', v)} dropdownMatchSelectWidth={false}>
+ 									<Option value="app">仅下贼上(默认)</Option>
+ 									<Option value="standard">标准深浅两向</Option>
+ 									<Option value="mengzhongji">直取孟仲季</Option>
+@@ -138,7 +138,7 @@ export const inputPanelMethods = {
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>涉害起讫</span>
+-								<Select value={this.state.seHaiBoundary} onChange={(v)=>this.handleCastField('seHaiBoundary', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.seHaiBoundary} onChange={(v)=>p.onOptionChange('seHaiBoundary', v)} dropdownMatchSelectWidth={false}>
+ 									<Option value="app">计起点不计本家(默认)</Option>
+ 									<Option value="both">两端皆计</Option>
+ 									<Option value="neither">皆不计</Option>
+@@ -146,54 +146,106 @@ export const inputPanelMethods = {
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>始入课</span>
+-								<Select value={this.state.shiRuKe ? '1' : '0'} onChange={(v)=>this.handleCastField('shiRuKe', v === '1')} dropdownMatchSelectWidth={false}>
++								<Select value={p.shiRuKe ? '1' : '0'} onChange={(v)=>p.onOptionChange('shiRuKe', v === '1')} dropdownMatchSelectWidth={false}>
+ 									<Option value='0'>并入重审(默认)</Option>
+ 									<Option value='1'>单列·九法变十法</Option>
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>取象</span>
+-								<Select value={this.state.xiangOn ? '1' : '0'} onChange={(v)=>this.onToggleXiang(v === '1')} dropdownMatchSelectWidth={false}>
++								<Select value={p.xiangOn ? '1' : '0'} onChange={(v)=>p.onToggleXiang(v === '1')} dropdownMatchSelectWidth={false}>
+ 									<Option value='0'>关闭</Option>
+ 									<Option value='1'>开启</Option>
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>占事类型</span>
+-								<Select value={this.state.zhanCategory} onChange={this.onZhanCategoryChange} dropdownMatchSelectWidth={false}>
++								<Select value={p.zhanCategory} onChange={p.onZhanCategoryChange} dropdownMatchSelectWidth={false}>
+ 									{ZHANDUAN_CATEGORIES.map((c)=>(<Option key={c.key} value={c.key}>{c.name}</Option>))}
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>年神排序</span>
+-								<Select value={this.state.yearShenShaSort} onChange={(v)=>this.handleCastField('yearShenShaSort', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.yearShenShaSort} onChange={(v)=>p.onOptionChange('yearShenShaSort', v)} dropdownMatchSelectWidth={false}>
+ 									<Option value="sanyuan">四利三元序(默认)</Option>
+ 									<Option value="suigui">太岁排轮(太阴异)</Option>
+ 								</Select>
+ 							</label>
+-							<label className="horosa-liureng-select-field" title={this.state.guireng !== 0 ? '星历阳阴系只在贵人体系=六壬法贵人时生效(甲乙丙辛壬癸昼夜互换);当前贵人体系下两档恒同' : undefined}>
++							<label className="horosa-liureng-select-field" title={p.guireng !== 0 ? '星历阳阴系只在贵人体系=六壬法贵人时生效(甲乙丙辛壬癸昼夜互换);当前贵人体系下两档恒同' : undefined}>
+ 								<span>昼夜阳阴归属</span>
+ 								{/* 贵人≠六壬法时置灰:LRConst 只在 guirengType===0 时按此键互换昼夜 */}
+-								<Select value={this.state.yinyangSystem} disabled={this.state.guireng !== 0} onChange={(v)=>this.handleCastField('yinyangSystem', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.yinyangSystem} disabled={p.guireng !== 0} onChange={(v)=>p.onOptionChange('yinyangSystem', v)} dropdownMatchSelectWidth={false}>
+ 									<Option value="danmu">旦暮系(默认)</Option>
+ 									<Option value="yinyang">星历阳阴系</Option>
+ 								</Select>
+ 							</label>
+ 							<label className="horosa-liureng-select-field">
+ 								<span>土旺衰</span>
+-								<Select value={this.state.tuWangShuai} onChange={(v)=>this.handleCastField('tuWangShuai', v)} dropdownMatchSelectWidth={false}>
++								<Select value={p.tuWangShuai} onChange={(v)=>p.onOptionChange('tuWangShuai', v)} dropdownMatchSelectWidth={false}>
+ 									<Option value="siji">四季月土旺(默认)</Option>
+ 									<Option value="huotu">火土同宫(土随火)</Option>
+ 								</Select>
+ 							</label>
+ 						</div>
+ 						<div className="horosa-liureng-action-row">
+-						<Button type='primary' onClick={this.clickStartPaiPan}>起课</Button>
+-						<Button onClick={this.clickSaveCase}>保存</Button>
++						<Button type='primary' onClick={p.onStartPaiPan}>起课</Button>
++						<Button onClick={p.onSaveCase}>保存</Button>
+ 					</div>
+ 				</XQSideSection>
+ 			</div>
+ 		);
++	}
++}
++
++export const inputPanelMethods = {
++	genWuXingDoms(){
++		return WUXING_OPTION_DOMS;
++	},
++
++	renderInputPanel(){
++		return (
++			<LiuRengInputPanel
++				renderLeftExtra={this.props.renderLeftExtra}
++				fields={this.props.fields}
++				onFieldsChange={this.onFieldsChange}
++				onStepSelect={this.prefetchStepSelect}
++				timeHook={this.timeHook}
++				chartType={this.state.chartType}
++				onChartTypeChange={this.onChartTypeChange}
++				birth={this.state.birth}
++				onBirthChange={this.onBirthChange}
++				wuxing={this.state.wuxing}
++				wuxingUserSet={this.state.wuxingUserSet}
++				wuxingAutoGan={this.state.wuxingAutoGan}
++				guireng={this.state.guireng}
++				timeAlg={this.state.timeAlg}
++				onTimeAlgChange={this.onTimeAlgChange}
++				showTimeAlg={this.usesSavedSettings()}
++				castMethod={this.state.castMethod}
++				zeriLocked={this.props.zeriLocked}
++				zeriRestoredLocks={this._zeriRestoredLocks}
++				yueJiangMethod={this.state.yueJiangMethod}
++				xuanShiZhi={this.state.xuanShiZhi}
++				yanShuNum={this.state.yanShuNum}
++				fenZhouYe={this.state.fenZhouYe}
++				seHaiMethod={this.state.seHaiMethod}
++				seHaiBoundary={this.state.seHaiBoundary}
++				shiRuKe={this.state.shiRuKe}
++				xiangOn={this.state.xiangOn}
++				zhanCategory={this.state.zhanCategory}
++				yearShenShaSort={this.state.yearShenShaSort}
++				yinyangSystem={this.state.yinyangSystem}
++				tuWangShuai={this.state.tuWangShuai}
++				onWuXingChange={this.onWuXingChange}
++				onGuiRengChange={this.onGuiRengChange}
++				onCastMethodChange={this.onCastMethodChange}
++				onOptionChange={this.handleCastField}
++				onToggleXiang={this.onToggleXiang}
++				onZhanCategoryChange={this.onZhanCategoryChange}
++				onStartPaiPan={this.clickStartPaiPan}
++				onSaveCase={this.clickSaveCase}
++			/>
++		);
+ 	},
+ 
+ 	buildQuickMetaItems(displayRunYear){
