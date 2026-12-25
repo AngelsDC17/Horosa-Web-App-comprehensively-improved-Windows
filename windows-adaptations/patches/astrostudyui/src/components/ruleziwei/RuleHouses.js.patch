@@ -1,0 +1,30 @@
+--- a/astrostudyui/src/components/ruleziwei/RuleHouses.js
++++ b/astrostudyui/src/components/ruleziwei/RuleHouses.js
+@@ -1,6 +1,5 @@
+ import { Component } from 'react';
+ import { Row, Col, Divider, Popover, } from 'antd';
+-import {randomStr,} from '../../utils/helper';
+ import * as ZWConst from '../../constants/ZWConst';
+ import STAR_MEANING from '../ziwei/data/tables/ziweiStarMeaning.json';   // WP-7 十二宫含义
+ 
+@@ -43,7 +42,7 @@ class RuleHouses extends Component{
+ 	genPopoverDom(rules, house){
+ 		let meaning = house ? STAR_MEANING.houses[house] : null;   // WP-7 十二宫含义
+ 		let head = meaning ? (
+-			<div key={randomStr(8)} style={{ marginBottom: 8, padding: '6px 9px', background: 'var(--horosa-ziwei-selected-bg, rgba(120,72,232,0.08))', borderRadius: 4, fontSize: 12, lineHeight: '20px' }}>{meaning}</div>
++			<div key="meaning" style={{ marginBottom: 8, padding: '6px 9px', background: 'var(--horosa-ziwei-selected-bg, rgba(120,72,232,0.08))', borderRadius: 4, fontSize: 12, lineHeight: '20px' }}>{meaning}</div>
+ 		) : null;
+ 		let lis = [];
+ 		for(let i=0; i<rules.length; i++){
+@@ -70,9 +69,9 @@ class RuleHouses extends Component{
+ 			lis.push(li);
+ 		}
+ 		let rulesDom = (
+-			<div key={randomStr(8)} style={{width: 400}}>
++			<div key="rules" style={{width: 400}}>
+ 				{head}
+-				<ul key={randomStr(8)}>
++				<ul key="list">
+ 					{lis}
+ 				</ul>
+ 			</div>

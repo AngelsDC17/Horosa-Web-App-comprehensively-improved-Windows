@@ -1,0 +1,28 @@
+--- a/astrostudyui/src/components/astro/AstroGivenYear.js
++++ b/astrostudyui/src/components/astro/AstroGivenYear.js
+@@ -23,6 +23,7 @@ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
+ import { natalClassicalParams, transitOrbDefault, followTransitOrb } from './AstroExtraCommon';
+ import { pruneStaleClassicalParams } from '../../utils/classicalChartGlobals';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ const Option = Select.Option;
+ 
+@@ -125,7 +126,8 @@ class AstroGivenYear extends Component{
+ 	}
+ 
+ 	genNatalParams(chartObj){
+-		let qryparam = chartObj ? chartObj.params : {};
++		const src = (chartObj && chartObj.params) ? chartObj.params : {};
++		let qryparam = { ...src };
+ 		// 「今年 / 此刻」按本盘时区(DateTime.nowForChart);东八区盘逐位不变
+ 		let datetime = DateTime.nowForChart(qryparam.zone);
+ 		if(qryparam.birth){
+@@ -213,6 +215,7 @@ class AstroGivenYear extends Component{
+ 		};
+ 
+ 		this.setState(st, ()=>{
++			markPanelReady('direction');
+ 			const chartValue = chartValueAtRequest;
+ 			saveModuleAISnapshotLazy('givenyear', ()=>buildPredictiveSnapshotText(chartValue, st.params, result, 'givenyear'), this.snapshotMeta());
+ 		});

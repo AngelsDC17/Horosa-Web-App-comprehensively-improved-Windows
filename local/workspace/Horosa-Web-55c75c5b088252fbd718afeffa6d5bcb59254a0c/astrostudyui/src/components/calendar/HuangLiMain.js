@@ -22,12 +22,6 @@ const MODULE = 'calendar-huangli';
 const GAN_WX = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water' };
 const ZHI_WX = { 子: 'water', 丑: 'earth', 寅: 'wood', 卯: 'wood', 辰: 'earth', 巳: 'fire', 午: 'fire', 未: 'earth', 申: 'metal', 酉: 'metal', 戌: 'earth', 亥: 'water' };
 
-// horosa_kentang_result_cache_v1 —— 逐格日课(buildHuangliDay)/乌兔九星(wutuForDate)缓存**提升到模块级**。
-// 原为 per-instance:切走黄历页 → 组件卸载 → 整月 ~42 格日课全丢,切回来逐格重算(纯前端但成本在渲染路径上)。
-// 二者都是**纯函数**:入参只有公历 (y,m,d) 整数,无随机、无「现在时刻」依赖、无副作用 → 同键必同值,
-// 跨实例复用与重算逐值等价。ns 显式写死在常量名里(不涉后端 URL)。
-// 上限 512 条(≈12 个月网格)LRU:原 per-instance 明文无上限,提到模块级后必须有界,否则长期使用无限涨。
-// 关 horosa.perf.techniqueResultCache → 回到 per-instance(=今日行为,逐字一致)。
 const HUANGLI_DAY_MEM = new Map();
 const HUANGLI_WUTU_MEM = new Map();
 const HUANGLI_CACHE_MAX = 512;
@@ -50,9 +44,6 @@ function huangliMemGet(map, key, build){
 // 老黄历：中栏复用 NongLi 月历网格（默认不变；本 tab 传 dayExtra 叠加建除色带），
 // 右栏为完整今日通书日课卡（buildHuangliDay 纯前端）。日课与经纬无关，网格仅借后端 /calendar/month 排布。
 class HuangLiMain extends Component {
-	// v3.6.0 收敛注(#78 双 sCU 防复发):上游同位置也带一份通用 wrapperPropsEqual 渲染守卫,
-	// 与本类内另一份我方细化守卫在同一类内重复(JS 后者静默胜出)。按「单一 sCU」纪律移除上游份,
-	// 我方守卫语义为其超集(state 引用变照常放行 + 页面专属无关键剔除)。
 	constructor(props) {
 		super(props);
 		this.state = {
@@ -67,7 +58,6 @@ class HuangLiMain extends Component {
 			yearPanelSeen: false,   // 开过年度吉日榜 → 快照才带该候选段(sticky)
 		};
 		this.huangliCache = {};
-		// horosa_kentang_result_cache_v1:命中模块级 LRU(切页回来 0 重算);关闸=每实例独立(旧行为)。
 		this._shareDayCache = techniqueResultCacheEnabled();
 
 		this.requestMonth = this.requestMonth.bind(this);
@@ -134,14 +124,12 @@ class HuangLiMain extends Component {
 			if (wanted) { this.selectByYmd(this.parseBirth(wanted.birth)); return; }
 			const sel = this.state.selectedYmd;
 			const inMonth = sel && days.some((x)=> x && `${x.birth}`.split(' ')[0] === `${sel.y}-${String(sel.m).padStart(2, '0')}-${String(sel.d).padStart(2, '0')}`);
-			// horosa_panel_ready_v1:选中日仍在本月 → 右栏日课卡不变,本帧网格画完即终态。
 			if (inMonth) { markPanelReady('calendar'); return; }
 			const today = new DateTime().format('YYYY-MM-DD');
 			let pick = days.find((x)=> x && `${x.birth}`.split(' ')[0] === today);
 			if (!pick) { pick = days[0]; }
-			// 有 pick 时由 selectByYmd 收尾(它是最后一次 setState);无 pick 则此处即终态。
 			if (pick) { this.selectByYmd(this.parseBirth(pick.birth)); }
-			else { markPanelReady('calendar'); }   // horosa_panel_ready_v1
+			else { markPanelReady('calendar'); }
 		});
 	}
 
@@ -153,11 +141,6 @@ class HuangLiMain extends Component {
 			focus,
 		}, ()=>{
 			this.saveAISnapshot();
-			// horosa_panel_ready_v1:日课卡(右栏)落定。
-			// 🔴 必须再要求【中栏月历网格已到】才算「画完」:componentDidMount 会先
-			// selectTodayIfEmpty() 出纯前端日课卡,而 /calendar/month 还在飞 —— 那一刻中栏是空的。
-			// 首次点开「老黄历」子页签的那次计时若在此收尾,量到的是 ~0ms 的假数;
-			// 真正的终点在 requestMonth 的回调里(网格落定后它自己打点或转调本函数)。
 			if((this.state.days || []).length){
 				markPanelReady('calendar');
 			}
@@ -165,14 +148,14 @@ class HuangLiMain extends Component {
 	}
 
 	onTimeChanged(dt) {
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点
+		markInteractionStart('calendar');
 		// 左上年 / 月 / 日改了 → 网格跳到该月并选中所选那天(此前只换网格月份,选中日与日课卡仍停在原日:改「日」纯死控件)
 		this._pickYmd = dt.value.format('YYYY-MM-DD');
 		this.setState({ date: dt.value }, ()=>{ this.requestMonth(); });
 	}
 
 	clickDate(date) {
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点
+		markInteractionStart('calendar');
 		this.selectByYmd(this.parseBirth(date.birth));
 	}
 
@@ -264,7 +247,6 @@ class HuangLiMain extends Component {
 		}
 	}
 
-	// horosa_panel_scu_v1:本页【零消费】props.fields —— 渲染只看 state + props.height。
 	shouldComponentUpdate(nextProps, nextState) {
 		return calendarPanelShouldUpdate(this.props, nextProps, this.state, nextState);
 	}

@@ -1,0 +1,21 @@
+--- a/astrostudyui/src/components/ziwei/ZiWeiInput.js
++++ b/astrostudyui/src/components/ziwei/ZiWeiInput.js
+@@ -1,5 +1,6 @@
+ import { Component } from 'react';
+ import { safeLocalStorageSet as rawLocalStorageSet } from '../../utils/safeStorage';
++import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ import { Collapse, Tooltip, message } from 'antd';
+ import {convertLatToStr, convertLonToStr} from '../astro/AstroHelper';
+ import { dstAwareZoneAt } from '../../utils/timezone';
+@@ -296,6 +297,11 @@ class ZiWeiInput extends Component{
+ 
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState){
++		if(nextState !== this.state){ return true; }
++		return !wrapperPropsEqual(this.props, nextProps);
++	}
++
+ 	onChartTypeChange(val){
+ 		ZWCont.ZWChart.chart = val;
+ 		safeLocalStorageSet('ziweiChartType', val);

@@ -1,0 +1,12 @@
+--- a/astrostudyui/src/utils/__tests__/shellStrings.test.js
++++ b/astrostudyui/src/utils/__tests__/shellStrings.test.js
+@@ -9,7 +9,8 @@ import path from 'path';
+ const { toHant, isTradFormChar } = require('../scriptConvert/hantConverter');
+ const { toEn } = require('../scriptConvert/enConverter');
+ 
+-const TABLE = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/shell_strings.json');
++const TAURI_TABLE = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/shell_strings.json');
++const TABLE = fs.existsSync(TAURI_TABLE) ? TAURI_TABLE : path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron/shell-strings.json');
+ const SRC = path.resolve(__dirname, '../..');
+ 
+ describe('壳层原生文案表', ()=>{

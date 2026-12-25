@@ -1,0 +1,72 @@
+--- a/astrostudyui/src/components/germany/AstroGermany.js
++++ b/astrostudyui/src/components/germany/AstroGermany.js
+@@ -7,6 +7,8 @@ import UranianHouseFrames from './UranianHouseFrames';
+ import { getStoredUranianDisplay, URANIAN_DISPLAY_EVENT } from './UranianDialStyle';   // 六宫框开关要即时反映到页签栏
+ // 最小尺寸是屏幕可读意图(物理 px),壳缩放 z 下按 1/z 折算成布局 px;z=1 恒等。
+ import { visualFloorPx } from '../../utils/zoomDomain';
++import { FreezeSubTab } from '../comp/FreezeInactive';
++import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ 
+ const TabPane = Tabs.TabPane;
+ 
+@@ -35,6 +37,11 @@ class AstroGermany extends Component{
+ 		}
+ 	}
+ 
++	shouldComponentUpdate(np, ns){
++		if (ns !== this.state) return true;
++		return !wrapperPropsEqual(this.props, np);
++	}
++
+ 	callCurrentTabHook(){
+ 		let hook = this.state.hook;
+ 		if(hook[this.state.currentTab] && hook[this.state.currentTab].fun){
+@@ -82,6 +89,7 @@ class AstroGermany extends Component{
+ 			<div className="horosa-aux-module-page xq-chart-renderer xq-chart-renderer-germany">
+ 				<Tabs activeKey={activeKey} onChange={this.changeTab} className="horosa-content-tabs horosa-germany-subtabs">
+ 					<TabPane tab="行星中点" key="Midpoint">
++						<FreezeSubTab active={activeKey === 'Midpoint'}>{()=>(
+ 						<AstroMidpoint
+ 							onChange={this.onFieldsChange}
+ 							height={childHeight}
+@@ -94,8 +102,10 @@ class AstroGermany extends Component{
+ 							showAstroMeaning={this.props.showAstroMeaning}
+ 							hook={hook.Midpoint}
+ 						/>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab="90°中点盘" key="Dial">
++						<FreezeSubTab active={activeKey === 'Dial'}>{()=>(
+ 						<UranianDialMain
+ 							height={childHeight}
+ 							fields={this.props.fields}
+@@ -104,17 +114,21 @@ class AstroGermany extends Component{
+ 							planetDisplay={this.props.planetDisplay}
+ 							hook={hook.Dial}
+ 						/>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab="图形星历" key="GraphicEphem">
++						<FreezeSubTab active={activeKey === 'GraphicEphem'}>{()=>(
+ 						<UranianGraphicEphemeris
+ 							height={childHeight}
+ 							fields={this.props.fields}
+ 							chart={this.props.chart}
+ 							hook={hook.GraphicEphem}
+ 						/>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					{showFrames ? (
+ 						<TabPane tab="六宫框" key="HouseFrames">
++							<FreezeSubTab active={activeKey === 'HouseFrames'}>{()=>(
+ 							<UranianHouseFrames
+ 								height={childHeight}
+ 								fields={this.props.fields}
+@@ -126,6 +140,7 @@ class AstroGermany extends Component{
+ 								showAstroMeaning={this.props.showAstroMeaning}
+ 								hook={hook.HouseFrames}
+ 							/>
++							)}</FreezeSubTab>
+ 						</TabPane>
+ 					) : null}
+ 				</Tabs>

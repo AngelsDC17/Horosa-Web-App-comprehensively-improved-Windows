@@ -1,10 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Windows 侧回归(gotcha #119):只读库按百分号编码的 file: URI 打开;典籍图版 / 影印缓存在 Windows 上的缺省目录。
-
-horosa_sqlite_uri_safe_v1:路径含 '#'(会被当片段截掉)或 '%xx'(会被当转义解码)时,直接拼 "file:" + path 打开的是另一个
-(不存在的)文件 —— Windows 用户名可含这两个字符,装在用户目录下即中。典籍与玄学史两个只读库都走同一个写法。
-horosa_win_dianji_data_dir_v1:没给 HOROSA_DATA_DIR 时,Windows 上落 %LOCALAPPDATA%\\HorosaDesktop,不在用户目录里造 Library 树。
-"""
+"""Read-only databases open from folders whose names contain '#' or '%xx'; the default data folder follows Windows conventions."""
 import os
 import sqlite3
 
@@ -36,10 +30,10 @@ def test_ro_uri_opens_special_paths(tmp_path, name):
         try:
             assert c.execute("select x from t").fetchone()[0] == 42
             with pytest.raises(sqlite3.OperationalError):
-                c.execute("insert into t values (1)")   # 只读真的生效
+                c.execute("insert into t values (1)")
         finally:
             c.close()
-    assert sorted(os.listdir(d)) == ["lib.sqlite"]       # immutable=1:不留 -shm / -wal 边车
+    assert sorted(os.listdir(d)) == ["lib.sqlite"]
 
 
 def test_dianji_conn_follows_special_path(tmp_path, monkeypatch):

@@ -1,0 +1,17 @@
+--- a/astrostudyui/src/utils/kentangCache.js
++++ b/astrostudyui/src/utils/kentangCache.js
+@@ -77,6 +77,14 @@ function payloadCacheable(moduleKey, bodyStr){
+ 			}
+ 		}catch(e){ return false; }
+ 	}
++	if(moduleKey === 'wuzhao'){
++		try{
++			const body = JSON.parse(bodyStr);
++			if(!body || (body.mode !== 'ganzhi' && !body.manual)){
++				return false;
++			}
++		}catch(e){ return false; }
++	}
+ 	return true;
+ }
+ 

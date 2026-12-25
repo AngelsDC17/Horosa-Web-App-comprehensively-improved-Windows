@@ -1,0 +1,207 @@
+--- a/astrostudyui/src/components/fengshui/FengShuiMain.js
++++ b/astrostudyui/src/components/fengshui/FengShuiMain.js
+@@ -5,13 +5,35 @@ import { Row, Col, Collapse, Tooltip } from 'antd';
+ import { XQButton, XQToggle, XQSegmented, XQSelect, XQTabs, XQEmpty, XQInputNumber, XQSlider } from '../xq-ui';
+ import FengShuiEngine, { MARKER_TYPES, BAGUA_MARKER_TYPES, DISK_SKINS } from './fengshuiEngine';
+ import { saveModuleAISnapshot, loadModuleAISnapshot } from '../../utils/moduleAiSnapshot';
+-import LiqiWorkspace, { SCHOOL_CN } from './LiqiWorkspace';
+ import { definePageSettings } from '../../utils/pageSettingsStore';
++import { FreezeSubTab } from '../comp/FreezeInactive';
++import { markInteractionStart, markPanelReady } from '../../utils/perfMark';
++import LiqiWorkspace, { SCHOOL_CN } from './LiqiWorkspace';
+ import { watchChartScript } from '../../utils/chartDrawGuard';
+ import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
+ import { pressable } from '../../utils/pressable';
+ 
+ const { TabPane } = XQTabs;
++
++const FS_IGNORED_PROPS = { fields: 1, fieldsAry: 1 };
++function fsShouldUpdate(prevProps, nextProps, prevState, nextState) {
++	const pk = Object.keys(prevProps);
++	const nk = Object.keys(nextProps);
++	if (pk.length !== nk.length) { return true; }
++	for (let i = 0; i < nk.length; i++) {
++		const k = nk[i];
++		if (FS_IGNORED_PROPS[k]) { continue; }
++		if (prevProps[k] !== nextProps[k]) { return true; }
++	}
++	const ps = Object.keys(prevState || {});
++	const ns = Object.keys(nextState || {});
++	if (ps.length !== ns.length) { return true; }
++	for (let i = 0; i < ns.length; i++) {
++		const k = ns[i];
++		if (!prevState || prevState[k] !== nextState[k]) { return true; }
++	}
++	return false;
++}
+ const { Option } = XQSelect;
+ const { Panel } = Collapse;
+ 
+@@ -122,15 +144,6 @@ const PERIOD_OPTIONS = [
+ const TAG_LABEL = { auspicious: '吉', mild: '小吉', neutral: '中性', caution: '宜慎' };
+ 
+ class FengShuiMain extends Component {
+-	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
+-	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
+-	shouldComponentUpdate(nextProps, nextState){
+-		if(nextState !== this.state){
+-			return true;
+-		}
+-		return !wrapperPropsEqual(this.props, nextProps);
+-	}
+-
+ 	constructor(props) {
+ 		super(props);
+ 		// 上次亲手选的流派(没存过 = 纳气盘法)。上次停在理气派时,同时记为「最近一次理气派」,理气工作区据此挂载。
+@@ -138,11 +151,21 @@ class FengShuiMain extends Component {
+ 		this.state = { vm: null, controlTab: 'base', workspaceTab: 'canvas', school: savedSchool, ...(LIQI_SET.has(savedSchool) ? { lastLiqiSchool: savedSchool } : {}) };
+ 		this.canvasRef = createRef();
+ 		this.fileInputRef = createRef();
++		this.rootRef = createRef();
+ 		this.engine = null;
+ 		this.resizeObserver = null;
+ 		this.handleSnapshotRefreshRequest = this.handleSnapshotRefreshRequest.bind(this);
+ 		this.handleKeyDown = this.handleKeyDown.bind(this);
+ 		this.onVm = this.onVm.bind(this);
++		this.beginSpan = this.beginSpan.bind(this);
++		this.onRootPointerDown = this.onRootPointerDown.bind(this);
++		this.onControlTab = this.onControlTab.bind(this);
++		this.onWorkspaceTab = this.onWorkspaceTab.bind(this);
++		this._spanOpen = false;
++
++		if(this.props.hook){
++			this.props.hook.chartFree = true;
++		}
+ 	}
+ 
+ 	componentDidMount() {
+@@ -183,8 +206,38 @@ class FengShuiMain extends Component {
+ 		if (this.engine) this.engine.destroy();
+ 	}
+ 
++	beginSpan() {
++		this._spanOpen = true;
++		markInteractionStart('fengshui');
++	}
++
++	onRootPointerDown() {
++		if (LIQI_SET.has(this.state.school)) { return; }
++		this.beginSpan();
++	}
++
++	endSpan() {
++		if (!this._spanOpen) { return; }
++		this._spanOpen = false;
++		const root = this.rootRef.current;
++		if (root && typeof root.getClientRects === 'function' && root.getClientRects().length === 0) {
++			return;
++		}
++		markPanelReady('fengshui');
++	}
++
++	onControlTab(k) {
++		this.beginSpan();
++		this.setState({ controlTab: k }, ()=> this.endSpan());
++	}
++
++	onWorkspaceTab(k) {
++		this.beginSpan();
++		this.setState({ workspaceTab: k }, ()=> this.endSpan());
++	}
++
+ 	onVm(vm) {
+-		this.setState({ vm });
++		this.setState({ vm }, ()=> this.endSpan());
+ 		// 🔴 理气/新派激活时，画布引擎(display:none 仍挂载)因 ResizeObserver 等仍会 emit vm；
+ 		// 不可让其画布快照覆盖 LiqiWorkspace 维护的当前流派快照(否则 AI 导出取到纳气盘而非当前理气派)。
+ 		if (vm && vm.snapshotText && !LIQI_SET.has(this.state.school)) {
+@@ -221,6 +274,7 @@ class FengShuiMain extends Component {
+ 	}
+ 
+ 	onFile(e) {
++		this._spanOpen = false;
+ 		const file = e.target.files && e.target.files[0];
+ 		if (file && this.engine) this.engine.loadImageFile(file);
+ 		e.target.value = '';
+@@ -228,9 +282,10 @@ class FengShuiMain extends Component {
+ 
+ 	// 流派切换：理气派走纯前端 LiqiWorkspace；户型图两法同步引擎 techMode 并重算画布尺寸。
+ 	onSchoolChange(v) {
++		this.beginSpan();
+ 		// 记住最近一次理气派:切到纳气/八卦时理气工作区改为隐藏保活(display:none),18 派参数不再随卸载全部复位。
+ 		FENGSHUI_PAGE_SETTINGS.save({ school: v });
+-		this.setState(LIQI_SET.has(v) ? { school: v, lastLiqiSchool: v } : { school: v });
++		this.setState(LIQI_SET.has(v) ? { school: v, lastLiqiSchool: v } : { school: v }, ()=> this.endSpan());
+ 		if (v === 'naqi' || v === 'bagua') {
+ 			if (this.engine) {
+ 				this.engine.setTechMode(v);
+@@ -654,6 +709,10 @@ class FengShuiMain extends Component {
+ 		);
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState) {
++		return fsShouldUpdate(this.props, nextProps, this.state, nextState);
++	}
++
+ 	render() {
+ 		const vm = this.state.vm || {
+ 			status: '请上传户型图开始。', imgLoaded: false, rectRotation: 0,
+@@ -669,7 +728,7 @@ class FengShuiMain extends Component {
+ 		let height = this.props.height ? this.props.height : '100%';
+ 		if (typeof height === 'number') height = `${height}px`;
+ 		return (
+-			<div className="horosa-fengshui-app" style={{ height }}>
++			<div className="horosa-fengshui-app" style={{ height }} ref={this.rootRef} onPointerDownCapture={this.onRootPointerDown}>
+ 				<input ref={this.fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(ev) => this.onFile(ev)} />
+ 				{this.renderQuickbar(vm)}
+ 				{/* geo：画布户型图之几何输入，现取现用（含 gongAt，方位仍以画布为唯一真值源）。
+@@ -687,20 +746,29 @@ class FengShuiMain extends Component {
+ 				<Row gutter={8} className="horosa-fengshui-layout">
+ 					<Col span={6} className="horosa-fengshui-side">
+ 						{isNaqi ? (
+-							<XQTabs size="small" activeKey={this.state.controlTab} onChange={(k) => this.setState({ controlTab: k })}>
+-								<TabPane tab="基础" key="base">{this.renderNaqiBasePanel(vm)}</TabPane>
+-								<TabPane tab="纳气盘" key="disk">{this.renderDiskPanel(vm)}</TabPane>
++							<XQTabs size="small" activeKey={this.state.controlTab} onChange={this.onControlTab}>
++								<TabPane tab="基础" key="base">
++									<FreezeSubTab active={this.state.controlTab === 'base'}>{()=> this.renderNaqiBasePanel(vm)}</FreezeSubTab>
++								</TabPane>
++								<TabPane tab="纳气盘" key="disk">
++									<FreezeSubTab active={this.state.controlTab === 'disk'}>{()=> this.renderDiskPanel(vm)}</FreezeSubTab>
++								</TabPane>
+ 							</XQTabs>
+ 						) : (
+-							<XQTabs size="small" activeKey={this.state.controlTab} onChange={(k) => this.setState({ controlTab: k })}>
+-								<TabPane tab="基础" key="base">{this.renderBaguaBasePanel(vm)}</TabPane>
+-								<TabPane tab="罗盘" key="disk">{this.renderBaguaDiskPanel(vm)}</TabPane>
++							<XQTabs size="small" activeKey={this.state.controlTab} onChange={this.onControlTab}>
++								<TabPane tab="基础" key="base">
++									<FreezeSubTab active={this.state.controlTab === 'base'}>{()=> this.renderBaguaBasePanel(vm)}</FreezeSubTab>
++								</TabPane>
++								<TabPane tab="罗盘" key="disk">
++									<FreezeSubTab active={this.state.controlTab === 'disk'}>{()=> this.renderBaguaDiskPanel(vm)}</FreezeSubTab>
++								</TabPane>
+ 							</XQTabs>
+ 						)}
+ 					</Col>
+ 					<Col span={18} className="horosa-fengshui-workspace">
+-						<XQTabs size="small" className="horosa-fengshui-workspace-tabs" activeKey={this.state.workspaceTab} onChange={(k) => this.setState({ workspaceTab: k })}>
++						<XQTabs size="small" className="horosa-fengshui-workspace-tabs" activeKey={this.state.workspaceTab} onChange={this.onWorkspaceTab}>
+ 							<TabPane tab="画布" key="canvas">
++								<FreezeSubTab active={this.state.workspaceTab === 'canvas'} eager>{
+ 								<div className="horosa-fengshui-canvas-wrap">
+ 									<div className="horosa-fengshui-canvas-toolbar">
+ 										<div className="horosa-fengshui-legend">
+@@ -720,8 +788,11 @@ class FengShuiMain extends Component {
+ 										{!vm.imgLoaded ? <div className="horosa-fengshui-canvas-hint">上传户型图后开始操作</div> : null}
+ 									</div>
+ 								</div>
++								}</FreezeSubTab>
++							</TabPane>
++							<TabPane tab={isNaqi ? '判定' : '卦象'} key="analysis">
++								<FreezeSubTab active={this.state.workspaceTab === 'analysis'}>{()=> (isNaqi ? this.renderJudgePanel(vm) : this.renderBaguaPanel(vm))}</FreezeSubTab>
+ 							</TabPane>
+-							<TabPane tab={isNaqi ? '判定' : '卦象'} key="analysis">{isNaqi ? this.renderJudgePanel(vm) : this.renderBaguaPanel(vm)}</TabPane>
+ 						</XQTabs>
+ 					</Col>
+ 				</Row>

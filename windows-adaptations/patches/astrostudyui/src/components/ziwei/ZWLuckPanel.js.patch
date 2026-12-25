@@ -1,0 +1,41 @@
+--- a/astrostudyui/src/components/ziwei/ZWLuckPanel.js
++++ b/astrostudyui/src/components/ziwei/ZWLuckPanel.js
+@@ -2,6 +2,7 @@ import { Component } from 'react';
+ import { julianDayIndex } from '../../utils/julianDayIndex';
+ import { Lunar, LunarMonth } from 'lunar-javascript';
+ import * as ZWConst from '../../constants/ZWConst';
++import { chartSCUEnabled } from '../../utils/perfFlags';
+ import * as ZiWeiHelper from './ZiWeiHelper';
+ import { addDisplayYears } from '../../utils/dateStrSafe';
+ import { childLimits, zhongxianOf } from './ziweiCore';   // WP-1 童限 / WP-2 沈氏三限
+@@ -315,6 +316,30 @@ class ZWLuckPanel extends Component {
+ 	pickLiuri(item) { this.change(luckSelectLiuri(this.props.chart || {}, item, this.sel())); }
+ 	pickLiushi(item) { this.change(luckSelectLiushi(this.props.chart || {}, item, this.sel())); }
+ 
++	shouldComponentUpdate(nextProps) {
++		if (!chartSCUEnabled()) {
++			return true;
++		}
++		const prev = this.props;
++		if (prev === nextProps) {
++			return false;
++		}
++		if (!prev || !nextProps) {
++			return true;
++		}
++		const pk = Object.keys(prev);
++		const nk = Object.keys(nextProps);
++		if (pk.length !== nk.length) {
++			return true;
++		}
++		for (let i = 0; i < nk.length; i += 1) {
++			if (prev[nk[i]] !== nextProps[nk[i]]) {
++				return true;
++			}
++		}
++		return false;
++	}
++
+ 	renderAxis(label, items, selectedId, onClick, key) {
+ 		if (!items || !items.length) return null;
+ 		return (

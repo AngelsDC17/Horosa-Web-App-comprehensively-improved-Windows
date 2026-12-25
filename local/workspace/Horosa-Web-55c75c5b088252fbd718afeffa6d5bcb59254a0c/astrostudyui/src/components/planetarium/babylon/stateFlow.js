@@ -16,9 +16,6 @@ export const stateFlowMethods = {
 		this.lastInteractionAt = nowMs();
 	},
 
-	// perf:planetariumRenderGating —— 依「可见 + 激活」决定渲染循环停/起。
-	// 本组件仅在天文馆为激活 tab 时挂载(切走即卸载释放),故此处实质门控的是窗口隐藏/最小化;
-	// 可见+激活时:照常满帧/降帧渲染,行为一字不动。
 	_applyRenderActivity(){
 		if(!this.renderer){
 			return;
@@ -195,8 +192,6 @@ export const stateFlowMethods = {
 				catalogCount: data.meta ? data.meta.renderedCatalogCount : 0,
 			},
 		}), ()=>{
-			// horosa_panel_ready_v1:数据已应用到 3D 场景与右栏,本次提交即「点击→画完」终点。
-			// 播放帧的 setState({time}) 不经此路,不会刷样本;归属键=页签键 'planetarium'。
 			markPanelReady('planetarium');
 			this.requestInFlight = false;
 			// 整场落地:回包是发请求那一刻的 —— 播放中场景早已走到更后(高速档几百毫秒 = 几十天),暂停中也可能在途期间播过 / 停在别处:按画面时刻补校准。
@@ -382,7 +377,6 @@ export const stateFlowMethods = {
 				syncLabel: '',
 				error: data && data.err ? data.err : '天文馆数据载入失败',
 			}, ()=>{
-				// 错误横幅画出同样终结本次交互(失败终态盖章,与七政各失败终态先例同)。
 				markPanelReady('planetarium');
 			});
 			this.requestInFlight = false;

@@ -161,20 +161,12 @@ export function fieldsToParams(fields, overrides = {}){
 	return params;
 }
 
-// PERF-R8 P2(数据层空闲预热):预热参数的权威入口 —— 复刻「组件默认态首点」的参数构造。
-// 与纯 fieldsToParams(fields) 的唯一差异是 dashaSystem:IndiaChartMain.withIndiaOptionFields
-// 首点恒带默认大运体系(state.dashaSystem || 'vimshottari'),而 dva 默认 fields 不含该键 →
-// 不带则 cache key 差一项、预热必 miss。其余默认(seed=moon/sthira=lagna/nodeType=mean)两
-// 路径同为「不下发」,tajakaYear 同函数取当前年,天然一致。预热与首点 key/body 逐字节相同。
-// 第二处差异(v3.14.0 起):页面构造时读保存的中栏盘面,上次停在三旗盘 ⇒ 首点就带 tripataki=1
-// (IndiaChartMain 的 indiaTripatakiOn 初值);预热读同一份保存值同带,否则这批用户键差一项、预热白打一发。
 export function buildIndiaWarmParams(fields){
 	const overrides = { dashaSystem: AstroConst.INDIA_DASHA_SYSTEM_DEFAULT };
 	try{
 		const saved = INDIA_TABLE_SETTINGS.load() || {};
 		if(AstroConst.normalizeIndiaStageMode(saved.indiaStageMode) === 'tripataki'){ overrides.tripataki = 1; }
 	}catch(e){
-		// 读不到保存值 = 按出厂盘面(不带 tripataki)预热
 	}
 	return fieldsToParams(fields, overrides);
 }

@@ -1,0 +1,74 @@
+--- a/astrostudyui/src/components/lrzhan/LiuRengMain.js
++++ b/astrostudyui/src/components/lrzhan/LiuRengMain.js
+@@ -32,6 +32,8 @@ import { requestMethods } from './main/requests';
+ import { caseStateMethods } from './main/caseState';
+ import { inputPanelMethods } from './main/inputPanel';
+ import { rightTabMethods } from './main/rightTabs';
++import { registerProcessCache } from '../../utils/processCacheRegistry';
++import { techniqueResultCacheEnabled } from '../../utils/perfFlags';
+ // 对外导出面不变:搬进子模块的导出原样重导出
+ export { appendMapSection, resolveDisplayRunYear } from './main/birthRunYear';
+ export {
+@@ -48,6 +50,12 @@ export { buildLiuRengReferenceContext, matchDaGeReferences, matchXiaoJuReference
+ export { buildLiuRengSnapshotText } from './main/snapshot';
+ 
+ 
++const LIURENG_GODS_MEM = new Map();
++const LIURENG_GODS_INFLIGHT = new Map();
++const LIURENG_RUNYEAR_MEM = new Map();
++const LIURENG_RUNYEAR_INFLIGHT = new Map();
++registerProcessCache('liureng.godsRunyear', ()=>{ LIURENG_GODS_MEM.clear(); LIURENG_GODS_INFLIGHT.clear(); LIURENG_RUNYEAR_MEM.clear(); LIURENG_RUNYEAR_INFLIGHT.clear(); });
++
+ // 起课口径的 state 键(择日宿主经 hook.getCastOptions 取;变了经 onPageCalibreChange 告知宿主)
+ const LIURENG_CAST_STATE_KEYS = ['guireng', 'castMethod', 'yueJiangMethod', 'fenZhouYe', 'seHaiMethod', 'seHaiBoundary', 'shiRuKe', 'yearShenShaSort', 'yinyangSystem', 'tuWangShuai'];
+ 
+@@ -101,10 +109,11 @@ class LiuRengMain extends Component{
+ 		this.timeHook = {};
+ 		this.pendingFields = null;
+ 		this.birthYearGanZiCache = {};
+-		this.godsCache = new Map();
+-		this.godsInflight = new Map();
+-		this.runYearServerCache = new Map();
+-		this.runYearServerInflight = new Map();
++		const lrShareCache = techniqueResultCacheEnabled();
++		this.godsCache = lrShareCache ? LIURENG_GODS_MEM : new Map();
++		this.godsInflight = lrShareCache ? LIURENG_GODS_INFLIGHT : new Map();
++		this.runYearServerCache = lrShareCache ? LIURENG_RUNYEAR_MEM : new Map();
++		this.runYearServerInflight = lrShareCache ? LIURENG_RUNYEAR_INFLIGHT : new Map();
+ 		// render 内派生缓存(单槽 last-result)。render() 每次都 buildLiuRengCastOverride(新对象!)+
+ 		// buildLiuRengReferenceBundle(~650行重算)。切右栏 tab(rightTab/activeTab 等)只改无关 state,却让二者整套重跑;
+ 		// 且 castOverride 每次新引用 → 透传给 LiuRengChart 的 CDU 恒判「变」→ d3 整树白重画(越用越卡的真凶)。
+@@ -120,7 +129,6 @@ class LiuRengMain extends Component{
+ 		this.onCastMethodChange = this.onCastMethodChange.bind(this);
+ 		this.handleCastField = this.handleCastField.bind(this);
+ 		this.onChartTypeChange = this.onChartTypeChange.bind(this);
+-		this.genWuXingDoms = this.genWuXingDoms.bind(this);
+ 		this.genGodsParams = this.genGodsParams.bind(this);
+ 		this.prefetchStepSelect = this.prefetchStepSelect.bind(this);
+ 		this.genRunYearParams = this.genRunYearParams.bind(this);
+@@ -366,13 +374,12 @@ class LiuRengMain extends Component{
+ 			refContext.sanChuanText ? `三传：${refContext.sanChuanText}` : '',
+ 			refContext.dayGanZi ? `日干支：${refContext.dayGanZi}` : '',
+ 		].filter(Boolean).join('；');
+-		let wxdoms = this.genWuXingDoms();
+ 		return (
+ 			<div className="horosa-liureng-page horosa-astro-redesign horosa-liureng-redesign" style={{ height: height, minHeight: height, overflow: 'hidden' }}>
+ 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-liureng-redesign-layout">
+ 					<div className="horosa-astro-redesign-grid horosa-liureng-redesign-grid">
+ 						<div className="horosa-astro-context-panel horosa-astro-input-panel horosa-liureng-input-panel">
+-							{this.renderInputPanel(wxdoms)}
++							{this.renderInputPanel()}
+ 						</div>
+ 						<div className="horosa-chart-stage horosa-chart-stage-redesign horosa-liureng-chart-panel xq-chart-renderer xq-chart-renderer-liureng">
+ 							<div className="horosa-liureng-chart-host">
+@@ -413,8 +420,8 @@ class LiuRengMain extends Component{
+ 								xiaojuMainItems,
+ 								xiaojuReferenceItems,
+ 								overviewItems,
+-								qizhengItems: buildQiZhengItems(chart),
+-								metaItems: this.buildQuickMetaItems(displayRunYear),
++								chart,
++								displayRunYear,
+ 							})}
+ 						</div>
+ 					</div>

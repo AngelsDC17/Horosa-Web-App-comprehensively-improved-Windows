@@ -1,0 +1,36 @@
+--- a/astrostudyui/src/components/jinkou/main/pageState.js
++++ b/astrostudyui/src/components/jinkou/main/pageState.js
+@@ -1,6 +1,7 @@
+ // 页面状态小件:签名比较、深拷贝、起课缓存与排盘设置跨会话保留
+ // 从 JinKouMain.js 按职责拆出(门面保留原导入路径与对外导出;读源码的检查读「子模块 + 门面」全集,见 scripts/source-sets.json)。
+ import { definePageSettings } from '../../../utils/pageSettingsStore';
++import { registerProcessCache } from '../../../utils/processCacheRegistry';
+ 
+ // 签名数组逐元素严格相等(引用/值);用于装配缓存命中判定(只多算、绝不少算)。
+ export function sameSigArr(a, b){
+@@ -60,3 +61,25 @@ export const JINKOU_PAGE_SETTINGS = definePageSettings('horosa.jinkou.settings.v
+ 	soilChangSheng: { def: 'shen', oneOf: ['shen', 'yin'] },
+ 	timeBasis: { def: 'direct', oneOf: ['direct', 'trueSolar'] },
+ });
++
++export const JINKOU_BIRTH_GANZI_MEM = {};
++const JINKOU_BIRTH_GANZI_MAX = 96;
++
++export function rememberBirthGanZi(map, key, val){
++	if(!map || !key || !val){
++		return;
++	}
++	map[key] = val;
++	const keys = Object.keys(map);
++	if(keys.length > JINKOU_BIRTH_GANZI_MAX){
++		delete map[keys[0]];
++	}
++}
++export const JINKOU_GODS_MEM = new Map();
++export const JINKOU_GODS_INFLIGHT = new Map();
++export const JINKOU_RUNYEAR_MEM = new Map();
++export const JINKOU_RUNYEAR_INFLIGHT = new Map();
++registerProcessCache('jinkou.liurengShared', ()=>{
++	JINKOU_GODS_MEM.clear(); JINKOU_GODS_INFLIGHT.clear(); JINKOU_RUNYEAR_MEM.clear(); JINKOU_RUNYEAR_INFLIGHT.clear();
++	Object.keys(JINKOU_BIRTH_GANZI_MEM).forEach((k)=>{ delete JINKOU_BIRTH_GANZI_MEM[k]; });
++});

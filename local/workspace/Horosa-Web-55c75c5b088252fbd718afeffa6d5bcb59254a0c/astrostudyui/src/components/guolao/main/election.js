@@ -84,16 +84,9 @@ export const electionMethods = {
 		});
 	},
 
-	// horosa_guolao_render_memo_v1(PERF-R9 Ship 6):render() 内每次都现造的派生值做**按输入记忆化**。
-	// 三处调用点(择日表/择日轮/左栏)每渲一帧就跑三遍 paramsWithMoiraTransit + WMM 磁偏模型;
-	// 且每次返回新对象 → 下游 memo/浅比较必然失效。键=(fields, moiraTransitTime) 引用,
-	// 与既有 componentDidUpdate 的判变口径(prevState.moiraTransitTime !== this.state.moiraTransitTime)
-	// 完全一致:任一变化即重算,不存在陈旧。
 	memoTransitParams(){
 		const fields = this.props.fields;
 		const tm = this.state.moiraTransitTime;
-		// horosa_slice_prop_cover_v1:上游 v3.13.1 起 paramsWithMoiraTransit 还读「日出口径」—— fields 里没有时回落全局设置,
-		// 全局改了而 fields 引用不变(嵌入宿主不回写)时只按 (fields, time) 记会一直给旧口径,故有效口径一并入键
 		const sm = guolaoSunriseMode(fields);
 		if(this._tpValue && this._tpFields === fields && this._tpTime === tm && this._tpSun === sm){
 			return this._tpValue;
@@ -106,7 +99,6 @@ export const electionMethods = {
 	},
 
 	// 磁偏解析:自行修正=WMM(按择时年月);手动=输入值恒优先。超模型年限打标供角注警示。
-	// horosa_guolao_render_memo_v1:同帧多次调用只算一次(键=electionOptions/fields/moiraTransitTime 引用)。
 	resolveElectionDeclination(){
 		if(this._declValue !== undefined
 			&& this._declEle === this.state.electionOptions

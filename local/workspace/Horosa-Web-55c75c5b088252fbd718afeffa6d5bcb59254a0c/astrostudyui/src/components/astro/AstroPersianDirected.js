@@ -336,7 +336,6 @@ class AstroPersianDirected extends Component{
 			const dt = tm.parse(params.datetime, 'YYYY-MM-DD HH:mm:ss');
 			if(params.dirZone){ dt.setZone(params.dirZone); }
 			if(!this._mounted) return;
-			// horosa_panel_ready_v1:波斯向运盘(中栏盘 + 右栏表同源于 dirChart)落定的那一次 setState。
 			this.setState({ dirChart: result, dirChartSig, params: { ...params, datetime: dt } }, ()=>{ markPanelReady('direction'); });
 		}catch(e){ /* ignore */ }
 	}

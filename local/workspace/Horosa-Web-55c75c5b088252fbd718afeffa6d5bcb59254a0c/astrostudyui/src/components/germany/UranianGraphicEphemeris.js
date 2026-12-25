@@ -196,8 +196,6 @@ export default class UranianGraphicEphemeris extends Component {
 			const res = data && data[Constants.ResultKey] ? data[Constants.ResultKey] : null;
 			if (!res) { settleTrigger(this, 'requestData', ephemTrig, false); }   // request 吞错 resolve 空 → 同参允许重试
 			const rows = res && Array.isArray(res.dailyPositions) ? res.dailyPositions : [];
-			// horosa_panel_ready_v1:图形星历(量化盘第三子页)的折线图与右侧图例全部由 rows 派生,
-			// 这一次 setState 即「面板数据落定」(折叠计算是纯前端同步,随本次 render 一并完成)。
 			if (!this.unmounted) this.setState({ rows, loading: false, note: rows.length ? null : '该区间无星历数据' }, ()=>{
 				markPanelReady('auxchart');
 			});

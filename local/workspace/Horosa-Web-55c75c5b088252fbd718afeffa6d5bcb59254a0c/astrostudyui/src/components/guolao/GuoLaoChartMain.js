@@ -50,12 +50,6 @@ export {
 } from './main/snapshot';
 
 
-// ── horosa_guolao_scu_slice_v1(PERF-R9 Ship 6)────────────────────────────────
-// 原 sCU 是「nextState !== this.state → true」的恒真型:任何一次 setState(哪怕写的是
-// render() 压根不读的字段)都要把 4000 行的整棵树 + SVG 大盘重渲一遍。
-// 白名单只收**经全文核对 render()/render 子例程从不读取**的字段;拿不准的一律不收(判「变了」)。
-//   · tips           —— 仅 onTipClick 写入(2213/2932 两处出现,零读取点);点星提示不该重画整盘。
-//   · electionLoading —— 仅做在途标记,渲染层无任何消费点。
 const GUOLAO_SCU_IGNORED_STATE = {
 	tips: true,
 	electionLoading: true,
@@ -66,11 +60,11 @@ function guolaoStateChangeMatters(prev, next){
 		return false;
 	}
 	if(!prev || !next){
-		return true; // 拿不准 → 判「变了」(正确性优先)
+		return true;
 	}
 	const keys = Object.keys(next);
 	if(keys.length !== Object.keys(prev).length){
-		return true; // 键集变化 → 判「变了」
+		return true;
 	}
 	for(let i = 0; i < keys.length; i += 1){
 		const k = keys[i];
@@ -84,12 +78,6 @@ function guolaoStateChangeMatters(prev, next){
 	return false;
 }
 
-// ── horosa_guolao_stage_memo_v1(PERF-R9 Ship 6)───────────────────────────────
-// 中栏盘面(三种轮盘 + 骨架)独立成 React.memo 边界:GuoLaoMoiraWheel/PickWheel/GuoLaoChart
-// 三者**都没有 sCU**,此前 Main 每重渲一次就把整张 SVG 大盘从头算一遍(几何+神煞环+相位线)。
-// 边界内用到的每一个值都由 props 显式传入(无闭包读 this.state/this.props),故默认浅比较
-// 完备:任一可见输入变化必重渲,零陈旧。transitParams/declination 在 Main 侧做了按输入记忆化
-// (否则每次 render 现造新对象 → 浅比较必失效)。
 const GuoLaoChartStage = memo(function GuoLaoChartStage(props){
 	const {
 		variant, rootValue, value, transitValue, transitParams, transitLoading, moiraRules,
@@ -276,8 +264,6 @@ class GuoLaoChartMain extends Component{
 			// 判读规则三段串行,前两段有缓存、第三段(fetchMoiraQizhengRules,几百 ms 重计算)每步必付。
 			// 登记的预取任务把三段【链式】全预热(与 requestGuolaoBundle 同构:同 params/同
 			// applyGuolaoNodeMode/同 rules 入参形态 → 键逐字节同,真点步进时第三段归零)。
-			// (v3.7.1 收敛注:上游链式单任务取代我方「双任务+禁词精确豁免」形态 —— 链在任务体内
-			//  经 await 续段发规则请求,白名单只见声明路径 '/chart',豁免机制整体退役 #49。)
 			// 🔴 取现时红线:moiraTransitTime 为 null(默认过运=「现在」)时流年/规则两段的键含
 			//    构造时刻的「现在」——真点时刻已变,键不同=预热白打且徒增负载 → 该态只暖本命段。
 			//    键不同也意味着绝不会错误命中旧「现在」(无「今天被冻住」降级)。
@@ -336,8 +322,7 @@ class GuoLaoChartMain extends Component{
 
 
 	// WP-H-2 极速化:重 wrapper sCU —— 全 props 机械浅比(函数型跳过,详 wrapperPropsEqual);
-	// state 变化改为**按字段**判定(horosa_guolao_scu_slice_v1):只有当变的字段全部落在
-	// 「render() 从不读」白名单里时才跳过,其余一律照旧重渲。
+	// state 任一引用变照常重渲(setState 恒换引用,此比既完整又廉价)。
 	// 收益:宿主因无关状态重渲时,本重组件整树不再白跑。关 chartSCU 开关 = 恒重渲旧行为。
 	shouldComponentUpdate(nextProps, nextState){
 		if(guolaoStateChangeMatters(this.state, nextState)){
@@ -444,8 +429,6 @@ class GuoLaoChartMain extends Component{
 		}
 	}
 
-	// horosa_guolao_render_slice_v1(W3d-G0):派生盘单键缓存(chartObj/aspects/lots 三引用命中
-	// 即复用同一派生对象)—— 见 render 内注记。
 	getDerivedChart(chartObj){
 		if(!chartObj){
 			return {};
@@ -468,11 +451,6 @@ class GuoLaoChartMain extends Component{
 		}
 
 		let chartObj = this.state.chartObj;
-		// horosa_guolao_render_slice_v1(PERF-R12 W3d-G0):渲染期变异根除 —— 旧写法在 render 里
-		// 就地把 aspects/lots 挂到 state 里的 chartObj.chart 上(同引用被悄悄改写 = 任何按引用
-		// 比较的 memo 边界语义被毁;对抗校验点名「先修这处再上 memo」)。改为**带单键缓存的派生
-		// 浅拷贝**:同一 chartObj ⇒ 同一派生引用(下游 React.memo 行为与旧同引用路径逐帧等价),
-		// 换盘才换引用;state 对象从此只读。
 		let chart = this.getDerivedChart(chartObj);
 		// 赤仪上升取法(经典档只把上升点的 ra 换成东点黄经;黄仪恒原样):三种盘式、右栏同一份盘数据
 		const ascRaMode = guolaoAscRaModeOf(chart, this.props.fields);

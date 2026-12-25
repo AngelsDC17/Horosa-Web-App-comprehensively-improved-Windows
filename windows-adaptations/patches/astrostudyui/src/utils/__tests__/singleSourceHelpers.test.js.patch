@@ -1,0 +1,16 @@
+--- a/astrostudyui/src/utils/__tests__/singleSourceHelpers.test.js
++++ b/astrostudyui/src/utils/__tests__/singleSourceHelpers.test.js
+@@ -126,10 +126,11 @@ describe('读源码的导入锁一律按 AST 认 import', () => {
+ 		expect(hits).toEqual([]);
+ 	});
+ 	// 发布前自检的 pf_imports(preflight/import_specs.js)用同一份助手:排版 / 先后 / 同条多名都认,少一个名字、只写在注释里都红
+-	test('预检的导入判据与本助手同口径', () => {
++	const PF_IMPORT_SPECS = path.resolve(SRC, '..', '..', '..', 'Horosa_Desktop_Installer', 'scripts', 'preflight', 'import_specs.js');
++	(fs.existsSync(PF_IMPORT_SPECS) ? test : test.skip)('预检的导入判据与本助手同口径', () => {
+ 		const os = require('os');
+ 		const { execFileSync } = require('child_process');
+-		const cli = path.resolve(SRC, '..', '..', '..', 'Horosa_Desktop_Installer', 'scripts', 'preflight', 'import_specs.js');
++		const cli = PF_IMPORT_SPECS;
+ 		const ui = path.resolve(SRC, '..');
+ 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-imports-'));
+ 		const run = (code, stmt) => {

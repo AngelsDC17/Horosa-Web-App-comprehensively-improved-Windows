@@ -1,0 +1,97 @@
+--- a/astrostudyui/src/components/lrzhan/main/requests.js
++++ b/astrostudyui/src/components/lrzhan/main/requests.js
+@@ -15,6 +15,7 @@ import { stepPrefetchEnabled, stepSelectPrefetchEnabled } from '../../../utils/p
+ import { armStepPrefetch } from '../../../utils/stepPrefetchArm';
+ import { buildBirthFields, extractGanZi, resolveGuaYearGanZi, MaleRunYearList, FemaleRunYearList, calcRunYearLocal, getSolarYearFromField } from './birthRunYear';
+ import { getAppliedBirth, clonePlain, buildCacheKey, pushCache } from './panData';
++import { markPanelReady } from '../../../utils/perfMark';
+ 
+ export const requestMethods = {
+ 	genRunYearParams(){
+@@ -224,7 +225,8 @@ export const requestMethods = {
+ 		};
+ 
+ 		this.setState(st, ()=>{
+-			this.requestRunYear();
++			const markReady = ()=>{ markPanelReady('liureng'); };
++			Promise.resolve(this.requestRunYear()).then(markReady, markReady);
+ 			this.saveLiuRengAISnapshot(params, result.liureng, this.state.runyear, wx, this.state.guireng);
+ 		});
+ 	},
+@@ -278,44 +280,45 @@ export const requestMethods = {
+ 		let result = fallbackRunYear ? { ...fallbackRunYear } : {};
+ 		const runyearKey = buildCacheKey(params);
+ 		try{
+-			let serverRes = {};
+-			const localRunyearHit = runyearKey ? getLiurengRunyearLocalCache(runyearKey) : null;
+-			if(runyearKey && this.runYearServerCache.has(runyearKey)){
+-				serverRes = clonePlain(this.runYearServerCache.get(runyearKey)) || {};
+-			}else if(runyearKey && this.runYearServerInflight.has(runyearKey)){
+-				serverRes = clonePlain(await this.runYearServerInflight.get(runyearKey)) || {};
+-				if(stale()){ return; }
+-			}else if(localRunyearHit){
+-				serverRes = clonePlain(localRunyearHit) || {};
+-				pushCache(this.runYearServerCache, runyearKey, clonePlain(serverRes), 96);
+-			}else{
+-				const req = request(`${Constants.ServerRoot}/liureng/runyear`, {
+-					body: JSON.stringify(params),
+-					silent: true,
+-				}).then((data)=>{
+-					return data && data[Constants.ResultKey] ? { ...data[Constants.ResultKey] } : {};
+-				}).finally(()=>{
+-					if(runyearKey){
+-						this.runYearServerInflight.delete(runyearKey);
+-					}
+-				});
+-				if(runyearKey){
+-					this.runYearServerInflight.set(runyearKey, req);
+-				}
+-				serverRes = await req;
+-				if(runyearKey){
++			const serverResPromise = (async ()=>{
++				let serverRes = {};
++				const localRunyearHit = runyearKey ? getLiurengRunyearLocalCache(runyearKey) : null;
++				if(runyearKey && this.runYearServerCache.has(runyearKey)){
++					serverRes = clonePlain(this.runYearServerCache.get(runyearKey)) || {};
++				}else if(runyearKey && this.runYearServerInflight.has(runyearKey)){
++					serverRes = clonePlain(await this.runYearServerInflight.get(runyearKey)) || {};
++				}else if(localRunyearHit){
++					serverRes = clonePlain(localRunyearHit) || {};
+ 					pushCache(this.runYearServerCache, runyearKey, clonePlain(serverRes), 96);
+-					setLiurengRunyearLocalCache(runyearKey, clonePlain(serverRes));
++				}else{
++					const req = request(`${Constants.ServerRoot}/liureng/runyear`, {
++						body: JSON.stringify(params),
++						silent: true,
++					}).then((data)=>{
++						return data && data[Constants.ResultKey] ? { ...data[Constants.ResultKey] } : {};
++					}).finally(()=>{
++						if(runyearKey){
++							this.runYearServerInflight.delete(runyearKey);
++						}
++					});
++					if(runyearKey){
++						this.runYearServerInflight.set(runyearKey, req);
++					}
++					serverRes = await req;
++					if(runyearKey){
++						pushCache(this.runYearServerCache, runyearKey, clonePlain(serverRes), 96);
++						setLiurengRunyearLocalCache(runyearKey, clonePlain(serverRes));
++					}
+ 				}
+-				if(stale()){ return; }
+-			}
++				return serverRes;
++			})();
++			const [serverRes, birthGanZi] = await Promise.all([serverResPromise, this.requestBirthYearGanZi()]);
++			if(stale()){ return; }
+ 			result = {
+ 				...serverRes,
+ 				...result,
+ 			};
+ 			const guaGanZi = extractGanZi(params.guaYearGanZi) || resolveGuaYearGanZi(this.state.liureng);
+-			const birthGanZi = await this.requestBirthYearGanZi();
+-			if(stale()){ return; }
+ 			let localRunYear = calcRunYearLocal(
+ 				birthGanZi,
+ 				guaGanZi,

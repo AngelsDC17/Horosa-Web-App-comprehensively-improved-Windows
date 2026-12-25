@@ -1,0 +1,23 @@
+--- a/astrostudyui/src/components/shusuan/ZhengChuanMain.js
++++ b/astrostudyui/src/components/shusuan/ZhengChuanMain.js
+@@ -25,6 +25,7 @@ import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
+ import { SCHOOL_LABEL } from './zhengchuanSchools';
+ import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
+ import { chartDayBoundary } from '../../utils/dayBoundaryResolve';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ 
+ const { TabPane } = Tabs;
+ 
+@@ -351,7 +352,11 @@ class ZhengChuanMain extends Component {
+ 				size="small"
+ 				className="horosa-huangji-tabs horosa-zhengchuan-tabs"
+ 			>
+-				{list.map((x) => <TabPane tab={x.label} key={x.key} forceRender>{x.node}</TabPane>)}
++			{list.map((x) => (
++				<TabPane tab={x.label} key={x.key} forceRender>
++					<FreezeSubTab active={active === x.key} eager>{x.node}</FreezeSubTab>
++				</TabPane>
++			))}
+ 			</Tabs>
+ 		);
+ 	}

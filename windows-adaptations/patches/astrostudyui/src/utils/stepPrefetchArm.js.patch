@@ -1,0 +1,42 @@
+--- a/astrostudyui/src/utils/stepPrefetchArm.js
++++ b/astrostudyui/src/utils/stepPrefetchArm.js
+@@ -69,11 +69,38 @@ export function shouldArmForTab(tabKey){
+ 	return !!tabKey && !NO_ARM_TABS.has(tabKey);
+ }
+ 
+-export function reportStepUnit(tabKey, unit){
++const stepStreakByTab = new Map();
++const STREAK_GAP_MS = 2000;
++
++export function reportStepUnit(tabKey, unit, dir){
+ 	if(tabKey && unit){
+ 		lastUnitByTab.set(tabKey, unit);
+ 		lastUnitGlobal = unit;
+ 	}
++	try{
++		if(!tabKey){ return; }
++		if(dir === 1 || dir === -1){
++			const now = Date.now();
++			const prev = stepStreakByTab.get(tabKey);
++			if(prev && prev.dir === dir && prev.unit === unit && (now - prev.at) < STREAK_GAP_MS){
++				stepStreakByTab.set(tabKey, { dir, unit, at: now, count: prev.count + 1 });
++			}else{
++				stepStreakByTab.set(tabKey, { dir, unit, at: now, count: 1 });
++			}
++		}else{
++			stepStreakByTab.delete(tabKey);
++		}
++	}catch(e){ }
++}
++
++export function stepStreak(tabKey){
++	try{
++		const s = tabKey && stepStreakByTab.get(tabKey);
++		if(s){
++			return { count: s.count, dir: s.dir, at: s.at, unit: s.unit };
++		}
++	}catch(e){ }
++	return { count: 0, dir: 0, at: 0, unit: null };
+ }
+ 
+ export function currentStepUnit(tabKey){

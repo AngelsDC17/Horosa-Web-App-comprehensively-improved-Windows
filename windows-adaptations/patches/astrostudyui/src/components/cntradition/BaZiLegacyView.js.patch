@@ -1,0 +1,92 @@
+--- a/astrostudyui/src/components/cntradition/BaZiLegacyView.js
++++ b/astrostudyui/src/components/cntradition/BaZiLegacyView.js
+@@ -13,6 +13,7 @@ import ZiHeCong from './ZiHeCong';
+ import { baziAgeText } from './baziAgeText';
+ import { addDisplayYears } from '../../utils/dateStrSafe';
+ import ExternalLink from '../common/ExternalLink';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ 
+ const TabPane = Tabs.TabPane;
+ 
+@@ -517,39 +518,70 @@ export class BaZiLegacyMain extends Component{
+ }
+ 
+ export class BaZiLegacyInfoPanel extends Component{
++	constructor(props){
++		super(props);
++		this.state = {
++			legacyTab: 'overview',
++		};
++		this.changeLegacyTab = this.changeLegacyTab.bind(this);
++	}
++
++	changeLegacyTab(key){
++		this.setState({
++			legacyTab: key,
++		});
++	}
++
+ 	render(){
+ 		const bazi = this.props.value || {};
+ 		const four = bazi.fourColumns || {};
+ 		const ageStyle = this.props.ageStyle || 'nominal';   // 「年龄」档下传三处岁数(行运概略 / 大运 / 小运)
+ 		const height = this.props.height || 760;
+ 		const legacyHeight = typeof height === 'number' ? height + 130 : height;
++		const cur = this.state.legacyTab;
+ 		return (
+-			<Tabs className="horosa-bazi-legacy-tabs" defaultActiveKey="overview">
++			<Tabs className="horosa-bazi-legacy-tabs" activeKey={cur} onChange={this.changeLegacyTab}>
+ 				<TabPane tab="行运概略" key="overview">
+-					<div className="horosa-bazi-legacy-overview-adapt">
+-						<MainDirectionSimple value={bazi} height={legacyHeight} ageStyle={ageStyle} />
+-					</div>
++					<FreezeSubTab active={cur === 'overview'}>{()=>(
++						<div className="horosa-bazi-legacy-overview-adapt">
++							<MainDirectionSimple value={bazi} height={legacyHeight} ageStyle={ageStyle} />
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="卦释" key="gua">
+-					<FourZhuGuaDesc value={four} height={legacyHeight} />
++					<FreezeSubTab active={cur === 'gua'}>{()=>(
++						<FourZhuGuaDesc value={four} height={legacyHeight} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="十二长生" key="zhangsheng">
+-					<BaZiZhangSheng value={bazi} height={legacyHeight} />
++					<FreezeSubTab active={cur === 'zhangsheng'}>{()=>(
++						<BaZiZhangSheng value={bazi} height={legacyHeight} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="神煞" key="gods">
+-					<Gods value={four} height={legacyHeight} />
++					<FreezeSubTab active={cur === 'gods'}>{()=>(
++						<Gods value={four} height={legacyHeight} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="大运" key="main">
+-					<MainDirection value={bazi} height={legacyHeight} ageStyle={ageStyle} />
++					<FreezeSubTab active={cur === 'main'}>{()=>(
++						<MainDirection value={bazi} height={legacyHeight} ageStyle={ageStyle} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="小运" key="small">
+-					<SmallDirection value={bazi} height={legacyHeight} ageStyle={ageStyle} />
++					<FreezeSubTab active={cur === 'small'}>{()=>(
++						<SmallDirection value={bazi} height={legacyHeight} ageStyle={ageStyle} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="天干" key="gan">
+-					<GanHeCong value={four} height={legacyHeight} />
++					<FreezeSubTab active={cur === 'gan'}>{()=>(
++						<GanHeCong value={four} height={legacyHeight} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="地支" key="zhi">
+-					<ZiHeCong value={four} height={legacyHeight} />
++					<FreezeSubTab active={cur === 'zhi'}>{()=>(
++						<ZiHeCong value={four} height={legacyHeight} />
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 			</Tabs>
+ 		);

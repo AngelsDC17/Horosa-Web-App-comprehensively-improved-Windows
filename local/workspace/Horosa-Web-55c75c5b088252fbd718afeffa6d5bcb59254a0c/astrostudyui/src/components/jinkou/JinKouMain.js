@@ -81,7 +81,6 @@ class JinKouMain extends Component{
 		};
 
 		this.unmounted = false;
-		// horosa_kentang_result_cache_v1:命中模块级 LRU(切页往返 0 请求);关闸=每实例独立(旧行为)。
 		const jkShareCache = techniqueResultCacheEnabled();
 		this.birthYearGanZiCache = jkShareCache ? JINKOU_BIRTH_GANZI_MEM : {};
 		// 金口数据装配缓存(单槽 last-result):render() 每次都调 assembleJinKouData→buildJinKouData(引擎)。

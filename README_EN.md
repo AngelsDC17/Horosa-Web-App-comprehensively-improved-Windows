@@ -340,7 +340,7 @@ Every Horosa AI tool (records, chart casting, synastry data, election by school,
 No. Download `Horosa-Setup-3.17.0.exe` from the latest release.
 
 **Do I need to install Python or Java myself?**
-No. The Windows installer carries the runtime the released app needs. The first launch is a little slower while those pieces are extracted and verified locally; later launches reuse the cache.
+No. The installer brings everything the app needs, and the first launch is as fast as later ones.
 
 **Why are there other files in the release?**
 `latest.yml`, `.blockmap`, `SHA256SUMS.txt` and `horosa-update.sig` support the in-app updater and verification. For end users, `Horosa-Setup-3.17.0.exe` is the only thing that matters.
@@ -364,7 +364,7 @@ Some antivirus products occasionally flag the bundled Python/Java runtime. Add t
 From this version on, calls between Horosa's own local services always go direct and never through the system proxy (AI providers and web search still use the proxy as before), so charts work with a system proxy turned on; if something still fails, restart Horosa once.
 
 **How much disk space do I need, and does the install path matter?**
-Have at least 6 GB free when installing (~2 GB program, ~1.4 GB runtime extracted on first launch, plus caches). Keep the install path under 100 characters and avoid drive roots or system folders — the installer enforces both and suggests a dedicated folder such as `C:\Horosa`.
+Have at least 5 GB free when installing (the installed program takes about 1.4 GB, the rest is used while installing and updating). Keep the install path under 100 characters and avoid drive roots or system folders — the installer enforces both and suggests a dedicated folder such as `C:\Horosa`.
 
 **Does Horosa work fully offline?**
 Yes. Every computation runs locally; no internet is needed to install or use it. The network is only touched to check GitHub for updates — if that is unreachable, the app simply keeps working, and you can update manually by downloading a newer installer. (Advanced: the `HOROSA_UPDATE_FEED_URL` environment variable points the updater at a custom feed.)

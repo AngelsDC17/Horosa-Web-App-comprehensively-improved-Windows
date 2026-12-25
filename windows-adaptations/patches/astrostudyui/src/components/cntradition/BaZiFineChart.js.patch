@@ -1,0 +1,33 @@
+--- a/astrostudyui/src/components/cntradition/BaZiFineChart.js
++++ b/astrostudyui/src/components/cntradition/BaZiFineChart.js
+@@ -1,5 +1,6 @@
+ import React, { Component } from 'react';
+ import { XQDesignScaleBox } from '../xq-ui';
++import { chartSCUEnabled } from '../../utils/perfFlags';
+ import { BaZiMsg } from '../../msg/bazimsg';
+ import { getSelfZuo, hiddenStemsOf, xunKongOf, baziFlowYearOfDate, ZHI_LIUHE_PAIRS } from '../../utils/baziLunarLocal';
+ import { filterShenShaByGroups } from '../../utils/baziShenShaLocal';
+@@ -371,6 +372,23 @@ export function baziFineDesignWidth(colCount, isSimple){
+ }
+ 
+ class BaZiFineChart extends Component{
++	shouldComponentUpdate(nextProps){
++		if(!chartSCUEnabled()){
++			return true;
++		}
++		return nextProps.value !== this.props.value
++			|| nextProps.mode !== this.props.mode
++			|| nextProps.flowSelection !== this.props.flowSelection
++			|| nextProps.showRelations !== this.props.showRelations
++			|| nextProps.cangVersion !== this.props.cangVersion
++			|| nextProps.onlyZiGanShen !== this.props.onlyZiGanShen
++			|| nextProps.fields !== this.props.fields
++			|| nextProps.school !== this.props.school
++			|| nextProps.showSchoolMarks !== this.props.showSchoolMarks
++			|| nextProps.showShenSha !== this.props.showShenSha
++			|| nextProps.shenshaGroups !== this.props.shenshaGroups;
++	}
++
+ 	hasDirection(rec){
+ 		return !!(rec && Array.isArray(rec.direction) && rec.direction.length);
+ 	}

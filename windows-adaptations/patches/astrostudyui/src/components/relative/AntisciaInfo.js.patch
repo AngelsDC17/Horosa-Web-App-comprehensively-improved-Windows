@@ -1,0 +1,28 @@
+--- a/astrostudyui/src/components/relative/AntisciaInfo.js
++++ b/astrostudyui/src/components/relative/AntisciaInfo.js
+@@ -3,7 +3,6 @@ import { Row, Col, Divider, } from 'antd';
+ import * as AstroConst from '../../constants/AstroConst';
+ import * as AstroText from '../../constants/AstroText';
+ import * as AstroHelper from '../astro/AstroHelper';
+-import { randomStr} from '../../utils/helper'
+ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText, } from '../../utils/planetHouseInfo';
+ import { buildMeaningTipByCategory, } from '../astro/AstroMeaningData';
+ import { isMeaningEnabled, wrapWithMeaning, } from '../astro/AstroMeaningPopover';
+@@ -57,7 +56,7 @@ class AntisciaInfo extends Component{
+ 		let anti = chart.antiscias;
+ 
+ 		let divs = [];
+-		let divider = (<Divider key={randomStr(8)} orientation="left">映点</Divider>);
++		let divider = (<Divider key="divider-antiscia" orientation="left">映点</Divider>);
+ 		divs.push(divider);
+ 		for(let idx=0; idx<anti.length; idx++){
+ 			let obj = anti[idx];
+@@ -85,7 +84,7 @@ class AntisciaInfo extends Component{
+ 			divs.push(dom);
+ 		}
+ 
+-		divider = (<Divider key={randomStr(8)} orientation="left">反映点</Divider>);
++		divider = (<Divider key="divider-cantiscia" orientation="left">反映点</Divider>);
+ 		divs.push(divider);
+ 		let canti = chart.cantiscias;
+ 		for(let idx=0; idx<canti.length; idx++){

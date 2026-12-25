@@ -8,8 +8,6 @@ const SRC = path.resolve(__dirname, '..', '..');
 const UI = path.resolve(SRC, '..');
 const REPO = path.resolve(UI, '..', '..');
 const FACADES = Object.keys(SOURCE_SETS);
-// horosa_ws_dirname_agnostic_v1(Windows 侧移植适配):上游按 `REPO/Horosa-Web/astropy` 定位,把工作区目录名写死成 Horosa-Web;
-// Windows 侧工作区带哈希后缀(Horosa-Web-<sha>)⇒ pySets 九条全 ENOENT。改为本 UI 根的同级 astropy:macOS 上解析到同一目录(行为等价)。
 const ASTROPY = path.join(UI, '..', 'astropy');
 const PY_FACADES = Object.keys(PY_SOURCE_SETS);
 const pyModule = (rel)=>rel.replace(/\.py$/, '').split('/').join('.');
@@ -187,8 +185,6 @@ describe('拆成子模块的大文件 · 登记表合同', ()=>{
 		expect({ depth, min }).toEqual({ depth: 0, min: 0 });
 	});
 
-	// horosa_win_shell_layout_v1(Windows 侧移植适配):这一条核 macOS 发布预检(Horosa_Desktop_Installer/scripts/preflight)读同一份登记表;
-	// Windows 发布自检(release_selfcheck.py)的哨兵按具体文件钉,不读登记表(上游再拆文件 = 哨兵直接红,按新落点改钉)。只在预检脚本缺席时跳过。
 	(fs.existsSync(path.join(REPO, 'Horosa_Desktop_Installer', 'scripts', 'preflight', 'lib.sh')) ? it : it.skip)('🔴 发布前自检与检查器读的是同一份登记表', ()=>{
 		const lib = fs.readFileSync(path.join(REPO, 'Horosa_Desktop_Installer', 'scripts', 'preflight', 'lib.sh'), 'utf8');
 		expect(lib).toContain('PF_SRC_SETS_JSON="${REPO_ROOT}/Horosa-Web/astrostudyui/scripts/source-sets.json"');
@@ -407,8 +403,6 @@ describe('读源码的测试 · 写法合同(全集读法不许被绕过 / 截�
 				if(new RegExp(`['"\`]${segs[segs.length - 2]}['"\`]\\s*,\\s*['"\`]${segs[segs.length - 1].replace('.', '\\.')}['"\`]`).test(src)){ return true; }
 				return [...src.matchAll(/['"\`](\.\.?\/[^'"\`\n]+)['"\`]/g)].some((m)=>path.resolve(path.dirname(f), m[1]) === path.join(SRC, rel));
 			}).map(([rel])=>rel);
-			// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):登记表 WHOLE_TREE_WALKERS 的键是正斜杠相对路径,
-			// path.relative 在 Windows 给反斜杠 ⇒ 登记过的走查测试一律查不到、整条假红。归一到 POSIX 分隔符(macOS 上为 no-op)。
 			const rel = path.relative(SRC, f).split(path.sep).join('/');
 			if(named.length && !WHOLE_TREE_WALKERS[rel]){ bad.push(`${rel} → ${named.join(' ')}`); }
 		});

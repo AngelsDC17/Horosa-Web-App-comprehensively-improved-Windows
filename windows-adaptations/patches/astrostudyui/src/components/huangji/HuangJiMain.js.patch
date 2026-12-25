@@ -1,0 +1,83 @@
+--- a/astrostudyui/src/components/huangji/HuangJiMain.js
++++ b/astrostudyui/src/components/huangji/HuangJiMain.js
+@@ -15,6 +15,8 @@ import { postKentang } from '../../services/kentangPost';
+ import { stepPrefetchEnabled, kentangCacheEnabled, flagEnabled } from '../../utils/perfFlags';
+ import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
+ import { formatHumanValue } from '../../utils/humanReadableFields';
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ 
+ import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
+ import { parseFieldsDateTimeWithDayBoundary } from '../../utils/fieldsDateTime';
+@@ -502,6 +504,20 @@ class HuangJiMain extends Component{
+ 		});
+ 	}
+ 
++	getStepPrefetchTasks(steppedFields){
++		try{
++			if(!parseFieldsDateTimeWithDayBoundary(steppedFields)){ return []; }
++			const payload = this.buildPanPayload(steppedFields);
++			return [{
++				name: 'wangji',
++				path: '/wangji/pan',
++				run: ()=> postWangJi('pan', payload).catch(()=>{ }),
++			}];
++		}catch(e){
++			return [];
++		}
++	}
++
+ 	async fetchPan(fields){
+ 		const payload = this.buildPanPayload(fields);
+ 		if(!payload){
+@@ -523,6 +539,7 @@ class HuangJiMain extends Component{
+ 				return;
+ 			}
+ 			this.setState({ pan, panSig: castSig, xinyi, loading: false }, ()=>{
++				markPanelReady('cnyibu');
+ 				const snapOpts = { classicSectionIndex: this.state.classicSectionIndex };
+ 				saveModuleAISnapshotLazy('huangji', ()=>buildSnapshotText(pan, xinyi, snapOpts));
+ 			});
+@@ -925,23 +942,33 @@ class HuangJiMain extends Component{
+ 		return (
+ 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
+ 				<TabPane tab="概览" key="overview">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(pan ? (pan.sections || []).slice(0, 2) : [])}
+-					</div>
++					<FreezeSubTab active={activeKey === 'overview'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(pan ? (pan.sections || []).slice(0, 2) : [])}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="卦象" key="gua">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(pan ? (pan.sections || []).slice(2, 4) : [])}
+-					</div>
++					<FreezeSubTab active={activeKey === 'gua'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(pan ? (pan.sections || []).slice(2, 4) : [])}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="心易" key="xinyi">
+-					<div className="horosa-huangji-section-list">{this.renderXinyi()}</div>
++					<FreezeSubTab active={activeKey === 'xinyi'}>{() => (
++						<div className="horosa-huangji-section-list">{this.renderXinyi()}</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="经典" key="classics">
+-					<div className="horosa-huangji-section-list">{this.renderClassics()}</div>
++					<FreezeSubTab active={activeKey === 'classics'}>{() => (
++						<div className="horosa-huangji-section-list">{this.renderClassics()}</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="年表" key="history">
+-					<div className="horosa-huangji-section-list">{this.renderHistory()}</div>
++					<FreezeSubTab active={activeKey === 'history'}>{() => (
++						<div className="horosa-huangji-section-list">{this.renderHistory()}</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 			</Tabs>
+ 		);

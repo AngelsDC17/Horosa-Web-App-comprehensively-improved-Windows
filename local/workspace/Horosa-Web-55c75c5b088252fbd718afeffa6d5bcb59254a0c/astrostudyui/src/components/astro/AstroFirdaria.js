@@ -10,9 +10,6 @@ import styles from '../../css/styles.less';
 import { XQTable as Table, XQSideNote } from '../xq-ui';
 import { getFirdariaInterp } from '../../utils/firdariaInterp';
 import { markPanelReady } from '../../utils/perfMark';
-// horosa_stable_react_keys_v1(PERF-R9):本文件的 React key 已从 randomStr(8) 改为内容派生的稳定 key。
-// 随机 key 每次渲染都变 → React 无法 diff → 整棵子树卸载重建。此标记供 apply.sh 的
-// 幂等守卫与发布哨兵定位;删除它会让重同步后无法自动还原本改动。
 
 class AstroFirdaria extends Component{
 
@@ -55,9 +52,6 @@ class AstroFirdaria extends Component{
 			this.showMeaning = this.showMeaning.bind(this);
 		}
 
-	// horosa_panel_ready_v1:本技法无自有请求 —— 法达运期表整份来自 chartObj.predictives.firdaria,
-	// 「数据落定」就是拿到新盘对象后的这一次渲染提交(markPanelReady 内部再等双 rAF 逼近「已绘」)。
-	// 故接在 componentDidUpdate 的 value 变更分支上,与带回调的技法同口径。
 	componentDidUpdate(prevProps){
 		if(prevProps.value !== this.props.value){
 			markPanelReady('direction');

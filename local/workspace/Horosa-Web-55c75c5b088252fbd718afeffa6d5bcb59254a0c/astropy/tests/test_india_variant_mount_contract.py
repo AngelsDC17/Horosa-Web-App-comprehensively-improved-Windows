@@ -242,9 +242,6 @@ def test_every_engine_variant_changes_the_response():
 
 
 def _platform_tail_mismatches(fresh, fixture, path=''):
-    """horosa_win_float_tail_v1(Windows 侧移植适配):夹具在 macOS 上生成,Windows 的 libm / 星历浮点运算尾数与之差 1e-12 级
-    (本机实测 916 处:浮点相对差最大 1.6e-12、ISO 时刻最大差 21µs,结构 / 键 / 字符串零差)。逐叶比:结构、键、字符串、整数、
-    布尔一律全等;只有浮点允许相对 1e-9 以内、ISO 时刻允许 1ms 以内的平台尾差。返回不满足的叶路径。"""
     from datetime import datetime
     if isinstance(fresh, dict) and isinstance(fixture, dict):
         if set(fresh) != set(fixture):
@@ -270,7 +267,6 @@ def _platform_tail_mismatches(fresh, fixture, path=''):
 def test_fixture_is_the_service_output():
     """夹具 = 现行引擎输出(按记录的样例盘重算逐位比)。引擎口径变了 → 重生成夹具,前端合同随之重判。"""
     fresh = build_contract(search=False)
-    # horosa_win_float_tail_v1:macOS(夹具生成平台)逐字节照比;其它平台逐叶比,只放过浮点 / 时刻的平台尾差(见上)。
     if sys.platform == 'darwin':
         assert _dump(fresh) == FIXTURE.read_text(encoding='utf-8')
     else:

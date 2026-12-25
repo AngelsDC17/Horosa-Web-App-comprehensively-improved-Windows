@@ -222,12 +222,6 @@ export function classicalCalibreSig(params){
 	return JSON.stringify(Object.keys(ov).sort().reduce((acc, k)=>{ acc[k] = ov[k]; return acc; }, {}));
 }
 
-// PERF-R9 Ship 7(数据层空闲预热):分至图的 /jieqi/year 年表。
-// 构参与组件 genSeedParams(=genParams(false))【逐字段同序同值】—— 经 fieldsToState 拿到
-// 与组件挂载后完全相同的取数口径,再走 fetchPreciseJieqiYear(技法自己的 L1/localStorage/
-// inflight 三层入口)⇒ 用户首点分至页即命中。
-// ⚠️ 本条是【重端点】,故在预热组里排最后一位(前面的轻端点先付,交互随时让路)。
-// silent(fetchPreciseJieqiYear 内置)、丢结果、绝不 dispatch/setState;失败静默。
 export async function warmJieqiYear(fields){
 	try{
 		if(!fields || !fields.date || !fields.date.value || !fields.date.value.format){
@@ -253,6 +247,6 @@ export async function warmJieqiYear(fields){
 			lateZiHourUseNextDay: defaultLateZiHourUseNextDay(),
 		});
 	}catch(e){
-		return null;   // 预热失败静默:首点回到冷即付的现状
+		return null;
 	}
 }

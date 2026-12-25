@@ -1,0 +1,13 @@
+--- a/astrostudyui/src/utils/localcharts.js
++++ b/astrostudyui/src/utils/localcharts.js
+@@ -27,6 +27,10 @@ export function listLocalCharts(filter){
+ 	return store.list(filter);
+ }
+ 
++export function localChartsVersion(){
++	return store.getWriteVersion();
++}
++
+ // 标签筛选下拉的选项源:本地库全量聚合去重(与筛选判据同源;详见内核 listTags)。
+ export function listLocalChartTags(){
+ 	return store.listTags();

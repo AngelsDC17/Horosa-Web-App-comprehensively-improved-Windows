@@ -133,8 +133,6 @@ class AstroPrimaryDirection extends Component{
 	}
 
 	componentDidUpdate(prevProps){
-		// horosa_panel_ready_v1:主限法表格页「画完」= 新 value(chartObj)带着新 PD 数据渲染的这一帧。
-		// 打在 props 同步守卫**之前** —— 否则「只换时间、pd 配置不变」的绝大多数交互会被 return 掉、永远不打点。
 		if(prevProps.value !== this.props.value){
 			markPanelReady('direction');
 		}

@@ -37,8 +37,6 @@ class FigureError(Exception):
 def root() -> str:
     base = os.environ.get("HOROSA_DATA_DIR")
     if not base and os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        # horosa_win_dianji_data_dir_v1:Windows 上与桌面版其余本机数据同根(%LOCALAPPDATA%\HorosaDesktop),
-        # 不在用户目录里另造 Library\… 一棵树(Python 在 Windows 上按 USERPROFILE 展开 ~),也不落到盘根 \tmp。
         base = os.path.join(os.environ["LOCALAPPDATA"], "HorosaDesktop")
     if not base:
         home = os.path.expanduser("~")

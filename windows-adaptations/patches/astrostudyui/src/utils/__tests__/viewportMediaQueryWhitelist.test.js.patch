@@ -1,0 +1,29 @@
+--- a/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
++++ b/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
+@@ -154,14 +154,24 @@ describe('antd 栅格视口断点白名单(同病:按物理视口 matchMedia)',
+ // 这三页一处视口宽高媒体查询都不许有(空白名单)。
+ describe('壳内三页零视口宽高媒体查询', ()=>{
+ 	const WEB = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/web');
+-	it('web/ 下的 css / html / js 没有一处宽高媒体查询', ()=>{
++	const HAS_TAURI_WEB = fs.existsSync(WEB);
++	const WIN_SHELL = path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron');
++	const WIN_PAGES = ['loading.html', 'update-progress.html'];
++	const HAS_WIN_SHELL = WIN_PAGES.every((f)=>fs.existsSync(path.join(WIN_SHELL, f)));
++	(HAS_TAURI_WEB ? it : it.skip)('web/ 下的 css / html / js 没有一处宽高媒体查询', ()=>{
+ 		const found = {};
+ 		fs.readdirSync(WEB).filter((f)=>/\.(css|html|js)$/.test(f) && f !== 'shell_hant_table.js').forEach((f)=>{
+ 			Object.assign(found, countsIn(fs.readFileSync(path.join(WEB, f), 'utf8'), f));
+ 		});
+ 		expect(Object.keys(found)).toEqual([]);
+ 	});
+-	it('扫描范围确实含偏好 / 诊断 / 启动三页的样式', ()=>{
++	(HAS_TAURI_WEB ? it : it.skip)('扫描范围确实含偏好 / 诊断 / 启动三页的样式', ()=>{
+ 		['settings.css', 'diagnostics.css', 'style.css'].forEach((f)=>expect(fs.existsSync(path.join(WEB, f))).toBe(true));
+ 	});
++	(HAS_WIN_SHELL ? it : it.skip)('Windows 壳两页(启动窗口 / 下载进度窗)没有一处宽高媒体查询', ()=>{
++		const found = {};
++		WIN_PAGES.forEach((f)=>{ Object.assign(found, countsIn(fs.readFileSync(path.join(WIN_SHELL, f), 'utf8'), f)); });
++		expect(Object.keys(found)).toEqual([]);
++		expect(Object.keys(countsIn('@media (max-width: 720px) { .a { color: red; } }', 'probe.css')).length).toBe(1);
++	});
+ });

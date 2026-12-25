@@ -1,0 +1,26 @@
+--- a/astrostudyui/src/components/dunjia/main/compute.js
++++ b/astrostudyui/src/components/dunjia/main/compute.js
+@@ -20,6 +20,7 @@ import { BAGONG_PALACE_ORDER } from '../DunJiaBaGongRules';
+ import { safe, resolveCalcGeo, buildDisplaySolarParams, getNongliKey } from '../qimenPageShared';
+ import { DEFAULT_OPTIONS, DUNJIA_PAGE_SETTINGS, normalizeKenQimenOptions } from './options';
+ import { normalizeTimeAlg, getFieldKey, getNongliRequestKey, getQimenOptionsKey, rememberDunJiaLiveState, buildDunJiaNongliParamsPure } from './pageState';
++import { markPanelReady } from '../../../utils/perfMark';
+ 
+ export const computeMethods = {
+ 	getCachedPan(fields, nongli, options, displaySolarTime){
+@@ -424,6 +425,7 @@ export const computeMethods = {
+ 			if(pan && pan.options){ pan.options.chartCategory = this.state.chartCategory; }
+ 			this.lastPanSignature = panSignature;
+ 			this.setState({ pan, panSig: castSourceKey(flds), displaySolarTime: displaySolar, loading: false }, ()=>{
++				markPanelReady('dunjia');
+ 				if(pan){
+ 					rememberDunJiaLiveState(this.scope, {
+ 						fieldKey: getFieldKey(flds),
+@@ -706,6 +708,7 @@ export const computeMethods = {
+ 							hasPlotted: true,
+ 							loading: false,
+ 						}, ()=>{
++						markPanelReady('dunjia');
+ 						if(pan){
+ 							rememberDunJiaLiveState(this.scope, {
+ 								fieldKey: getFieldKey(flds),

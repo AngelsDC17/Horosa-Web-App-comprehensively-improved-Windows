@@ -209,7 +209,6 @@ class AstroPlanetaryArc extends Component{
 		if(params.dirZone){ dt.setZone(params.dirZone); }
 		if(!this._mounted) return;
 		this.setState({ dirChart: result, dirChartSig, params: { ...params, datetime: dt } }, () => {
-			// horosa_panel_ready_v1:行星弧盘(中栏盘 + 右栏表同源于 dirChart)落定的那一次 setState。
 			markPanelReady('direction');
 			saveModuleAISnapshotLazy('planetaryarc', ()=>formatArcSnapshot(result, '行星弧（Planetary Arc）', '行星弧：以所选天体的二次推运移动量为弧推进全盘。', this.props.value), { module: 'planetaryarc' });
 		});

@@ -23,9 +23,6 @@ WEB = os.path.join(REPO, 'Horosa-Web')
 PRIORITY = os.path.join(REPO, 'Horosa_Desktop_Installer', 'config', 'native_prewarm_priority.json')
 EMBEDDED_PY = os.path.join(REPO, 'runtime', 'mac', 'python', 'bin', 'python3')
 
-# horosa_mac_only_test_guard_v1(Windows 适配,跨平台安全,建议上游化):顺序表是 macOS 安装器资产
-# (Horosa_Desktop_Installer/config/…),Windows 树没有该目录 —— 与其 FileNotFoundError 红,不如按
-# 「本树没有被测资产」跳过;macOS 树上文件在,两条测试原样跑。
 pytestmark = pytest.mark.skipif(
     not os.path.exists(PRIORITY),
     reason='native_prewarm_priority.json (macOS installer asset) is not part of this tree',

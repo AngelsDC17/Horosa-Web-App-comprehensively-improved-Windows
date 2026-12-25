@@ -86,9 +86,6 @@ class TongSheFaMain extends Component{
 	}
 
 	componentDidUpdate(prevProps, prevState){
-		// horosa_panel_ready_v1:统摄法之中栏(矩阵)与右栏(详情)全由 props.value/fields + state.selected
-		// 纯派生 —— 没有「取数落定」的那一次 setState,故就绪点=这三者变更所引发的这一次 commit。
-		// markPanelReady 内部按 generation 去重、且未开始交互时为空操作,重复调用无副作用。
 		if(prevProps.value !== this.props.value || prevProps.fields !== this.props.fields
 			|| prevState.selected !== this.state.selected){
 			markPanelReady('cnyibu');
@@ -947,8 +944,6 @@ class TongSheFaMain extends Component{
 									</div>
 								))}
 							</div>
-						{/* horosa_freeze_subtabs_v1:四个详情页签(三十二观/三界/爻位/纳甲筮法)皆为长表,
-						    非激活者此前每次重渲都跟着重建。冻结≠卸载,切回即拿最新 model 立刻重画。 */}
 						<Tabs
 							activeKey={this.state.detailTab}
 							defaultActiveKey='observe32'

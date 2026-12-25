@@ -1,0 +1,45 @@
+--- a/astrostudyui/src/components/astro3d/AstroPDSphere.js
++++ b/astrostudyui/src/components/astro3d/AstroPDSphere.js
+@@ -183,6 +183,29 @@ function computeReqKey(req){
+ 	}
+ }
+ 
++function shallowSame(a, b, comparators){
++	if(a === b){ return true; }
++	if(!a || !b || typeof a !== 'object' || typeof b !== 'object'){ return false; }
++	const ka = Object.keys(a);
++	const kb = Object.keys(b);
++	if(ka.length !== kb.length){ return false; }
++	for(let i=0; i<ka.length; i++){
++		const k = ka[i];
++		if(!Object.prototype.hasOwnProperty.call(b, k)){ return false; }
++		const same = comparators && comparators[k];
++		if(same){
++			if(!same(a[k], b[k])){ return false; }
++			continue;
++		}
++		if(a[k] !== b[k]){ return false; }
++	}
++	return true;
++}
++
++const PD_SPHERE_PROP_COMPARATORS = {
++	pdExtra: (a, b)=>pdExtraSettingsKey(a) === pdExtraSettingsKey(b),
++};
++
+ // 表行不出自当前命主时给的空表(同一个引用)
+ const NO_PD_ROWS = Object.freeze([]);
+ 
+@@ -238,6 +261,12 @@ class AstroPDSphere extends Component{
+ 		this.setTlZoom = this.setTlZoom.bind(this);
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState){
++		if(!shallowSame(this.props, nextProps, PD_SPHERE_PROP_COMPARATORS)){ return true; }
++		if(!shallowSame(this.state, nextState)){ return true; }
++		return false;
++	}
++
+ 	componentDidMount(){
+ 		this.unmounted = false;
+ 		// 「播完回位」checkbox 与引擎行为同源 localStorage,挂载时同步显示态(引擎在播放时直读该键)。

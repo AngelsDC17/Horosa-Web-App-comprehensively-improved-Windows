@@ -679,9 +679,6 @@ function classInk(){
 function allHits(){
 	const out = [];
 	FILES.forEach((f)=>{
-		// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):`path.relative` 在 Windows 返回反斜杠分隔
-		// (`components\acg\AcgD3Map.js`),而 ALLOW / FIXED_BG / NON_DOM 三张登记表都按 POSIX 写法比对 ⇒ 画布文件不再跳过、
-		// 定色面板的登记底色不生效、合法登记全被报成违规且登记表反被判「过期」(macOS 恒绿)。归一到 POSIX;判据零放宽。
 		const rel = path.relative(SRC, f).split(path.sep).join('/');
 		const src = fs.readFileSync(f, 'utf8');
 		if(rel.endsWith('.js')){

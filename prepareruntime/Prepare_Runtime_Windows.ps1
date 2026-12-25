@@ -167,10 +167,6 @@ function Copy-VcRuntimeDlls {
     [Parameter(Mandatory = $true)][string]$ScriptRoot
   )
 
-  # Compiled extensions (swisseph, _sxtwl, greenlet, scikit-learn, ...) import
-  # MSVCP140.dll, which python.org's distribution does NOT ship and a clean
-  # Windows machine does NOT have. Bundle the VC++ 2015-2022 runtime next to
-  # python.exe so every extension resolves it via the loader search path.
   $names = @(
     'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll', 'msvcp140_codecvt_ids.dll',
     'msvcp140_atomic_wait.dll', 'vcruntime140.dll', 'vcruntime140_1.dll',
@@ -203,16 +199,8 @@ function Copy-VcRuntimeDlls {
 function Get-StandalonePythonRuntime {
   param([Parameter(Mandatory = $true)][string]$PyDst)
 
-  # Pinned python-build-standalone (Astral) CPython: a relocatable, fully
-  # self-contained build. Using it means the bundled runtime no longer depends
-  # on whatever Python happens to be installed on the build machine, which
-  # eliminates "works on my machine" drift. Bump these two lines to upgrade.
   $tag = '20260510'
   $asset = 'cpython-3.11.15+20260510-x86_64-pc-windows-msvc-install_only.tar.gz'
-  # Pinned checksum (from the release's SHA256SUMS). Update together with $tag/$asset on every
-  # bump. A flaky mirror or a tampered download must never become the shipped interpreter:
-  # transient download failures are retried, a checksum mismatch is a HARD stop (no silent
-  # fallback to an unverified archive).
   $expectedSha256 = 'c0d6d9da1286640790c07f32c74516486c4ccd170a65952eebb3e125c34e6c67'
   $url = "https://github.com/astral-sh/python-build-standalone/releases/download/$tag/$asset"
 
@@ -258,8 +246,6 @@ function Get-StandalonePythonRuntime {
     return $true
   } catch {
     if ($_.Exception.Message -like '*checksum mismatch*') {
-      # Integrity failure is NOT a fallback condition: silently switching to a system Python
-      # after a bad-checksum download would defeat the pin. Propagate as a hard stop.
       throw
     }
     Write-Host ("[WARN] Standalone Python acquisition failed: {0}" -f $_.Exception.Message)
@@ -420,8 +406,6 @@ function Test-BackendJarNeedsBuild {
     return $false
   }
 
-  # Watch EVERY source module that goes into the boot fat jar, not just a few. A change confined to e.g.
-  # astrostudycn (BaZi.java, v2.1.3) or boundless (v2.1.4) must trigger a rebuild too.
   $watchPaths = @((Join-Path $backendRoot 'pom.xml'))
   foreach ($m in @('boundless','basecomm','image','astrostudy','astrostudycn','astrostudyboot')) {
     $watchPaths += (Join-Path $backendRoot ("{0}\pom.xml" -f $m))
@@ -456,7 +440,6 @@ function Try-BuildBackendJar {
     return $false
   }
 
-  # Maven needs a JDK (javac), not a JRE. Prefer an explicit JDK; otherwise search common install roots.
   $jdkHome = $null
   foreach ($cand in @($env:HOROSA_JAVA_HOME, $env:JAVA_HOME)) {
     if ($cand -and (Test-Path (Join-Path $cand 'bin\javac.exe'))) { $jdkHome = $cand; break }
@@ -484,10 +467,6 @@ function Try-BuildBackendJar {
   $env:JAVA_HOME = $jdkHome
   Write-Host ("[mvn] using maven={0}; JDK={1}" -f $mvn, $jdkHome)
 
-  # One reactor build through the aggregator pom (the module list lives only in astrostudysrv\pom.xml <modules>).
-  # `clean install` is REQUIRED: per-module builds fail on a fresh machine (parent pom / sibling modules missing
-  # from the local repository) and silently reuse stale .m2 artifacts on an old one; `clean` also drops compile-time
-  # constants inlined into unchanged consumers (RuntimeWire.RUNTIME_VERSION).
   $aggregatorPom = Join-Path $backendRoot 'pom.xml'
   if (-not (Test-Path $aggregatorPom)) {
     Write-Host ("[WARN] Backend aggregator pom not found: {0}" -f $aggregatorPom)
@@ -559,7 +538,6 @@ function Get-Sha256Text {
       return ("{0}" -f $hashObjs[0].Hash).ToLowerInvariant()
     }
   } catch {
-    # Fallback for environments where Get-FileHash is blocked/unavailable.
     try {
       $certOut = certutil -hashfile $Path SHA256 2>$null
       $hexLine = @(
@@ -625,7 +603,6 @@ function Ensure-PythonDepsInRuntime {
   try {
     & $PythonExe -m ensurepip --upgrade *> $null
   } catch {
-    # embedded/runtime python may already have pip
   }
 
   try {
@@ -718,11 +695,6 @@ if ($JavaSrc -and (Test-Path (Join-Path $JavaSrc 'bin\\java.exe'))) {
   Write-Host 'Java runtime not found. Set HOROSA_JAVA_HOME (or JAVA_HOME) then rerun.'
 }
 
-# Python runtime acquisition.
-# Default: download a pinned, relocatable python-build-standalone build, so the
-# bundle does not depend on the build machine's installed Python (no drift).
-# Fallback / override: copy a system-installed Python 3.11 when the download
-# fails or when HOROSA_PYTHON_RUNTIME_SOURCE=system is set.
 $pythonRuntimeSource = if ($env:HOROSA_PYTHON_RUNTIME_SOURCE) { $env:HOROSA_PYTHON_RUNTIME_SOURCE.Trim().ToLower() } else { 'standalone' }
 $pythonReady = $false
 
@@ -806,8 +778,6 @@ if (Test-BackendJarNeedsBuild -ProjDir $ProjectDir -TargetJarPath $JarSrc) {
   if (-not $builtJar) {
     Write-Host '[WARN] Maven build did not produce astrostudyboot.jar.'
   }
-  # Fail loudly rather than silently ship a stale jar: if backend source is STILL newer than the (target) jar
-  # after the rebuild attempt, the jar does not contain the latest backend change -- do NOT fall back to it.
   if (Test-BackendJarNeedsBuild -ProjDir $ProjectDir -TargetJarPath $JarSrc) {
     throw "astrostudyboot.jar is stale (backend source is newer than the built jar) and could not be rebuilt. Build it manually with Maven ('mvn -DskipTests -f astrostudysrv\pom.xml clean install') or set HOROSA_JAVA_HOME to a JDK 17, then rerun."
   }
@@ -830,7 +800,6 @@ if ($frontendSource -and $frontendSource.Path -and (Test-Path (Join-Path $fronte
   robocopy $frontendSource.Path $DistFileBundleDst /E /NFL /NDL /NJH /NJS /NP | Out-Null
   Write-Host ("Copy frontend {0}: {1} -> {2}" -f $frontendSource.Kind, $frontendSource.Path, $DistFileBundleDst)
 
-  # Keep a mirror in bundle/dist for backward compatibility with existing restore logic.
   New-Item -ItemType Directory -Force -Path $DistBundleDst | Out-Null
   robocopy $frontendSource.Path $DistBundleDst /E /NFL /NDL /NJH /NJS /NP | Out-Null
   Write-Host ("Mirror frontend to dist: {0} -> {1}" -f $frontendSource.Path, $DistBundleDst)
@@ -838,7 +807,6 @@ if ($frontendSource -and $frontendSource.Path -and (Test-Path (Join-Path $fronte
   Write-Host "[MISSING] Frontend dist not found: $DistFileSrc or $DistSrc"
 }
 
-# Generate URL templates for weak-network mirrors.
 Ensure-UrlTemplateFile -Path (Join-Path $BundleDst 'java17.url.txt') -Lines @(
   '# One URL per line. First successful URL wins.',
   '# Example:',

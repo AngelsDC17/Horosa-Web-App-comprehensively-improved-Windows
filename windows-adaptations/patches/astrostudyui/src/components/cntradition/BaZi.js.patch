@@ -1,0 +1,66 @@
+--- a/astrostudyui/src/components/cntradition/BaZi.js
++++ b/astrostudyui/src/components/cntradition/BaZi.js
+@@ -6,6 +6,8 @@ import { recordNewChartSeeds } from '../../utils/newChartSeeds';
+ import { sendScopedFields } from '../../utils/scopedFieldsSink';
+ import { buildTimeBasisLine } from '../../utils/timeBasisLine';
+ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
++import { markPanelReady } from '../../utils/perfMark';
++import { MemoCnTraditionInput, MemoBaZiLuckFlowPanel, EMPTY_BAZI, EMPTY_PARAMS, memoBaziParams, memoChartBazi } from './baziPerfMemo';
+ import { safeLocalStorageSet } from '../../utils/safeStorage';
+ import { XQTabs as Tabs, XQState } from '../xq-ui';
+ import CnTraditionInput from './CnTraditionInput';
+@@ -905,10 +907,10 @@ class BaZi extends Component{
+ 		});
+ 	}
+ 
+-	onFlowSelectionChange(flowSelection){
++	onFlowSelectionChange(flowSelection, userInitiated){
+ 		this.setState({
+ 			flowSelection,
+-		});
++		}, ()=>{ if(userInitiated){ markPanelReady('bazi'); } });
+ 	}
+ 
+ 	genParams(fields){
+@@ -993,7 +995,7 @@ class BaZi extends Component{
+ 			flowSelection: this.state.currentBaziKey === currentBaziKey ? this.state.flowSelection : null,
+ 		};
+ 
+-		this.setState(st);
++		this.setState(st, ()=>{ markPanelReady('bazi'); });
+ 		this.saveBaziSnapshot(params, result);
+ 	}
+ 
+@@ -1160,11 +1162,11 @@ class BaZi extends Component{
+ 		}
+ 		let tabHeight = height - 20;
+ 
+-		let bazi = this.state.result ? this.state.result.bazi : {};
++		let bazi = this.state.result ? this.state.result.bazi : EMPTY_BAZI;
+ 		const directBazi = this.state.directResult && this.state.directResult.bazi ? this.state.directResult.bazi : null;
+ 		// 细盘大运/流年列补源(BC/域外年 core 无 direction 时合入 /bazi/direct 结果);可靠年零回归。详见 resolveChartBazi。
+-		const chartBazi = resolveChartBazi(bazi, directBazi);
+-		const baziParams = this.props.fields ? this.genParams(this.effFields()) : {};
++		const chartBazi = memoChartBazi(this, bazi, directBazi, resolveChartBazi);
++		const baziParams = this.props.fields ? memoBaziParams(this, this.effFields()) : EMPTY_PARAMS;
+ 		const isFineChart = this.state.chartStyle === 'fine' || this.state.chartStyle === 'ancient';
+ 		const isLegacyUi = this.state.baziOpt && this.state.baziOpt.uiMode === 'legacy';
+ 		// 盘槽高度只由主栈的网格行决定(样式单源),盘的滚动盒一律 100% 贴槽 —— 此前 JS 另按「工作区高 × 0.62」给滚动盒 px 高,
+@@ -1179,7 +1181,7 @@ class BaZi extends Component{
+ 						<div className="horosa-astro-context-panel horosa-astro-input-panel horosa-bazi-input-panel">
+ 							{/* [择日宿主] 左栏插槽:择日入口板块(主八字页不传=零渲染) */}
+ 							{typeof this.props.renderLeftExtra === 'function' ? this.props.renderLeftExtra() : null}
+-							<CnTraditionInput
++							<MemoCnTraditionInput
+ 								fields={this.effFields()}
+ 								baziOpt={this.state.baziOpt}
+ 								chartStyle={this.state.chartStyle}   /* 左栏据此判「古法盘下这项不画」 */
+@@ -1209,7 +1211,7 @@ class BaZi extends Component{
+ 										/>
+ 									</div>
+ 									<div className="horosa-bazi-main-flow-slot">
+-										<BaZiLuckFlowPanel
++										<MemoBaZiLuckFlowPanel
+ 											ref={this.flowRef}
+ 											coreValue={bazi}
+ 											fullValue={directBazi}

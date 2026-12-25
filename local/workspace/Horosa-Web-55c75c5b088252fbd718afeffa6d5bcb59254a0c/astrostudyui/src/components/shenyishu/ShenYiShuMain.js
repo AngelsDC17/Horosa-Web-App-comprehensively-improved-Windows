@@ -322,8 +322,6 @@ class ShenYiShuMain extends Component{
 		};
 	}
 
-	// horosa_prefetch_registry_v1(PERF-R10 P6):供 CnYiBuMain 'cnyibu' 预取器按活跃子页转发。
-	// 确定性论证:后端无 random/now(结果级缓存已随 v3.5.1 退役,请求走上游 postKentang→kentangCache);构参与 fetchPan 同源。
 	getStepPrefetchTasks(steppedFields){
 		try{
 			const dt = parseFieldsDateTimeWithDayBoundary(steppedFields);
@@ -331,7 +329,6 @@ class ShenYiShuMain extends Component{
 			const payload = {
 				...dt,
 				hourSource: this.state.hourSource,
-				// 时辰取「自动」时,真实路径先把 manualHour 改成步进后的时辰再取数(componentDidUpdate);这里取同一个值,跨时辰的步进才打得中
 				manualHour: this.state.hourSource === 'auto' ? dt.hour : this.state.manualHour,
 				seasonSource: this.state.seasonSource,
 				manualSeason: this.state.manualSeason,
@@ -339,7 +336,7 @@ class ShenYiShuMain extends Component{
 			return [{
 				name: 'shenyishu',
 				path: '/shenyishu/pan',
-				run: ()=> postShenYiShu('pan', payload).catch(()=>{ /* 预取失败静默 */ }),
+				run: ()=> postShenYiShu('pan', payload).catch(()=>{ }),
 			}];
 		}catch(e){
 			return [];
@@ -365,7 +362,6 @@ class ShenYiShuMain extends Component{
 				return;
 			}
 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
-				// horosa_panel_ready_v1:pan 落定 = 中栏与右栏(皆由 pan 派生)画完的那一次 setState。
 				markPanelReady('cnyibu');
 				saveModuleAISnapshotLazy('shenyishu', ()=>buildSnapshotText(pan));
 			});
@@ -636,7 +632,6 @@ class ShenYiShuMain extends Component{
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
 				<TabPane tab="概览" key="overview">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'overview'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(sections.slice(0, 6))}
@@ -644,7 +639,6 @@ class ShenYiShuMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="干支" key="pillars">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'pillars'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(sections.slice(1, 3))}
@@ -652,11 +646,9 @@ class ShenYiShuMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="五行" key="wuxing">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'wuxing'}>{() => this.renderWuxing()}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="兵占" key="military">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'military'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(sections.slice(4, 6))}
@@ -664,7 +656,6 @@ class ShenYiShuMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="神煞" key="shensha">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'shensha'}>{() => (
 						<div className="horosa-huangji-section-list">{this.renderShensha()}{this.renderRows(sections.slice(7, 8))}</div>
 					)}</FreezeSubTab>

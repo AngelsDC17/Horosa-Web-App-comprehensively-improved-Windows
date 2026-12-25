@@ -1,0 +1,52 @@
+--- a/astrostudyui/src/components/cntradition/CnTraditionMain.js
++++ b/astrostudyui/src/components/cntradition/CnTraditionMain.js
+@@ -5,6 +5,8 @@ import { randomStr } from '../../utils/helper';
+ import { CNTRADITION_SUBTABS, rememberSubTab } from '../../constants/SubTabRegistry';
+ import GuaSymDesc from '../gua/GuaSymDesc';
+ import TechniqueErrorBoundary from '../common/TechniqueErrorBoundary';
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import CuanGong12 from '../commtools/CuanGong12';
+ import BaziPithy from '../commtools/BaziPithy';
+ 
+@@ -53,6 +55,7 @@ class CnTraditionMain extends Component{
+ 				if(hook[subtab] && hook[subtab].fun){
+ 					hook[subtab].fun(fields);
+ 				}
++				markPanelReady('cntradition');
+ 				setTimeout(()=>{
+ 					if(this.props.dispatch){
+ 						this.props.dispatch({
+@@ -64,6 +67,7 @@ class CnTraditionMain extends Component{
+ 					}			
+ 				}, 500);
+ 			};
++			this.props.hook.chartFree = true;
+ 		}
+ 
+ 	}
+@@ -116,15 +120,21 @@ class CnTraditionMain extends Component{
+ 					style={{ height: '100%', minHeight: 0 }}
+ 				>
+ 					<TabPane tab="八卦类象" key="guasym">
+-						<TechniqueErrorBoundary label="八卦类象"><GuaSymDesc fill /></TechniqueErrorBoundary>
++						<FreezeSubTab active={tab === 'guasym'}>{()=>(
++							<TechniqueErrorBoundary label="八卦类象"><GuaSymDesc fill /></TechniqueErrorBoundary>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 
+ 					<TabPane tab="十二串宫" key="cuangong12">
+-						<TechniqueErrorBoundary label="十二串宫"><CuanGong12 fill /></TechniqueErrorBoundary>
++						<FreezeSubTab active={tab === 'cuangong12'}>{()=>(
++							<TechniqueErrorBoundary label="十二串宫"><CuanGong12 fill /></TechniqueErrorBoundary>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 
+ 					<TabPane tab="八字规则" key="pithy">
+-						<TechniqueErrorBoundary label="八字规则"><BaziPithy fill /></TechniqueErrorBoundary>
++						<FreezeSubTab active={tab === 'pithy'}>{()=>(
++							<TechniqueErrorBoundary label="八字规则"><BaziPithy fill /></TechniqueErrorBoundary>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 
+ 				</Tabs>

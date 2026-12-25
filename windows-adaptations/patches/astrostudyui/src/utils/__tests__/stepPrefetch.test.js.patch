@@ -1,0 +1,117 @@
+--- a/astrostudyui/src/utils/__tests__/stepPrefetch.test.js
++++ b/astrostudyui/src/utils/__tests__/stepPrefetch.test.js
+@@ -181,7 +181,7 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
+ 	// 改为 kentang deterministic 15 条逐条枚举 + 通用计算端点族 + /bazi 精确条目。
+ 	test('允许集快照(增删须过此关)', () => {
+ 		expect(PREFETCH_ALLOWED_PATHS).toEqual([
+-			'/chart', '/predict/', '/ziwei/', '/liureng/',
++			'/chart', '/chart3d', '/predict/', '/ziwei/', '/liureng/',
+ 			'/india/', '/germany/', '/modern/', '/astroextra/', '/nongli/', '/jieqi/',
+ 			'/bazi/birth', '/bazi/direct',
+ 			'/qimen/pan', '/taiyi/pan', '/jinkou/pan', '/wangji/pan', '/wuzhao/pan',
+@@ -244,3 +244,105 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
+ 		expect(getStepPrefetcher('dunjia')).toBe(undefined);
+ 	});
+ });
++
++describe('风暴期首任务快发', () => {
++	const mkTask = (name, onRun) => ({ name, path: '/qimen/pan', run: () => { onRun(); return Promise.resolve(); } });
++	const drain = async (ms) => {
++		for (let t = 0; t < ms; t += 40) {
++			jest.advanceTimersByTime(40);
++			await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
++		}
++	};
++
++	beforeEach(() => { jest.useFakeTimers(); });
++	afterEach(() => { jest.useRealTimers(); });
++
++	test('关闸态:submit 后 40ms 窗内零派发(首拍仍等空闲降级档)', async () => {
++		window.localStorage.setItem('horosa.perf.stepPrefetchFastFirst', '0');
++		let ran = 0;
++		submitStepPrefetch([mkTask('a', () => { ran += 1; }), mkTask('b', () => { ran += 1; })]);
++		await drain(40);
++		const at40 = ran;
++		await drain(400);
++		window.localStorage.removeItem('horosa.perf.stepPrefetchFastFirst');
++		expect(at40).toBe(0);
++		expect(ran).toBeGreaterThanOrEqual(1);
++	});
++
++	test('开闸态:submit 后 40ms 窗内首任务已派发(32ms 让帧)', async () => {
++		let ran = 0;
++		submitStepPrefetch([mkTask('a', () => { ran += 1; }), mkTask('b', () => { ran += 1; })]);
++		await drain(40);
++		expect(ran).toBeGreaterThanOrEqual(1);
++	});
++
++	test('开闸态:同一风暴 ≥15 派发(每代首目标至少一发)', async () => {
++		let ran = 0;
++		for (let i = 0; i < 20; i += 1) {
++			submitStepPrefetch([mkTask(`a${i}`, () => { ran += 1; }), mkTask(`b${i}`, () => { ran += 1; })]);
++			await drain(160);
++		}
++		expect(ran).toBeGreaterThanOrEqual(15);
++	});
++
++	test('32ms 窗内代际置换:旧代 fast 任务照旧丢弃(代际检查保留在回调内)', async () => {
++		let ranA = 0; let ranB = 0;
++		submitStepPrefetch([mkTask('A', () => { ranA += 1; })]);
++		jest.advanceTimersByTime(10);
++		submitStepPrefetch([mkTask('B', () => { ranB += 1; })]);
++		await drain(200);
++		expect(ranA).toBe(0);
++		expect(ranB).toBe(1);
++	});
++
++	test('拒发计数不受快发影响(白名单闸原样)', async () => {
++		const before = require('../stepPrefetch').prefetchRefusalCount();
++		submitStepPrefetch([{ name: 'x', path: '/gua/random', run: () => Promise.resolve() }]);
++		await drain(100);
++		expect(require('../stepPrefetch').prefetchRefusalCount()).toBe(before + 1);
++	});
++});
++
++describe('同向连击计划偏斜', () => {
++	const { reportStepUnit } = require('../stepPrefetchArm');
++	const seedStreak = (n, dir = 1, unit = 'd') => {
++		for (let i = 0; i < n; i += 1) { reportStepUnit('astrochart', unit, dir); }
++	};
++	const dirsOf = (tasks) => tasks.map((t) => t.name);
++
++	test('连击 ≥3 同向:计划丢反向换前伸(全部同向,含 +depth+1)', () => {
++		seedStreak(3, 1, 'd');
++		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 1, depth: 3 }, ASTRO_STATE);
++		const names = dirsOf(tasks).join('|');
++		expect(names).not.toMatch(/-1d/);
++		expect(names).toMatch(/\+4d/);
++	});
++
++	test('方向翻转即重置:反向 settle 后计划回标准形(带反向覆盖)', () => {
++		seedStreak(3, 1, 'd');
++		reportStepUnit('astrochart', 'd', -1);
++		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: -1, depth: 3 }, ASTRO_STATE);
++		expect(dirsOf(tasks).join('|')).toMatch(/\+1d/);
++	});
++
++	test('换档重置 + dir 缺省重置(选步长路径永不偏斜)', () => {
++		seedStreak(3, 1, 'd');
++		reportStepUnit('astrochart', 'M');
++		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 1, depth: 3 }, ASTRO_STATE);
++		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);
++	});
++
++	test('kill-switch:horosa.perf.stepPrefetchSkew=0 时连击也不偏', () => {
++		window.localStorage.setItem('horosa.perf.stepPrefetchSkew', '0');
++		seedStreak(5, 1, 'd');
++		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 1, depth: 3 }, ASTRO_STATE);
++		window.localStorage.removeItem('horosa.perf.stepPrefetchSkew');
++		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);
++	});
++
++	test('dir=0 武装计划(选完步长对称窗)不受连击影响', () => {
++		seedStreak(5, 1, 'd');
++		const tasks = __buildStepPrefetchTasksForTest(mkFields(2026, 7, 15), { unit: 'd', dir: 0, depth: 3 }, ASTRO_STATE);
++		expect(dirsOf(tasks).join('|')).toMatch(/-1d/);
++	});
++});

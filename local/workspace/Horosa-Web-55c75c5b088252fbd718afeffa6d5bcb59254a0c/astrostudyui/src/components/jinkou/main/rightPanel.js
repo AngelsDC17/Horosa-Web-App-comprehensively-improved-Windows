@@ -737,9 +737,6 @@ export const rightPanelMethods = {
 		return (
 			<div className="horosa-jinkou-rightpanel-wrap" data-horosa-i18n="cnyibu jinkoupanel">
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-jinkou-tabs">
-				{/* horosa_freeze_subtabs_v1:右栏 5 面板 keep-alive,原先每次父重渲都把
-				    概览/神煞/分析/用神/参考 全跑一遍。函数式:非激活不求值、不 reconcile;
-				    切回拿本轮最新 children 立刻渲一帧(不卸载、不重取、不闪烁)。 */}
 				<TabPane tab="概览" key="overview">
 					<FreezeSubTab active={activeKey === 'overview'}>{()=>(
 						this.renderOverviewAll(jinkouData, displayRunYear, appliedBirth, chartFields)

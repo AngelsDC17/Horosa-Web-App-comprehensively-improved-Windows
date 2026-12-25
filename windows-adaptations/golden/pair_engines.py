@@ -1,20 +1,9 @@
-# -*- coding: utf-8 -*-
-"""horosa_golden_pair_engines_v1 — run the golden matrix against TWO engine trees and leaf-diff the payloads (gotcha #118).
+"""Runs the golden matrix against two engine trees and lists the JSON paths that differ.
 
-Two uses, both needed when the baseline drifts after a merge round:
+python pair_engines.py <project A> <project B, or - for the working tree> [case prefix]
 
-  1. working tree vs the PURE new upstream engine -> must be byte-identical on every case. That proves our overlay
-     adds no value deviation, so every drift against the previous baseline is an intended upstream change.
-         git -C tmp/mac-sync-2.6.7 archive <new-ref> Horosa-Web/astropy Horosa-Web/flatlib-ctrad2 Horosa-Web/vendor | tar -x -C <dir>
-         python windows-adaptations/golden/pair_engines.py <dir>/Horosa-Web -
-
-  2. previous release vs working tree -> which JSON paths moved, per case family (to match against the release notes).
-         git archive HEAD <ws>/astropy <ws>/flatlib-ctrad2 <ws>/vendor | tar -x -C <dir>
-         python windows-adaptations/golden/pair_engines.py <dir>/<ws> - [case-id-prefix]
-
-Arguments: <project-A> <project-B, or "-" for the working tree> [case-id-prefix].
-Starts two isolated services on free ports (never :8899) and stops them at the end. Read-only: writes nothing into
-the repo. Extract the trees into a SHORT path (long paths are not enabled on every machine).
+Against the pure shared source it must find nothing; against the previous release it shows what an update changed.
+Extract the trees into a short path.
 """
 import collections
 import importlib.util
@@ -29,7 +18,7 @@ sys.path.insert(0, G)
 spec = importlib.util.spec_from_file_location("vg", os.path.join(G, "verify_golden.py"))
 vg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vg)
-import matrix  # noqa: E402
+import matrix
 
 if len(sys.argv) < 3:
     print(__doc__)
@@ -102,7 +91,6 @@ try:
             if la[p] != lb[p]:
                 out[f]["~ " + gen(p)] += 1
                 examples[f].setdefault("~ " + gen(p), (cid, la[p], lb[p]))
-        # multiset view: is the difference a pure reorder of the same leaves?
         ma = collections.Counter(json.dumps(v, ensure_ascii=False, sort_keys=True) for v in la.values())
         mb = collections.Counter(json.dumps(v, ensure_ascii=False, sort_keys=True) for v in lb.values())
         shape[f]["same-leaf-multiset" if ma == mb else "values-changed"] += 1

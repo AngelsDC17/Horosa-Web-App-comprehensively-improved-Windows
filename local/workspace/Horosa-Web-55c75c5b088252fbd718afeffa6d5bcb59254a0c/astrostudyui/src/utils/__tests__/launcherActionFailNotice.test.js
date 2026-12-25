@@ -7,9 +7,6 @@ import path from 'path';
 
 const WEB = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/web');
 const read = (f)=>fs.readFileSync(path.join(WEB, f), 'utf8');
-// horosa_win_shell_layout_v1(Windows 侧移植适配):载的是 Tauri 壳的启动窗口(web/index.html + app.js),Windows 壳(Electron)没有这些文件。
-// Electron 侧启动窗口的同类合同在 desktop_installer_bundle/scripts/e2e_loading_screen.cjs(出错两栏 / 首选动作 / 按钮经桥到主进程)。
-// 只在 Tauri 壳源缺席时跳过;壳源在场(macOS)逐字照跑。
 const HAS_TAURI_WEB = fs.existsSync(path.join(WEB, 'index.html'));
 
 function boot(invoke){

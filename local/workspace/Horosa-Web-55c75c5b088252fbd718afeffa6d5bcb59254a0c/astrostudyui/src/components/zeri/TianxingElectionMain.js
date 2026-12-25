@@ -94,7 +94,6 @@ export default class TianxingElectionMain extends Component{
 			results: null,
 			truncated: false,
 			scanErr: '',
-			// horosa_zeri_render_slice_v1(W3b-Z2):右栏页签受控化(FreezeSubTab 需要 activeKey)。
 			sideTab: '1',
 			cancelled: null,   // 中途取消的标记(取消时写 { at })
 		};
@@ -108,8 +107,6 @@ export default class TianxingElectionMain extends Component{
 		this.setState({ sideTab: key });
 	}
 
-	// horosa_zeri_render_slice_v1(W3b-Z3):previewDisplay 引用稳定化 —— 此前每渲新建字面量,
-	// 任何下游 memo 都会被它击穿(引用比恒 false,changeCond 教训同族)。四键浅比命中即复用。
 	getPreviewDisplay(){
 		const p = this.props;
 		const c = this._previewDisplayCache;
@@ -121,7 +118,7 @@ export default class TianxingElectionMain extends Component{
 		const value = {
 			chartDisplay: p.chartDisplay, planetDisplay: p.planetDisplay,
 			lotsDisplay: p.lotsDisplay, showAstroMeaning: p.showAstroMeaning,
-			wheelArt: p.wheelArt,	// 概览浮窗盘式(曾只从顶层传、Modal 签名未接=断链)
+			wheelArt: p.wheelArt,
 		};
 		this._previewDisplayCache = {
 			chartDisplay: p.chartDisplay, planetDisplay: p.planetDisplay,
@@ -355,9 +352,6 @@ export default class TianxingElectionMain extends Component{
 	renderRight({ chart, fields, patchFields }){
 		this._patchFields = patchFields;
 		const chartObj = chart;
-		// horosa_panel_ready_v1:天星择日中栏(壳画的盘)+右栏(判读)同源于 chart,本组件不发主盘请求。
-		// 征象搜索(runScan/explain)是用户显式点按钮触发的后台批量求值,不是「点击→画完」路径,
-		// 不在其 setState 上打点(照 ElectionMain 择优扫描先例,否则秒级扫描会配到上次交互起点污染 p95)。
 		if(chartObj && chartObj !== this._readyChart){
 			this._readyChart = chartObj;
 			markPanelReady('zeri');
@@ -368,11 +362,6 @@ export default class TianxingElectionMain extends Component{
 		if(!chartObj){
 			return <div style={{ padding: 16, color: 'var(--horosa-text-secondary)' }}>排盘中…</div>;
 		}
-		// horosa_zeri_render_slice_v1(W3b-Z2):页签受控化 + FreezeSubTab thunk(照 3D 页
-		// :498 式样)—— 未激活过的签零构造,激活过的在非激活期跳过 re-render,切回拿本轮
-		// 最新 chartObj 立即渲一帧;不卸载不丢滚动。AI 挂载/导出快照走 buildTianxingSnapshot
-		// (state:cfg/tree/results)不读面板 DOM,已核;七签均无挂载副作用,无需 eager。
-		// kill:horosa.perf.freezeSubTabs(FreezeSubTab 自吃总闸,关=透明直渲)。
 		const sideTab = this.state.sideTab;
 		return (
 			<XQTabs activeKey={sideTab} onChange={this.changeSideTab} tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs">

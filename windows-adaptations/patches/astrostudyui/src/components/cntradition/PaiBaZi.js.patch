@@ -1,0 +1,25 @@
+--- a/astrostudyui/src/components/cntradition/PaiBaZi.js
++++ b/astrostudyui/src/components/cntradition/PaiBaZi.js
+@@ -106,12 +106,12 @@ class PaiBaZi extends Component{
+ 			}
+ 		}
+ 		let row0 = (
+-			<Col key={randomStr(8)} span={12}>
++			<Col key="col0" span={12}>
+ 				<Row>{dirdoms0}</Row>
+ 			</Col>
+ 		)
+ 		let row1 = (
+-			<Col key={randomStr(8)} span={12}>
++			<Col key="col1" span={12}>
+ 				<Row>{dirdoms1}</Row>
+ 			</Col>
+ 		)
+@@ -166,7 +166,6 @@ class PaiBaZi extends Component{
+ 		}
+ 		extraLine = [extraLine, tiaohou].filter(Boolean).join(' ');
+ 
+-		let dirdoms = this.genDirDom(rec.direction, rec.directTime);
+ 		return (
+ 			<div className={`horosa-bazi-scroll ${styles.scrollbar}`} style={style} id={this.state.id}>
+ 				{showStyleSwitch ? (

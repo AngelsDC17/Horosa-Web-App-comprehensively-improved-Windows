@@ -57,9 +57,6 @@ function defaultSeed(){
 	return newEntropySeed(CAST_ENTROPY_BYTES);
 }
 
-// 🔴 故意【不加】horosa_kentang_result_cache_v1 结果缓存:荆诀是蓍草随机分揲
-// (webjingjuesrv.py 的 seed 默认 random.randint,每次现摇),同 payload 不必同卦;
-// 缓存会把某一次分揲结果钉死 = 功能降级(与 _requestCache.js 头部禁令一致)。
 function postJingJue(path, payload){ return postKentang('jingjue', path, payload); }
 
 function fmtValue(value){
@@ -348,7 +345,6 @@ class JingJueMain extends Component{
 				return;
 			}
 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
-				// horosa_panel_ready_v1:pan 落定 = 中栏与右栏(皆由 pan 派生)画完的那一次 setState。
 				markPanelReady('cnyibu');
 				saveModuleAISnapshotLazy('jingjue', ()=>buildSnapshotText(pan));
 			});
@@ -547,7 +543,6 @@ class JingJueMain extends Component{
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
 				<TabPane tab="概览" key="overview">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'overview'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(pan ? (pan.sections || []).slice(0, 2) : [])}
@@ -555,7 +550,6 @@ class JingJueMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="起课" key="cast">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'cast'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(pan ? (pan.sections || []).slice(0, 3) : [])}
@@ -563,7 +557,6 @@ class JingJueMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="十六卦" key="gua">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'gua'}>{() => (
 						<div className="horosa-huangji-section-list">{this.renderAllGua()}</div>
 					)}</FreezeSubTab>

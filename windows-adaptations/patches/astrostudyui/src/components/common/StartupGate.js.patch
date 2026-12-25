@@ -1,0 +1,30 @@
+--- a/astrostudyui/src/components/common/StartupGate.js
++++ b/astrostudyui/src/components/common/StartupGate.js
+@@ -225,6 +225,10 @@ export const sgStyle = (glyphUrl) => `
+ .horosa-sg[data-layout="row"] .horosa-sg-kicker { margin-top: 0; }
+ .horosa-sg-art { grid-area: art; position: relative; aspect-ratio: 360 / 340; }
+ .horosa-sg-art .lx-arm-svg, .horosa-sg-art .lx-arm-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
++.horosa-sg-art .lx-arm-svg, .horosa-sg-art .lx-arm-over { will-change: transform; }
++.horosa-sg-art .lx-arm-over { transform-origin: 50% 50%; animation: horosa-sg-orbit 2.2s linear infinite; }
++@keyframes horosa-sg-orbit { to { transform: rotate(360deg); } }
++@media (prefers-reduced-motion: reduce) { .horosa-sg-art .lx-arm-over { animation: none; } }
+ .horosa-sg-art .ag { fill: none; stroke: var(--sg-bg); stroke-linecap: butt; }
+ .horosa-sg-art .al { fill: none; stroke-linecap: butt; }
+ .horosa-sg-art .ag.tip, .horosa-sg-art .al.tip { stroke-linecap: round; }
+@@ -307,16 +311,6 @@ export function StartupGateView(props) {
+ 
+   const armHtml = React.useMemo(() => renderArmillary({ uid: 'sg', palette: dark ? PALETTE.dark : PALETTE.light }), [dark]);
+ 
+-  // 外圈一段金光绕圈流动(SVG 自带动画,用户坐标);系统设了「减少动态效果」就停在原处
+-  React.useEffect(() => {
+-    const host = artRef.current;
+-    const anim = host && host.querySelector('.lx-orbit');
+-    let reduce = false;
+-    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { reduce = false; }
+-    if (anim && anim.beginElement && !reduce) anim.beginElement();
+-    return () => { if (anim && anim.endElement) anim.endElement(); };
+-  }, [armHtml]);
+-
+   const { row, artW, titleSize, numSize } = sgMetrics(box.w, box.h);
+   const sub = showElapsed ? `${mainMsg}\n已用时 ${elapsed} 秒` : mainMsg;
+ 

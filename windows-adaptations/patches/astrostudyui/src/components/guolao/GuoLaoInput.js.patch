@@ -1,0 +1,20 @@
+--- a/astrostudyui/src/components/guolao/GuoLaoInput.js
++++ b/astrostudyui/src/components/guolao/GuoLaoInput.js
+@@ -1,4 +1,5 @@
+ import { Component } from 'react';
++import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ import { safeLocalStorageSet } from '../../utils/safeStorage';
+ import {convertLatToStr, convertLonToStr} from '../astro/AstroHelper';
+ import { dstAwareZoneAt } from '../../utils/timezone';
+@@ -87,6 +88,11 @@ class GuoLaoInput extends Component{
+ 		this.toggleAspect = this.toggleAspect.bind(this);
+ 	}
+ 
++	shouldComponentUpdate(nextProps, nextState){
++		if(nextState !== this.state){ return true; }
++		return !wrapperPropsEqual(this.props, nextProps);
++	}
++
+ 	onGenderChange(val){
+ 		if(this.props.onFieldsChange){
+ 			let dt = this.tmHook.getValue().value;

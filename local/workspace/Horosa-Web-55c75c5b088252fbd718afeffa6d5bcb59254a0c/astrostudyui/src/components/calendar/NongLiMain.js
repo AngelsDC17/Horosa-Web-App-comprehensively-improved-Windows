@@ -18,11 +18,6 @@ import ExternalLink from '../common/ExternalLink';
 import { yearMonthKey, monthDayLabel } from '../../utils/dateStrSafe';
 import { markInteractionStart, markPanelReady } from '../../utils/perfMark';
 
-// horosa_panel_scu_v1:黄历族四个子页【零消费】共享 fields/chartObj(本页仅在 constructor
-// 读一次 fields.gpsLon/gpsLat 作初值,渲染路径完全不碰),但父链每次 dva dispatch 都会把它们
-// 重渲一遍。下面的 sCU 只在「自身 state 变了」或「除 fields 外的 props 变了」时放行。
-// fields/fieldsAry 被显式排除 —— 理由写死在这里,日后若本页开始在 render 里读 fields,
-// 必须把它从排除表拿掉,否则会出现「改了时间但本页不更新」的陈旧。
 const SCU_IGNORED_PROPS = { fields: 1, fieldsAry: 1 };
 
 export function calendarPanelShouldUpdate(prevProps, nextProps, prevState, nextState){
@@ -34,8 +29,6 @@ export function calendarPanelShouldUpdate(prevProps, nextProps, prevState, nextS
 		if(SCU_IGNORED_PROPS[k]){ continue; }
 		if(prevProps[k] !== nextProps[k]){ return true; }
 	}
-	// state 逐键引用比较:任何一键引用变了即放行(本族所有 setState 都是「造新对象/新数组」,
-	// 无就地变异 —— 见各 handler)。键数不同也放行。
 	const ps = Object.keys(prevState || {});
 	const ns = Object.keys(nextState || {});
 	if(ps.length !== ns.length){ return true; }
@@ -149,9 +142,6 @@ export function utcZoneText(zone){
 }
 
 class NongLiMain extends Component{
-	// v3.6.0 收敛注(#78 双 sCU 防复发):上游同位置也带一份通用 wrapperPropsEqual 渲染守卫,
-	// 与本类内另一份我方细化守卫在同一类内重复(JS 后者静默胜出)。按「单一 sCU」纪律移除上游份,
-	// 我方守卫语义为其超集(state 引用变照常放行 + 页面专属无关键剔除)。
 	constructor(props) {
 		super(props);
 		this.state = {
@@ -230,7 +220,7 @@ class NongLiMain extends Component{
 
 		this.setState(st, ()=>{
 			this.saveAISnapshot();
-			markPanelReady('calendar');   // horosa_panel_ready_v1:月历网格数据落定 = 中栏画完
+			markPanelReady('calendar');
 		});
 	}
 
@@ -238,7 +228,7 @@ class NongLiMain extends Component{
 		// 请求代次:快速连选两天时只认最后一次(先发的晚回会把释文落成上一天的年卦)
 		const seq = (this._yearGuaReqSeq = (this._yearGuaReqSeq || 0) + 1);
 		if(this.state.dateSelected === undefined || this.state.dateSelected === null){
-			markPanelReady('calendar');   // horosa_panel_ready_v1:无可查年卦,右栏已是终态
+			markPanelReady('calendar');
 			return null;
 		}
 		let date = this.state.dateSelected;
@@ -247,11 +237,10 @@ class NongLiMain extends Component{
 			// 新选日无年卦时清旧值:不清则页面(render 只看 state.yearGua)仍画
 			// 上一个日期的卦释,与所选日错配。快照侧有 qimengYearGua 守卫反而不受影响。
 			if(this.state.yearGua){
-				// horosa_panel_ready_v1:清掉旧年卦的这一次 setState 才是右栏终态,在其回调收尾。
 				this.setState({ yearGua: null }, ()=>{ this.saveAISnapshot(); markPanelReady('calendar'); });
 				return;
 			}
-			markPanelReady('calendar');   // horosa_panel_ready_v1:同上,不留悬空计时
+			markPanelReady('calendar');
 			return;
 		}
 
@@ -272,12 +261,12 @@ class NongLiMain extends Component{
 
 		this.setState(st, ()=>{
 			this.saveAISnapshot();
-			markPanelReady('calendar');   // horosa_panel_ready_v1:年卦是选中日详情的最后一块
+			markPanelReady('calendar');
 		});
 	}
 
 	onTimeChanged(dt){
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点(本页时间条不经 pages/index.js)
+		markInteractionStart('calendar');
 		this.setState({
 			date: dt.value,
 		}, ()=>{
@@ -286,7 +275,7 @@ class NongLiMain extends Component{
 	}
 
 	changeGeo(rec){
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点
+		markInteractionStart('calendar');
 		// 选新地点时按新坐标自动校正时区(未在 atlas 内手改时区时),genParams 读 this.state.date.zone。
 		// setZone 仅改时区标签、保留钟面时刻(见 DateTime.setZone),不移位时间。
 		const patch = {
@@ -319,7 +308,7 @@ class NongLiMain extends Component{
 		let lastGua = lastdt ? lastdt.qimengYearGua : null;
 		let same = lastGua === date.qimengYearGua;
 
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点
+		markInteractionStart('calendar');
 		this.setState({
 			dateSelected: date,
 		}, ()=>{
@@ -328,15 +317,13 @@ class NongLiMain extends Component{
 			}
 			this.saveAISnapshot();
 			if(same){
-				// horosa_panel_ready_v1:年卦未变 → 右栏这一帧即终态;年卦要重取时留给
-				// requestYearGua 的终点收尾(它每条出口都打点,不会悬空)。
 				markPanelReady('calendar');
 			}
 		});
 	}
 
 	clickYearGua(){
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点
+		markInteractionStart('calendar');
 		this.requestYearGua();
 	}
 
@@ -479,8 +466,6 @@ class NongLiMain extends Component{
 		}
 	}
 
-	// horosa_panel_scu_v1:见文件头注释。本页渲染只依赖 state + props.height,
-	// fields 仅在 constructor 读一次 → 父链 dispatch 不再穿透成整页重渲。
 	shouldComponentUpdate(nextProps, nextState){
 		return calendarPanelShouldUpdate(this.props, nextProps, this.state, nextState);
 	}

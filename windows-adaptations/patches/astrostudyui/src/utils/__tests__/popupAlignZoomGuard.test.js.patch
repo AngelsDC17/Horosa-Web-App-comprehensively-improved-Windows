@@ -1,0 +1,31 @@
+--- a/astrostudyui/src/utils/__tests__/popupAlignZoomGuard.test.js
++++ b/astrostudyui/src/utils/__tests__/popupAlignZoomGuard.test.js
+@@ -578,14 +578,25 @@ describe('T4 补丁完整性哨兵', () => {
+ 	});
+ 
+ 	it('全树只有一份 dom-align(补丁覆盖面完整性前提)', () => {
+-		const { execSync } = require('child_process');
+ 		let nm = path.join(root, 'node_modules');
+ 		if(!fs.existsSync(nm)){ return; }       // 依赖未安装时不误红(装完自然覆盖)
+ 		// 🔴 先解引用:node_modules 常被做成指向共享依赖树的软链,而 find 默认**不跟随**软链
+ 		// (fs.existsSync 却跟随)⇒ 不解引用会得 0 命中的假红。
+ 		nm = fs.realpathSync(nm);
+-		const out = execSync(`find ${JSON.stringify(nm)} -maxdepth 4 -type d -name dom-align`, { encoding: 'utf8' });
+-		expect(out.split('\n').filter(Boolean).length).toBe(1);
++		const found = [];
++		const walk = (dir, depth) => {
++			if(depth > 4){ return; }
++			let ents = [];
++			try{ ents = fs.readdirSync(dir, { withFileTypes: true }); }catch(e){ return; }
++			ents.forEach((ent) => {
++				if(!ent.isDirectory()){ return; }
++				const full = path.join(dir, ent.name);
++				if(ent.name === 'dom-align'){ found.push(full); return; }
++				walk(full, depth + 1);
++			});
++		};
++		walk(nm, 1);
++		expect(found.length).toBe(1);
+ 	});
+ 
+ 	it('antd 浮层不走 transform 路径(P4 防御性补丁的前提假设锁)', () => {

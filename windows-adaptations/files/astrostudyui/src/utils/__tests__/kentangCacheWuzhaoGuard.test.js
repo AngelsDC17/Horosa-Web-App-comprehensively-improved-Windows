@@ -1,7 +1,3 @@
-// horosa_wuzhao_random_guard_v1 金标(Windows-ahead,v3.5.1):
-// 五兆自动揲筮(mode!=='ganzhi' 且 !manual,服务端 random.randint 无 seed)**不得入缓存** ——
-// 上游覆盖矩阵把 wuzhao 误标 deterministic;不拦则同 body 重卦返回钉死旧卦(随机语义破坏)。
-// 干支法 / 手动折竹(manualSplits 全量入 body)仍享三层缓存。
 jest.mock('../idbCacheStore', () => {
 	const store = new Map();
 	return {
@@ -42,7 +38,7 @@ test('自动揲筮(mode=auto,manual=false)同 body 两次 → 两次真发(绝�
 	await cachedKentangFetch('http://127.0.0.1:8899/wuzhao/pan', POST(body), { retries: 0 });
 	expect(fetchChartWithRetry).toHaveBeenCalledTimes(2);
 	const { l1 } = __ktCacheStateForTest();
-	expect(l1.size).toBe(0);   // 未入任何缓存层
+	expect(l1.size).toBe(0);
 });
 
 test('干支法(mode=ganzhi)同 body 两次 → 第二次命中零网络', async () => {

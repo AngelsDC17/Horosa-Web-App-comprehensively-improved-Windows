@@ -1,0 +1,36 @@
+--- a/astrostudyui/src/components/sanshi/main/board.js
++++ b/astrostudyui/src/components/sanshi/main/board.js
+@@ -8,6 +8,14 @@ import { clamp } from '../../dunjia/qimenPageShared';
+ import { createDeferredResizeObserver } from '../../../utils/deferredResizeObserver';
+ import { SANSHI_BOARD_MIN, SANSHI_BOARD_MAX, SANSHI_BOARD_READABLE_MIN } from './options';
+ import { getViewportHeight } from './format';
++import { memo } from 'react';
++import { getDeclaredZoom } from '../../../utils/zoomDomain';
++
++let memoSanshiUnitedBoard = null;
++function getMemoSanshiUnitedBoard(){
++	if(!memoSanshiUnitedBoard){ memoSanshiUnitedBoard = memo(SanshiUnitedBoard); }
++	return memoSanshiUnitedBoard;
++}
+ 
+ export const boardMethods = {
+ 	captureLeftBoardHost(node){
+@@ -82,8 +90,9 @@ export const boardMethods = {
+ 		const boardFields = this.state.hasPlotted
+ 			? (this.state.plottedFields || this.state.localFields || this.props.fields)
+ 			: this.getActiveFields();
++		const MemoSanshiUnitedBoard = getMemoSanshiUnitedBoard();
+ 		return (
+-			<SanshiUnitedBoard
++			<MemoSanshiUnitedBoard
+ 				boardSize={boardSize}
+ 				fitWidth={this.state.leftBoardWidth > 0 ? this.state.leftBoardWidth - 8 : 0}
+ 				chartWrap={this.state.castChart}
+@@ -99,6 +108,7 @@ export const boardMethods = {
+ 				ascRaMode={this.state.ascRaMode}
+ 				showWeakSolid={this.state.showWeakSolid}
+ 				showJianChu={!!(this.state.options && this.state.options.showJianChu)}
++				zoomTick={getDeclaredZoom()}
+ 				showAstroMeaning={this.props.showAstroMeaning}
+ 			/>
+ 		);

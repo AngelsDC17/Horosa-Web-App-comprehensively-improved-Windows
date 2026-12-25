@@ -53,8 +53,6 @@ class AstroYearSystem129 extends Component{
 		if(prevProps.value !== this.props.value || prevProps.showAstroMeaning !== this.props.showAstroMeaning || prevProps.showPlanetHouseInfo !== this.props.showPlanetHouseInfo){
 			this.rebuild();
 			if(prevProps.value !== this.props.value){
-				// horosa_panel_ready_v1:本技法无自有请求 —— 主限 / 子限树整份由前端引擎 computeYearSystem129
-				// 从新盘对象同步派生(rebuild 里 setState),「数据落定」就是拿到新盘对象后的这一次渲染提交,与带回调的技法同口径。
 				markPanelReady('direction');
 				this.saveAISnapshot();
 			}

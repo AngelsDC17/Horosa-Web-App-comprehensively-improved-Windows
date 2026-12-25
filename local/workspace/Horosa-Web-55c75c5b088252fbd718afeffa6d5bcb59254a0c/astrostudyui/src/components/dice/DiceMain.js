@@ -234,9 +234,6 @@ class DiceMain extends Component{
 			planet: null,
 			sign: null,
 			house: null,
-			// horosa_freeze_subtabs_v1:中栏「骰子盘/天象盘」原为非受控 Tabs,无从判激活。
-			// 改受控(初值=原 defaultActiveKey,onChange 记进 state)—— 切页行为逐字不变,
-			// 只是让 FreezeSubTab 拿得到 active。
 			chartTab: 'touzichart',
 		}
 
@@ -331,8 +328,6 @@ class DiceMain extends Component{
 			sign: result.sign,
 		};
 
-		// horosa_panel_ready_v1:diceChart/chart/house/planet/sign 同批落定 = 骰子盘(中栏)与
-		// 星体表(右栏)画完的那一次 setState。本处原无回调 —— 补一个只为埋点,不改任何既有语义。
 		this.setState(st, ()=>{ markPanelReady('auxchart'); });
 		const diceTxt = this.state.txt;
 		this._lastDiceSnapshotInput = { params, result, text: diceTxt };
@@ -608,7 +603,6 @@ class DiceMain extends Component{
 		}
 	}
 
-
 	componentDidMount(){
 		this.unmounted = false;
 		if(typeof window !== 'undefined'){
@@ -648,9 +642,6 @@ class DiceMain extends Component{
 			<div className='horosa-dice-page'>
 				<Row gutter={14} className='horosa-dice-layout'>
 					<Col span={17} className='horosa-dice-chart-panel'>
-						{/* horosa_freeze_subtabs_v1:两张 AstroChart 是本页最重的两块;非激活那张此前每次重渲都跟着重画一遍。
-						    冻结≠卸载,切回即拿最新 state 立刻重画。Tabs 原为非受控 → 改受控(初值=原 defaultActiveKey,
-						    onChange 记进 state),切页行为逐字不变,只是让 FreezeSubTab 拿得到 active。 */}
 						<Tabs
 							activeKey={this.state.chartTab}
 							onChange={(k)=>this.setState({ chartTab: k })}

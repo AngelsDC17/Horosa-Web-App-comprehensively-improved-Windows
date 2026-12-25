@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/astro/AstroPlanetaryAges.js
++++ b/astrostudyui/src/components/astro/AstroPlanetaryAges.js
+@@ -10,6 +10,7 @@ import { buildPlanetaryAges, buildPlanetaryAgesSnapshotText, } from '../../utils
+ import { PLANETARY_YEARS } from '../../divination/data/hellenisticData';
+ import styles from '../../css/styles.less';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ // 行星年四档：七政各有通用的四档年数（小/中/大/极大），按迦勒底序由土至月排列。
+ const YEAR_BAND_ORDER = [
+@@ -100,6 +101,7 @@ class AstroPlanetaryAges extends Component{
+ 
+ 	componentDidUpdate(prevProps){
+ 		if(prevProps.value !== this.props.value){
++			markPanelReady('direction');
+ 			this.saveAISnapshot();
+ 		}
+ 	}

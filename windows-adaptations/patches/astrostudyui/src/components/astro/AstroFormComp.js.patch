@@ -1,0 +1,27 @@
+--- a/astrostudyui/src/components/astro/AstroFormComp.js
++++ b/astrostudyui/src/components/astro/AstroFormComp.js
+@@ -6,6 +6,16 @@ export default class AstroFormComp extends Component{
+ 		super(props);
+ 
+ 		this.clickOk = this.clickOk.bind(this);
++		this.livePrecompute = this.livePrecompute.bind(this);
++	}
++
++	livePrecompute(params){
++		if(this.props.dispatch){
++			this.props.dispatch({
++				type: 'astro/precomputeFetch',
++				payload: params,
++			});
++		}
+ 	}
+ 
+ 	clickOk(flds){
+@@ -43,6 +53,7 @@ export default class AstroFormComp extends Component{
+ 					okTitle='提交'
+ 					returnTitle='返回列表'
+ 					onOk={this.clickOk}
++					onLivePrecompute={this.livePrecompute}
+ 				/>
+ 			</div>
+ 		)

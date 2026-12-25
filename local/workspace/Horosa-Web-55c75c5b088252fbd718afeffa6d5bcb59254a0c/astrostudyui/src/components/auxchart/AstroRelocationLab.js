@@ -82,7 +82,6 @@ class AstroRelocationLab extends Component{
 			loading: false,
 			result: null,
 			requestKey: '',
-			// 右栏子页签改【受控】—— FreezeSubTab 需要 activeKey 才能判 active(原 defaultActiveKey="1")。
 			sideTab: '1',
 		};
 		this.load = this.load.bind(this);
@@ -184,8 +183,6 @@ class AstroRelocationLab extends Component{
 			if(!this._mounted || seq !== this._loadSeq) return;
 			const res = unwrapResult(data) || {};
 			clearLoadFailure(this);
-			// horosa_panel_ready_v1:重置盘中栏(异地整盘)+右栏(信息/相位/行星…六页签)全由 result 派生,
-			// 这一次 setState 即「面板数据落定」→ 在其回调里盖章(与其余 10 个辅盘子盘同一技法键)。
 			this.setState({result: res, resultSig, loading: false, requestKey: key, loadError: ''}, ()=>{
 				markPanelReady('auxchart');
 			});
@@ -330,10 +327,6 @@ class AstroRelocationLab extends Component{
 	renderContentPanel(chartObj, fields, tabHeight){
 		return (
 			<div className="horosa-inspector-panel horosa-astro-content-panel">
-				{/* horosa_freeze_subtabs_v1(PERF-R9 Ship 6 复核补齐):右栏六组面板此前全内联,
-				    每次父重渲(改地点 / 改时间 / 主盘换)都把六个都 reconcile 一遍(AstroInfo 两份 +
-				    相位表 + 行星/希腊点 + 可能性 + 格局)。受控化(activeKey→state.sideTab)后包 FreezeSubTab:
-				    只渲当前组;切走冻结不卸载(滚动位置/展开态全留);切回拿最新 chartObj 立即重渲。 */}
 				<XQTabs activeKey={this.state.sideTab} onChange={this.changeSideTab} tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs">
 					<TabPane tab="信息" key="1">
 						<FreezeSubTab active={this.state.sideTab === '1'}>{()=>(

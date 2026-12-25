@@ -1,8 +1,4 @@
 #Requires -Version 5.1
-# NOTE: this file intentionally stays pure-ASCII so the Windows PowerShell 5.1 fallback
-# (see Horosa_Local_Windows.bat) reads it identically with or without a BOM. Keep new
-# comments/strings ASCII, or add a UTF-8 BOM in the same change. Guarded by the release
-# selfcheck local-launchers gate (dual-engine parse + encoding invariant).
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -494,7 +490,6 @@ $ChartPort = $DefaultChartPort
 $ExistingServiceState = $null
 $ReusingRunningServices = $false
 
-
 function Test-PortOpen {
   param([int]$Port)
   $client = $null
@@ -512,11 +507,6 @@ function Test-PortOpen {
   }
 }
 
-# horosa_local_http_heartbeat_v1: port-open != Spring truly ready (the desktop launcher's
-# white-screen lesson). One real HTTP round-trip against the backend confirms the listener
-# answers; ANY HTTP status (incl. 4xx/5xx) counts as alive, only refused/timeout keeps waiting.
-# Uses raw WebRequest with Proxy=$null: engine-agnostic (WinPS 5.1 + pwsh) and immune to
-# system-proxy configs that would tunnel a 127.0.0.1 probe (Clash/v2ray class).
 function Test-BackendHttpAlive {
   param([int]$Port, [int]$TimeoutMs = 1500)
   $resp = $null
@@ -997,11 +987,6 @@ function Stop-PidFile {
   }
   if (Test-Path $Path) { Remove-Item -Force $Path }
 }
-
-# (removed) Stop-PortOwners: dead code that killed a port's owning process WITHOUT verifying
-# it belongs to this project - a foot-gun waiting to be re-wired. Every live call site uses
-# Stop-ProjectPortOwners (ownership-verified via Test-ProcessOwnedByProject); foreign owners
-# are never killed - Resolve-PortLayout switches to alternate ports instead.
 
 function Cleanup-All {
   param(
@@ -1562,8 +1547,6 @@ function Reset-BrowserProfileWindowPlacement {
         continue
       }
 
-      # No -Depth here: Windows PowerShell 5.1 (the .bat fallback engine) has no such parameter and
-      # would throw, silently disabling this reset; both engines parse nested JSON fine without it.
       $json = $raw | ConvertFrom-Json
       if ($json -and $json.browser) {
         foreach ($propName in @('app_window_placement', 'window_placement')) {
@@ -1625,7 +1608,7 @@ function Ensure-BrowserProfileZoomPreference {
     if (Test-Path $preferencesPath -PathType Leaf) {
       $raw = Get-Content -Path $preferencesPath -Raw -Encoding UTF8
       if (-not [string]::IsNullOrWhiteSpace($raw)) {
-        $json = $raw | ConvertFrom-Json   # no -Depth: absent on Windows PowerShell 5.1
+        $json = $raw | ConvertFrom-Json
       }
     }
 
@@ -1743,7 +1726,6 @@ function Test-Python311 {
 }
 
 function Test-PythonDepsReady {
-  # The single import probe for "can this Python run the chart service" (one import list to maintain).
   param([string]$PythonCmdOrPath, [string]$ProjectRoot = $ProjectDir)
   try {
     $flatlibPath = Join-Path $ProjectRoot 'flatlib-ctrad2'
@@ -2336,8 +2318,6 @@ function Install-Java17 {
       Write-Host ("[WARN] {0} reported success but Java 17 was not detected. Trying next option..." -f $c.Name)
     }
   }
-  # No portable retry here: the only caller (Ensure-BackendJava) reaches winget only after
-  # Install-Java17Portable has already failed, so retrying it would just repeat the same download.
   return $false
 }
 
@@ -2409,7 +2389,6 @@ function Install-Java17Portable {
     $extractDir = Join-Path $tmpDir 'extract'
     Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
 
-    # Robustly locate java.exe regardless of archive folder layout.
     $javaExe = Get-ChildItem -Path $extractDir -Recurse -Filter java.exe -File -ErrorAction SilentlyContinue |
       Where-Object { $_.FullName -match '\\bin\\java\.exe$' } |
       Select-Object -First 1
@@ -2493,8 +2472,6 @@ function Install-MavenPortable {
     New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
     New-Item -ItemType Directory -Force -Path $portableRoot | Out-Null
 
-    # archive.apache.org keeps every release; downloads.apache.org only carries the newest ones
-    # (its 3.9.11 link is gone), so it is not listed.
     $urls = @(
       'https://archive.apache.org/dist/maven/maven-3/3.9.11/binaries/apache-maven-3.9.11-bin.zip'
     )
@@ -2666,10 +2643,6 @@ function Invoke-HorosaAppCdsDynamicDump {
   } catch {}
 
   try {
-    # horosa_local_cds_dump_watchdog_v1: jcmd can wedge indefinitely against a GC-stalled or
-    # half-dead JVM (same failure class the desktop launcher hard-timeouts at 180s). Run it in
-    # a job with a 180s watchdog; on timeout, stop the job and continue shutdown without the
-    # archive - a missed warm-start cache must never block closing the app.
     $dumpJob = Start-Job -ScriptBlock {
       param($JcmdPath, $TargetPid, $Archive)
       & $JcmdPath $TargetPid VM.cds dynamic_dump $Archive 2>&1 | Out-String
@@ -2841,10 +2814,6 @@ function Try-BuildBackendJar {
     } else {
       Write-Host 'Backend jar missing, trying local Maven build...'
     }
-    # The backend is one multi-module Maven project: always build it through the aggregator pom
-    # (the module list lives only in astrostudysrv/pom.xml <modules>). Building module by module
-    # fails on a fresh machine (parent pom / sibling modules not in the local repository yet) and
-    # silently picks up stale artifacts on an old one.
     $aggregatorPom = Join-Path $srvRoot 'pom.xml'
     if (-not (Test-Path $aggregatorPom)) {
       Write-Host ("[WARN] Backend aggregator pom missing: {0}" -f $aggregatorPom)
@@ -2943,8 +2912,6 @@ function Ensure-PythonRuntimeDeps {
     [string]$PythonExe,
     [string]$ProjectRoot
   )
-  # astropy/requirements.txt is tracked product source (and pinned by a release sentinel), so it is
-  # the only dependency list; every success path below ends in the same Test-PythonDepsReady probe.
   $requirementsPath = Join-Path $ProjectRoot 'astropy\requirements.txt'
 
   $installFromWheelDir = {
@@ -2972,7 +2939,6 @@ function Ensure-PythonRuntimeDeps {
   try {
     & $PythonExe -m ensurepip --upgrade *> $null
   } catch {
-    # embedded python may already include pip
   }
 
   $wheelDirs = @(
@@ -3040,8 +3006,6 @@ function Get-BackendJarDownloadUrls {
     (Join-Path $CommonBundleRoot 'astrostudyboot.urls.txt')
   )
 
-  # No built-in public URL: the jar is not published in the repository, so a clone without it
-  # builds it locally with Maven (Ensure-BackendJar) unless a mirror URL is configured above.
   return @($urls | Where-Object { $_ -match '^https?://' } | Select-Object -Unique)
 }
 
@@ -3834,7 +3798,7 @@ function Should-RunWarmup {
     if ([string]::IsNullOrWhiteSpace($raw)) {
       return $true
     }
-    $marker = $raw | ConvertFrom-Json   # no -Depth: absent on Windows PowerShell 5.1
+    $marker = $raw | ConvertFrom-Json
     if ($marker -and $marker.fingerprint -eq $Fingerprint) {
       Write-Host ("[warmup] Cache hit, skip runtime warmup. fingerprint={0}" -f $Fingerprint)
       return $false
@@ -3901,8 +3865,6 @@ function Invoke-HorosaWarmup {
       -RedirectStandardOutput $warmOut `
       -RedirectStandardError $warmErr
 
-    # Wait-Process never writes to the pipeline, so testing its output always read as "timed out";
-    # WaitForExit returns $true only when the process really finished in time.
     if (-not $proc.WaitForExit(180000)) {
       Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
       Write-Host '[WARN] Runtime warmup timed out after 180s, continue without blocking startup.'
@@ -4049,8 +4011,6 @@ if ($needsFrontendRebuild) {
   }
 }
 
-# (The /static/ asset-layout repair for web `dist` builds lives in astrostudyui/scripts/umi-runner.js,
-# which runs it after every build, so the launcher no longer duplicates it.)
 $NodeBin = if ($script:NodeBin) { $script:NodeBin } else { Resolve-NodeJs }
 if ($NodeBin -and (-not $script:NodeSourceLabel)) {
   $script:NodeSourceLabel = Get-NodeJsSourceLabel -NodeExe $NodeBin
@@ -4106,8 +4066,6 @@ if (-not (Test-Path (Join-Path $PyRuntimeDir 'python.exe'))) {
   }
 }
 
-# Ensure-PythonRuntimeDeps only returns $true after Test-PythonDepsReady passed, so no re-check here
-# (the duplicate import probe used to cost ~2.5 s on every launch).
 $depsReady = Ensure-PythonRuntimeDeps -PythonExe $PythonBin -ProjectRoot $ProjectDir
 if (-not $depsReady) {
   $currentVersion = Get-PythonVersionInfo -PythonCmdOrPath $PythonBin
@@ -4294,8 +4252,6 @@ if (-not $ReusingRunningServices) {
 $oldPythonPath = $env:PYTHONPATH
 $oldPythonNoUserSite = $env:PYTHONNOUSERSITE
 $oldPythonUtf8 = $env:PYTHONUTF8
-# horosa_local_env_sanitize_v1: host-poison variables that inject flags/paths into OUR child
-# interpreters (the desktop launcher strips the same set). Snapshot -> clear -> restore in finally.
 $oldPythonHome = $env:PYTHONHOME
 $oldPythonStartup = $env:PYTHONSTARTUP
 $oldUnderscoreJavaOptions = ${env:_JAVA_OPTIONS}
@@ -4308,8 +4264,6 @@ Remove-Item Env:_JAVA_OPTIONS -ErrorAction SilentlyContinue
 Remove-Item Env:JAVA_TOOL_OPTIONS -ErrorAction SilentlyContinue
 Remove-Item Env:JDK_JAVA_OPTIONS -ErrorAction SilentlyContinue
 Remove-Item Env:CLASSPATH -ErrorAction SilentlyContinue
-# Perf mode also skips the backend's startup cron + transgroup full-scan (desktop-proven pure win,
-# ~2-4s off java boot). Snapshotted; HOROSA_PERF_MODE=0 leaves stock behavior untouched.
 $oldEnableStartupCron = $env:HOROSA_ENABLE_STARTUP_CRON
 $oldEnableStartupTransgroup = $env:HOROSA_ENABLE_STARTUP_TRANSGROUP_INIT
 if ($PerfMode) {
@@ -4358,12 +4312,8 @@ try {
     Write-Host '[1/4] Starting local backend services...'
 
     $pyScript = Join-Path $ProjectDir 'astropy/websrv/webchartsrv.py'
-    # Embedded Python ignores PYTHONPATH, so inject project roots explicitly.
     $pyBootstrapProjectDir = $ProjectDir -replace '\\', '\\\\' -replace "'", "\'"
     $pyBootstrapScriptPath = $pyScript -replace '\\', '\\\\' -replace "'", "\'"
-    # horosa_vendor_syspath_v1: vendor/ root so kin_year_domain (shared extreme-year four-pillars
-    # fallback, NEW in v3.5.0, imported top-level by kentang engines) resolves under the embedded
-    # interpreter (which ignores PYTHONPATH; this bootstrap sets sys.path explicitly).
     $pyBootstrapPaths = @(
       (Join-Path $ProjectDir 'astropy'),
       (Join-Path $ProjectDir 'flatlib-ctrad2'),
@@ -4373,8 +4323,6 @@ try {
     }
     $pyBootstrapList = ($pyBootstrapPaths -join ', ')
     $pyBootstrap = "import os, runpy, sys; os.chdir('" + $pyBootstrapProjectDir + "'); sys.path[:] = [p for p in sys.path if p not in ('', os.getcwd())]; sys.path[0:0]=[" + $pyBootstrapList + "]; runpy.run_path('" + $pyBootstrapScriptPath + "', run_name='__main__')"
-    # -X utf8 belt-and-braces on top of PYTHONUTF8=1: the CLI flag cannot be overridden by any
-    # inherited environment, so CJK paths survive even exotic host codepage setups.
     $null = Start-Background -FilePath $PythonBin -Arguments @('-X', 'utf8', '-c', (Quote-Arg $pyBootstrap)) -LogPath $PyLog -PidFile $PyPidFile
 
     $mongoSelectTimeoutMs = if ($PerfMode) { 180 } else { 800 }
@@ -4390,30 +4338,13 @@ try {
       "-Dhorosa.mongo.readTimeoutMS=$mongoReadTimeoutMs",
       '-Dhorosa.trustedRuntime=true',
       '-Dhorosa.desktop.fastPath=true',
-      # v3.5.1 launcher parity (mirrors product start script): lazy cache-factory proxies.
-      # caches.json declares 20 factories (18 Mongo + 2 Redis); eager build puts driver init
-      # inside Spring context.refresh (~490ms upstream-measured). Desktop/local uses almost
-      # none of them, so defer to first real use. Remove this line to restore eager behavior.
       '-Dhorosa.cache.lazyinit=true',
-      # horosa_local_paramhash_redis_kill_v1 (parity with the desktop shell and the product start script):
-      # the cache helper reads these as -D system properties; the same keys passed as `--key=value` program
-      # arguments below never reach it (no properties file declares them). Without the -D form the Redis layer
-      # stays on, and on a machine without Redis every cached request fails a connect, rebuilds the connection
-      # pool and calls System.gc() twice (two stop-the-world full GCs per request), while an in-heap copy of every
-      # cached response is kept for 24h - under sustained heavy use the 512 MB heap fills up and the backend
-      # stops answering. The on-disk result cache is unaffected and keeps working.
       '-Dparamhash.cache.redis.enable=false',
       '-Dcachehelper.needcache=false',
       '-XX:+DisableExplicitGC',
-      # Ownership tag (mirrors service-manager.js horosa-desktop tag): shows up in the process
-      # command line, so Test-ProcessOwnedByProject can positively identify THIS launcher's java
-      # even when Jar/Dist path markers are defeated by symlinks/UNC remapping.
       '-Dhorosa.runtime.owner=horosa-local-windows'
     )
     if ($PerfMode) {
-      # horosa_local_jvm_fast_start_v1: desktop-proven pure-win JVM set for a single local user
-      # (small serial-GC heap, no Spring background pre-init thread, no log4j2 JMX MBeans).
-      # HOROSA_PERF_MODE=0 restores stock JVM defaults.
       $javaArgs = @(
         '-XX:+UseSerialGC',
         '-Xms128m',
@@ -4470,8 +4401,6 @@ try {
       if (-not $pyAlive -or -not $javaAlive) { break }
 
       if ((Test-PortOpen -Port $ChartPort) -and (Test-PortOpen -Port $BackendPort)) {
-        # horosa_local_http_heartbeat_v1: confirm the backend actually answers HTTP before
-        # declaring ready (port bound != Spring context up).
         if (Test-BackendHttpAlive -Port $BackendPort) {
           $ready = $true
           break
@@ -4541,11 +4470,6 @@ try {
   $encodedChartRoot = [System.Uri]::EscapeDataString("http://127.0.0.1:$ChartPort")
   $cacheBust = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
   $url = "http://127.0.0.1:$WebPort/index.html?srv=$encodedServerRoot&chartSrv=$encodedChartRoot&kentangSrv=$encodedChartRoot&v=$cacheBust"
-  # horosa_local_l3_rev_v1: tell the page which backend build it is talking to (the desktop app passes the same
-  # rv parameter). The page keeps computed results on disk for 24 hours, keyed by this value; without it the key
-  # never changes, so after updating to a version that changes a calculation, re-opening the same chart in the
-  # same browser within a day would still show the previous version's result. The backend jar is rebuilt for
-  # every version, so its size and write time identify the build. If the jar cannot be read, no rv is sent.
   $runtimeRev = ''
   try {
     $jarItem = Get-Item -LiteralPath $JarPath -ErrorAction Stop
@@ -4655,7 +4579,6 @@ try {
   } else {
     Remove-Item Env:SE_EPHE_PATH -ErrorAction SilentlyContinue
   }
-  # horosa_local_env_sanitize_v1: symmetric restore of the host-poison snapshot set.
   if ($null -ne $oldPythonHome) { $env:PYTHONHOME = $oldPythonHome } else { Remove-Item Env:PYTHONHOME -ErrorAction SilentlyContinue }
   if ($null -ne $oldPythonStartup) { $env:PYTHONSTARTUP = $oldPythonStartup } else { Remove-Item Env:PYTHONSTARTUP -ErrorAction SilentlyContinue }
   if ($null -ne $oldUnderscoreJavaOptions) { ${env:_JAVA_OPTIONS} = $oldUnderscoreJavaOptions } else { Remove-Item Env:_JAVA_OPTIONS -ErrorAction SilentlyContinue }

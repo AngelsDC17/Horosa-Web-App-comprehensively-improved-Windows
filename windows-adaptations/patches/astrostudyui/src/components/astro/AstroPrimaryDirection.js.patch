@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/astro/AstroPrimaryDirection.js
++++ b/astrostudyui/src/components/astro/AstroPrimaryDirection.js
+@@ -1,5 +1,6 @@
+ // 主限法表:类定义在这里;模块级助手与类方法按职责拆在 ./primaryDirection/ 下,
+ // 方法拆片 settingsState · lens · filters · rowText,类后 mixinMethods 挂回原型。读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
++import { markPanelReady } from '../../utils/perfMark';
+ import { Component } from 'react';
+ import { safeLocalStorageSet } from '../../utils/safeStorage';
+ import * as AstroConst from '../../constants/AstroConst';
+@@ -132,6 +133,9 @@ class AstroPrimaryDirection extends Component{
+ 	}
+ 
+ 	componentDidUpdate(prevProps){
++		if(prevProps.value !== this.props.value){
++			markPanelReady('direction');
++		}
+ 		// 仅当 props 真正变化时才从 props 同步本地 state（镜像 AstroPrimaryDirectionChart 的口径）。
+ 		// 旧逻辑「state≠normalize(props) 就 setState」会把用户对 度数换算/推运方法 的本地改选（如选 Naibod）
+ 		// 立刻反弹回全局旧值，导致表格上方的选项形同只读。改为 prevProps 守卫后：props 稳定→不同步（本地改选保留），

@@ -186,9 +186,6 @@ export const observerControlMethods = {
 			speed: 0,
 			...(confirmed ? { timeEditorOpen: false } : {}),
 		}, ()=>{
-			// C 去抖:显示与外推基线已同步更新(即时实时);只把「后端整盘重算」合并 —— 连续 +/- 期间不重复打后端,
-			//   「确定」或关总开关 → 立即重算。requestState 触发时读当下 this.state.time(=最后一次 setState 的值)→
-			//   最终结果精确无误,只是省掉中间多余的来回与 syncing 闪烁(不改任何计算内容)。
 			if(this._timeEditDebounce){ clearTimeout(this._timeEditDebounce); this._timeEditDebounce = null; }
 			if(confirmed || !planetariumTimeEditDebounceEnabled()){
 				fireRequest();

@@ -30,10 +30,6 @@ _CONNS: dict[str, sqlite3.Connection] = {}
 
 
 def _ro_uri(path: str) -> str:
-    """只读 file: URI。horosa_sqlite_uri_safe_v1(Windows 侧修;建议上游化):路径按 RFC 3986 百分号编码 ——
-    把路径原样接在 file: 前缀后面时,路径里的 '#' 会被当成片段截掉、'%xx' 会被当成转义解码,SQLite 于是去开另一个
-    (不存在的)文件,页面报「没有数据」。Windows 用户名可含这两个字符,装在用户目录下即中(实测)。
-    盘符路径写成 file:///C:/…(SQLite 在 Windows 上去掉盘符前那道 /),UNC 写成 file:////server/share/…(空 authority)。"""
     p = os.path.abspath(path).replace(os.sep, "/")
     if not p.startswith("/"):
         p = "/" + p

@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/inkDimmingGuard.test.js
++++ b/astrostudyui/src/utils/__tests__/inkDimmingGuard.test.js
+@@ -251,7 +251,7 @@ const FILES = walk(SRC, []);
+ function allHits(){
+ 	const out = [];
+ 	FILES.forEach((f)=>{
+-		const rel = path.relative(SRC, f);
++		const rel = path.relative(SRC, f).split(path.sep).join('/');
+ 		const src = fs.readFileSync(f, 'utf8');
+ 		if(rel.endsWith('.js')){
+ 			if(!/opacity|color/.test(src)){ return; }

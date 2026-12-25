@@ -1,0 +1,39 @@
+--- a/astrostudyui/src/components/xuanshi/XuanShiMain.js
++++ b/astrostudyui/src/components/xuanshi/XuanShiMain.js
+@@ -6,6 +6,8 @@ import {
+ 	saveXuanShiState,
+ } from '../../utils/xuanshiState';
+ import { fetchSummary, fetchEvents, fetchDaily, fetchFigures } from '../../services/xuanshi';
++import { firstLoadParallelEnabled } from '../../utils/perfFlags';
++import { markPanelReady } from '../../utils/perfMark';
+ import XuanShiEvents from './XuanShiEvents';
+ // 🔴 天象/地图两个子页必须懒加载,绝不可改回静态 import(与星运页同族病灶,2026-08-01 一并治理):
+ //   两者各自 `import * as echarts from 'echarts'`,静态引它们就把 echarts(vendors-viz 1291KB,
+@@ -204,16 +206,21 @@ export default class XuanShiMain extends React.Component {
+ 	async loadSummary() {
+ 		if (this.state.summary || this.state.summaryLoading) { return; }
+ 		this.setState({ summaryLoading: true, summaryErr: '' });
++		const parallel = firstLoadParallelEnabled();
++		const fireTasters = () => {
++			const __seq = (this._tasterSeq = (this._tasterSeq || 0) + 1);
++			fetchDaily().then((d) => { if (__seq === this._tasterSeq && d && !d.err && (d.title || d.blurb)) { this.setState({ daily: d }); } }).catch(() => {});
++			fetchEvents({ page: 1, page_size: 6 }).then((r) => { if (__seq !== this._tasterSeq) { return; } this.setState({ featured: (r && r.items) || [] }); }).catch(() => {});
++			fetchFigures({ status: 'all', limit: 6 }).then((r) => { if (__seq !== this._tasterSeq) { return; } this.setState({ figuresTop: (r && (r.items || r.figures)) || [] }); }).catch(() => {});
++		};
++		if (parallel) { fireTasters(); }
+ 		try {
+ 			const summary = await fetchSummary();
+-			this.setState({ summary, summaryLoading: false });
++			this.setState({ summary, summaryLoading: false }, () => { markPanelReady('xuanshi'); });
+ 		} catch (e) {
+-			this.setState({ summaryLoading: false, summaryErr: `${e && e.message ? e.message : e}` });
++			this.setState({ summaryLoading: false, summaryErr: `${e && e.message ? e.message : e}` }, () => { markPanelReady('xuanshi'); });
+ 		}
+-		// 首页 taster(对齐标准版首页):玄典甄选 + 玄学名家;失败静默,不挡总览主体
+-		fetchDaily().then((d) => { if (d && !d.err && (d.title || d.blurb)) { this.setState({ daily: d }); } }).catch(() => {});
+-		fetchEvents({ page: 1, page_size: 6 }).then((r) => { this.setState({ featured: (r && r.items) || [] }); }).catch(() => {});
+-		fetchFigures({ status: 'all', limit: 6 }).then((r) => { this.setState({ figuresTop: (r && (r.items || r.figures)) || [] }); }).catch(() => {});
++		if (!parallel) { fireTasters(); }
+ 	}
+ 
+ 	renderOverview() {

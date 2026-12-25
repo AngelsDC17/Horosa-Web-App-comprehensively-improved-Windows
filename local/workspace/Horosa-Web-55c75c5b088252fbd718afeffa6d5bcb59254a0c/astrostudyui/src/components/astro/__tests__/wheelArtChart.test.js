@@ -253,11 +253,6 @@ describe('wheelArt 传链完备性总锁(机械扫描,新增消费点必须显�
 		'components/astro/AstroZR.js',
 	]);
 
-	// horosa_win_pathsep_posix_v1(Windows 侧移植适配;建议上游化):
-	// `path.relative` 在 Windows 返回反斜杠分隔(`components\astro\AstroZR.js`),
-	// 而 CONSUMER_EXEMPT 的键是 POSIX 写法 ⇒ 键查不中 ⇒ **成文豁免失效**,
-	// AstroZR 被误报成违规(macOS 上恒绿,只在 Windows 假红)。统一归一为 POSIX 再查。
-	// 仓内同类先例:chartFreeContract / quickDockContract / heavyEngineImportGraph 三个契约测试同 marker。
 	const relPosix = (from, to) => path.relative(from, to).split(path.sep).join('/');
 
 	it('每个 <AstroChart 渲染点:要么带 wheelArt= 要么在成文豁免名单', ()=>{
@@ -441,8 +436,6 @@ describe('WP-9 盘式变体包接线锁', ()=>{
 		expect(ap.includes("this.props.planetListStyle === 'degreeOnly' || this.props.planetListStyle === 'glyphOnly'")).toBe(true);
 		// 宿主接线:AstroChartMain 给 AstroPlanet 与 ChartDisplaySelector 都传了 prop
 		const main = read('../AstroChartMain.js');
-		// [Windows-only] horosa_slice_prop_cover_v1:右栏内容在 Windows 是渲染切片 AstroContentPanel,宿主 → 切片多一跳透传(第三处同形);
-		// 判据不放宽:有切片则恰 3 处,无切片则恰 2 处(上游原形)
 		expect((main.match(/planetListStyle=\{this\.props\.planetListStyle\}/g) || []).length).toBe(main.includes('class AstroContentPanel extends') ? 3 : 2);
 		// pages/index:AstroChartMain 壳传 app.planetListStyle(插错组件曾致 prop 链断,真机 fiber 抓获)
 		const idx = read('../../../pages/index.js');

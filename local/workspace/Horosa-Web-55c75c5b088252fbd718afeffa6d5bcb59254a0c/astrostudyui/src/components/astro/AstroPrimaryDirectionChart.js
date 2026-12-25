@@ -1149,7 +1149,6 @@ class AstroPrimaryDirectionChart extends Component{
 			dirChart: result,
 			dirChartSig,
 		}, ()=>{
-			// horosa_panel_ready_v1:主限法盘(中栏盘 + 右栏表同源于 dirChart)落定的那一次 setState。
 			markPanelReady('direction');
 		});
 	}

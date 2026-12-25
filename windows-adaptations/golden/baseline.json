@@ -1,9 +1,9 @@
 {
  "_header": {
   "case_count": 3823,
-  "matrix_sha256": "3035fb914f2936de842977d1281901e0cb90a79ee971e99bd6ef87f56c3c7cf3",
+  "matrix_sha256": "90f166ee11268024b865ed6a336eb5b1018f56c08661f61234f9de8942514363",
   "mode": "spawned",
-  "note": "PERF-R9 golden baseline. Regenerate with --capture whenever matrix.py changes; release_selfcheck gates matrix_sha256."
+  "note": "Capture again whenever the requests in matrix.py change."
  },
  "cases": {
   "astro.agepoint.ancient": {

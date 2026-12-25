@@ -1,0 +1,73 @@
+--- a/astrostudyui/src/components/taixuan/TaiXuanMain.js
++++ b/astrostudyui/src/components/taixuan/TaiXuanMain.js
+@@ -21,6 +21,8 @@ import { castTimeSeed } from '../../utils/fieldsDateTime';
+ import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
+ import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
+ import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../utils/dayBoundary';   // 四柱须吃全局日界/晚子时(此前后端恒取缺省)
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import { isEntropySeed, manualSeedInputProblem, newEntropySeed, parseManualSeedInput } from '../../utils/trueRandom';
+ 
+ const { TabPane } = Tabs;
+@@ -360,6 +362,10 @@ class TaiXuanMain extends Component{
+ 		this.setState({ seed: defaultSeed() });
+ 	}
+ 
++	getStepPrefetchTasks(){
++		return [];
++	}
++
+ 	async fetchPan(fields){
+ 		const dt = parseFieldsDateTime(fields);
+ 		if(!dt){
+@@ -382,6 +388,7 @@ class TaiXuanMain extends Component{
+ 				return;
+ 			}
+ 			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
++				markPanelReady('cnyibu');
+ 				saveModuleAISnapshotLazy('taixuan', ()=>buildSnapshotText(pan));
+ 			});
+ 		}catch(e){
+@@ -616,23 +623,31 @@ class TaiXuanMain extends Component{
+ 		return (
+ 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
+ 				<TabPane tab="概览" key="overview">
+-					<div className="horosa-huangji-section-list">
+-						{/* 概览=「起盘」节(sections[0]);玄首/方州部家归各自页签,避免「玄首」节在两个页签重复显示。 */}
+-						{this.renderRows(pan ? (pan.sections || []).slice(0, 1) : [])}
+-					</div>
++					<FreezeSubTab active={activeKey === 'overview'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{/* 概览=「起盘」节(sections[0]);玄首/方州部家归各自页签,避免「玄首」节在两个页签重复显示。 */}
++							{this.renderRows(pan ? (pan.sections || []).slice(0, 1) : [])}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="玄首" key="head">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(pan ? (pan.sections || []).slice(1, 3) : [])}
+-					</div>
++					<FreezeSubTab active={activeKey === 'head'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(pan ? (pan.sections || []).slice(1, 3) : [])}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="表" key="lines">
+-					<div className="horosa-huangji-section-list">
+-						{this.renderRows(pan ? (pan.sections || []).slice(3, 4) : [])}
+-					</div>
++					<FreezeSubTab active={activeKey === 'lines'}>{() => (
++						<div className="horosa-huangji-section-list">
++							{this.renderRows(pan ? (pan.sections || []).slice(3, 4) : [])}
++						</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 				<TabPane tab="全文" key="fulltext">
+-					<div className="horosa-huangji-section-list">{this.renderAllLines()}</div>
++					<FreezeSubTab active={activeKey === 'fulltext'}>{() => (
++						<div className="horosa-huangji-section-list">{this.renderAllLines()}</div>
++					)}</FreezeSubTab>
+ 				</TabPane>
+ 			</Tabs>
+ 		);

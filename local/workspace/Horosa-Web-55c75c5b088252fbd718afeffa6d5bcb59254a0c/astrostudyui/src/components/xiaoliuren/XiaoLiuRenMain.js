@@ -234,7 +234,6 @@ class XiaoLiuRenMain extends Component {
 		}
 		const ke = qiKe({ m, d, h, school: settings.school });
 		if(!ke){ clearModuleAISnapshot('xiaoliuren'); return this.setState({ error: '三数非法,不可起课', ke: null }); }
-		// horosa_panel_ready_v1:ke 落定 = 六宫课盘(中栏)与三传断语(右栏)画完的那一次 setState。
 		// 起课当下记下三数来源(占时/手录),随快照与存档走;载档只重排、不改此来因。
 		this.setState({ ke, error: '', numsFrom: inputs.useTime ? 'time' : 'manual' }, ()=>{ markPanelReady('cnyibu'); this.saveSnap(); });
 	}
@@ -447,9 +446,6 @@ class XiaoLiuRenMain extends Component {
 			</div>
 		);
 		return (
-			// horosa_freeze_subtabs_v1:右栏辅目冻结。原为非受控 Tabs → 改受控
-			// (activeKey 取 state.auxTab,缺省即原首目;onChange 记进 state),切页行为逐字不变,
-			// 只是让 FreezeSubTab 拿得到 active。冻结≠卸载,切回即拿最新 children 立刻重画。
 			<Tabs size="small" className="horosa-xlr-aux horosa-cnx-aux"
 				activeKey={this.state.auxTab || 'duan'}
 				onChange={(k)=>this.setState({ auxTab: k })}>

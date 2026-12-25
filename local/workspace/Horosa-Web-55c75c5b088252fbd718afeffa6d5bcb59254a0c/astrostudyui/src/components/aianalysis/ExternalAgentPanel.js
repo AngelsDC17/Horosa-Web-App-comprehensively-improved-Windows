@@ -30,11 +30,9 @@ export function claudeDesktopConfig(st){
 	}
 	return JSON.stringify({ mcpServers: { horosa: { type: 'http', url: st.url, headers: { Authorization: `Bearer ${st.token}` } } } }, null, 2);
 }
-// horosa_win_shell_copy_v1:Windows 桌面版的终端说法(curl.exe / PATH / horosa.cmd);按 UA 判宿主,macOS 与 jsdom 下逐字节不变
 function isWindowsHost(){
 	try{ return typeof navigator !== 'undefined' && /Windows NT/.test(navigator.userAgent || ''); }catch(e){ return false; }
 }
-// Windows PowerShell 5.1 里 curl 是 Invoke-WebRequest 的别名,只认系统自带的 curl.exe(cmd / PowerShell 两用)
 const curlCmd = ()=>(isWindowsHost() ? 'curl.exe' : 'curl');
 // 本机 REST 接口:curl 示例(读当前上下文,零副作用)与 OpenAPI 地址;令牌按需取、只进剪贴板
 export function restCurlExample(st){

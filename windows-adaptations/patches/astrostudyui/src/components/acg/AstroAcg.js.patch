@@ -1,0 +1,21 @@
+--- a/astrostudyui/src/components/acg/AstroAcg.js
++++ b/astrostudyui/src/components/acg/AstroAcg.js
+@@ -8,6 +8,7 @@ import AcgPointPanel from './AcgPointPanel';
+ import AcgReferencePanel from './AcgReferencePanel';
+ import request from '../../utils/request';
+ import { setAcgSnapshot } from '../../utils/acgSnapshot';
++import { markPanelReady } from '../../utils/perfMark';
+ import { CLIMES_MODES, CLIMES_OBLIQUITY, ECLIPSE_MODES, ECLIPSE_FILTERS } from '../../utils/acgLayers';
+ import DateTimeInfo from '../comp/DateTimeInfo';
+ import * as Constants from '../../utils/constants';
+@@ -401,7 +402,9 @@ class AstroAcg extends Component {
+ 		if (this.unmounted || seq !== this._acgSeq) return;
+ 		if(!data){ return; }   // 空载荷守卫:request() 吞错 resolve undefined(网络层失败),此次不更新、重试即恢复
+ 		const acgData = data[Constants.ResultKey];
+-		this.setState({ acgData });
++		this.setState({ acgData }, ()=>{
++			markPanelReady('auxchart');
++		});
+ 		// AI 导出真值:发布"最近一次地图状态"(单一真值源=后端响应,导出时拼【占星地图】段)
+ 		setAcgSnapshot(acgData, this.snapshotUiState(this.state.pointReport));
+ 	}

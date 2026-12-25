@@ -1,0 +1,18 @@
+--- a/astrostudyui/src/components/ruleziwei/RuleSihua.js
++++ b/astrostudyui/src/components/ruleziwei/RuleSihua.js
+@@ -1,6 +1,5 @@
+ import { Component } from 'react';
+ import { Row, Col, Popover, } from 'antd';
+-import {randomStr,} from '../../utils/helper';
+ import * as ZWConst from '../../constants/ZWConst';
+ 
+ class RuleSihua extends Component{
+@@ -87,7 +86,7 @@ class RuleSihua extends Component{
+ 
+ 		return (
+ 			<div>
+-				<Row key={randomStr(8)}>
++				<Row key='sihua-header'>
+ 					<Col span={4} style={{ fontSize: 'var(--horosa-fs-small)' }}>天干</Col>
+ 					<Col span={5} style={ZWConst.SihuaColor[0]}>
+ 						<Popover content={rules[0]} title={'化' + ZWConst.SiHua.hua[0]}>

@@ -22,9 +22,6 @@ describe('🔴 chartFree 契约:声明者源码零 chartObj 消费', () => {
 
 	// 判据须【剥注释】再查 —— 声明处的契约注释本身就写着「chartObj/props.value」字样,
 	// 不剥则哨兵被自己的说明文字触发(首跑即栽,注错还没做就红了)。
-	// horosa_chartfree_strip_crlf_v1(Windows-ahead,可上游化):按 \r?\n 切行 —— JS 的
-	// `.` 不匹配 \r,CRLF 文件上 `/\/\/.*$/` 会整段失配 ⇒ 注释剥不掉 ⇒ 哨兵被自己的
-	// 说明文字触发(checkout autocrlf 环境实测栽过)。LF 文件行为逐字节不变。
 	const stripComments = (src) => src
 		.replace(/\/\*[\s\S]*?\*\//g, '')
 		.split(/\r?\n/).map((l) => l.replace(/\/\/.*$/, '')).join('\n');
@@ -52,8 +49,6 @@ describe('🔴 chartFree 契约:声明者源码零 chartObj 消费', () => {
 				if(!e.name.endsWith('.js')) return;
 				const src = fs.readFileSync(fp, 'utf8');
 				if(/\.hook\.chartFree = true/.test(src)){
-					// horosa_win_pathsep_posix_v1:path.relative 在 Windows 返回反斜杠分隔,与期望表(POSIX 分隔)
-					// 比对必失配;归一到 POSIX 分隔符再比(macOS path.sep='/' 时 no-op,逐字节不变;跨平台 bug,建议上游化 Mac)。
 					found.push(path.relative(SRC_ROOT, fp).split(path.sep).join('/'));
 				}
 			});

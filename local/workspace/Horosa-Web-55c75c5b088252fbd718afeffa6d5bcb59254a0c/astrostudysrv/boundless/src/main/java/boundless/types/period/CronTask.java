@@ -42,10 +42,6 @@ public class CronTask {
 		}
 	}
 	
-	// horosa_cron_lazy_v1(PERF-R13 J5):Scheduler 改为首次需要时才建。cron4j Scheduler 构造会触发
-	// GUIDGenerator 静态块逐张网卡取 MAC(Windows JNI 慢路径,JFR 实测每个 CronTask bean ~200ms),而桌面壳
-	// 以 HOROSA_ENABLE_STARTUP_CRON=0 起 Java 时 setParameters 直接返回、这个 Scheduler 从未被用到。
-	// 启用 cron 时行为逐字节同前(setParameters 内首次访问即构造)。
 	private Scheduler cron = null;
 
 	private Scheduler cron(){

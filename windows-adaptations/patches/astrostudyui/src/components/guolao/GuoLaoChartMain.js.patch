@@ -1,0 +1,269 @@
+--- a/astrostudyui/src/components/guolao/GuoLaoChartMain.js
++++ b/astrostudyui/src/components/guolao/GuoLaoChartMain.js
+@@ -36,8 +36,9 @@ import { mixinMethods } from '../../utils/mixinMethods';
+ import { inputMethods } from './main/inputs';
+ import { requestMethods } from './main/requests';
+ import { electionMethods } from './main/election';
+-import { quickPanelMethods } from './main/quickPanels';
++import { quickPanelMethods, GuoLaoChartSkeleton } from './main/quickPanels';
+ import { kinPanelMethods } from './main/kinPanels';
++import { memo } from 'react';
+ // 对外导出面不变:搬进子模块的导出原样重导出
+ export { applyGuolaoNodeMode } from './main/aspectsNodeMode';
+ export { guolaoSu28ModeFromFields } from './main/fieldModes';
+@@ -49,6 +50,121 @@ export {
+ } from './main/snapshot';
+ 
+ 
++const GUOLAO_SCU_IGNORED_STATE = {
++	tips: true,
++	electionLoading: true,
++};
++
++function guolaoStateChangeMatters(prev, next){
++	if(prev === next){
++		return false;
++	}
++	if(!prev || !next){
++		return true;
++	}
++	const keys = Object.keys(next);
++	if(keys.length !== Object.keys(prev).length){
++		return true;
++	}
++	for(let i = 0; i < keys.length; i += 1){
++		const k = keys[i];
++		if(Object.is(prev[k], next[k])){
++			continue;
++		}
++		if(!GUOLAO_SCU_IGNORED_STATE[k]){
++			return true;
++		}
++	}
++	return false;
++}
++
++const GuoLaoChartStage = memo(function GuoLaoChartStage(props){
++	const {
++		variant, rootValue, value, transitValue, transitParams, transitLoading, moiraRules,
++		display, showMoiraTransitGods, election, electionData, declination, declinationOutOfRange,
++		height, fields, chartDisplay, planetDisplay, onTipClick, onAgeClick,
++	} = props;
++	if(variant === 'skeleton'){
++		return <GuoLaoChartSkeleton />;
++	}
++	if(variant === 'pick'){
++		return (
++			<GuoLaoMoiraPickWheel
++				rootValue={rootValue}
++				value={value}
++				transitValue={transitValue}
++				transitParams={transitParams}
++				transitLoading={transitLoading}
++				moiraRules={moiraRules}
++				aspectSet={display.aspects}
++				aspectOrbs={display.aspectOrbs}
++				hiddenPlanets={display.hiddenPlanets}
++				hiddenGodsBirth={display.hiddenGodsBirth}
++				hiddenGodsTransit={display.hiddenGodsTransit}
++				showDignity={display.dignity}
++				showMountains={display.mountains}
++				showBirthGods={display.birthGods}
++				showAgeRing={display.ageRing}
++				limitChildBase={display.limitChildBase}
++				onAgeClick={onAgeClick}
++				limitYearBoundary={display.limitYearBoundary}
++				election={election}
++				electionData={electionData}
++				declination={declination}
++				declinationOutOfRange={declinationOutOfRange}
++				height={height}
++				fields={fields}
++				chartDisplay={chartDisplay}
++				planetDisplay={planetDisplay}
++				onTipClick={onTipClick}
++			/>
++		);
++	}
++	if(variant === 'moira'){
++		return (
++			<GuoLaoMoiraWheel
++				rootValue={rootValue}
++				value={value}
++				election={election}
++				electionData={electionData}
++				transitValue={transitValue}
++				transitParams={transitParams}
++				transitLoading={transitLoading}
++				showAspectsMode={display.showAspects === true}
++				showMoiraTransitGods={showMoiraTransitGods}
++				moiraRules={moiraRules}
++				aspectSet={display.aspects}
++				aspectOrbs={display.aspectOrbs}
++				hiddenPlanets={display.hiddenPlanets}
++				hiddenGodsBirth={display.hiddenGodsBirth}
++				hiddenGodsTransit={display.hiddenGodsTransit}
++				showDignity={display.dignity}
++				showMountains={display.mountains}
++				showBirthGods={display.birthGods}
++				showAgeRing={display.ageRing}
++				limitChildBase={display.limitChildBase}
++				onAgeClick={onAgeClick}
++				limitYearBoundary={display.limitYearBoundary}
++				height={height}
++				fields={fields}
++				chartDisplay={chartDisplay}
++				planetDisplay={planetDisplay}
++				onTipClick={onTipClick}
++			/>
++		);
++	}
++	return (
++		<GuoLaoChart
++			value={value}
++			height={height}
++			fields={fields}
++			chartDisplay={chartDisplay}
++			planetDisplay={planetDisplay}
++			onTipClick={onTipClick}
++		/>
++	);
++});
++
+ class GuoLaoChartMain extends Component{
+ 	constructor(props) {
+ 		super(props);
+@@ -209,7 +325,7 @@ class GuoLaoChartMain extends Component{
+ 	// state 任一引用变照常重渲(setState 恒换引用,此比既完整又廉价)。
+ 	// 收益:宿主因无关状态重渲时,本重组件整树不再白跑。关 chartSCU 开关 = 恒重渲旧行为。
+ 	shouldComponentUpdate(nextProps, nextState){
+-		if(nextState !== this.state){
++		if(guolaoStateChangeMatters(this.state, nextState)){
+ 			return true;
+ 		}
+ 		return !wrapperPropsEqual(this.props, nextProps);
+@@ -313,6 +429,19 @@ class GuoLaoChartMain extends Component{
+ 		}
+ 	}
+ 
++	getDerivedChart(chartObj){
++		if(!chartObj){
++			return {};
++		}
++		const c = this._derivedChartCache;
++		if(c && c.src === chartObj.chart && c.aspects === chartObj.aspects && c.lots === chartObj.lots){
++			return c.value;
++		}
++		const value = { ...(chartObj.chart || {}), aspects: chartObj.aspects || {}, lots: chartObj.lots || [] };
++		this._derivedChartCache = { src: chartObj.chart, aspects: chartObj.aspects, lots: chartObj.lots, value };
++		return value;
++	}
++
+ 	render(){
+ 		let height = this.props.height ? this.props.height : 760;
+ 		if(height === '100%'){
+@@ -322,9 +451,7 @@ class GuoLaoChartMain extends Component{
+ 		}
+ 
+ 		let chartObj = this.state.chartObj;
+-		let chart = chartObj ? chartObj.chart : {};
+-		chart.aspects = chartObj ? chartObj.aspects : {};
+-		chart.lots = chartObj ? chartObj.lots : [];
++		let chart = this.getDerivedChart(chartObj);
+ 		// 赤仪上升取法(经典档只把上升点的 ra 换成东点黄经;黄仪恒原样):三种盘式、右栏同一份盘数据
+ 		const ascRaMode = guolaoAscRaModeOf(chart, this.props.fields);
+ 		chart = withAscRaMode(chart, ascRaMode);
+@@ -334,8 +461,10 @@ class GuoLaoChartMain extends Component{
+ 		const useMoiraLikeWheel = useMoiraWheel || usePickWheel;
+ 		const moiraPanelChartObj = withAscRaModeRoot(this.state.moiraPanelChartObj, ascRaMode) || chartObj;
+ 		const moiraPanelTransitChartObj = this.state.moiraPanelTransitChartObj || this.shownMoiraTransitChartObj();
+-		const moiraPanelTransitParams = this.state.moiraPanelTransitParams || paramsWithMoiraTransit(this.props.fields, this.state.moiraTransitTime);
++		const moiraPanelTransitParams = this.state.moiraPanelTransitParams || this.memoTransitParams();
+ 		const useKinastroQizheng = this.state.engineMode === 'kinastro';
++		const stageTransitParams = this.memoTransitParams();
++		const stageDeclination = this.resolveElectionDeclination();
+ 
+ 		return (
+ 			<div className={`horosa-guolao-page horosa-astro-redesign horosa-guolao-redesign${useKinastroQizheng ? ' horosa-qizheng-kin-page' : ''}`}>
+@@ -373,74 +502,27 @@ class GuoLaoChartMain extends Component{
+ 							/>
+ 						</div>
+ 						<div className={`horosa-chart-stage horosa-chart-stage-redesign horosa-guolao-chart-panel xq-chart-renderer xq-chart-renderer-guolao${useMoiraLikeWheel ? ' horosa-guolao-chart-panel-moira' : ''}`}>
+-							{useKinastroQizheng ? this.renderQizhengKinBoard() : (this.state.bundleLoading && !chartObj) ? this.renderGuolaoChartSkeleton() : usePickWheel ? (
+-								<GuoLaoMoiraPickWheel
++							{useKinastroQizheng ? this.renderQizhengKinBoard() : (
++								<GuoLaoChartStage
++									variant={(this.state.bundleLoading && !chartObj) ? 'skeleton' : usePickWheel ? 'pick' : useMoiraWheel ? 'moira' : 'classic'}
+ 									rootValue={chartObj}
+ 									value={chart}
+ 									transitValue={this.shownMoiraTransitChartObj()}
+-									transitParams={paramsWithMoiraTransit(this.props.fields, this.state.moiraTransitTime)}
++									transitParams={stageTransitParams}
+ 									transitLoading={this.state.moiraTransitLoading}
+ 									moiraRules={this.state.moiraRules}
+-									aspectSet={this.state.guolaoDisplay.aspects}
+-									aspectOrbs={this.state.guolaoDisplay.aspectOrbs}
+-									hiddenPlanets={this.state.guolaoDisplay.hiddenPlanets}
+-									hiddenGodsBirth={this.state.guolaoDisplay.hiddenGodsBirth}
+-									hiddenGodsTransit={this.state.guolaoDisplay.hiddenGodsTransit}
+-									showDignity={this.state.guolaoDisplay.dignity}
+-									showMountains={this.state.guolaoDisplay.mountains}
+-									showBirthGods={this.state.guolaoDisplay.birthGods}
+-									showAgeRing={this.state.guolaoDisplay.ageRing}
+-									limitChildBase={this.state.guolaoDisplay.limitChildBase}
+-									onAgeClick={this.onLimitAgeClick}
+-									limitYearBoundary={this.state.guolaoDisplay.limitYearBoundary}
++									display={this.state.guolaoDisplay}
++									showMoiraTransitGods={this.state.showMoiraTransitGods}
+ 									election={this.state.electionOptions}
+ 									electionData={this.state.electionData}
+-									declination={this.resolveElectionDeclination()}
++									declination={stageDeclination}
+ 									declinationOutOfRange={this.state.electionDeclOutOfRange}
+ 									height={height}
+ 									fields={this.props.fields}
+ 									chartDisplay={this.props.chartDisplay}
+ 									planetDisplay={this.props.planetDisplay}
+ 									onTipClick={this.onTipClick}
+-								/>
+-							) : useMoiraWheel ? (
+-								<GuoLaoMoiraWheel
+-									rootValue={chartObj}
+-									value={chart}
+-									election={this.state.electionOptions}
+-									electionData={this.state.electionData}
+-									transitValue={this.shownMoiraTransitChartObj()}
+-									transitParams={paramsWithMoiraTransit(this.props.fields, this.state.moiraTransitTime)}
+-									transitLoading={this.state.moiraTransitLoading}
+-									showAspectsMode={this.state.guolaoDisplay.showAspects === true}
+-									showMoiraTransitGods={this.state.showMoiraTransitGods}
+-									moiraRules={this.state.moiraRules}
+-									aspectSet={this.state.guolaoDisplay.aspects}
+-									aspectOrbs={this.state.guolaoDisplay.aspectOrbs}
+-									hiddenPlanets={this.state.guolaoDisplay.hiddenPlanets}
+-									hiddenGodsBirth={this.state.guolaoDisplay.hiddenGodsBirth}
+-									hiddenGodsTransit={this.state.guolaoDisplay.hiddenGodsTransit}
+-									showDignity={this.state.guolaoDisplay.dignity}
+-									showMountains={this.state.guolaoDisplay.mountains}
+-									showBirthGods={this.state.guolaoDisplay.birthGods}
+-									showAgeRing={this.state.guolaoDisplay.ageRing}
+-									limitChildBase={this.state.guolaoDisplay.limitChildBase}
+ 									onAgeClick={this.onLimitAgeClick}
+-									limitYearBoundary={this.state.guolaoDisplay.limitYearBoundary}
+-									height={height}
+-									fields={this.props.fields}
+-									chartDisplay={this.props.chartDisplay}
+-									planetDisplay={this.props.planetDisplay}
+-									onTipClick={this.onTipClick}
+-								/>
+-							) : (
+-								<GuoLaoChart
+-									value={chart}
+-									height={height}
+-									fields={this.props.fields}
+-									chartDisplay={this.props.chartDisplay}
+-									planetDisplay={this.props.planetDisplay}
+-									onTipClick={this.onTipClick}
+ 								/>
+ 							)}
+ 						</div>

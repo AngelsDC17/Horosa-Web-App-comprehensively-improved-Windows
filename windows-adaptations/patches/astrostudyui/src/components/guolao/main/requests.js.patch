@@ -1,0 +1,105 @@
+--- a/astrostudyui/src/components/guolao/main/requests.js
++++ b/astrostudyui/src/components/guolao/main/requests.js
+@@ -13,6 +13,10 @@ import { GUOLAO_SU28_CACHE_REV, guolaoMem, pushCache, buildGuolaoKey, isChartObj
+ import { computeGuolaoSeedPatch, fieldsToParams, paramsWithMoiraTransit } from './params';
+ import { buildLocalMoiraRules, buildGuolaoSnapshotTextV2, guolaoSnapshotMeta } from './snapshot';
+ import { natalSourceKey, pickKeyedDerived } from '../../../utils/derivedChartSource';
++import { guolaoMergedPaintEnabled } from '../../../utils/perfFlags';
++import { markPanelReady } from '../../../utils/perfMark';
++import { peekCachedPost } from '../../../services/_requestCache';
++import { stableMoiraKey } from '../../../services/qizheng';
+ 
+ export const requestMethods = {
+ 	async requestKinastroQizheng(){
+@@ -52,6 +56,8 @@ export const requestMethods = {
+ 				qizhengKinPanSig: natalSourceKey(params),
+ 				qizhengKinLoading: false,
+ 				qizhengKinError: '',
++			}, ()=>{
++				markPanelReady('guolao');
+ 			});
+ 			// 🔴 全站共用槽只归主页实例写(择日内嵌实例写它=候选时刻内容污染主页槽,审查实抓)
+ 			if(pan && pan.snapshot && (this.props.techniqueScope || 'guolao') === 'guolao'){
+@@ -69,6 +75,8 @@ export const requestMethods = {
+ 				this.setState({
+ 					qizhengKinLoading: false,
+ 					qizhengKinError: e && e.message ? e.message : '七政四余服务暂不可用',
++				}, ()=>{
++					markPanelReady('guolao');
+ 				});
+ 			}
+ 			return null;
+@@ -123,6 +131,7 @@ export const requestMethods = {
+ 			moiraPanelTransitParams: clonePlain(nextTransitParams),
+ 			moiraLoading: false,
+ 		}, ()=>{
++			markPanelReady('guolao');
+ 			// 规则落地即补拍快照:阶段一在 moiraRules 未归时已产首版(lazy 200-800ms
+ 			// 即物化冻结,导出直吃缓存),不补拍则 AI 侧恒丢 [虚实]/[本命化曜]/[流年流曜] 三段、
+ 			// [神煞] 降级历法源——页面/refresh/无头三路都等规则,唯存盘路裸拍(不同构)。
+@@ -214,6 +223,8 @@ export const requestMethods = {
+ 					moiraTransitChartObjSig: natalSourceKey(rootParams || this.genParams()),
+ 					moiraTransitLoading: false,
+ 					moiraLoading: false,
++				}, ()=>{
++					markPanelReady('guolao');
+ 				});
+ 				this._pendingMoiraChartObj = null;
+ 				return result;
+@@ -238,6 +249,8 @@ export const requestMethods = {
+ 					this.setState({
+ 						...(this._pendingMoiraChartObj ? { chartObj: this._pendingMoiraChartObj } : {}),
+ 						moiraLoading: false,
++					}, ()=>{
++						markPanelReady('guolao');
+ 					});
+ 					this._pendingMoiraChartObj = null;
+ 				}
+@@ -410,7 +423,9 @@ export const requestMethods = {
+ 		}
+ 		if(!chartObj){
+ 			settleTrigger(this, 'guolaoBundle', bundleTrig, false);   // 无盘可画 = 失败,同参允许立即重试
+-			this.setState({ moiraLoading: false, moiraTransitLoading: false });
++			this.setState({ moiraLoading: false, moiraTransitLoading: false }, ()=>{
++				markPanelReady('guolao');
++			});
+ 			return;
+ 		}
+ 		if(natalFailed){ settleTrigger(this, 'guolaoBundle', bundleTrig, false); }   // 画的是回落旧盘 → 同参允许重试
+@@ -429,11 +444,15 @@ export const requestMethods = {
+ 		}
+ 		if(needTransit && !transitRaw){ settleTrigger(this, 'guolaoBundle', bundleTrig, false); }   // 流年盘未取到 → 同参允许重试
+ 		const transitObj = transitRaw ? applyGuolaoNodeMode(transitRaw, this.props.fields) : null;
+-		this.setState({
+-			moiraTransitChartObj: transitObj,
+-			moiraTransitChartObjSig: natalSourceKey(params),
+-			moiraTransitLoading: false,
+-		});
++		const rulesPeekHit = guolaoMergedPaintEnabled()
++			&& peekCachedPost('qizheng/moira', stableMoiraKey({ params, transitParams }));
++		if(!rulesPeekHit){
++			this.setState({
++				moiraTransitChartObj: transitObj,
++				moiraTransitChartObjSig: natalSourceKey(params),
++				moiraTransitLoading: false,
++			});
++		}
+ 		let rsp = null;
+ 		let fallbackReason = 'empty-response';
+ 		try{
+@@ -459,12 +478,15 @@ export const requestMethods = {
+ 			: remoteRules;
+ 		this.setState({
+ 			moiraRules: rules,
++			moiraTransitChartObj: transitObj,
++			moiraTransitChartObjSig: natalSourceKey(params),
+ 			moiraPanelChartObj: chartObj,
+ 			moiraPanelTransitChartObj: transitObj,
+ 			moiraPanelTransitParams: transitParams,
+ 			moiraLoading: false,
+ 			moiraTransitLoading: false,
+ 		}, ()=>{
++			markPanelReady('guolao');
+ 			// 同 commitMoiraPanel:阶段二规则取齐即补拍,快照终版带全 Moira 段。
+ 			this.saveGuolaoAISnapshot(params, chartObj);
+ 		});

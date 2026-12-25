@@ -38,10 +38,6 @@ import { markPanelReady } from '../../utils/perfMark';
 import { sameDisplayList } from '../../utils/chartUpdateGuard';
 import { chartSCUEnabled } from '../../utils/perfFlags';
 
-// horosa_lazy_right_panels_v1(PERF-R9 Ship 6):一次性惰性求值器。
-// 右栏五组 Tab 的重扫描(中点树 / 行星图 A+B−C=D / 中点列表 / 映点 / 太阳弧差值表 / 合盘接触)
-// 原先在 render 顶部**无条件全算**,不管用户当前看的是哪一组。包成 thunk 后只有真正被渲染的那
-// 一组会求值(未激活组由 FreezeSubTab 跳过 render);同一次 render 内多处引用只算一次。
 function lazyOnce(fn){
 	let value;
 	let done = false;
@@ -54,10 +50,6 @@ function lazyOnce(fn){
 	};
 }
 
-// horosa_aux_render_slice_v1(A3):引用签名 —— 大对象按 WeakMap 身份编号入键(零序列化,
-// 与 stableSignature 的深序列化相反:这里 fieldsAry/chart/盘点数组都很大,只认引用);
-// 标量带 typeof 前缀防 '90'(串) vs 90(数) 撞键。签名相等 ⇔ 每个输入引用/标量逐位相同,
-// 与「后端响应/每次 setState 都换新引用」的仓内数据流约定配套(同 chartUpdateGuard 引用比取向)。
 const _refIds = new WeakMap();
 let _refSeq = 0;
 function refSig(parts){
@@ -75,11 +67,6 @@ function refSig(parts){
 	return key;
 }
 
-// horosa_dial_scu_v1(PERF-R9 Ship 6):90°中点盘 sCU。
-// 它的父容器 AstroGermany 的四个子页签没有冻结层,所以只要用户在「行星中点」页动一下设置,
-// 隐藏着的本盘(1000 行 render + 盘 SVG)也会整棵重渲一遍。这里自守一层。
-// 用【全键浅比】而非固定白名单:漏键=该更新时不更新(用户看到旧盘),比慢严重得多;
-// 三个显示开关数组按内容比(父级每帧重建字面量)。state 变化一律照渲。
 const DIAL_SCU_COMPARATORS = {
 	chartDisplay: sameDisplayList,
 	planetDisplay: sameDisplayList,
@@ -343,8 +330,6 @@ export default class UranianDialMain extends Component {
 			colH: 0,
 		};
 		this.unmounted = false;
-		// horosa_aux_render_slice_v1(A3):叠盘人清单/显示名/环装配 三件套的签名记忆(2 槽 LRU,
-		// 覆盖 A→B→A 开关往返);kill-switch horosa.perf.localEngineMemo(memoEnabled)。
 		this._ringsMemo = createSignatureMemo(2);
 		this._measure = this._measure.bind(this);
 		// 切界面语言:英文样式让左设置栏变宽、盘那一列变窄,宿主尺寸不变(宿主观察器不触发)—— 样式落地后的下一帧重量一次
@@ -362,7 +347,7 @@ export default class UranianDialMain extends Component {
 	}
 
 	shouldComponentUpdate(nextProps, nextState){
-		if (!chartSCUEnabled()) return true;  // kill-switch
+		if (!chartSCUEnabled()) return true;
 		if (nextState !== this.state) return true;
 		return !dialPropsEqual(this.props, nextProps);
 	}
@@ -449,8 +434,6 @@ export default class UranianDialMain extends Component {
 				// B5:戴维森因子表(未请求/老后端 → null,环自然不画);B7:东点/宿命点黄经随 houseFrames 带回。
 				patch.davisonData = (result.davison && typeof result.davison === 'object') ? result.davison : null;
 				Object.assign(patch, uranianFramesLons(result.houseFrames));
-				// horosa_panel_ready_v1:90°中点盘自有的后端数据(TNP + 赤纬)在此落定;
-				// 盘面其余点来自 props.chart(主盘),故这一次 setState 是本子盘「画完」的最后一次。
 				this.setState(patch, ()=>{
 					markPanelReady('auxchart');
 				});
@@ -605,8 +588,6 @@ export default class UranianDialMain extends Component {
 
 	// 叠盘人 id → 唯一显示名(供环标签/接触表/读数 ring tag/色点共用一致文案)。
 	//   当前盘记 '人名(当前)';库盘记人名,库内同名或与当前盘撞名时后缀 ' ·库'/序号以保唯一(ringTone 按文案键控)。
-	// personList 可由调用方传入 —— 它内部会读 localStorage 命盘库并 JSON.parse,
-	// 原先一次 render 里 buildRings/render 各自重建三遍;现在 render 顶部建一次全程复用。
 	personLabelMap(personList){
 		const list = personList || buildPersonList(this.props.fieldsAry);
 		const byId = {}; const used = {};
@@ -798,17 +779,6 @@ export default class UranianDialMain extends Component {
 
 	render(){
 		const height = this.props.height ? this.props.height : 760;
-		// 叠盘人清单/显示名:全 render 只建一次(内含 localStorage 命盘库读取),传给 buildRings 复用。
-		// horosa_aux_render_slice_v1(A3):三件套再上签名记忆 —— 此前每次 render(含拖指针每帧的
-		// readout setState)都重读命盘库+重建 rings,且 rings 引用每次全新 → 三个盘组件
-		// componentDidUpdate 按 prev.rings !== rings 判「有变」,逐帧全量 d3 重画。
-		// 键=全部真实输入的引用/标量:报告点名七项(fieldsAry/synastryPeople/synastryPersonPoints/
-		// dialBase/showTnp/showTransit/saArcDirected)+ 其余真依赖(chart/natalTnp/transitPoints/
-		// davisonData/natalEastPoint/natalVertex/showSolarArc/showComposite/showDavison/
-		// showEastPoint/showVertex/showProgressed/progressedPoints —— 缺任一则 TNP/行运/推运点异步到货后盘面不更新)+ 命盘库写版本
-		// localChartsVersion()(writeRawCharts 写点自增 → 库增删改即失效:写驱动,零轮询)。
-		// 命中 ⇒ 三者引用稳定,盘组件识别「没变」跳过重画;任一键变 ⇒ 重算,值与逐帧重建完全相同。
-		// 纯函数契约已核:三盘组件/右栏扫描器/校时 rectificationHits 对 rings/points 只 filter/map/读。
 		const ringsKey = memoEnabled() ? refSig([
 			this.props.fieldsAry, this.props.chart, localChartsVersion(),
 			this.state.synastryPeople, this.state.synastryPersonPoints, this.state.dialBase,
@@ -816,8 +786,6 @@ export default class UranianDialMain extends Component {
 			this.state.natalTnp, this.state.transitPoints, this.state.showSolarArc,
 			this.state.showComposite, this.state.showDavison, this.state.davisonData,
 			this.state.showEastPoint, this.state.natalEastPoint, this.state.showVertex, this.state.natalVertex,
-			// v3.13.0 上游新增次限推运层(buildRings 读 showProgressed + progressedPoints)—— 漏这两键 = 打开该层 / 推运点到货后
-			// 命中旧签名、褐色环永不出现;覆盖面由 uranianRingsMemoKeyCoverage 用例逐方法核(buildRings 及其 this.* 被调方)。
 			this.state.showProgressed, this.state.progressedPoints,
 		]) : null;
 		let ringsMemoVal = ringsKey === null ? undefined : this._ringsMemo.get(ringsKey);
@@ -847,8 +815,6 @@ export default class UranianDialMain extends Component {
 		const treeOpts = { personal: personalSet, onlyPersonal: this.state.onlyPersonal, orbPersonal: this.state.orbPersonal };
 		// 行星图(A+B−C=D)/中点列表/映点接触:都在本命点集上算(锚点=个人点∪TNP,排序同优先级)。
 		const scanOpts = { personal: personalSet, uranian: URANIAN_SET, orbPersonal: this.state.orbPersonal };
-		// horosa_lazy_right_panels_v1:以下各项全部改惰性 —— 表达式与开关判断逐字未动,
-		// 只是推迟到「该组 Tab 真的要渲染」的那一刻才求值(未激活组由 FreezeSubTab 跳过)。
 		const getTree = lazyOnce(()=> (this.state.showPicture ? midpointTree(natalPts, this.state.dialBase, this.state.orb, treeOpts) : {}));
 		// 聚焦因子:行星图只留含该因子的图(取前 40 张之前先筛,避免被截掉)
 		const focus = this.state.focusFactor && natalPts.some((p) => p.id === this.state.focusFactor) ? this.state.focusFactor : '';
@@ -862,8 +828,6 @@ export default class UranianDialMain extends Component {
 		const getDiffRows = lazyOnce(()=> (this.state.showDiffList
 			? solarArcDirections(natalPts, this.state.dialBase, { saKey: this.state.saKey, targetAge: this.state.diffTargetAge, win: 1, maxAge: 120 })
 			: []));
-		// 叠盘人接触(crossContacts):同样惰性 —— 只有「接触」组被渲染时才算。
-		// 显示名/清单(personLabelById/personList)已在上方为 buildRings 现算,直接闭包复用。
 		const getSynContacts = lazyOnce(()=>{
 			const out = [];
 			(this.state.synastryPeople || []).slice(0, SYN_MAX).forEach((id, idx) => {
@@ -1053,7 +1017,6 @@ export default class UranianDialMain extends Component {
 			}));
 
 		// B6:枢纽统计(分支越多越重要)——Top3 在树节点加重;徽标=枝数。
-		// horosa_lazy_right_panels_v1:hubs 扫描与树装配一并惰性(仅「读数」组渲染时求值)。
 		const getTreeData = lazyOnce(()=>{
 			const hubs = this.state.showPicture ? midpointHubs(natalPts, this.state.dialBase, this.state.orb, treeOpts) : [];
 			const hubTop3 = new Set(hubs.slice(0, 3).map((h) => h.id));
@@ -1317,8 +1280,6 @@ export default class UranianDialMain extends Component {
 				))}
 			</div>
 		);
-		// header 也改 thunk:数量徽标要读 getPictures().length / getDiffRows().length 等,那正是重扫描
-		// 的结果 —— 若在此处直接求值,惰性就白做了。渲染层只对【本组】卡片调用 header()/body()。
 		const panelDefs = [
 			{ key: 'readout', group: 'reading', header: ()=>hdr('指针读数', null, this.state.readout.length || null), body: readoutBody, mh: 0.5 },
 			{ key: 'tree', group: 'reading', header: ()=>hdr('中点树', null, getTreeData().length || null), body: treeBody, mh: 0.42 },
@@ -1331,7 +1292,6 @@ export default class UranianDialMain extends Component {
 			this.state.showDeclination && { key: 'parallel', group: 'contact', header: ()=>hdr('赤纬接触', '平行/反平行', decl ? (declParCount + declCpCount) || null : null), body: parallelBody, mh: 0.5 },
 			// 校时(WP-10)独立成 group=rectify Tab:与「接触」语义分离(事件→生时反推工作流,非接触相位)。
 			{ key: 'rectify', group: 'rectify', header: ()=>hdr('校时', '只读预览', (this.state.rectifyEvents || []).length || null), body: rectifyBody, mh: 0.6 },
-			// B2/B3:虚星参考 + 含义词典(恒在,group='tnp' 第六组 Tab;两 body 为既有 JSX 值,thunk 化只为消费面统一)。
 			{ key: 'tnpref', group: 'tnp', header: ()=>hdr('虚星参考', '三套周期并列', 8), body: ()=>tnpRefBody, mh: 0.55 },
 			{ key: 'lexicon', group: 'tnp', header: ()=>hdr('含义词典', '检索', lexCount || null), body: ()=>lexiconBody, mh: 0.55 },
 		].filter(Boolean);
@@ -1368,8 +1328,6 @@ export default class UranianDialMain extends Component {
 		const rightCol = (
 			<XQTabs className="horosa-uranian-right-tabs" size="small" activeKey={activeRightTab}
 				onChange={(k) => this.saveDisp({ activeRightTab: k })}>
-				{/* horosa_freeze_subtabs_v1:右栏五组。函数式 children —— 未激活组连 renderGroup 都不调用,
-				    于是上面那批 lazyOnce 扫描器也不会求值;切回该组时 sCU 返 true,用本轮最新数据立刻重算重渲。 */}
 				{RIGHT_TABS.map((t) => (
 					<XQTabs.TabPane tab={t.label} key={t.key}>
 						<FreezeSubTab active={activeRightTab === t.key}>{()=>renderGroup(t.key)}</FreezeSubTab>

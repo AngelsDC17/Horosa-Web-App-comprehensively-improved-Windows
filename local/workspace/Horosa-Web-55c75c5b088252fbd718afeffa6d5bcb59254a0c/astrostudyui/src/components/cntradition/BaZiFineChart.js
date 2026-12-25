@@ -372,15 +372,6 @@ export function baziFineDesignWidth(colCount, isSimple){
 }
 
 class BaZiFineChart extends Component{
-	// horosa_bazi_finechart_scu_v1（PERF-R9 Ship 6·八字族）：中栏四柱板无 state，输出**只**由下列
-	// 十一个 props 决定（本文件全文读到的 this.props.* 恰为这十一个：value / mode / flowSelection /
-	// showRelations / cangVersion / onlyZiGanShen / fields(星运·自坐取 phaseType) / school /
-	// showSchoolMarks / showShenSha / shenshaGroups —— 后五个是后来加进渲染的,sCU 须同步列入,
-	// 否则只改流派 / 神煞分组 / 神煞开关 / 流派标记开关时本板不重渲)。
-	// 全同 ⇒ 输出逐字节相同，跳过这次重渲；任一不同即返 true 照渲（宁可多渲不可漏渲）。
-	// 收益：宿主 BaZi 因「只影响别处的 baziOpt/chartStyle/directLoading」重渲时，本板不再重跑
-	// buildColumns + 干支刑冲合害配对 + 关系分道布局。
-	// kill-switch 沿用既有 horosa.perf.chartSCU（置 '0' → 恒重渲的旧行为）。
 	shouldComponentUpdate(nextProps){
 		if(!chartSCUEnabled()){
 			return true;

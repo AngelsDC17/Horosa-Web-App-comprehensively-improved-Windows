@@ -11,11 +11,6 @@ import { getViewportHeight } from './format';
 import { memo } from 'react';
 import { getDeclaredZoom } from '../../../utils/zoomDomain';
 
-// [S4 已收敛 v3.10.0] SanShiBoardLayer 退役:盘面单源迁至共享 SanshiUnitedBoard(上游),
-// 渲染隔离由下方 MemoSanshiUnitedBoard(React.memo,浅比)承接 —— 语义与原 wrapperPropsEqual 等价。
-// horosa_sanshi_render_slice_v1(S4 残差):共享盘无自带 memo,壳层 props 全引用稳定 ⇒ 浅比隔离盘面重绘。
-// 惰性包一次:本文件与 SanshiUnitedBoard 互为 import(同一导入环),模块求值期不得把对方的绑定交给任何调用
-// (importCycleContract ①:交出去的函数也可能被当场调用);首次画盘时才 memo(…),此后恒用同一包装(组件身份稳定、不重挂)。
 let memoSanshiUnitedBoard = null;
 function getMemoSanshiUnitedBoard(){
 	if(!memoSanshiUnitedBoard){ memoSanshiUnitedBoard = memo(SanshiUnitedBoard); }
@@ -82,6 +77,7 @@ export const boardMethods = {
 		}
 		return clamp(Math.round(target), boardMin, SANSHI_BOARD_MAX);
 	},
+
 	renderLeftBoard(height){
 		if(!this.state.hasPlotted){
 			return <XQStageEmpty>点击左侧“起盘”后显示三式合一盘</XQStageEmpty>;
@@ -112,7 +108,7 @@ export const boardMethods = {
 				ascRaMode={this.state.ascRaMode}
 				showWeakSolid={this.state.showWeakSolid}
 				showJianChu={!!(this.state.options && this.state.options.showJianChu)}
-				zoomTick={getDeclaredZoom()}   // 盘格附注的几何按界面缩放算(盘内直接读全局缩放):缩放档进浅比,换档必重画,不靠「换档恰好也改了盘宽」
+				zoomTick={getDeclaredZoom()}
 				showAstroMeaning={this.props.showAstroMeaning}
 			/>
 		);

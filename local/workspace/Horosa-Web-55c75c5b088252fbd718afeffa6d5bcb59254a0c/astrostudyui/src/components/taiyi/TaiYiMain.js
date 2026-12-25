@@ -668,8 +668,6 @@ class TaiYiMain extends Component {
 		const ov = pan ? applyTaiyiSchool(pan, nextOptions.school) : { pan, overrides: null };
 		const displayPan = ov.pan || pan;
 		this.setState({ pan: displayPan, schoolOverrides: ov.overrides, selectedPalace: null, loading: false }, () => {
-			// horosa_panel_ready_v1:太乙面板(中栏盘 + 右栏六页签)全部数据来自这一个 pan,
-			// 故本次 setState 落定 = 中栏+右栏画完。双 rAF 由 markPanelReady 内部完成。
 			markPanelReady('taiyi');
 			if (displayPan) {
 				// 加性 scope 化(奇门/黄历/八字同律):择日页内嵌实例走独立快照槽+composer。
@@ -1345,9 +1343,6 @@ class TaiYiMain extends Component {
 			tabKeys.push('life');
 		}
 		const activeKey = tabKeys.indexOf(this.state.rightPanelTab) >= 0 ? this.state.rightPanelTab : 'overview';
-		// horosa_freeze_subtabs_v1:右栏六页签 keep-alive,原先每次父重渲(切时间/改选项/换页签)
-		// 都把六个面板的 renderPalaceRows/renderSectionRows 全跑一遍。函数式 FreezeSubTab:
-		// 非激活时既不求值也不 reconcile;切回时拿本轮最新 children 立即渲一帧(不卸载、不闪烁)。
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-taiyi-tabs">
 				<TabPane tab="概览" key="overview">

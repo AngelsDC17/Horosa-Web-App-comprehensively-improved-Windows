@@ -16,10 +16,6 @@ import TechniqueErrorBoundary from '../components/common/TechniqueErrorBoundary'
 import { makeLazyBoundary } from '../utils/lazyBoundary';
 import { orderByUsage, recordTechniqueVisit } from '../utils/techUsage';
 import { clientToFixed } from '../utils/zoomDomain';
-// Windows-ahead:城市库空闲预载开关(与上游懒加载/缩放域改造无关,勿随 import 区重写一并丢)。
-// ★v3.9.5 实撞第二次(#86 同型):上游在本区新增 clientToFixed 的 import,我方这一行的 hunk
-//   被拒 ⇒ 第 86 行 `cityDbIdlePreloadEnabled()` 成「用法在、绑定没有」,打开首页即 ReferenceError。
-//   常设拦截 = check-no-undef.cjs(作用域分析门,gotcha #98);此处保留本注释以便下次一眼认出。
 import { cityDbIdlePreloadEnabled } from '../utils/perfFlags';
 
 // 流畅度:可预取的 lazy —— 启动仍只载首包(快),首屏就绪后空闲时段后台预载全部技法 chunk,
@@ -79,12 +75,6 @@ function startIdlePreload(){
 	}, 1000);
 }
 
-// horosa_city_db_idle_preload_v1(Windows-ahead,PERF-R9 Ship 6):把最大的那块 chunk 提前。
-// 构建产物里 citiesFull.json 独立 chunk = 3.85MB(全量城市/地名库),此前只有用户打开经纬度
-// 选择器时 GeoCoordSelector.componentDidMount 才动态 import,「点开选地点」当场付取包+
-// JSON.parse = 全站最大的单次现付成本。登记进队列 order 1.5(全部 hot 技法之后、normal 之前;
-// 队列 requestIdleCallback 逐个执行、用户一交互即让路)。只改「何时付」,零语义变化;
-// kill-switch:safeLocalStorageSet('horosa.perf.cityDbIdlePreload','0') 后刷新。
 if(cityDbIdlePreloadEnabled()){
 	LAZY_PRELOAD_QUEUE.push({ factory: () => import('../data/citiesFull.json'), order: 1.5 });
 }
@@ -109,8 +99,6 @@ const CnYiBuMain = lazyPreloadable(() => import('../components/cnyibu/CnYiBuMain
 const TarotMain = lazyPreloadable(() => import(/* webpackChunkName: "tarot-main" */ '../components/tarot/TarotMain'), { order: 2, navKey: 'tarot' });
 const XuanShiMain = lazyPreloadable(() => import('../components/xuanshi/XuanShiMain'), { order: 3, navKey: 'xuanshi' });
 const AstrodataPage = lazyPreloadable(() => import('../components/astrodata/AstrodataPage'), { order: 3, navKey: 'astrodata' });
-// horosa_zeri_render_slice_v1(Windows-ahead,W3b-Z4):order 3→2 —— 择日是主导航技法页
-// (非重可视化;重引擎 3D/天文馆/数据库才配 3),v3.7.1 起含天星/奇门双分册更该早暖。
 const ZeriMain = lazyPreloadable(() => import('../components/zeri/ZeriMain'), { order: 2, navKey: 'zeri' });
 const DianJiMain = lazyPreloadable(() => import('../components/dianji/DianJiMain'), { order: 3, navKey: 'dianji' });
 const VerifyMain = lazyPreloadable(() => import('../components/verify/VerifyMain'), { order: 3, navKey: 'verify' });
@@ -633,10 +621,6 @@ function AstroIndex({dispatch, astro, app, user, rules, }){
         if(values.southchart !== undefined && values.southchart !== null){
             setFld(flds, 'southchart', values.southchart);
         }
-        // Windows-ahead defensive guard: a restored/imported chart payload may omit a
-        // form field or carry a numeric `lat`; ensureField guarantees the field object
-        // exists, and `lat` is String()-coerced before .toLowerCase() below (a numeric
-        // lat would otherwise throw). Guarded by release_selfcheck.py.
         const ensureField = (obj, name) => {
             if(obj && !obj[name]){ obj[name] = { value: undefined }; }
             return obj ? obj[name] : { value: undefined };

@@ -5,9 +5,6 @@ import * as Constants from '../../utils/constants';
 import {Gan, Zi} from '../../msg/bazimsg';
 import { twoTextOneLine } from '../../utils/helper';
 import styles from '../../css/styles.less';
-// horosa_stable_react_keys_v1(PERF-R9):本文件的 React key 已从 randomStr(8) 改为内容派生的稳定 key。
-// 随机 key 每次渲染都变 → React 无法 diff → 整棵子树卸载重建。此标记供 apply.sh 的
-// 幂等守卫与发布哨兵定位;删除它会让重同步后无法自动还原本改动。
 // 口诀原文:英文档保持原文(各 ul 挂 EN_KEEP_CLASS;分节标题照常翻译)
 import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 
@@ -50,7 +47,6 @@ export default class BaziPithy extends Component{
             return (<li key={idx}>{line}</li>)
         })
 
-        // 「从格」子项与 pithy 顶层段两处循环共用同一个 cols 数组,两组段名互不重叠 → 段名即兄弟唯一 key
         let col = (
             <Col span={8} key={key}>
                 <Divider orientation='left'>{key}</Divider>

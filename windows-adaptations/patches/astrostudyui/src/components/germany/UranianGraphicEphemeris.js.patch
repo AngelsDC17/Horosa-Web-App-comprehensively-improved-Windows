@@ -1,0 +1,20 @@
+--- a/astrostudyui/src/components/germany/UranianGraphicEphemeris.js
++++ b/astrostudyui/src/components/germany/UranianGraphicEphemeris.js
+@@ -1,5 +1,6 @@
+ import { Component } from 'react';
+ import { claimTrigger, settleTrigger } from '../../utils/singleTrigger';   // 双触发收敛
++import { markPanelReady } from '../../utils/perfMark';
+ import { safeLocalStorageSet } from '../../utils/safeStorage';
+ import moment from 'moment';
+ 
+@@ -195,7 +196,9 @@ export default class UranianGraphicEphemeris extends Component {
+ 			const res = data && data[Constants.ResultKey] ? data[Constants.ResultKey] : null;
+ 			if (!res) { settleTrigger(this, 'requestData', ephemTrig, false); }   // request 吞错 resolve 空 → 同参允许重试
+ 			const rows = res && Array.isArray(res.dailyPositions) ? res.dailyPositions : [];
+-			if (!this.unmounted) this.setState({ rows, loading: false, note: rows.length ? null : '该区间无星历数据' });
++			if (!this.unmounted) this.setState({ rows, loading: false, note: rows.length ? null : '该区间无星历数据' }, ()=>{
++				markPanelReady('auxchart');
++			});
+ 		} catch (err) { settleTrigger(this, 'requestData', ephemTrig, false); if (!this.unmounted) this.setState({ loading: false, note: '星历获取失败' }); }
+ 	}
+ 

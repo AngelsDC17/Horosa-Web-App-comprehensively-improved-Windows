@@ -9,8 +9,6 @@ import path from 'path';
 const { toHant, isTradFormChar } = require('../scriptConvert/hantConverter');
 const { toEn } = require('../scriptConvert/enConverter');
 
-// horosa_win_shell_const_v1(Windows 侧移植适配):Windows 壳是 Electron,同格式的壳层文案表住在
-// desktop_installer_bundle/electron/shell-strings.json(id → { hans, hant });Tauri 表缺席时核它。判据零放宽:繁体栏仍须与转换器逐字一致。
 const TAURI_TABLE = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/shell_strings.json');
 const TABLE = fs.existsSync(TAURI_TABLE) ? TAURI_TABLE : path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron/shell-strings.json');
 const SRC = path.resolve(__dirname, '../..');

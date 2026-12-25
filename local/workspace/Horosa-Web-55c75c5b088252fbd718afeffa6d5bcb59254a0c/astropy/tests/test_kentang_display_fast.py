@@ -1,15 +1,4 @@
-# -*- coding: utf-8 -*-
-"""horosa_display_trans_v1(PERF-R10 B4)等价金标 —— translate 单遍 ≡ 旧逐项 replace。
-
-三层证明的第 ①② 层(第 ③ 层 = 黄金全矩阵,kentang 15 端点覆盖 display_safe 全路径):
-  ① 不变量:等价性的两个前提本身被钉死 —— 全键值单字符;值集与键集交集 ⊆ {恒等对}。
-  ② 穷举:全部键、全部值、键∪值两两拼接(~6 万串)+ ASCII/None 混排,逐字节相等。
-
-★ 模块顶层必须零副作用:pytest 在**收集期**就 import 全部测试模块 —— 首版在顶层
-  `sys.path.insert(websrv)` 并 import kinastro_common,其 import 链的副作用把先跑的
-  test_india_ephemeris_degrade(chiron 星历改名)搞红(--ignore 本文件即转绿,实测定位)。
-  修法 = import 全部下沉到用例体内(websrv 是包,conftest 的 astropy 根路径已可达)。
-"""
+"""The one-pass translation gives exactly what replacing character by character gave. Imports stay inside the tests: they have side effects."""
 
 
 def _mod():

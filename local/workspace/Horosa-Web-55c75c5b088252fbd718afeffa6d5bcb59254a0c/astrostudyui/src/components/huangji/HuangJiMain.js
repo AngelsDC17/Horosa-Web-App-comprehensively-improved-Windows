@@ -504,9 +504,6 @@ class HuangJiMain extends Component{
 		});
 	}
 
-	// horosa_prefetch_registry_v1(PERF-R10 P6):供 CnYiBuMain 'cnyibu' 预取器按活跃子页转发。
-	// 只报 pan(单阶段、确定性);构参走 buildPanPayload 与 fetchPan 单源(含 slimClassics=1)
-	// ⇒ 缓存键逐字节同键;典籍正文由上游 loadClassicFull 模块缓存按需取,不需预取。
 	getStepPrefetchTasks(steppedFields){
 		try{
 			if(!parseFieldsDateTimeWithDayBoundary(steppedFields)){ return []; }
@@ -514,7 +511,7 @@ class HuangJiMain extends Component{
 			return [{
 				name: 'wangji',
 				path: '/wangji/pan',
-				run: ()=> postWangJi('pan', payload).catch(()=>{ /* 预取失败静默 */ }),
+				run: ()=> postWangJi('pan', payload).catch(()=>{ }),
 			}];
 		}catch(e){
 			return [];
@@ -542,7 +539,6 @@ class HuangJiMain extends Component{
 				return;
 			}
 			this.setState({ pan, panSig: castSig, xinyi, loading: false }, ()=>{
-				// horosa_panel_ready_v1:主盘 + 心易同批落定 = 中栏与右栏画完的那一次 setState。
 				markPanelReady('cnyibu');
 				const snapOpts = { classicSectionIndex: this.state.classicSectionIndex };
 				saveModuleAISnapshotLazy('huangji', ()=>buildSnapshotText(pan, xinyi, snapOpts));
@@ -946,7 +942,6 @@ class HuangJiMain extends Component{
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
 				<TabPane tab="概览" key="overview">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'overview'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(pan ? (pan.sections || []).slice(0, 2) : [])}
@@ -954,7 +949,6 @@ class HuangJiMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="卦象" key="gua">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'gua'}>{() => (
 						<div className="horosa-huangji-section-list">
 							{this.renderRows(pan ? (pan.sections || []).slice(2, 4) : [])}
@@ -962,19 +956,16 @@ class HuangJiMain extends Component{
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="心易" key="xinyi">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'xinyi'}>{() => (
 						<div className="horosa-huangji-section-list">{this.renderXinyi()}</div>
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="经典" key="classics">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'classics'}>{() => (
 						<div className="horosa-huangji-section-list">{this.renderClassics()}</div>
 					)}</FreezeSubTab>
 				</TabPane>
 				<TabPane tab="年表" key="history">
-					{/* horosa_freeze_subtabs_v1:右栏非激活子页冻结重渲(冻结≠卸载,切回即拿最新 children) */}
 					<FreezeSubTab active={activeKey === 'history'}>{() => (
 						<div className="horosa-huangji-section-list">{this.renderHistory()}</div>
 					)}</FreezeSubTab>

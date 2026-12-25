@@ -1,0 +1,44 @@
+--- a/astrostudyui/src/components/astro3d/__tests__/astro3dMorph.test.js
++++ b/astrostudyui/src/components/astro3d/__tests__/astro3dMorph.test.js
+@@ -98,3 +98,41 @@ describe('flag 分支静态哨兵(horosa.perf.astro3dMorph=0 时 setParams 走
+ 		expect(seg).not.toContain('beidouMap');
+ 	});
+ });
++
++describe('W3g:纯时间步进 → 补间路径成立条件(源级钉)', () => {
++	test('入口:needRecreate 首判即 chartObj 引用变(纯步进必给新 chartObj → 必进重建判定,不会被 early-return 吞掉)', () => {
++		const idx = SRC.indexOf('needRecreate(option){');
++		expect(idx).toBeGreaterThan(-1);
++		const seg = SRC.slice(idx, idx + 260);
++		expect(seg).toMatch(/if\(option\.chartObj && this\.chartObj != option\.chartObj\)\{\s*\n\s*return true;/);
++	});
++	test('canMorph 的语义否决表就是这三个键,一个不多(时间轴字段混进来=步进永拒补间)', () => {
++		expect(SRC).toMatch(/const semanticKeys = \['zodiacal', 'hsys', 'southchart'\];/);
++	});
++	test('canMorph 全身不比较 date/time 字段 —— 时间变化本身永远不是否决理由', () => {
++		const idx = SRC.indexOf('canMorph(option){');
++		const end = SRC.indexOf('updateFromChart(newChartObj, newFields){');
++		expect(idx).toBeGreaterThan(-1);
++		expect(end).toBeGreaterThan(idx);
++		const seg = SRC.slice(idx, end);
++		expect(seg).not.toMatch(/['"]date['"]/);
++		expect(seg).not.toMatch(/['"]time['"]/);
++	});
++	test('三处 fields 同步点齐在(早退分支/补间提交/全量 initOption)—— 缺任一则 semanticKeys 拿陈值误判', () => {
++		const spIdx = SRC.indexOf('setParams(option){');
++		const spBody = SRC.slice(spIdx, spIdx + 1800);
++		expect(spBody).toMatch(/if\(option\.fields\)\{\s*\n\s*this\.fields = option\.fields;/);
++		const ufIdx = SRC.indexOf('updateFromChart(newChartObj, newFields){');
++		const ufBody = SRC.slice(ufIdx, ufIdx + 900);
++		expect(ufBody).toMatch(/if\(newFields\)\{\s*\n\s*this\.fields = newFields;/);
++		const ioIdx = SRC.indexOf('initOption(option){');
++		const ioBody = SRC.slice(ioIdx, ioIdx + 900);
++		expect(ioBody).toContain('this.fields = option.fields;');
++	});
++	test('补间否决的显示集合判据与 needRecreate 同口径(dispNum 求和 + planetDisp 集合成员),步进不动显示集则恒过', () => {
++		const idx = SRC.indexOf('canMorph(option){');
++		const seg = SRC.slice(idx, idx + 1800);
++		expect(seg).toContain('num !== this.chartDispNum');
++		expect(seg).toContain('option.planetDisp.size !== this.planetDisp.size');
++	});
++});

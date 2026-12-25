@@ -1,0 +1,81 @@
+--- a/astrostudyui/src/components/sanshi/main/rightPanel.js
++++ b/astrostudyui/src/components/sanshi/main/rightPanel.js
+@@ -26,6 +26,7 @@ import { visualFloorPx } from '../../../utils/zoomDomain';
+ import { QIMEN_HARM_COLOR, tint } from '../../dunjia/qimenHarmColors';
+ import { getTimeAlgLabel } from './format';
+ import { SANSHI_TRUE_SOLAR_FALLBACK_NOTE, computeSanshiXun } from './liureng';
++import { FreezeSubTab } from '../../comp/FreezeInactive';
+ const TabPane = Tabs.TabPane;
+ 
+ export const rightPanelMethods = {
+@@ -321,14 +322,6 @@ export const rightPanelMethods = {
+ 		const bagongPalace = BAGONG_PALACE_NAME[this.state.bagongPalace] ? this.state.bagongPalace : BAGONG_PALACE_ORDER[0];
+ 		const bagongData = buildQimenBaGongPanelData(pan, bagongPalace);
+ 		const panelHeight = this.state.rightPanelHeight || Math.max(visualFloorPx(420), (this.state.viewportHeight || 900) - 120);
+-		let datetm = new DateTime();
+-		if(fields.date && fields.time){
+-			const str = `${fields.date.value.format('YYYY-MM-DD')} ${fields.time.value.format('HH:mm:ss')}`;
+-			datetm = datetm.parse(str, 'YYYY-MM-DD HH:mm:ss');
+-			if(fields.zone){
+-				datetm.setZone(fields.zone.value);
+-			}
+-		}
+ 		return (
+ 			<div ref={this.captureRightPanel} className="horosa-sanshi-right-shell" style={{ display: 'flex', flexDirection: 'column', height: panelHeight, overflow: 'hidden' }}>
+ 				{/* 原此处有一整块 display:none 的旧右栏控件(模式/时间算法/性别/贵人/排盘/日界/值使/月家/
+@@ -346,6 +339,7 @@ export const rightPanelMethods = {
+ 					style={{ marginTop: 8, flex: 1, minHeight: 0, overflow: 'hidden' }}
+ 				>
+ 					<TabPane tab="概览" key="overview">
++						<FreezeSubTab active={rightPanelTab === 'overview'}>{()=>(
+ 						<Card bordered={false} bodyStyle={{ padding: '16px 3px 12px 0' }} className="horosa-sanshi-kv-host">
+ 							<div className="horosa-taiyi-overview-stack">
+ 								{sanshiKvCard('局与旬', [
+@@ -376,8 +370,10 @@ export const rightPanelMethods = {
+ 								)) : null}
+ 							</div>
+ 						</Card>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab="太乙" key="taiyi">
++						<FreezeSubTab active={rightPanelTab === 'taiyi'}>{()=>(
+ 						<Card bordered={false} bodyStyle={{ padding: 0 }} className="horosa-sanshi-subtabs-card">
+ 								{this.state.taiyi ? (()=>{
+ 									// 太乙数理/格局/胜负/分野/诸神之算 纯派生(据 kintaiyi pan,零碰后端 golden;与独立 TaiYiMain 同款 compute*)。
+@@ -496,8 +492,10 @@ export const rightPanelMethods = {
+ 									<div className="horosa-taiyi-empty">{this.state.taiyiUnavailable || '暂无太乙数据'}</div>
+ 								)}
+ 						</Card>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab="六壬" key="liureng">
++						<FreezeSubTab active={rightPanelTab === 'liureng'}>{()=>(
+ 						<Card bordered={false} bodyStyle={{ padding: 0 }} className="horosa-sanshi-subtabs-card">
+ 							<Tabs
+ 								activeKey={this.state.liurengRefTab}
+@@ -620,8 +618,10 @@ export const rightPanelMethods = {
+ 								</TabPane>
+ 							</Tabs>
+ 						</Card>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab="遁甲" key="bagong">
++						<FreezeSubTab active={rightPanelTab === 'bagong'}>{()=>(
+ 						<Card bordered={false} bodyStyle={{ padding: 0 }} className="horosa-sanshi-subtabs-card">
+ 							<Tabs
+ 								activeKey={this.state.bagongSubTab}
+@@ -725,10 +725,13 @@ export const rightPanelMethods = {
+ 								</TabPane>
+ 							</Tabs>
+ 						</Card>
++						)}</FreezeSubTab>
+ 					</TabPane>
+ 					<TabPane tab="紫微四化" key="ziweisihua">
+ 						{/* onSnapshotState:上报盘+大运/流年选中态 → 快照产 [紫微四化] 段 */}
+-						<SanShiZiWeiSihua fields={this.getZiweiSihuaFields()} onSnapshotState={this.handleZiweiSihuaSnapshotState} />
++						<FreezeSubTab active={rightPanelTab === 'ziweisihua'} eager>
++							<SanShiZiWeiSihua fields={this.getZiweiSihuaFields()} onSnapshotState={this.handleZiweiSihuaSnapshotState} />
++						</FreezeSubTab>
+ 					</TabPane>
+ 				</Tabs>
+ 			</div>

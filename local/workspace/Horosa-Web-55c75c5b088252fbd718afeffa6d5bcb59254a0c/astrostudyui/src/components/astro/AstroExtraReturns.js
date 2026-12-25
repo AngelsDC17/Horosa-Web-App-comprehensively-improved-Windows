@@ -158,7 +158,6 @@ class AstroExtraReturns extends Component{
 		this.setState({ loading: true });
 		const r = await fetchReturns(this.props.value, this.state.body, this.state.count);
 		if(!this._mounted || seq !== this._loadSeq) return;
-		// horosa_panel_ready_v1:多重回归表(本技法唯一可见内容)落定的那一次 setState。
 		this.setState({ data: r, dataSig: resultSig, loading: false, requestKey: key }, ()=>{ markPanelReady('direction'); });
 	}
 

@@ -51,10 +51,9 @@ export function buildZiweiBirthParams(flds){
 	return params;
 }
 
-// PERF-R9 Ship 7(数据层空闲预热):紫微本盘 /ziwei/birth —— 首点概率最高的技法之一,
-// 却一直不在排盘后的预热组里(本轮补上)。走与 requestZiWei 完全同一入口(同 url、同 body、
-// 同缓存层)⇒ 用户首点即命中。silent、丢结果、绝不 dispatch/setState;失败静默。
-// horosa_ziwei_warm_cached_post_v1:结果缓存开着时走 cachedPost(与页面同一命名空间 ziwei/birth),预热才打得中页面那一格。
+// R4-B3(数据层空闲预热):紫微本盘 /ziwei/birth —— 首点概率最高的技法之一。
+// 走与 requestZiWei 完全同一入口(同 url、同 body、同 requestDedupe 三层缓存)⇒ 用户首点即命中。
+// silent、丢结果、绝不 dispatch/setState;失败静默。
 export async function warmZiweiBirth(fields){
 	try{
 		if(!fields || !fields.date || !fields.date.value || !fields.date.value.format){

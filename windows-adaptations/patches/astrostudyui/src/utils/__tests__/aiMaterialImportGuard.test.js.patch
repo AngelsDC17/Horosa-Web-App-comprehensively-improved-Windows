@@ -1,0 +1,14 @@
+--- a/astrostudyui/src/utils/__tests__/aiMaterialImportGuard.test.js
++++ b/astrostudyui/src/utils/__tests__/aiMaterialImportGuard.test.js
+@@ -18,8 +18,9 @@ import {
+ const mk = (name, size)=>({ name, size: size || 1 });
+ 
+ it('🔴 白名单与桌面壳、后端上限三方同源', ()=>{
+-	// 壳层常量表在 src-tauri/src/config.rs
+-	const shellConfig = fs.readFileSync(path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/src/config.rs'), 'utf8');
++	const shellConfigPath = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/src-tauri/src/config.rs');
++	const electronBridgePath = path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron/desktop-bridge.js');
++	const shellConfig = fs.readFileSync(fs.existsSync(shellConfigPath) ? shellConfigPath : electronBridgePath, 'utf8');
+ 	const m = /AI_ANALYSIS_IMPORT_EXTENSIONS[^=]*=\s*\[([^\]]*)\]/.exec(shellConfig);
+ 	expect(m).toBeTruthy();
+ 	const shell = m[1].split(',').map((s)=>s.trim().replace(/^"|"$/g, '')).filter(Boolean);

@@ -286,7 +286,6 @@ class XiaoChengTuMain extends Component {
 			qi = qiGuaByStock({ open: inputs.open, close: inputs.close });
 			if(!qi){ clearModuleAISnapshot('xiaochengtu'); return this.setState({ error: '开收盘价非法(需含数字,如 1563.62)', qi: null }); }
 		}
-		// horosa_panel_ready_v1:qi 落定 = 小成图(中栏)与断法(右栏)画完的那一次 setState。
 		this.setState({ qi, error: '' }, ()=>{ markPanelReady('cnyibu'); this.saveSnap(); });
 	}
 	setSettings(patch){
@@ -576,14 +575,9 @@ class XiaoChengTuMain extends Component {
 			</div>
 		);
 		const wait = (t)=><div className="horosa-cnx-wait">{t}</div>;
-		// 受控化的兜底:「股市」目只在 qi.mode==='stock' 时存在。非受控 antd 在当前目消失时会自行落回,
-		// 受控则不会 —— 故此处按【当前实际存在的目】校验一次,失效即落回首目,绝不出现空白右栏。
 		const auxKeys = ['tuidao', 'sixiang', 'yingqi', 'gongyi'].concat(qi && qi.mode === 'stock' ? ['stock'] : []).concat(['qigua']);
 		const auxTab = auxKeys.indexOf(this.state.auxTab) >= 0 ? this.state.auxTab : 'tuidao';
 		return (
-			// horosa_freeze_subtabs_v1:右栏辅目冻结。原为非受控 Tabs → 改受控
-			// (activeKey 取 state.auxTab,缺省即原首目;onChange 记进 state),切页行为逐字不变,
-			// 只是让 FreezeSubTab 拿得到 active。冻结≠卸载,切回即拿最新 children 立刻重画。
 			<Tabs size="small" className="horosa-xct-aux horosa-cnx-aux"
 				activeKey={auxTab}
 				onChange={(k)=>this.setState({ auxTab: k })}>

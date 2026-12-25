@@ -1,0 +1,38 @@
+--- a/astrostudyui/src/components/astro/AstroSolarArc.js
++++ b/astrostudyui/src/components/astro/AstroSolarArc.js
+@@ -20,6 +20,7 @@ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
+ import { natalClassicalParams, transitOrbDefault, followTransitOrb } from './AstroExtraCommon';
+ import { pruneStaleClassicalParams } from '../../utils/classicalChartGlobals';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ class AstroSolarArc extends Component{
+ 
+@@ -28,7 +29,8 @@ class AstroSolarArc extends Component{
+ 
+ 		this.unmounted = false;
+ 
+-		let qryparam = this.props.value ? this.props.value.params : {};
++		const srcParams = (this.props.value && this.props.value.params) ? this.props.value.params : {};
++		let qryparam = { ...srcParams };
+ 		if(qryparam.birth){
+ 			let parts = qryparam.birth.split(' ');
+ 			qryparam.date = parts[0];
+@@ -125,7 +127,8 @@ class AstroSolarArc extends Component{
+ 	}
+ 
+ 	genNatalParams(chartObj){
+-		let qryparam = chartObj ? chartObj.params : {};
++		const src = (chartObj && chartObj.params) ? chartObj.params : {};
++		let qryparam = { ...src };
+ 		if(qryparam.birth){
+ 			let parts = qryparam.birth.split(' ');
+ 			qryparam.date = parts[0];
+@@ -195,6 +198,7 @@ class AstroSolarArc extends Component{
+ 		};
+ 
+ 		this.setState(st, ()=>{
++			markPanelReady('direction');
+ 			const chartValue = chartValueAtRequest;
+ 			saveModuleAISnapshotLazy('solararc', ()=>buildPredictiveSnapshotText(chartValue, st.params, result, 'solararc'), this.snapshotMeta());
+ 		});

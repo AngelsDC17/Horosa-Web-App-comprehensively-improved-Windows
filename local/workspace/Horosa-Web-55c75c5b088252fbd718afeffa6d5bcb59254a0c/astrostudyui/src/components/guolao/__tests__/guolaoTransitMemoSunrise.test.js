@@ -1,13 +1,8 @@
-// [Windows-only] horosa_slice_prop_cover_v1(v3.13.1,gotcha #115):果老 memoTransitParams 的记忆键必须含「有效日出口径」。
-// 上游 v3.13.1 起 paramsWithMoiraTransit → guolaoSunriseMode:fields 里没有 sunriseMode 时回落全局古典设置。
-// 我方 PERF-R9 的记忆化只按 (fields, moiraTransitTime) 引用记 —— 全局口径改了而 fields 引用不变(嵌入宿主不回写)时,
-// 择日表 / 择日轮 / 左栏会一直拿旧口径的 transitParams。本用例按真实读路径驱动:同一 fields、同一时刻,只改全局口径。
 jest.mock('../main/params', () => {
 	const actual = jest.requireActual('../main/params');
 	let n = 0;
 	return {
 		...actual,
-		// 每次真算都返回新对象并带上当时的有效口径 —— 记忆命中 = 同一引用
 		paramsWithMoiraTransit: (fields) => ({ sunriseMode: actual.guolaoSunriseMode(fields), computed: ++n }),
 	};
 });

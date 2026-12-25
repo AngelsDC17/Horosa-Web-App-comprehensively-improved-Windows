@@ -8,7 +8,6 @@ function removeDirIfExists(relativeDir) {
 		try {
 			fs.rmSync(absDir, { recursive: true, force: true });
 		} catch (error) {
-			// Non-fatal on Windows/OneDrive lock races; Umi can still regenerate files.
 			console.warn(`[umi-runner] skip removing ${relativeDir}: ${error.message}`);
 		}
 	}
@@ -79,7 +78,6 @@ function run() {
 	const forFile = process.argv.includes('--for-file');
 
 	if (mode !== 'dev') {
-		// Avoid stale generated artifacts corrupting the next production build.
 		removeDirIfExists('src/.umi-production');
 	}
 

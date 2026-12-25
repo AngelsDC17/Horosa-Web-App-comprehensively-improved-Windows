@@ -536,7 +536,6 @@ class SuZhanMain extends Component{
 		return !!this.props.embeddedReadOnly;
 	}
 
-
 	componentDidMount(){
 		this.unmounted = false;
 		if(this.isEmbeddedReadOnly()){
@@ -563,9 +562,6 @@ class SuZhanMain extends Component{
 		if(this.isEmbeddedReadOnly()){
 			return;
 		}
-		// horosa_panel_ready_v1:宿盘之中栏(SuZhanChart)与右栏(概览/宫宿/快照)全由 props 纯派生 ——
-		// 没有「取数落定」的那一次 setState,故就绪点=这些 props 变更所引发的这一次 commit。
-		// 放在 restoreFromCurrentCase 早退之前:载入事盘也是一次真实的画完。
 		if(prevProps.value !== this.props.value || prevProps.fields !== this.props.fields
 			|| prevProps.planetDisplay !== this.props.planetDisplay || prevProps.chartDisplay !== this.props.chartDisplay){
 			markPanelReady('cnyibu');
@@ -704,10 +700,6 @@ class SuZhanMain extends Component{
 	}
 
 	renderRightPanel(){
-		// horosa_freeze_subtabs_v1:右栏三页签冻结。
-		// 附带根治一处纯浪费:buildSuzhanSnapshotText(全盘转文本)原先在【每次】renderRightPanel 顶部
-		// 无条件求值,而它只被「快照」这一个页签消费 —— 现挪进该页签的函数式 children,
-		// 只在快照页真要画时才算。输出逐字不变(纯函数、同入参),故非降级。
 		const activeKey = this.state.rightPanelTab;
 		return (
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-suzhan-tabs">

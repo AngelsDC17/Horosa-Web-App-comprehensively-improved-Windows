@@ -1,0 +1,13 @@
+--- a/astrostudyui/src/components/commtools/BaziPattern.js
++++ b/astrostudyui/src/components/commtools/BaziPattern.js
+@@ -357,9 +357,7 @@ export default class BaziPattern extends Component{
+     }
+ 
+     changeAttribute(key, val){
+-        let st = this.state;
+-        st[key] = val;
+-        this.setState(st, ()=>{
++        this.setState({ [key]: val }, ()=>{
+             this.saveState();
+         });
+        

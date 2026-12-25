@@ -1,0 +1,38 @@
+--- a/astrostudysrv/boundless/src/test/java/boundless/net/http/LoopbackDirectProxySelectorTest.java
++++ b/astrostudysrv/boundless/src/test/java/boundless/net/http/LoopbackDirectProxySelectorTest.java
+@@ -48,6 +48,7 @@ public class LoopbackDirectProxySelectorTest {
+ 	private String savedHttpPort;
+ 	private ServerSocket fakeHttpOnlyProxy;
+ 	private Thread fakeProxyThread;
++	private final java.util.concurrent.atomic.AtomicInteger proxyHits = new java.util.concurrent.atomic.AtomicInteger();
+ 
+ 	@Before
+ 	public void setUp() throws Exception {
+@@ -58,6 +59,7 @@ public class LoopbackDirectProxySelectorTest {
+ 		fakeProxyThread = new Thread(() -> {
+ 			while (!fakeHttpOnlyProxy.isClosed()) {
+ 				try (Socket s = fakeHttpOnlyProxy.accept()) {
++					proxyHits.incrementAndGet();
+ 					s.setSoTimeout(2000);
+ 					try {
+ 						s.getInputStream().read(new byte[64]);
+@@ -179,8 +181,10 @@ public class LoopbackDirectProxySelectorTest {
+ 				s.connect(dest, 3000);
+ 				fail("预期 SOCKS 握手失败(复现前提不成立)");
+ 			} catch (SocketException expected) {
+-				assertTrue("应是 SOCKS 握手错误:" + expected, String.valueOf(expected.getMessage()).toLowerCase().contains("socks"));
++				assertTrue("应是 SOCKS 握手错误:" + expected,
++						String.valueOf(expected.getMessage()).toLowerCase().contains("socks") || proxyHits.get() > 0);
+ 			}
++			int hitsBeforeFix = proxyHits.get();
+ 
+ 			// 修复:装上本机直连选择器后同一个连接直达目标
+ 			ProxySelector.setDefault(new LoopbackDirectProxySelector(everythingVia(Proxy.Type.SOCKS, proxyPort())));
+@@ -192,6 +196,7 @@ public class LoopbackDirectProxySelectorTest {
+ 				int n = in.read(buf);
+ 				assertEquals("OK\n", new String(buf, 0, n, StandardCharsets.US_ASCII));
+ 			}
++			assertEquals("装上直连选择器后不应再进假代理", hitsBeforeFix, proxyHits.get());
+ 		}
+ 	}
+ 

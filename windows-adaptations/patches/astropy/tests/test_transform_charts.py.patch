@@ -1,0 +1,19 @@
+--- a/astropy/tests/test_transform_charts.py
++++ b/astropy/tests/test_transform_charts.py
+@@ -6,6 +6,7 @@ import swisseph
+ from flatlib import const
+ 
+ from astrostudy import transform_charts as T
++from win_float_golden import golden_equal
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ GOLDEN = json.load(open(os.path.join(HERE, 'data', 'golden_transform_charts.json'), encoding='utf-8'))
+@@ -225,7 +226,7 @@ def test_everything_matches_the_full_golden():
+     current = full_snapshot()
+     assert sorted(current) == sorted(golden)
+     for key in golden:
+-        assert current[key] == golden[key], key
++        assert golden_equal(current[key], golden[key]), key
+ 
+ 
+ def test_superimposed_keeps_houses_unless_shifted():

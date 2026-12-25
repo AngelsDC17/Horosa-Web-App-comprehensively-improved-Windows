@@ -1,0 +1,45 @@
+--- a/astrostudyui/src/components/planetarium/PlanetariumBabylon.js
++++ b/astrostudyui/src/components/planetarium/PlanetariumBabylon.js
+@@ -2,6 +2,8 @@ import { Component, createRef,  } from 'react';
+ import { createPortal } from 'react-dom';
+ import '../comp/DateTime';
+ import '../comp/DateTimeSelector';
++import { planetariumRenderGatingEnabled, planetariumTimeEditDebounceEnabled } from '../../utils/perfFlags';
++import { markPanelReady } from '../../utils/perfMark';
+ import GeoCoordModal from '../amap/GeoCoordModal';
+ import XQIcon from '../xq-icons';
+ import { QuickTimeText } from '../comp/QuickTimeField';
+@@ -180,7 +182,10 @@ class PlanetariumBabylon extends Component{
+ 		if(Object.keys(DEFAULT_LAYERS).some((k)=>savedView.layers[k] !== DEFAULT_LAYERS[k])){ restore.layers = { ...DEFAULT_LAYERS, ...savedView.layers }; }
+ 		if(savedView.viewMode !== this.state.viewMode){ restore.viewMode = savedView.viewMode; }
+ 		if(Object.keys(restore).length){ this.setState(restore); }
++		this._onVisibility = ()=>{ this._applyRenderActivity(); };
++		document.addEventListener('visibilitychange', this._onVisibility);
+ 		this.bootstrapState();
++		this._applyRenderActivity();
+ 	}
+ 
+ 	componentDidUpdate(prevProps, prevState){
+@@ -212,6 +217,7 @@ class PlanetariumBabylon extends Component{
+ 		}
+ 		if(prevState.speed !== this.state.speed){
+ 			this.setupPlayback();
++			if(this.renderer){ this.renderer.setPlaying(this.state.speed !== 0); }
+ 		}
+ 		if(prevState.viewMode !== this.state.viewMode && this.renderer){
+ 			this.renderer.setViewMode(this.state.viewMode);
+@@ -244,6 +250,14 @@ class PlanetariumBabylon extends Component{
+ 			document.removeEventListener('fullscreenchange', this._onFullscreenChange);
+ 			this._onFullscreenChange = null;
+ 		}
++		if(this._onVisibility){
++			document.removeEventListener('visibilitychange', this._onVisibility);
++			this._onVisibility = null;
++		}
++		if(this._timeEditDebounce){
++			clearTimeout(this._timeEditDebounce);
++			this._timeEditDebounce = null;
++		}
+ 		this.pushPerfLog('release', { canvasReleased: true });
+ 		if(this.playTimer){
+ 			this.cancelPlaybackFrame(this.playTimer);

@@ -96,11 +96,6 @@ function isTauriWindow(win){
 	return Boolean(win && (win.__TAURI__ || win.__TAURI_INTERNALS__));
 }
 
-// Windows-ahead fix: the Electron desktop shell self-manages window bounds, so doing
-// web-layer window-size persistence on top of it caused startup resize jitter. The
-// Electron preload exposes `window.horosaDesktop` (desktop_installer_bundle/electron/preload.js),
-// which is the reliable in-renderer signal that we are inside the desktop shell. This is
-// the Electron counterpart of isTauriWindow above. Guarded by release_selfcheck.py.
 function isDesktopShellWindow(win){
 	return Boolean(win && win.horosaDesktop);
 }
@@ -131,8 +126,6 @@ export function restoreWindowSize(win = typeof window !== 'undefined' ? window :
 }
 
 export function installWindowSizePersistence(win = typeof window !== 'undefined' ? window : null){
-	// In the Electron desktop shell, do NOT install web-layer persistence at all — the
-	// shell owns the window bounds; installing it caused startup resize jitter.
 	if(!win || win.__horosaWindowSizePersistenceInstalled || isDesktopShellWindow(win)){
 		return false;
 	}

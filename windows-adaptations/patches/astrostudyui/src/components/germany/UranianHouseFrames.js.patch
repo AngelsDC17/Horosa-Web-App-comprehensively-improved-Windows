@@ -1,0 +1,64 @@
+--- a/astrostudyui/src/components/germany/UranianHouseFrames.js
++++ b/astrostudyui/src/components/germany/UranianHouseFrames.js
+@@ -1,4 +1,7 @@
+ // 量化盘 六大宫框(定局法 WP-2)主面板。
++import { markPanelReady } from '../../utils/perfMark';
++import { sameDisplayList } from '../../utils/chartUpdateGuard';
++import { chartSCUEnabled } from '../../utils/perfFlags';
+ // 顶部 XQSelect 六框下拉(子午/上升/太阳/月亮/交点/地球)看一框盘 + XQTable 落宫表 + 「缩略全览」看六小轮。
+ // 主框盘复用标准星盘设置 AstroChart(同主占星盘):用所选框的 12 宫 cusps 重写本命盘 houses,各点用本命盘原始
+ //   objects(全保真:字形/逆行/落座度),画成与主盘一致的 12 宫盘。缩略全览仍用轻量 UranianFrameWheel(六小轮)。
+@@ -16,6 +19,27 @@ import * as AstroText from '../../constants/AstroText';
+ import { XQSelect, XQTable, XQEmpty, XQSpin, XQSwitch } from '../xq-ui';
+ import AstroChart from '../astro/AstroChart';
+ import UranianFrameWheel from './UranianFrameWheel';
++
++const FRAMES_SCU_COMPARATORS = {
++	chartDisplay: sameDisplayList,
++	planetDisplay: sameDisplayList,
++	lotsDisplay: sameDisplayList,
++};
++function framesPropsEqual(a, b){
++	if (a === b) return true;
++	if (!a || !b) return false;
++	const ka = Object.keys(a);
++	const kb = Object.keys(b);
++	if (ka.length !== kb.length) return false;
++	for (let i = 0; i < ka.length; i++){
++		const k = ka[i];
++		const fn = FRAMES_SCU_COMPARATORS[k];
++		if (fn){ if (!fn(a[k], b[k])) return false; }
++		else if (!Object.is(a[k], b[k])) return false;
++	}
++	return true;
++}
++
+ import { equalHouseFramework, planetHouse } from '../../utils/uranianDial';
+ import { getStoredUranianDisplay } from './UranianDialStyle';
+ import { schoolToBackendParams } from './UranianSchools';
+@@ -161,6 +185,12 @@ export default class UranianHouseFrames extends Component {
+ 		this._measure = this._measure.bind(this);
+ 		if (this.props.hook) this.props.hook.fun = () => { if (!this.unmounted) { this.load(); this._measure(); } };
+ 	}
++	shouldComponentUpdate(nextProps, nextState){
++		if (!chartSCUEnabled()) return true;
++		if (nextState !== this.state) return true;
++		return !framesPropsEqual(this.props, nextProps);
++	}
++
+ 	componentDidMount(){
+ 		this.unmounted = false;
+ 		this.load();
+@@ -206,10 +236,10 @@ export default class UranianHouseFrames extends Component {
+ 			const tnp = (m && m.tnp) || [];
+ 			const points = collectPoints(chartObj, tnp);
+ 			if (m && m.houseFrames && m.houseFrames.frames){
+-				this.setState({ points, houseFrames: m.houseFrames, degraded: false, loading: false });
++				this.setState({ points, houseFrames: m.houseFrames, degraded: false, loading: false }, ()=>{ markPanelReady('auxchart'); });
+ 			} else {
+ 				// 后端缺 houseFrames(老服务)→ 前端等宫降级合成(子午局近似)。
+-				this.setState({ points, houseFrames: degradeFrames(points), degraded: true, loading: false });
++				this.setState({ points, houseFrames: degradeFrames(points), degraded: true, loading: false }, ()=>{ markPanelReady('auxchart'); });
+ 			}
+ 		} catch (e){
+ 			settleTrigger(this, 'load', framesTrig, false);

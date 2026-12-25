@@ -1,20 +1,9 @@
-// horosa_step_prefetch_arm_v1 金标(PERF-R10 Ship2)——「选步长即武装」的契约:
-//   ① 选步长恰好武装一次,单位/深度正确,任务经 submitStepPrefetch(白名单闸照走);
-//   ② NO_ARM_TABS(随机/取现时/流式/浏览型)零任务;
-//   ③ 旁路时间条(selectorDatetime 与主盘不同分钟)零任务 —— moira 流年/案例编辑不武装主盘;
-//   ④ depth=0 / kill-switch 关 → 零任务;
-//   ⑤ settle 单位记忆:reportStepUnit 后 currentStepUnit 按技法返回,未知技法回退 'm'。
-// v3.12.0:上游删掉无调用者的 notifyStepUnitSelected / __resetStepPrefetchArm(deadCodeRemoved.test 锁死其缺席)——
-//   选步长入口改测上游实际调用形 armStepPrefetch('unit-select', { unit, selectorDatetime });
-//   模块状态隔离改为每例 jest.resetModules() 后重新 require(武装模块、泵、全局 store 必须是同一组实例)。
 let arm;
 let pump;
 let storage;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// 极简 DateTime 桩:武装模块只用 clone/format(比较分钟)——真实构参在 planBuilder 里,
-// 本套件用注入的 builder 谱式隔离(构参正确性由 stepPrefetch.test.js 的真 builder 金标覆盖)。
 const mkDt = (stamp) => ({
 	stamp,
 	clone(){ return mkDt(this.stamp); },
@@ -56,7 +45,7 @@ test('🔴 选步长 → 恰好一次武装:hint={unit,dir:0,depth=3},任务真�
 	expect(arm.armStats().arms).toBe(1);
 	expect(arm.armStats().lastReason).toBe('unit-select');
 	await wait(900);
-	expect(ran).toEqual(['armed']);   // 提交走 submitStepPrefetch,泵真的跑了
+	expect(ran).toEqual(['armed']);
 });
 
 test('🔴 武装任务同样受运行时白名单约束(禁端点被丢弃并计数)', async () => {
@@ -67,7 +56,7 @@ test('🔴 武装任务同样受运行时白名单约束(禁端点被丢弃并�
 	const before = pump.prefetchRefusalCount();
 	arm.armStepPrefetch('settle', {});
 	await wait(600);
-	expect(pump.prefetchRefusalCount() - before).toBe(1);   // 武装不是白名单的后门
+	expect(pump.prefetchRefusalCount() - before).toBe(1);
 });
 
 test('🔴 NO_ARM_TABS:随机/取现时/流式/浏览型技法零武装', () => {
@@ -86,9 +75,9 @@ test('🔴 旁路时间条语境闸:selectorDatetime 与主盘不同分钟 → �
 	const calls = [];
 	arm.registerArmPlanBuilder((f, h) => { calls.push(h); return [{ name: 'x', path: '/chart', run: () => Promise.resolve() }]; });
 	storeWith('guolao', '202607211200');
-	expect(selectUnit('y', mkDt('209901010000'))).toBe(0);   // moira 流年时间条
+	expect(selectUnit('y', mkDt('209901010000'))).toBe(0);
 	expect(calls.length).toBe(0);
-	expect(selectUnit('y', mkDt('202607211200'))).toBe(1);   // 主盘时间条
+	expect(selectUnit('y', mkDt('202607211200'))).toBe(1);
 	expect(calls.length).toBe(1);
 });
 
@@ -109,10 +98,10 @@ test('settle 单位记忆:reportStepUnit 按技法记,currentStepUnit 未知技�
 	expect(arm.currentStepUnit('ziwei')).toBe('m');
 	arm.reportStepUnit('ziwei', 'h');
 	expect(arm.currentStepUnit('ziwei')).toBe('h');
-	expect(arm.currentStepUnit('dunjia')).toBe('h');   // 全局最近值兜底(用户跨技法保持步长习惯)
+	expect(arm.currentStepUnit('dunjia')).toBe('h');
 	arm.reportStepUnit('dunjia', 'd');
 	expect(arm.currentStepUnit('dunjia')).toBe('d');
-	expect(arm.currentStepUnit('ziwei')).toBe('h');    // 各技法记忆互不覆盖
+	expect(arm.currentStepUnit('ziwei')).toBe('h');
 });
 
 test('skipChart / fieldsOverride 透传给 builder(本地漏斗 b′ 的契约)', () => {

@@ -28,12 +28,6 @@ const MODULE = 'calendar-tongshu';
 function verdictTone(level) { return level === 'good' ? 'is-good' : (level === 'bad' ? 'is-bad' : 'is-neutral'); }
 
 // 董公中栏：本月逐日值日（建除 + 金神七煞/三吉星 + 所选用事宜/忌），点击选日。
-// horosa_kentang_result_cache_v1(通书择日):本页每一次 setState(选日/换用事/换时辰/换流派)
-// 都把当前流派的中右栏【整体重算】一遍 —— 董公中栏是本月逐日 donggongDay + buildHuangliDay +
-// yongshiVerdict(31 天 × 3 次纯计算),三垣要跨 y-1/y/y+1 三年求加临点,玄空要排 12 时辰日课。
-// 这些全是**纯函数**:入参只有公历整数(+用事串/仙命年),无随机、无「现在时刻」依赖、无副作用
-// → 同键必同值,缓存与重算逐值等价。上限 256 条 LRU(≈8 个月的各流派派生)。
-// 关 horosa.perf.techniqueResultCache → 每次现算(=今日行为,逐字一致)。
 const TS_MEM = new Map();
 const TS_MEM_MAX = 256;
 function tsMemo(key, build) {
@@ -48,10 +42,8 @@ function tsMemo(key, build) {
 	return val;
 }
 
-// 董公本月逐日数据(纯计算部分):月+用事为键 memo;JSX(activeYmd 高亮)留在组件里现拼。
 function donggongMonthData(y, m, event) {
 	return tsMemo(`dg|${y}|${m}|${event || ''}`, ()=>{
-		// 本月真实存在的日号(民用历单源:1500-02 有 29 日,1582-10 没有 5–14 日)
 		const out = [];
 		for (const d of civilMonthDays(y, m)) {
 			out.push({
@@ -65,7 +57,6 @@ function donggongMonthData(y, m, event) {
 	});
 }
 
-// 董公中栏：本月逐日值日（建除 + 金神七煞/三吉星 + 所选用事宜/忌），点击选日。
 function DonggongMonth({ y, m, activeYmd, event, onPick }) {
 	const rows = donggongMonthData(y, m, event).map(({ d, ymd, r, yv })=> (
 		<div key={d} className={`horosa-tongshu-dayrow ${ymd === activeYmd ? 'is-active' : ''} ${yv.level === 'yi' ? 'is-yi-day' : (yv.level === 'ji' || yv.level === 'conflict' ? 'is-ji-day' : '')}`} {...pressable(()=> onPick(ymd))}>
@@ -348,9 +339,6 @@ function XuankongPanes({ y, m, d, mingYear, selHour, onSelHour }) {
 }
 
 class TongshuMain extends Component {
-	// v3.6.0 收敛注(#78 双 sCU 防复发):上游同位置也带一份通用 wrapperPropsEqual 渲染守卫,
-	// 与本类内另一份我方细化守卫在同一类内重复(JS 后者静默胜出)。按「单一 sCU」纪律移除上游份,
-	// 我方守卫语义为其超集(state 引用变照常放行 + 页面专属无关键剔除)。
 	constructor(props) {
 		super(props);
 		const settings = loadTongshuSettings();
@@ -365,36 +353,31 @@ class TongshuMain extends Component {
 
 	ymd() { return this.state.date.format('YYYY-MM-DD'); }
 
-	// horosa_panel_ready_v1:本页纯本地派生 —— setState 提交完成即中右栏画完,
-	// 故「落数回调」就是就绪点(无网络、无二次 setState)。
 	settle() {
 		this.saveAISnapshot();
 		markPanelReady('calendar');
 	}
 
 	onSettingChange(patch) {
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点(改选项)
+		markInteractionStart('calendar');
 		const settings = { ...this.state.settings, ...patch };
 		saveTongshuSettings(settings);
 		this.setState({ settings }, ()=> this.settle());
 	}
 
 	onDateChange(dt) {
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点(切时间)
+		markInteractionStart('calendar');
 		this.setState({ date: dt.value }, ()=> this.settle());
 	}
 
 	pickDay(ymd) {
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点(点选日期)
+		markInteractionStart('calendar');
 		const dt = new DateTime().parse(`${ymd} 12:00:00`, 'yyyy-MM-dd HH:mm:ss');
 		this.setState({ date: dt }, ()=> this.settle());
 	}
 
-	// 时辰选择（奇门叠数 / 三元玄空共用）。原为 render 内联箭头 → 每次重渲都造新函数,
-	// 现绑定成稳定引用(顺带给下游 memo 化留出可能)。
 	onSelHour(h) {
-		markInteractionStart('calendar');   // horosa_panel_ready_v1 配对起点(换时辰)
-		// 换时辰后同步刷新 AI 快照(奇门叠数/三元玄空两处调用点共用本方法,一处即全覆盖)。
+		markInteractionStart('calendar');
 		this.setState({ qimenHour: h }, ()=> { this.settle(); this.saveAISnapshot(); });
 	}
 
@@ -416,8 +399,6 @@ class TongshuMain extends Component {
 			window.addEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
 		}
 		this.saveAISnapshot();
-		// horosa_panel_ready_v1:本页首次挂载是同步渲染(无请求、无二次 setState),
-		// 故挂载完成即「画完」;CalendarMain 换页签时为未挂载子页开的那次计时在此收尾。
 		markPanelReady('calendar');
 	}
 
@@ -427,7 +408,6 @@ class TongshuMain extends Component {
 		}
 	}
 
-	// horosa_panel_scu_v1:本页【零消费】props.fields —— 渲染只看 state + props.height。
 	shouldComponentUpdate(nextProps, nextState) {
 		return calendarPanelShouldUpdate(this.props, nextProps, this.state, nextState);
 	}

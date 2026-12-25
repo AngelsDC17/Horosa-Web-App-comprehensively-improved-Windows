@@ -1,0 +1,35 @@
+--- a/astrostudyui/src/utils/dataWarmTasks.js
++++ b/astrostudyui/src/utils/dataWarmTasks.js
+@@ -18,6 +18,12 @@ import { registerDataWarmTask, buildRegisteredDataWarmTasks } from './idleWarmQu
+ 
+ // —— 登记序 = 首点概率序(靠前的先付) ——
+ 
++registerDataWarmTask('direction:pd', (fields, chartObj)=>
++	import('../components/direction/AstroDirectMain').then((m)=>m.warmPrimaryDirection(chartObj, fields)));
++
++registerDataWarmTask('india:birth', (fields)=>
++	import('../components/astro/IndiaChart').then((m)=>m.requestIndiaChartData(m.buildIndiaWarmParams(fields))));
++
+ // ① 紫微 /ziwei/birth —— 首点概率最高的技法之一(R4-B3 首铺)。
+ registerDataWarmTask('ziwei:birth', (fields)=>
+ 	import('../components/ziwei/ZiWeiMain').then((m)=>m.warmZiweiBirth(fields)));
+@@ -27,6 +33,9 @@ registerDataWarmTask('ziwei:birth', (fields)=>
+ registerDataWarmTask('guolao:natal', (fields)=>
+ 	import('../components/guolao/GuoLaoChartMain').then((m)=>m.warmGuolaoNatal(fields)));
+ 
++registerDataWarmTask('germany:midpoint', (fields)=>
++	import('../components/germany/AstroMidpoint').then((m)=>m.warmGermanyMidpoint(fields)));
++
+ // ③ 遁甲 stage-1:/nongli/time + /jieqi/year 种子 —— 两段式技法的第一段是纯历法计算,
+ //    提前付掉后用户点开遁甲时 pan 的输入即时可得。
+ registerDataWarmTask('dunjia:stage1', (fields)=>
+@@ -36,6 +45,9 @@ registerDataWarmTask('dunjia:stage1', (fields)=>
+ registerDataWarmTask('taiyi:stage1', (fields)=>
+ 	import('../components/taiyi/TaiYiMain').then((m)=>m.warmTaiYiStage1(fields)));
+ 
++registerDataWarmTask('jieqi:year', (fields)=>
++	import('../components/jieqi/JieQiChartsMain').then((m)=>m.warmJieqiYear(fields)));
++
+ /** 供 pages/index.js 调:按登记序把注册表铺成 scheduleDataWarmGroup 的任务数组。 */
+ export function buildDataWarmTasks(fields, chartObj){
+ 	return buildRegisteredDataWarmTasks(fields, chartObj);

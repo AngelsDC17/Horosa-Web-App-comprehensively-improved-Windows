@@ -19,9 +19,6 @@ import { CLASSICAL_GLOBALS_EVENT } from '../../utils/classicalChartGlobals';
 import { isUiEnglish, subscribeUiScript, enOrdinal, userNameClass } from '../../utils/uiEnglish';
 import { parseZoneHour, formatZoneHour } from '../../utils/zoneText';
 import styles from '../../css/styles.less';
-// horosa_stable_react_keys_v1(PERF-R9):本文件的 React key 已从 randomStr(8) 改为内容派生的稳定 key。
-// 随机 key 每次渲染都变 → React 无法 diff → 整棵子树卸载重建。此标记供 apply.sh 的
-// 幂等守卫与发布哨兵定位;删除它会让重同步后无法自动还原本改动。
 
 // 时区行的显示口径:全站统一「UTC±HH:MM」(utils/zoneText 单一来源);认不出的写法原样显示,不猜。
 function zoneLabel(zone){
@@ -853,7 +850,6 @@ class AstroInfo extends Component{
 				<span style={muted}>{title}：</span>{ids.length ? ids.map((id)=> <span key={id}>{lbl(id)}&nbsp;</span>) : <span>—</span>}
 			</div>
 		);
-		// 返回数组的前两项各只渲染一次(宗派光 / 同宗吉凶星),字面量键即稳定唯一;后两项由 line() 以标题为键。
 		return [
 			<div key="sectLight" className="horosa-classical-line"><span style={muted}>宗派光：</span>{lbl(lightId)}&nbsp;（{day ? '日盘' : '夜盘'}）</div>,
 			<div key="sectBenefic" className="horosa-classical-line"><span style={muted}>同宗吉/凶星：</span>{lbl(beneficId)}&nbsp;/&nbsp;{lbl(maleficId)}</div>,

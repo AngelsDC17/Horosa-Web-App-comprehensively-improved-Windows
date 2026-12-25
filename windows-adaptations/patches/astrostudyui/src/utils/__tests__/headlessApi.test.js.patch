@@ -1,0 +1,136 @@
+--- a/astrostudyui/src/utils/__tests__/headlessApi.test.js
++++ b/astrostudyui/src/utils/__tests__/headlessApi.test.js
+@@ -16,33 +16,41 @@ const protocol = require(path.join(HEADLESS, 'protocol'));
+ const rest = require(path.join(HEADLESS, 'rest'));
+ const cli = require(path.join(HEADLESS, 'cli'));
+ 
++const ELECTRON_SRC = path.resolve(__dirname, '../../../../../../../desktop_installer_bundle/electron');
++const EL = fs.existsSync(TAURI_SRC) ? null : {
++	core: require(path.join(ELECTRON_SRC, 'mcp-core.js')),
++	rest: require(path.join(ELECTRON_SRC, 'rest-api.js')),
++	cli: require(path.join(ELECTRON_SRC, 'horosa-cli.js')),
++	src: (f)=>fs.readFileSync(path.join(ELECTRON_SRC, f), 'utf8'),
++};
++
+ const read = (f)=>fs.readFileSync(path.join(TAURI_SRC, f), 'utf8');
+ const strings = (s)=>Array.from(s.matchAll(/"([^"]*)"/g)).map((m)=>m[1]);
+ 
+ describe('① 与桌面壳逐项对拍', ()=>{
+-	const mcp = read('mcp_server.rs');
+-	const restRs = read('rest_api.rs');
+-	const cliRs = read('horosa_cli.rs');
++	const mcp = EL ? EL.src('mcp-core.js') : read('mcp_server.rs');
++	const restRs = EL ? EL.src('rest-api.js') : read('rest_api.rs');
++	const cliRs = EL ? EL.src('horosa-cli.js') : read('horosa_cli.rs');
+ 	it('🔴 协议版本 / 最新版 / 握手说明 / 工具名禁词 / 错误码', ()=>{
+-		expect(strings(/pub const MCP_PROTOCOL_VERSIONS: \[&str; \d+\] =\s*\[([^\]]*)\]/.exec(mcp)[1])).toEqual(protocol.PROTOCOL_VERSIONS);
+-		expect(/pub const MCP_LATEST_PROTOCOL: &str = "([^"]+)"/.exec(mcp)[1]).toBe(protocol.LATEST_PROTOCOL);
+-		expect(/fn instructions\(\) -> &'static str \{\s*"([^"]+)"/.exec(mcp)[1]).toBe(protocol.INSTRUCTIONS);
+-		expect(strings(/const DENIED: \[&str; \d+\] = \[([^\]]*)\]/.exec(mcp)[1])).toEqual(protocol.DENIED_NAME_WORDS);
+-		const code = (n)=>Number(new RegExp(`pub const ERR_${n}: i64 = (-?\\d+);`).exec(mcp)[1]);
++		expect(EL ? EL.core.MCP_PROTOCOL_VERSIONS : strings(/pub const MCP_PROTOCOL_VERSIONS: \[&str; \d+\] =\s*\[([^\]]*)\]/.exec(mcp)[1])).toEqual(protocol.PROTOCOL_VERSIONS);
++		expect(EL ? EL.core.MCP_LATEST_PROTOCOL : /pub const MCP_LATEST_PROTOCOL: &str = "([^"]+)"/.exec(mcp)[1]).toBe(protocol.LATEST_PROTOCOL);
++		expect(EL ? EL.core.INSTRUCTIONS : /fn instructions\(\) -> &'static str \{\s*"([^"]+)"/.exec(mcp)[1]).toBe(protocol.INSTRUCTIONS);
++		expect(EL ? strings(/const DENIED_TOOL_WORDS = \[([^\]]*)\]/.exec(mcp)[1].replace(/'/g, '"')) : strings(/const DENIED: \[&str; \d+\] = \[([^\]]*)\]/.exec(mcp)[1])).toEqual(protocol.DENIED_NAME_WORDS);
++		const code = (n)=>(EL ? EL.core[`ERR_${n}`] : Number(new RegExp(`pub const ERR_${n}: i64 = (-?\\d+);`).exec(mcp)[1]));
+ 		expect({ PARSE: code('PARSE'), INVALID_REQUEST: code('INVALID_REQUEST'), METHOD_NOT_FOUND: code('METHOD_NOT_FOUND'), INVALID_PARAMS: code('INVALID_PARAMS'), INTERNAL: code('INTERNAL'), NOT_READY: code('NOT_READY'), TIMEOUT: code('TIMEOUT'), RELOADED: code('RELOADED'), RATE_LIMITED: code('RATE_LIMITED'), CANCELLED: code('CANCELLED') }).toEqual({ ...protocol.ERR });
+ 	});
+ 	it('🔴 REST 前缀 / 调用方名 / GET 简写;终端命令简写', ()=>{
+-		expect(/pub const REST_PREFIX: &str = "([^"]+)"/.exec(restRs)[1]).toBe(rest.REST_PREFIX);
+-		expect(/pub const REST_CLIENT_NAME: &str = "([^"]+)"/.exec(restRs)[1]).toBe(rest.REST_CLIENT_NAME);
+-		const aliases = /pub const GET_ALIASES: \[\(&str, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
+-		const pairs = Array.from(aliases.matchAll(/\("([^"]+)",\s*"([^"]+)"\)/g)).map((m)=>[m[1], m[2]]);
++		expect(EL ? EL.rest.REST_PREFIX : /pub const REST_PREFIX: &str = "([^"]+)"/.exec(restRs)[1]).toBe(rest.REST_PREFIX);
++		expect(EL ? EL.rest.REST_CLIENT_NAME : /pub const REST_CLIENT_NAME: &str = "([^"]+)"/.exec(restRs)[1]).toBe(rest.REST_CLIENT_NAME);
++		const aliases = EL ? '' : /pub const GET_ALIASES: \[\(&str, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
++		const pairs = EL ? EL.rest.GET_ALIASES : Array.from(aliases.matchAll(/\("([^"]+)",\s*"([^"]+)"\)/g)).map((m)=>[m[1], m[2]]);
+ 		expect(pairs).toEqual(rest.GET_ALIASES);
+-		const sc = /pub const SHORTCUTS: \[\(&str, &str, Option<&str>\); \d+\] = \[([\s\S]*?)\];/.exec(cliRs)[1];
+-		const rows = Array.from(sc.matchAll(/\("([^"]+)",\s*"([^"]+)",\s*(None|Some\("([^"]+)"\))\)/g)).map((m)=>[m[1], m[2], m[4] || null]);
++		const sc = EL ? '' : /pub const SHORTCUTS: \[\(&str, &str, Option<&str>\); \d+\] = \[([\s\S]*?)\];/.exec(cliRs)[1];
++		const rows = EL ? EL.cli.SHORTCUTS : Array.from(sc.matchAll(/\("([^"]+)",\s*"([^"]+)",\s*(None|Some\("([^"]+)"\))\)/g)).map((m)=>[m[1], m[2], m[4] || null]);
+ 		expect(rows).toEqual(cli.SHORTCUTS);
+ 	});
+ 	it('🔴 终端命令带值选项的 --选项=值 写法:桌面壳认的无头必认(此前无头漏了 --idempotency-key=K)', ()=>{
+-		const desk = Array.from(cliRs.matchAll(/strip_prefix\("--([a-z-]+)="\)/g)).map((m)=>m[1]);
++		const desk = Array.from(cliRs.matchAll(EL ? /startsWith\('--([a-z-]+)='\)/g : /strip_prefix\("--([a-z-]+)="\)/g)).map((m)=>m[1]);
+ 		expect(desk.length).toBeGreaterThanOrEqual(4);
+ 		desk.forEach((o)=>{ expect([o, cli.EQ_VALUE_OPTIONS.indexOf(o) >= 0]).toEqual([o, true]); });
+ 		const { opts } = cli.parseArgs(['call', 'x', '--idempotency-key=k2']);
+@@ -60,7 +68,7 @@ describe('① 与桌面壳逐项对拍', ()=>{
+ 		});
+ 		expect(protocol.idempotencyKeyCheck({ _meta: { idempotencyKey: 7 } }).error).toBe('not-string');
+ 		// 桌面壳的用例读同一个文件
+-		expect(mcpSrc()).toMatch(/include_str!\(\s*"[^"]*fixtures\/idempotencyKeyCases\.tsv"\s*\)/);
++		expect(EL ? EL.src('mcp.test.js') : mcpSrc()).toMatch(EL ? /path\.join\(fx, 'idempotencyKeyCases\.tsv'\)/ : /include_str!\(\s*"[^"]*fixtures\/idempotencyKeyCases\.tsv"\s*\)/);
+ 	});
+ 	it('🔴 客户端身份两边同一份用例表(_meta.clientName → clientInfo.name → 会话名 → 传输层缺省);桌面壳的用例读同一文件', ()=>{
+ 		const rows = fs.readFileSync(path.join(__dirname, 'fixtures/clientIdentityCases.tsv'), 'utf8').split('\n').filter((l)=>l && !l.startsWith('#')).map((l)=>l.split('\t'));
+@@ -68,28 +76,49 @@ describe('① 与桌面壳逐项对拍', ()=>{
+ 		rows.forEach(([metaJson, sessJson, transJson, expJson, note])=>{
+ 			expect([note, protocol.clientIdentityOf({ _meta: JSON.parse(metaJson) }, JSON.parse(sessJson), JSON.parse(transJson))]).toEqual([note, JSON.parse(expJson)]);
+ 		});
+-		expect(mcpSrc()).toMatch(/include_str!\(\s*"[^"]*fixtures\/clientIdentityCases\.tsv"\s*\)/);
++		expect(EL ? EL.src('mcp.test.js') : mcpSrc()).toMatch(EL ? /path\.join\(fx, 'clientIdentityCases\.tsv'\)/ : /include_str!\(\s*"[^"]*fixtures\/clientIdentityCases\.tsv"\s*\)/);
+ 	});
+ 	it('🔴 两份 OpenAPI 的写入类 POST /tools/{name} 都写出 Idempotency-Key 请求头(读类不挂)', ()=>{
+ 		const doc = rest.openApiDoc([{ name: 'create_chart_record', level: 'additive', inputSchema: { type: 'object' } }, { name: 'list_records', level: 'read', inputSchema: { type: 'object', properties: { query: { type: 'string' } } } }], '9.9.9');
+ 		const h = doc.paths['/tools/create_chart_record'].post.parameters.find((x)=>x.name === 'Idempotency-Key');
+ 		expect(h).toMatchObject({ in: 'header', required: false, schema: { type: 'string', maxLength: 200 } });
+ 		expect(doc.paths['/tools/list_records'].post.parameters.some((x)=>x.name === 'Idempotency-Key')).toBe(false);
+-		expect(restRs).toMatch(/"name": "Idempotency-Key", "in": "header"/);
+-		expect(restRs).toMatch(/Some\("additive"\)/);
++		if(EL){
++			const elDoc = EL.rest.openapiDoc([{ name: 'create_chart_record', level: 'additive', inputSchema: { type: 'object' } }, { name: 'list_records', level: 'read', inputSchema: { type: 'object', properties: { query: { type: 'string' } } } }], '9.9.9');
++			expect(elDoc.paths['/tools/create_chart_record'].post.parameters.find((x)=>x.name === 'Idempotency-Key')).toMatchObject({ in: 'header', required: false, schema: { type: 'string', maxLength: 200 } });
++			expect(elDoc.paths['/tools/list_records'].post.parameters.some((x)=>x.name === 'Idempotency-Key')).toBe(false);
++			expect(elDoc.paths).toEqual(doc.paths);
++			expect(elDoc.components).toEqual(doc.components);
++		}else{ expect(restRs).toMatch(/"name": "Idempotency-Key", "in": "header"/); }
++		expect(restRs).toMatch(EL ? /t\.level === 'additive'/ : /Some\("additive"\)/);
+ 		expect(Object.keys(doc.paths['/tools/list_records'].post.responses).sort()).toEqual(['200'].concat(rest.ERROR_RESPONSES.map(([c])=>c)).sort());
+ 		expect(doc.paths['/records'].get.parameters.map((x)=>x.name)).toEqual(['query', 'text', rest.TIMEOUT_HEADER]);
+ 		expect(doc.components.schemas.ErrorDetail.properties.code.type).toBe('string');
+ 	});
+ 	it('🔴 REST 错误码表 / 保留查询键 / 超时请求头 / OpenAPI 错误状态表 两边同一份', ()=>{
+-		const names = /pub const RPC_ERROR_NAMES: \[\(i64, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
++		const names = EL ? '' : /pub const RPC_ERROR_NAMES: \[\(i64, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
+ 		const errConst = (n)=>Number(new RegExp(`pub const ERR_${n}: i64 = (-?\\d+);`).exec(read('mcp_server.rs'))[1]);
+-		const rsPairs = Array.from(names.matchAll(/\(ERR_([A-Z_]+),\s*"([A-Z_]+)"\)/g)).map((m)=>[errConst(m[1]), m[2]]);
++		const rsPairs = EL ? EL.rest.RPC_ERROR_NAMES : Array.from(names.matchAll(/\(ERR_([A-Z_]+),\s*"([A-Z_]+)"\)/g)).map((m)=>[errConst(m[1]), m[2]]);
+ 		expect(rsPairs).toEqual(rest.RPC_ERROR_NAMES);
+-		expect(strings(/pub const RESERVED_QUERY_KEYS: \[&str; \d+\] = \[([^\]]*)\]/.exec(restRs)[1])).toEqual(rest.RESERVED_QUERY_KEYS);
+-		expect(/pub const TIMEOUT_HEADER: &str = "([^"]+)"/.exec(restRs)[1]).toBe(rest.TIMEOUT_HEADER);
+-		const er = /pub const ERROR_RESPONSES: \[\(&str, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
+-		expect(Array.from(er.matchAll(/\("(\d+)",\s*"([^"]+)"\)/g)).map((m)=>[m[1], m[2]])).toEqual(rest.ERROR_RESPONSES);
++		expect(EL ? EL.rest.RESERVED_QUERY_KEYS : strings(/pub const RESERVED_QUERY_KEYS: \[&str; \d+\] = \[([^\]]*)\]/.exec(restRs)[1])).toEqual(rest.RESERVED_QUERY_KEYS);
++		expect(EL ? EL.rest.TIMEOUT_HEADER : /pub const TIMEOUT_HEADER: &str = "([^"]+)"/.exec(restRs)[1]).toBe(rest.TIMEOUT_HEADER);
++		const er = EL ? '' : /pub const ERROR_RESPONSES: \[\(&str, &str\); \d+\] = \[([\s\S]*?)\];/.exec(restRs)[1];
++		expect(EL ? EL.rest.ERROR_RESPONSES : Array.from(er.matchAll(/\("(\d+)",\s*"([^"]+)"\)/g)).map((m)=>[m[1], m[2]])).toEqual(rest.ERROR_RESPONSES);
++		if(EL){
++			expect(EL.rest.rpcErrorName(-32602)).toBe(rest.rpcErrorName(-32602));
++			expect(EL.rest.rpcErrorName(1)).toBe(rest.rpcErrorName(1));
++			const both = (r, drop)=>[EL.rest.toolResultBodyOpts(r, drop), rest.toolResultBody(r, { dropText: drop })];
++			const failWith = (o)=>({ content: [{ type: 'text', text: JSON.stringify(o) }], isError: true });
++			[
++				[{ content: [{ type: 'text', text: '正文' }], structuredContent: { a: 1 }, isError: false }, true],
++				[{ content: [{ type: 'text', text: '正文' }], structuredContent: { a: 1 }, isError: false }, false],
++				[{ content: [{ type: 'text', text: '正文' }], isError: false }, true],
++				[failWith({ code: 'E_LIMIT', retryable: true, retryAfterMs: 4200, message: '超限', hint: '等一会儿' }), false],
++				[failWith({ code: 'E_LIMIT', retryable: false, message: '本轮限额' }), false],
++				[failWith({ code: 'E_TOOL_TIMEOUT', message: '超时' }), true],
++				[failWith({ code: 'E_X', message: '坏', data: { candidates: [1] } }), false],
++			].forEach(([r, drop])=>{ const [a, b] = both(r, drop); expect(a).toEqual(b); });
++		}
+ 		// 行为:数字码 → 字符串;text=0 只在成功且有 data 时去正文
+ 		expect(rest.rpcErrorName(-32602)).toBe('INVALID_PARAMS');
+ 		expect(rest.rpcErrorName(1)).toBe('UPSTREAM');
+@@ -182,7 +211,7 @@ describe('② 协议层', ()=>{
+ 		const headlessMeta = rt.calls[0].params._meta;
+ 		expect(headlessMeta.timeoutMs).toBe(10000);
+ 		// 桌面壳投的也是原值(`"timeoutMs": timeout.as_millis()`):同一客户端预算下两边页面实得预算相同
+-		expect(read('mcp_server.rs')).toMatch(/"_meta": \{ "timeoutMs": timeout\.as_millis\(\) as u64 \}/);
++		expect(EL ? EL.src('mcp-core.js') : read('mcp_server.rs')).toMatch(EL ? /_meta: \{ timeoutMs: timeout, / : /"_meta": \{ "timeoutMs": timeout\.as_millis\(\) as u64 \}/);
+ 		const { bridgeTimeoutMs } = require('../aiAgent/withTimeout');
+ 		expect(bridgeTimeoutMs(headlessMeta)).toBe(bridgeTimeoutMs({ timeoutMs: 10000 }));
+ 		expect(bridgeTimeoutMs(headlessMeta)).toBe(7000);

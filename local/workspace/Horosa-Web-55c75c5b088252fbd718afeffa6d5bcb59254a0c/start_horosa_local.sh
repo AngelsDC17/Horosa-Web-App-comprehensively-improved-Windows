@@ -977,9 +977,6 @@ pid_alive() {
 # Python 组装/Python spawn 之后才出生(账本实测 ~468ms)。此处把 Java 组装+spawn 提到
 # 最前(其全部前置=pid/端口回收+java/python resolve+trap,均已就绪),前端检查与 Python
 # 组装转到 Java 出生之后进行 —— 纯重排零语义变化;失败路径由既有 trap cleanup_on_fail 兜。
-# horosa_web_java_env_sanitize_v1:宿主毒化变量剥离 —— 装了 IDE/安卓工具链的机器常见全局
-# _JAVA_OPTIONS/JAVA_TOOL_OPTIONS(如 -Xmx32m),JVM 会无条件并入启动参数;CLASSPATH 同理。
-# 与桌面启动器 sanitizeEmbeddedRuntimeEnv 同语义;env -u 在 macOS/Git Bash 均支持。
 JAVA_LAUNCH_CMD=(env -u _JAVA_OPTIONS -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u CLASSPATH \
   HOROSA_DESKTOP_MONGO_OPTIONAL="${DESKTOP_MONGO_OPTIONAL}" \
   HOROSA_DESKTOP_MONGO_SKIP_PING="${DESKTOP_MONGO_SKIP_PING}" \
@@ -1119,9 +1116,6 @@ else
 fi
 ledger_log sh.fe_check_done
 
-# horosa_web_python_utf8_v1:①剥离宿主 PYTHONHOME/PYTHONSTARTUP/PYTHONUSERBASE(经典
-# init_fs_encoding 杀手与用户级注入面;PYTHONPATH 本行显式覆盖=天然免疫);② -X utf8 CLI 旗
-# 优先级高于任何继承环境(宿主 PYTHONUTF8=0 也压不掉),CJK 路径/非 UTF-8 码页机器行为一致。
 PYTHON_LAUNCH_CMD=(env -u PYTHONHOME -u PYTHONSTARTUP -u PYTHONUSERBASE PYTHONPATH="${PYTHONPATH_ASTRO}" HOROSA_CHART_PORT="${CHART_PORT}")
 if [ "${PYTHON_LAUNCH_NOUSERSITE}" = "1" ]; then
   PYTHON_LAUNCH_CMD+=(PYTHONNOUSERSITE=1)
@@ -1148,8 +1142,6 @@ READY_STALL_SECS="${HOROSA_READY_STALL_SECS:-90}"
 READY_TOTAL_CAP_SECS="${HOROSA_READY_TOTAL_CAP_SECS:-900}"
 _progress_fingerprint() {
   local pyb jab pyc jac ll pypid japid
-  # horosa_web_portable_stat_v1:BSD(-f,macOS)优先,GNU(-c,Linux/Git Bash)回退 ——
-  # 否则 Git Bash 下日志字节数恒 0,进展指纹只剩账本行数一个弱信号。
   pyb="$(stat -f%z "${PY_LOG}" 2>/dev/null || stat -c%s "${PY_LOG}" 2>/dev/null || echo 0)"
   jab="$(stat -f%z "${JAVA_LOG}" 2>/dev/null || stat -c%s "${JAVA_LOG}" 2>/dev/null || echo 0)"
   pypid="$(cat "${PY_PID_FILE}" 2>/dev/null || true)"
@@ -1387,9 +1379,6 @@ echo "logs:     ${LOG_DIR}"
 echo ""
 echo "stop:     ${ROOT}/stop_horosa_local.sh"
 
-# horosa_web_pyc_precompile_v1:就绪后 45s 空闲期后台预编译 .pyc(镜像桌面 schedulePycCompile,
-# 下次启动 Python 冷导入省 2-3s)。幂等、Python 按 mtime 自失效;绝不阻塞前台、失败零影响。
-# HOROSA_WEB_PYC_PRECOMPILE=0 关闭。
 if [ "${HOROSA_WEB_PYC_PRECOMPILE:-1}" != "0" ]; then
   (
     sleep 45

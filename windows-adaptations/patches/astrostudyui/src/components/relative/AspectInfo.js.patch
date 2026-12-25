@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/relative/AspectInfo.js
++++ b/astrostudyui/src/components/relative/AspectInfo.js
+@@ -3,7 +3,6 @@ import { Row, Col, Divider, } from 'antd';
+ import * as AstroConst from '../../constants/AstroConst';
+ import * as AstroText from '../../constants/AstroText';
+ import * as AstroHelper from '../astro/AstroHelper';
+-import { randomStr} from '../../utils/helper'
+ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText, } from '../../utils/planetHouseInfo';
+ import { buildMeaningTipByCategory, buildAspectMeaningTip, } from '../astro/AstroMeaningData';
+ import { isMeaningEnabled, wrapWithMeaning, } from '../astro/AstroMeaningPopover';
+@@ -122,7 +121,7 @@ class AspectInfo extends Component{
+ 			cols.push(divs[i]);
+ 		}
+ 		rows.push((
+-			<Row key={randomStr(8)}>
++			<Row key="rowgroup-last">
+ 				{cols}
+ 			</Row>
+ 		));

@@ -1,0 +1,131 @@
+--- a/astrostudyui/src/components/astro/indiaMain/optionChanges.js
++++ b/astrostudyui/src/components/astro/indiaMain/optionChanges.js
+@@ -12,6 +12,7 @@ import { sendScopedFields } from '../../../utils/scopedFieldsSink';
+ import { DASHA_SEED_DEFAULT, INDIA_OPTION_FIELD_STATE_MAP, seedIndiaOptionState, VARGA_GRID_MAX, VARGA_GRID_DEFAULT } from './optionState';
+ import { INDIA_DEGREE_DISPLAY_DEGREE, INDIA_DEGREE_DISPLAY_FULL } from './dasha';
+ import { hasYogaPayload, buildJyotishParamsKey, buildDashaFieldsKey, indiaValuesToFieldPatch } from './jyotishData';
++import DateTime from '../../comp/DateTime';
+ 
+ export const optionChangeMethods = {
+ 	changeTab(key){		
+@@ -62,8 +63,10 @@ export const optionChangeMethods = {
+ 		if(values && values.confirmed === false){
+ 			return;
+ 		}
+-		flds.chartnum = {};
+-		flds.chartnum.value = this.state.currentFractal;
++		flds = {
++			...flds,
++			chartnum: { value: this.state.currentFractal },
++		};
+ 		let hook = this.state.hook[this.state.currentTab];
+ 		if(hook.fun){
+ 			hook.fun(flds);
+@@ -288,6 +291,47 @@ export const optionChangeMethods = {
+ 		this.setState({ indiaCounterClockwise: !!checked });
+ 	},
+ 
++	resolveDateTime(fields){
++		const key = (fields && fields.date && fields.time)
++			? `${fields.date.value.format('YYYY-MM-DD')} ${fields.time.value.format('HH:mm:ss')}|${fields.zone ? fields.zone.value : ''}`
++			: '';
++		if(this._datetmMemo && this._datetmMemoKey === key){
++			return this._datetmMemo;
++		}
++		let datetm = new DateTime();
++		if(key){
++			datetm = datetm.parse(`${fields.date.value.format('YYYY-MM-DD')} ${fields.time.value.format('HH:mm:ss')}`, 'YYYY-MM-DD HH:mm:ss');
++			if(fields.zone){
++				datetm.setZone(fields.zone.value);
++			}
++		}
++		this._datetmMemoKey = key;
++		this._datetmMemo = datetm;
++		return datetm;
++	},
++
++	resolveSplitItems(){
++		if(!this._splitItemsMemo){
++			const splitItems = [];
++			for(let key in this.state.hook){
++				const hook = this.state.hook[key];
++				if(hook.fractal === 1){
++					continue;
++				}
++				splitItems.push({ key, ...hook });
++			}
++			this._splitItemsMemo = splitItems;
++			this._splitOptionsMemo = [
++				{ value: 'Natal', label: '命盘 D1' },
++				...splitItems.map((item)=>({
++					value: item.key,
++					label: `${item.fractal}分盘${item.txt ? ` · ${item.txt}` : ''}`,
++				})),
++			];
++		}
++		return this._splitItemsMemo;
++	},
++
+ 	// WP-B 换第1宫参照:纯显示重数房号(三盘 + 星曜面板宫位),零请求、零后端、不动黄经。
+ 	changeIndiaLagnaRef(value){
+ 		const next = value && value.target ? value.target.value : value;
+@@ -320,6 +364,37 @@ export const optionChangeMethods = {
+ 		if(!fields){
+ 			return fields;
+ 		}
++		const memoable = fields === this.props.fields
++			&& (!optionOverrides || Object.keys(optionOverrides).length === 0);
++		let memoKey = null;
++		if(memoable){
++			memoKey = [
++				this.state.indiaHsysValue,
++				this.state.indiaAyanamsaValue,
++				this.state.indiaNodeTypeValue,
++				this.state.indiaTajakaYearValue,
++				this.state.dashaSeed,
++				this.state.dashaSystem,
++				this.state.indiaSthiraStart,
++				this.state.indiaTransitDateValue,
++				this.effectiveFractal(),
++				this.state.indiaDashaYearLength,
++				this.state.indiaSchool,
++				this.state.indiaVargaVariantMap,
++				this.state.indiaDashaVariants,
++				this.state.indiaKarakaScheme,
++				this.state.indiaYuddhaCriterion,
++				this.state.indiaAnnualChartType,
++				this.state.indiaTripatakiOn,
++				this.state.prashnaCast,
++			];
++			const prevKey = this._optionFieldsMemoKey;
++			if(this._optionFieldsMemo && this._optionFieldsMemoSrc === fields
++				&& Array.isArray(prevKey) && prevKey.length === memoKey.length
++				&& prevKey.every((v, i)=> v === memoKey[i])){
++				return this._optionFieldsMemo;
++			}
++		}
+ 		const indiaHsys = optionOverrides.indiaHsys !== undefined && optionOverrides.indiaHsys !== null
+ 			? AstroConst.normalizeIndiaHouseSystem(optionOverrides.indiaHsys)
+ 			: (this.state.indiaHsysValue !== null && this.state.indiaHsysValue !== undefined
+@@ -356,7 +431,7 @@ export const optionChangeMethods = {
+ 			: (this.state.indiaTransitDateValue !== null && this.state.indiaTransitDateValue !== undefined
+ 			? this.state.indiaTransitDateValue
+ 			: (fields.indiaTransitDate ? fields.indiaTransitDate.value : null));
+-		return {
++		const optionFields = {
+ 			...fields,
+ 			indiaHsys: {
+ 				...(fields.indiaHsys || { name: ['indiaHsys'] }),
+@@ -464,6 +539,12 @@ export const optionChangeMethods = {
+ 				value: this.state.prashnaCast ? this.state.prashnaCast.primaryHouse : undefined,
+ 			},
+ 		};
++		if(memoable){
++			this._optionFieldsMemoSrc = fields;
++			this._optionFieldsMemoKey = memoKey;
++			this._optionFieldsMemo = optionFields;
++		}
++		return optionFields;
+ 	},
+ 
+ 	// ── G5/G13/G8/G1 设置变更 → 重取(与 changeDashaSystem 同范式) ──

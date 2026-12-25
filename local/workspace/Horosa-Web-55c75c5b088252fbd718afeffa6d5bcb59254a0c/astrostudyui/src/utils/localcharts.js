@@ -27,10 +27,6 @@ export function listLocalCharts(filter){
 	return store.list(filter);
 }
 
-// horosa_aux_render_slice_v1(Windows-ahead):命盘库写版本号。v3.9.2 上游把写盘口收编进
-// localRecordStore 内核,本函数改为转发内核计数(语义逐字不变:任何增删改 —— 含回收站
-// 恢复/导入/置顶 —— 都会使版本前进)。消费方 UranianDialMain 叠盘人清单签名键;
-// 断供 = 打开量化盘即「localChartsVersion is not a function」(#84 族,消费方健在提供方消失)。
 export function localChartsVersion(){
 	return store.getWriteVersion();
 }

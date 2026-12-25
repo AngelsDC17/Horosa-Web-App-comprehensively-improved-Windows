@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/astro/AstroVedicProgressions.js
++++ b/astrostudyui/src/components/astro/AstroVedicProgressions.js
+@@ -8,6 +8,7 @@ import { ProgPageShell } from './progPageLayout';
+ import { buildVedicProgSnapshotText, today, chartZone, methodTab } from './astroProgSnapshot';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ 
+ // [Windows #80] builder 已抽到共享 astroProgSnapshot.js(恒星/回归两支同源);此处按原名再导出,
+@@ -86,7 +87,7 @@ class AstroVedicProgressions extends Component{
+ 			const result = unwrapResult(data) || {};
+ 			if(!this._mounted || seq !== this._loadSeq) return;
+ 			clearLoadFailure(this);
+-			this.setState({ result, resultSig, loading: false, requestKey: key });
++			this.setState({ result, resultSig, loading: false, requestKey: key }, ()=>{ markPanelReady('direction'); });
+ 		}catch(e){
+ 			// 失败不把 key 记成已完成(改日期失败=永远没反应);泊车该 key,窗口期后自动重试。
+ 			parkLoadFailure(this, key);

@@ -1,0 +1,15 @@
+--- a/astropy/tests/test_vendor_suites_gate.py
++++ b/astropy/tests/test_vendor_suites_gate.py
+@@ -61,10 +61,11 @@ def test_suite_env_does_not_depend_on_outer_pythonpath():
+ def test_vendor_suite_passes(name, cwd, args):
+     assert cwd.is_dir(), f"{name}: 目录不在 {cwd}"
+     env = _suite_env(os.environ)
++    env["PYTHONUTF8"] = "1"
+     cmd = [sys.executable, "-B"] + args
+     if args[:2] == ["-m", "pytest"]:
+         cmd += ["-q", "-p", "no:cacheprovider"]
+-    proc = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=600)
++    proc = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+     out = (proc.stdout or "") + (proc.stderr or "")
+     assert proc.returncode == 0, f"{name} 失败:\n{out[-4000:]}"
+     assert "SKIP" not in out, f"{name} 有整套跳过:\n{out[-2000:]}"

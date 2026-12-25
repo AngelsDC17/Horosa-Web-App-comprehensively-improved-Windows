@@ -111,7 +111,6 @@ class AstroReturnTimeline extends Component{
 			});
 			if(!this._mounted || seq !== this._loadSeq) return;
 			clearLoadFailure(this);
-			// horosa_panel_ready_v1:回归轴表(本技法唯一可见内容)落定的那一次 setState。
 			this.setState({result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key}, ()=>{ markPanelReady('direction'); });
 		}catch(e){
 			if(!this._mounted || seq !== this._loadSeq) return;

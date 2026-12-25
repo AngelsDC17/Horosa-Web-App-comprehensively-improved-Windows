@@ -12,21 +12,12 @@ import GuaSymDesc from '../gua/GuaSymDesc';
 import CuanGong12 from './CuanGong12';
 import BaziPithy from './BaziPithy';
 import TechniqueErrorBoundary from '../common/TechniqueErrorBoundary';
-// issue #59 后续:本文件第 93 行用 <FreezeSubTab> 却无 import 绑定 —— v3.6.0 手工复叠时漏掉,
-// 打开「小工具」抽屉即 ReferenceError(与 issue #51 同一病理)。符号绑定门此前只扫 utils/ 导出,
-// 组件级导出是它的盲区,本轮已把门扩到组件层。
 import { FreezeSubTab } from '../comp/FreezeInactive';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/safeStorage';
 import { getLayoutViewportHeight } from '../../utils/shellZoom';
 
 const TabPane = Tabs.TabPane;
 
-// horosa_freeze_subtabs_v1 ★复核补丁(horosa_controlled_tab_clamp_v1):
-// 本组件的 Tabs 已从 defaultActiveKey(非受控)改为受控 activeKey,而初值来自 localStorage
-// 'commtoolstab' —— 那是**跨版本持久**的用户数据,可能存着已改名/已下线的旧 key。
-// 非受控时代 rc-tabs 会自己把不存在的 key 纠偏到第一个面板;受控之下外部 activeKey 永远盖过
-// 内部兜底 → 小工具抽屉打开即**整块空白、无页签高亮**,且因为写在 localStorage 里,刷新也不自愈。
-// 故这里对持久值做白名单校验,不认识就回落到默认页。白名单必须与下面 TabPane 的 key 一一对应。
 const COMMTOOLS_TAB_KEYS = [
 	'naying', 'calculator', 'datecalc', 'azimuth', 'cotrans',
 	'inversebazi', 'bazipattern', 'guasym', 'cuangong12', 'pithy',
@@ -82,13 +73,6 @@ class CommToolsMain extends Component{
 		});
 	}
 
-	// horosa_panel_ready_v1 —— **本组件刻意不接**,原因记档以免下次有人"补上":
-	// CommToolsMain 不是顶层技法页签,而是挂在 pages/index.js 的 Drawer 里(destroyOnClose)。
-	// markInteractionStart 只在 changeCond 里按 currentTab 打点,永远不会打出 'commtools';
-	// 而 markPanelReady 消费的是**全局**那一枚交互起点。若在这里打,当用户正在八字页改时间、
-	// 小工具抽屉恰好开着时,本组件会把八字那次交互的样本抢走并记成 'commtools' —— 量出来的
-	// 数会是错的。观测宁可缺一格,不可记错格。
-
 	render(){
 		let height = this.state.layoutH > 0 ? this.state.layoutH : getLayoutViewportHeight();
 		// 三个带自滚叶子的面板沿用各自的「窗口高 − 常数」算术,但喂给它们的是布局域窗口高(不再各自去读物理域 clientHeight)。
@@ -104,15 +88,9 @@ class CommToolsMain extends Component{
 		const lonV = (fields && fields.lon) ? fields.lon.value : undefined;
 		const timeV = (fields && fields.date) ? fields.date.value : undefined;
 
-		// 受控化:原来是 defaultActiveKey(非受控),FreezeSubTab 需要真实 activeKey 才能判断激活面板。
-		// state.tab 本就在 onChange 里同步维护,改为受控不改变任何可见行为(初值仍来自 localStorage)。
 		const activeTab = this.state.tab;
 
 		// 🔒 每个面板独立 error boundary:任一技法 render 抛错只显本面板回退卡片,绝不黑全屏(Mac/JSC 更易触发)。
-		// horosa_freeze_subtabs_v1:第二参改为**取节点的函数**(thunk)。边界仍在最外层逐面板独立,
-		// 内层 FreezeSubTab 负责:① 从未激活过的面板不求值 thunk(连元素都不建,顺带根治上面那条
-		// 「未激活面板的 props 也会被求值」的黑屏隐患);② 已激活过的面板在非激活期间跳过 re-render,
-		// 切回时拿本轮最新 props 立刻渲一帧 —— 不卸载、不清空用户在计算器/日期计算里已输入的内容。
 		const wrap = (label, key, fn) => (
 			<TechniqueErrorBoundary label={label}>
 				<FreezeSubTab active={activeTab === key}>{fn}</FreezeSubTab>

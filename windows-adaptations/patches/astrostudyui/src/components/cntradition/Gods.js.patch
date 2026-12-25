@@ -1,0 +1,70 @@
+--- a/astrostudyui/src/components/cntradition/Gods.js
++++ b/astrostudyui/src/components/cntradition/Gods.js
+@@ -1,7 +1,6 @@
+ import { Component } from 'react';
+ import { Row, Col } from 'antd';
+ import { XQCard as Card } from '../xq-ui';
+-import { randomStr } from '../../utils/helper';
+ import styles from '../../css/styles.less';
+ 
+ function safeArray(value){
+@@ -29,7 +28,7 @@ class Gods extends Component{
+ 		let doms = [];
+ 		if(cols){
+ 			let row = (
+-				<Row gutter={12} key={randomStr(8)}>
++				<Row gutter={12} key="pillar">
+ 					{cols}
+ 				</Row>
+ 			);
+@@ -37,7 +36,7 @@ class Gods extends Component{
+ 		}
+ 		if(ganCols){
+ 			let row = (
+-				<Row gutter={12} key={randomStr(8)}>
++				<Row gutter={12} key="stem">
+ 					{ganCols}
+ 				</Row>
+ 			);
+@@ -45,7 +44,7 @@ class Gods extends Component{
+ 		}
+ 		if(ziCols){
+ 			let row = (
+-				<Row gutter={12} key={randomStr(8)}>
++				<Row gutter={12} key="branch">
+ 					{ziCols}
+ 				</Row>
+ 			);
+@@ -63,16 +62,16 @@ class Gods extends Component{
+ 			spans.push(span);
+ 		}
+ 		if(spans.length > 0){
+-			let title = (<Col key={randomStr(8)} span={4}>太岁：</Col>);
++			let title = (<Col key="title" span={4}>太岁：</Col>);
+ 			taisuiCols.push(title);
+ 			let content = (
+-				<Col key={randomStr(8)} span={20}>{spans}</Col>
++				<Col key="content" span={20}>{spans}</Col>
+ 			);
+ 			taisuiCols.push(content);
+ 		}
+ 		if(taisuiCols.length > 0){
+ 			let row = (
+-				<Row gutter={12} key={randomStr(8)}>
++				<Row gutter={12} key="taisui">
+ 					{taisuiCols}
+ 				</Row>
+ 			);
+@@ -116,10 +115,10 @@ class Gods extends Component{
+ 			spans.push(span);
+ 		}
+ 		if(spans.length > 0){
+-			let title = (<Col key={randomStr(8)} span={4}>{titleStr}：</Col>);
++			let title = (<Col key="title" span={4}>{titleStr}：</Col>);
+ 			cols.push(title);
+ 			let content = (
+-				<Col key={randomStr(8)} span={20}>{spans}</Col>
++				<Col key="content" span={20}>{spans}</Col>
+ 			);
+ 			cols.push(content);
+ 		}

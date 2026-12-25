@@ -20,8 +20,6 @@ import { scanQimen, explainQimenAt, buildQimenScanSeeds } from '../../divination
 import { buildQimenZeriSnapshotExtra } from '../../divination/zeri/qimenZeriSnapshot';
 import { qimenZeriSchemeStore } from '../../divination/zeri/schemeStore';
 import { leadingYearOf } from '../../utils/dateStrSafe';
-// [Windows-only] horosa_panel_ready_v1(P5):奇门分册找局的「画完」观测钉(键=顶层页签 'zeri',
-// 与天星分册同键 —— 观测按页配对,分册切换不换键)。
 import { markPanelReady } from '../../utils/perfMark';
 
 function initialTree(){
@@ -428,8 +426,6 @@ export default class QimenZeriMain extends Component{
 			if(this.unmounted || !scanRunIsCurrent(this, run)){
 				return;
 			}
-			// horosa_panel_ready_v1:三个终态 settle(命中/取消/失败)都收口 —— 取消与失败也算
-			// 「本次交互到此为止」,不记会让该次找局永远配不上对(与遁甲 pan=null 口径一致)。
 			this.setState({ scanning: false, progress: null, results: res.intervals, truncated: res.truncated }, ()=>{ markPanelReady('zeri'); });
 		}catch(e){
 			if(this.unmounted || !scanRunIsCurrent(this, run)){

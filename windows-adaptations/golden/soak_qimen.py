@@ -1,15 +1,6 @@
-# -*- coding: utf-8 -*-
-"""soak_qimen.py —— 奇门请求级 memo(horosa_qimen_req_memo_v1)的并发浸泡金标。
+"""Eight threads send mixed 奇门 requests; every answer has to equal the one a single thread gets.
 
-为什么单列一个脚本:请求级 memo 的唯一结构性风险是**跨请求/跨线程串染**(thread-local
-容器泄漏、键漏掺开关、共享可变出参被改)。黄金矩阵是串行的,验不出这些;本脚本用
-8 线程 × 各 200 请求、每步翻转 (after23NewDay, lateZiHourUseNextDay) × 4 定局 × 2 盘式,
-断言每个响应的 sha256 == 该参数组合的**单线程参考哈希** —— 任何串染都会让某次响应
-与参考失配,零容忍。
-
-用法(repo 根;绝不碰 :8899,自起隔离服务):
-    python windows-adaptations/golden/soak_qimen.py
-    python windows-adaptations/golden/soak_qimen.py --threads 8 --per-thread 200
+python soak_qimen.py [--threads 8] [--per-thread 200]
 """
 import argparse
 import hashlib
@@ -21,9 +12,8 @@ import urllib.request
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
-import verify_golden as vg  # noqa: E402  (launch_service / free_port / DEFAULT_*)
+import verify_golden as vg
 
-# 两个敏感日期:立春夜 hour=23(日界/晚子时开关的唯一生效面)+ 一个平日午间对照。
 DATES = [
     {"year": 2024, "month": 2, "day": 4, "hour": 23, "minute": 30},
     {"year": 2025, "month": 6, "day": 21, "hour": 12, "minute": 15},
@@ -79,7 +69,6 @@ def main():
     port, _proc, stop = vg.launch_service(args.project, args.python_exe)
     base_url = "http://127.0.0.1:%d" % port
     try:
-        # 单线程参考:每个参数组合先算一次基准哈希(与黄金台架同一 raw-sha 口径)。
         refs = []
         for p in params:
             raw = post_pan(base_url, p)
@@ -91,7 +80,6 @@ def main():
         lock = threading.Lock()
 
         def worker(tid):
-            # 确定性步长游走(素数步距 → 各线程翻转序互不相同,且无需 random)。
             n = len(params)
             idx = (tid * 31) % n
             step = 7 + (tid % 5)
@@ -108,7 +96,7 @@ def main():
                                    json.dumps(p, ensure_ascii=False)))
                             if len(errors) >= 5:
                                 return
-                except Exception as e:  # noqa: BLE001 —— 失败也是失配,必须記帳
+                except Exception as e:
                     with lock:
                         errors.append("thread %d iter %d param#%d EXC %r" % (tid, i, idx, e))
                         if len(errors) >= 5:

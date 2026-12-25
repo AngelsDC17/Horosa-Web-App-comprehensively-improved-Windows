@@ -907,7 +907,6 @@ class BaZi extends Component{
 		});
 	}
 
-	// horosa_panel_ready_v1:行运条点格的终点(起点在 BaZiLuckFlowPanel.renderAxis 的 pick);数据到位后自发的那次 emit(userInitiated 假)不打点。
 	onFlowSelectionChange(flowSelection, userInitiated){
 		this.setState({
 			flowSelection,
@@ -996,7 +995,6 @@ class BaZi extends Component{
 			flowSelection: this.state.currentBaziKey === currentBaziKey ? this.state.flowSelection : null,
 		};
 
-		// horosa_panel_ready_v1:「改时间 / 改选项 → 出盘」的终点(中栏 + 右栏同一帧拿到新数据;行运条点格的终点在 onFlowSelectionChange)。
 		this.setState(st, ()=>{ markPanelReady('bazi'); });
 		this.saveBaziSnapshot(params, result);
 	}

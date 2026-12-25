@@ -1,0 +1,57 @@
+--- a/astrostudyui/src/components/sanshi/SanShiUnitedMain.js
++++ b/astrostudyui/src/components/sanshi/SanShiUnitedMain.js
+@@ -31,6 +31,8 @@ import { recalcMethods } from './main/recalc';
+ import { boardMethods } from './main/board';
+ import { inputPanelMethods } from './main/inputPanel';
+ import { rightPanelMethods } from './main/rightPanel';
++import { fetchPreciseJieqiSeed } from '../../utils/preciseCalcBridge';
++import { needJieqiYearSeed } from '../dunjia/DunJiaCalc';
+ export { QIMEN_OPTIONS, OUTER_RING_LAYOUT, WEAK_SOLID_POS, LIURENG_RING_LAYOUT, QIMEN_RING_POSITIONS, QIMEN_CORNER_PALACES, SANSHI_PAGE_SETTINGS, SANSHI_BOARD_READABLE_MIN, SANSHI_CAST_CHART_WAIT_MS, SANSHI_RECALC_HELD } from './main/options';
+ export { shortTianJiang, splitGanZhi, getGanzhiParts, fmtDirect, fmtSolar, fmtLunar, extractIsDiurnalFromChartWrap, getChartYue, getOuterChartKey } from './main/format';
+ export { pickSanshiLiurengCastOpts, SANSHI_TRUE_SOLAR_FALLBACK_NOTE, buildSanshiLiuRengCastOverride, buildLiuRengLayout, buildLrNongli, buildKeData, buildSanChuan, buildSanshiWeakSolid, computeSanshiXun } from './main/liureng';
+@@ -197,6 +199,14 @@ class SanShiUnitedMain extends Component{
+ 				this.restoreOptionsFromCurrentCase();
+ 				this.handleExternalFieldsSync(fields, chartObj);
+ 			};
++			this.props.hook.prewarmRequests = (flds)=>{
++				if(this.unmounted){
++					return;
++				}
++				try{
++					this.prefetchNongliForFields(flds || this.props.fields);
++				}catch(e){ }
++			};
+ 			// 择日宿主代点首盘(加性:未起盘态 sync 只存草稿=用户定版语义,宿主 pick 语义
+ 			// 是「点击即起盘看盘」——经此显式起;主页 hook 不调 plot=零影响)。
+ 			// 择日宿主 pick 前回写工作台扫描口径(六壬贵人/月将/阴阳系、奇门盘式/起局/流派/值使/空亡/驿马、太乙积年)
+@@ -269,7 +279,7 @@ class SanShiUnitedMain extends Component{
+ 			if(!params){
+ 				return [];
+ 			}
+-			return [{
++			const tasks = [{
+ 				name: 'sanshi:stage1',
+ 				path: '/nongli/time',
+ 				run: async ()=>{
+@@ -313,6 +323,21 @@ class SanShiUnitedMain extends Component{
+ 					return true;
+ 				},
+ 			}];
++			try{
++				const qimenOptions = this.getQimenOptions();
++				if(needJieqiYearSeed(qimenOptions) && steppedFields.date && steppedFields.date.value){
++					const year = parseInt(steppedFields.date.value.format('YYYY'), 10);
++					const seedParams = (year && !Number.isNaN(year)) ? this.genJieqiParams(steppedFields, year) : null;
++					if(seedParams){
++						tasks.push({
++							name: 'sanshi:jieqiseed',
++							path: '/jieqi/year',
++							run: ()=> fetchPreciseJieqiSeed(seedParams),
++						});
++					}
++				}
++			}catch(e){ }
++			return tasks;
+ 		};
+ 		registerStepPrefetcher('sanshiunited', this._sanshiStepPrefetcher);
+ 	}

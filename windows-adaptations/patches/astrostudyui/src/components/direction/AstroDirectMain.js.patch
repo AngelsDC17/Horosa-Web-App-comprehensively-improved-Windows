@@ -1,0 +1,52 @@
+--- a/astrostudyui/src/components/direction/AstroDirectMain.js
++++ b/astrostudyui/src/components/direction/AstroDirectMain.js
+@@ -1,6 +1,9 @@
+ // 星运页(组件类在这里;模块级助手按职责拆在 main/ 下):snapshot(主限法 / 法达表的 AI 快照正文与它用到的文字件)
+ //   · fetchFields(主限法取盘字段、推运响应解包与主限法子页签判定)。读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
+ import { Component } from 'react';
++import { stepPrefetchEnabled } from '../../utils/perfFlags';
++import { registerStepPrefetcher } from '../../utils/stepPrefetch';
++import { warmPrimaryDirection, buildPrimaryDirectionRequestPure } from './pdWarm';
+ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ import { recordNewChartSeeds } from '../../utils/newChartSeeds';
+ import { message, } from 'antd';
+@@ -208,6 +211,32 @@ class AstroDirectMain extends Component{
+ 					hook[this.state.currentTab].fun(chartobj);
+ 				}
+ 			};
++			this.props.hook.prewarmRequests = (flds)=>{
++				if(this.unmounted){
++					return;
++				}
++				if(!isPrimaryDirectionTabKey(this.state.currentTab)){
++					return;
++				}
++				try{
++					warmPrimaryDirection(this.props.chartObj, flds || this.props.fields);
++				}catch(e){ }
++			};
++			if(stepPrefetchEnabled()){
++				registerStepPrefetcher('direction', (steppedFields)=>{
++					if(this.unmounted || !isPrimaryDirectionTabKey(this.state.currentTab)){
++						return [];
++					}
++					if(!buildPrimaryDirectionRequestPure(this.props.chartObj, steppedFields, {})){
++						return [];
++					}
++					return [{
++						name: 'direction:pd',
++						path: '/predict/pd',
++						run: ()=> warmPrimaryDirection(this.props.chartObj, steppedFields),
++					}];
++				});
++			}
+ 		}
+ 
+ 	}
+@@ -1284,5 +1313,6 @@ class AstroDirectMain extends Component{
+ 
+ export {
+ 	AstroDirectMain,
++	warmPrimaryDirection,
+ };
+ export default AstroDirectMain;

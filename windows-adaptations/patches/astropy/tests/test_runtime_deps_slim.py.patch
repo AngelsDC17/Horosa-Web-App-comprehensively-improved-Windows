@@ -1,0 +1,12 @@
+--- a/astropy/tests/test_runtime_deps_slim.py
++++ b/astropy/tests/test_runtime_deps_slim.py
+@@ -148,6 +148,9 @@ def test_linux_requirements_are_the_mac_list_minus_the_ui_frameworks():
+     """Linux 上跑批量 / 命题验证的依赖清单 = mac 清单去掉界面框架(与桌面安装包同一张排除表)。
+     两份清单各写各的会漂:这里钉住「只差禁包」;mac 清单加了依赖、Linux 清单没跟上即红。"""
+     req = os.path.abspath(os.path.join(ROOT, '..', '..', 'scripts', 'requirements'))
++    if not os.path.isdir(req):
++        import pytest
++        pytest.skip('scripts/requirements (macOS / Linux dependency lists) is not part of this tree')
+     mac = _requirement_names(os.path.join(req, 'mac-python.txt'))
+     linux = _requirement_names(os.path.join(req, 'linux-python.txt'))
+     expected = [(n, line) for n, line in mac if n not in FORBIDDEN_RUNTIME_MODULES]

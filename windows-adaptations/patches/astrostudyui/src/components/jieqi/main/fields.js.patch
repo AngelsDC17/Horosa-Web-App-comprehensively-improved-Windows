@@ -1,0 +1,44 @@
+--- a/astrostudyui/src/components/jieqi/main/fields.js
++++ b/astrostudyui/src/components/jieqi/main/fields.js
+@@ -4,6 +4,8 @@ import DateTime from '../../comp/DateTime';
+ import * as SZConst from '../../suzhan/SZConst';
+ import { CLASSICAL_PARAM_SPEC, CLASSICAL_SPEC_KEYS } from '../../../utils/classicalParamSpec';   // 古典口径全键单源
+ import { CHART_ORB_KEYS, classicalBackendOverridesFromPlain, chartOrbOverridesFromPlain } from '../../../utils/classicalChartGlobals';
++import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../../utils/dayBoundary';
++import { fetchPreciseJieqiYear } from '../../../utils/preciseCalcBridge';
+ 
+ export function paramsToFields(params, flds){
+ 	let tm = new DateTime();
+@@ -219,3 +221,32 @@ export function classicalCalibreSig(params){
+ 	}
+ 	return JSON.stringify(Object.keys(ov).sort().reduce((acc, k)=>{ acc[k] = ov[k]; return acc; }, {}));
+ }
++
++export async function warmJieqiYear(fields){
++	try{
++		if(!fields || !fields.date || !fields.date.value || !fields.date.value.format){
++			return null;
++		}
++		const st = fieldsToState(fields);
++		if(!st || !st.time || typeof st.time.format !== 'function'){
++			return null;
++		}
++		return await fetchPreciseJieqiYear({
++			year: st.time.format('YYYY'),
++			ad: st.ad,
++			zone: st.zone,
++			lon: st.lon,
++			lat: st.lat,
++			hsys: st.hsys,
++			zodiacal: st.zodiacal,
++			siderealAyanamsa: st.siderealAyanamsa,
++			gpsLat: st.gpsLat,
++			gpsLon: st.gpsLon,
++			doubingSu28: st.doubingSu28,
++			after23NewDay: defaultAfter23NewDay(),
++			lateZiHourUseNextDay: defaultLateZiHourUseNextDay(),
++		});
++	}catch(e){
++		return null;
++	}
++}

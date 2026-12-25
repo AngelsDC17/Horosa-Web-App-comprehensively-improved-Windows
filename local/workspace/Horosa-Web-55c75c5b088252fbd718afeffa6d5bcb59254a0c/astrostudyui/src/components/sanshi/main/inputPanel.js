@@ -19,22 +19,12 @@ import { Component } from 'react';
 import { wrapperPropsEqual } from '../../../utils/chartUpdateGuard';
 const { Option, OptGroup } = Select;
 
-// ===== horosa_sanshi_render_slice_v1:渲染切片子组件三件套(S1 左栏设置 / S2 右栏隐藏表单头 / S4 盘面层)=====
-// 范式与宿主 sCU([A7·性能])同款:wrapperPropsEqual 机械浅比全部自有 props —— 任一数据 prop 引用变
-// 即重渲、函数型 props 视为恒等(重渲时自然带下最新闭包),免手抄 keys 的漏渲风险;
-// kill-switch = horosa.perf.chartSCU(关闭时 wrapperPropsEqual 恒 false = 恒重渲,逐字回旧行为)。
-// 🔴 红线:三个子组件的子树都始终完整挂载(零虚拟化/零延迟卸载 —— AI 导出与 Ctrl+F 依赖全量 DOM),
-//    只跳「输入引用未变」的冗余重渲;state 切片由宿主按引用下传,setState 恒换新引用故必不漏渲。
-
-// horosa_sanshi_render_slice_v1(S1):左栏「三式设置」(SpaceTimePanel + 四节 31 个 antd Select)。
-// 宿主与之无关的 setState(盘面数据落地/右栏页签/容器量高)原先都让整栏 Select 白跑一遍。
 class SanShiInputPanel extends Component{
 	shouldComponentUpdate(nextProps, nextState){
 		if(nextState !== this.state){ return true; }
 		return !wrapperPropsEqual(this.props, nextProps);
 	}
 
-	// 改值入口同名转发到宿主:共用的附加层控件收的是「页面自己的改值入口」,这里与主类同一写法(onOptionChange={this.onOptionChange})。
 	onOptionChange = (key, value, opts)=>this.props.onOptionChange(key, value, opts);
 
 	render(){
@@ -219,13 +209,6 @@ class SanShiInputPanel extends Component{
 								</Select>
 							</label>
 						) : null}
-						{/* horosa_sanshi_render_slice_v1 · 归位(2026-08-13,issue #65/#68):以下 24 个控件
-						    (年家/日家/刻家定局、八神取神、中宫寄宫、暗干暗支、飞法三层、中门飞宫、盘类…)
-						    是 v3.8.0 上游「奇门 +42 档」新增项。S1 切片已把左栏整栏收编进本组件,而那轮同步
-						    把这批新 JSX 落进了主类 render() —— 那里 `opt` 不在作用域 ⇒ 打开三式必抛
-						    ReferenceError、这 24 档从未可用。现搬回本宿主(顺序照上游 renderInputPanel:
-						    紧随「置闰天数」),处理器按本组件约定改 this.props.onOptionChange。
-						    常设拦截 = check-no-undef.cjs(作用域分析门,gotcha #98)。 */}
 						{opt.paiPanType === 0 ? (
 							<label className="horosa-sanshi-select-field">
 								<span>年家定局</span>
@@ -549,11 +532,6 @@ class SanShiInputPanel extends Component{
 
 export const inputPanelMethods = {
 	renderInputPanel(){
-		// horosa_sanshi_render_slice_v1(S1):左栏「三式设置」整栏收编进 SanShiInputPanel(31 个 antd
-		// Select)。state 切片按引用下传:options/localFields 每次变更均换新引用 ⇒ 相关重渲一次不少;
-		// 处理器全部函数型 ⇒ wrapperPropsEqual 视为恒等,子组件重渲时自然拿到最新闭包。
-		// 择日宿主三项随宿主 props 进来:renderLeftExtra 左栏插槽(此前漏传 = 三式择日左栏入口不显示)、
-		// zeriLocked 锁定表与 _zeriRestoredLocks 存案标记(实例字段;改动处都伴随 options 换新引用,子组件必重渲)。
 		return (
 			<SanShiInputPanel
 				fields={this.getActiveFields()}

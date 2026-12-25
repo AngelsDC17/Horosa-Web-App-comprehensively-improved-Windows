@@ -1,0 +1,34 @@
+--- a/astrostudyui/src/components/sanshi/main/recalc.js
++++ b/astrostudyui/src/components/sanshi/main/recalc.js
+@@ -17,6 +17,7 @@ import { normalizeTimeAlg, timeoutResolve, getFieldKey, getQimenOptionsKey, getC
+ import { pickSanshiLiurengCastOpts, buildSanshiLiuRengCastOverride, buildLiuRengLayout, buildLrNongli, buildKeData, buildSanChuan } from './liureng';
+ import { buildOuterData } from './outerRing';
+ import { buildSanShiUnitedSnapshotText } from './snapshot';
++import { markPanelReady } from '../../../utils/perfMark';
+ 
+ export const recalcMethods = {
+ 	// 结掉队列里此刻全部的调用方(取消 / 卸载用);某一次重算只结它自己开跑时取走的那一批(settleRecalcResolvers)
+@@ -496,6 +497,7 @@ export const recalcMethods = {
+ 			sanChuan: lrBundle.sanChuan,
+ 			...(commitPatch || null),
+ 		}, ()=>{
++			markPanelReady('sanshiunited');
+ 			this.scheduleSnapshotSave(snapshotPayload, snapshotMeta);
+ 		});
+ 		return true;
+@@ -656,8 +658,13 @@ export const recalcMethods = {
+ 									this.setState({ displaySolarTime: nextDisplaySolarTime });
+ 								}
+ 							}).catch(()=>null);
+-							if(!usedFallback && getNongliKey(refinedNongli) === baseNongliKey){
+-								return;
++							if(getNongliKey(refinedNongli) === baseNongliKey){
++								if(!usedFallback){
++									return;
++								}
++								if(this.state.dunjia && !this.lastRecalcError){
++									return;
++								}
+ 							}
+ 						this.recalcByNongli(fields, refinedNongli);
+ 					}).catch(()=>null);

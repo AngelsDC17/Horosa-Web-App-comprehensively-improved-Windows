@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/scriptModeNativeText.test.js
++++ b/astrostudyui/src/utils/__tests__/scriptModeNativeText.test.js
+@@ -137,7 +137,7 @@ describe('画在网页之外的文字随界面简繁', ()=>{
+ 		}
+ 	});
+ 
+-	it('② 带文字型参数的壳命令都已登记(原生显示 / 不是显示),登记表不留死条目', ()=>{
++	(fs.existsSync(SHELL_SRC) ? it : it.skip)('② 带文字型参数的壳命令都已登记(原生显示 / 不是显示),登记表不留死条目', ()=>{
+ 		const cmds = shellTextCommands();
+ 		expect(Object.keys(cmds).length).toBeGreaterThanOrEqual(3);   // 防扫描静默失效
+ 		const unknown = Object.keys(cmds).filter((c)=>!NATIVE_TEXT_COMMANDS[c] && !NOT_DISPLAY_COMMANDS[c]).map((c)=>`${c}(${cmds[c].join(', ')})`);

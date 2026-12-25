@@ -225,10 +225,6 @@ export const requestMethods = {
 		};
 
 		this.setState(st, ()=>{
-			// horosa_panel_ready_v1:六壬「画完」= 主盘(本次 st)+ 右栏「流年」段(requestRunYear 的
-			// 二段 setState)都落定,按 owner 口径(中栏+右栏全画完)记的是后者。requestRunYear 有多条
-			// 早退分支(liureng 为空 / 缺日期 / 年份校验 Modal),挂在其 promise 上两态都能收口;
-			// markPanelReady 自带 generation 去重,重复调用为空操作。
 			const markReady = ()=>{ markPanelReady('liureng'); };
 			Promise.resolve(this.requestRunYear()).then(markReady, markReady);
 			this.saveLiuRengAISnapshot(params, result.liureng, this.state.runyear, wx, this.state.guireng);
@@ -284,14 +280,6 @@ export const requestMethods = {
 		let result = fallbackRunYear ? { ...fallbackRunYear } : {};
 		const runyearKey = buildCacheKey(params);
 		try{
-			// horosa_liureng_render_slice_v1(L4):步进尾延迟里 /liureng/runyear 与 requestBirthYearGanZi
-			// 的 /liureng/gods(生辰年干支)原为串行两段 await,而二者互不相依 —— 端点不同、入参不同
-			// (前者吃 生辰+卦年干支,后者只吃生辰)、结果各归各家(serverRes/runYearServerCache vs
-			// birthYearGanZiCache),中间无共享可变量。仿 SanShiUnitedMain 奇门∥太乙范式:两 promise
-			// 先各自起、Promise.all 等齐,缓存命中侧照旧零请求。错误隔离与串行版同义:birthGanZi 侧
-			// 自带 try/catch 恒返 ''(绝不 reject);runyear 侧 reject 仍落本 catch 走 fallbackRunYear。
-			// 注意:外层 gods→requestRunYear 的先后是真数据依赖(本函数参数 guaYearGanZi 取自 gods
-			// 结果落的 state.liureng),不得并行,维持原序。
 			const serverResPromise = (async ()=>{
 				let serverRes = {};
 				const localRunyearHit = runyearKey ? getLiurengRunyearLocalCache(runyearKey) : null;
@@ -325,7 +313,6 @@ export const requestMethods = {
 				return serverRes;
 			})();
 			const [serverRes, birthGanZi] = await Promise.all([serverResPromise, this.requestBirthYearGanZi()]);
-			// 请求代次(同上游「每个 await 之后都判」):并行版两段取数只在这一个 await 点汇合,判据并在此处。
 			if(stale()){ return; }
 			result = {
 				...serverRes,

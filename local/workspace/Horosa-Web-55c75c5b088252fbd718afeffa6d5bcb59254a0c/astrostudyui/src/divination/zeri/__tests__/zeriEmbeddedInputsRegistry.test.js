@@ -69,8 +69,6 @@ const REGISTRY = {
 	ziwei: {
 		...each(['result', 'rules', 'indicator', 'cnt', 'tips', 'tonglianHi'], 'derived'),
 		...each(['centerInfoVisible', 'dualView', 'luckSel'], 'ui'),
-		// horosa_freeze_subtabs_v1(Windows 侧移植适配):我方把紫微右栏四页签改成受控(FreezeSubTab 冻结非激活页签),
-		// 当前页签记在 state.rightTab —— 只决定右栏显示哪一页,不进起盘 / 扫描请求。
 		rightTab: 'ui',
 		...each(ZIWEI_PAGE_SCAN_KEYS, 'page'),
 		brightnessSource: ex('亮度条件按基表值判;亮度源只改显示层增减'),

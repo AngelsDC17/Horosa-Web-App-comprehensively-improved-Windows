@@ -257,12 +257,6 @@ export function buildHamburgLines(disp, dialPoints, result, snapOrb, extras){
 	return out;
 }
 
-// PERF-R8 P2(数据层空闲预热):按当前盘 fields 预热 /germany/midpoint —— 与量化盘
-// (germanytech,辅盘默认子页)首点的 requestChart 同一构造:fieldsToParams(fields) +
-// 显示口径出参 germanyMidpointRequestParams(与 AstroMidpoint.midpointDisplayParams 同一单源,
-// 含 declination / frames / strictFactors / davison;此前自拼 school/orb/personalOrb 三键,上游扩键后
-// body 不再同键 ⇒ 预热静默落空)→ url+body 逐字节一致 → requestDedupe L1/L2 命中。silent 丢结果,
-// 绝不 setState/dispatch。失败静默。
 export async function warmGermanyMidpoint(fields){
 	try{
 		if(!fields || !fields.date || !fields.date.value || !fields.date.value.format){ return null; }
@@ -272,11 +266,10 @@ export async function warmGermanyMidpoint(fields){
 		return await request(`${Constants.ServerRoot}/germany/midpoint`, {
 			body: JSON.stringify({ ...params, ...schoolParams }),
 			silent: true,
-			// PERF-R9 Ship 7:预热/预取一律零重试(显式声明,不吃调用链上的任何重试默认值)。
 			retry: { retries: 0 },
 		});
 	}catch(e){
-		return null; // 预热失败静默:首点回到冷即付的现状
+		return null;
 	}
 }
 
@@ -928,18 +921,12 @@ class AstroMidpoint extends Component{
 		};
 
 		this.lastSnapshotParams = params;
-		// horosa_panel_ready_v1:量化盘(辅盘默认子页)中栏盘 + 右栏中点/相位列表全部由
-		// midpoints 派生,这一次 setState 即「面板数据落定」。
 		this.setState(st, ()=>{
 			markPanelReady('auxchart');
 		});
-		// AI 快照重建(planetaryPictures/midpointList/spiegelContacts 的 O(n²~n³) 扫描 + 全文拼装)
-		// 移出交互路径 → 空闲时段。导出/分析侧永远走 horosa:refresh-module-snapshot 事件同步重建
-		// (handleSnapshotRefreshRequest),故此处延后**不会**让 AI 拿到陈旧快照;卸载前同步兜底 flush。
 		this.scheduleSnapshotSave(params, result);
 	}
 
-	// horosa_snapshot_idle_v1(PERF-R9 Ship 6):快照重建合并到空闲时段,同一批多次触发只跑最后一次。
 	scheduleSnapshotSave(paramsOverride, resultOverride){
 		this._pendingSnapshot = { params: paramsOverride, result: resultOverride };
 		if(this._snapshotScheduled){
@@ -966,7 +953,6 @@ class AstroMidpoint extends Component{
 		}
 	}
 
-	// 卸载/离开前把尚未落盘的快照同步补写(绝不丢:AI 导出可能在组件不在时读缓存)。
 	flushSnapshotSave(){
 		const pending = this._pendingSnapshot;
 		this._pendingSnapshot = null;
@@ -1009,7 +995,6 @@ class AstroMidpoint extends Component{
 		if(!evt || !evt.detail || evt.detail.module !== 'germany'){
 			return;
 		}
-		// 导出/分析路径:一律**同步**用当前 state 重建(不吃空闲队列),口径与延后前逐字一致。
 		this._pendingSnapshot = null;
 		const snapshotText = this.saveGermanySnapshot();
 		if(snapshotText && evt.detail && typeof evt.detail === 'object'){
@@ -1054,8 +1039,6 @@ class AstroMidpoint extends Component{
 			// 改的若是要后端重算的项(流派 / 容许度 / 赤纬 / 六宫框 / 东点 / 严格因子集 / 戴维森),只重存会让正文按新口径、
 			// 中点 / 相位 / 赤纬 / 宫框数据仍是旧请求的(一份快照两套口径;关过再开的赤纬 / 六宫框整段缺)→ 出参变了就重取。
 			this._onUranianDisplay = ()=>{
-				// horosa_snapshot_idle_v1:空闲队列里还没跑的那次快照作废 —— 它跑起来是改前的数据配改后的口径
-				// (正是上面说的两套口径);下面的去抖回调要么重取(requestChart 自排新快照)、要么按当前 state 重存。
 				this._pendingSnapshot = null;
 				clearTimeout(this._dispSnapTimer);
 				this._dispSnapTimer = setTimeout(()=>{

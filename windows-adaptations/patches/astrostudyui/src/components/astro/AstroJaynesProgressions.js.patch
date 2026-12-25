@@ -1,0 +1,19 @@
+--- a/astrostudyui/src/components/astro/AstroJaynesProgressions.js
++++ b/astrostudyui/src/components/astro/AstroJaynesProgressions.js
+@@ -10,6 +10,7 @@ import { ProgPageShell } from './progPageLayout';
+ import { today, chartZone, methodTab } from './astroProgSnapshot';
+ import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ 
+ function typeLabel(t){ return t === 'contraparallel' ? '反平行' : '平行'; }
+@@ -161,7 +162,7 @@ class AstroJaynesProgressions extends Component{
+ 			});
+ 			if(!this._mounted || seq !== this._loadSeq) return;
+ 			clearLoadFailure(this);
+-			this.setState({ result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key });
++			this.setState({ result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key }, ()=>{ markPanelReady('direction'); });
+ 		}catch(e){
+ 			// 失败不把 key 记成已完成(改日期失败=永远没反应);泊车该 key,窗口期后自动重试。
+ 			parkLoadFailure(this, key);

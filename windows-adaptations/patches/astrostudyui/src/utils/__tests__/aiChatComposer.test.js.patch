@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/aiChatComposer.test.js
++++ b/astrostudyui/src/utils/__tests__/aiChatComposer.test.js
+@@ -16,7 +16,7 @@ const { createGoalTask } = require('../aiAgent/goalRunner');
+ 
+ const chart = { id: 'local-1', sourceType: 'chart', title: '张三', record: { name: '张三' } };
+ const other = { id: 'local-2', sourceType: 'chart', title: '李四', record: { name: '李四' } };
+-const flush = ()=>new Promise((r)=>setTimeout(r, 15));
++const flush = async ()=>{ await new Promise((r)=>setTimeout(r, 15)); for(let i = 0; i < 3; i++){ await new Promise((r)=>setTimeout(r, 0)); } };
+ // 等到条件成立(满载并行时 /合盘 的档案解析要好几拍,只等一拍会在全量里偶发「还没发出去」);2 秒仍不成立照常往下断言、照常红
+ const waitFor = async (cond, ms = 2000)=>{ const t0 = Date.now(); while(!cond() && Date.now() - t0 < ms){ await flush(); } };
+ let host;

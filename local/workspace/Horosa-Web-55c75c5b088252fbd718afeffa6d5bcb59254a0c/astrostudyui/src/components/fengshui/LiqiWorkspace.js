@@ -7,7 +7,7 @@ import { XQSelect, XQSegmented, XQInputNumber, XQClamp } from '../xq-ui';
 import { XQCurrentMark } from '../xq-icons';
 import CompactTimeField from '../comp/CompactTimeField';
 import DateTime from '../comp/DateTime';
-import { getLayoutViewportHeight } from '../../utils/shellZoom';   // horosa_luopan_dial_viewport_cap_v1:罗盘直径按可视高度封顶
+import { getLayoutViewportHeight } from '../../utils/shellZoom';
 import LuoshuGrid from './charts/LuoshuGrid';
 import TwentyFourShanRing from './charts/TwentyFourShanRing';
 import EightPalaceDisk from './charts/EightPalaceDisk';
@@ -550,10 +550,6 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 		}
 		if (school === 'zeri') { return renderZeriChart(); }
 		if (school === 'luopan') {
-			// 罗盘直径吃满中栏可用面积(min(宽,高)-边距);量测未就绪时回退 760。
-			// horosa_luopan_dial_viewport_cap_v1(issue #84):中栏格高实测由左栏参数列表撑到 ~1550 CSS px(栅格按内容撑高,并非视口约束),
-			// 盘径吃满 min(宽,高) 即超出屏幕;界面缩放时「宽绑定 ↔ 高绑定」切换、栅格在窄档重排 ⇒ 视觉直径忽大忽小(真机 0.6→1.4 缩放实抓
-			// 802→876→949→1022→1009→933)。改按可视高度封顶:盘始终贴合可视区域,缩放下尺寸稳定、不超屏、不来回跳。
 			const viewportH = getLayoutViewportHeight();
 			const viewportCap = viewportH > 200 ? viewportH - 24 : Infinity;
 			const dialSize = (chartBox.w > 120 && chartBox.h > 120)

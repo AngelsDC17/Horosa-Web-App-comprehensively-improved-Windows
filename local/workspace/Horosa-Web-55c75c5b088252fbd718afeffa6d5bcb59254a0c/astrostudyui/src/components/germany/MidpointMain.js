@@ -68,7 +68,6 @@ class MidpointMain extends Component{
 	constructor(props) {
 		super(props);
 		this.state = {
-			// [Windows-only] 右栏子页签(中点 / 相位)改【受控】—— FreezeSubTab 需要 activeKey 才能判 active。
 			sideTab: '1',
 			mpCoord: getStoredUranianDisplay().mpCoord,
 		}
@@ -88,8 +87,6 @@ class MidpointMain extends Component{
 		if(nextState && nextState.mpCoord !== this.state.mpCoord){
 			return true; // 本组件自己的状态(坐标下拉)变了必须重渲,props 白名单管不到它
 		}
-		// ★ 本组件自身状态(我方 sideTab 子页签 / 上游 mpCoord 等)逐键按值比:任一键变即照渲,否则切子页签会不动。
-		//   不按对象引用比 —— 值相同的 {...state} 副本必须放行到下面的 props 判定(上游 chartSCU 合同,v3.13.0)。
 		if(nextState && Object.keys(nextState).some((k)=>nextState[k] !== this.state[k])){
 			return true;
 		}
@@ -292,8 +289,6 @@ class MidpointMain extends Component{
 							</Col>
 						</Row>
 						</XQSideSection>
-						{/* [Windows-only] horosa_freeze_subtabs_v1:中点/相位两个列表面板互为隐藏,隐藏者不再随本组件重渲。
-						    受控化(activeKey + onChange 落 state.sideTab)是 FreezeSubTab 的前提。 */}
 						<Tabs activeKey={this.state.sideTab} onChange={this.changeSideTab} tabPosition='top' className="horosa-midpoint-side-tabs">
 							<TabPane tab="中点" key="1">
 									<FreezeSubTab active={this.state.sideTab === '1'}>{()=>(

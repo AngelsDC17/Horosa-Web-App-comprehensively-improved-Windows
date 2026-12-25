@@ -1,0 +1,318 @@
+--- a/astrostudyui/src/components/astro/AstroChartMain.js
++++ b/astrostudyui/src/components/astro/AstroChartMain.js
+@@ -41,6 +41,8 @@ import XQIcon from '../xq-icons';
+ // 最小尺寸是屏幕可读意图(物理 px),壳缩放 z 下按 1/z 折算成布局 px;z=1 恒等。
+ import { visualFloorPx } from '../../utils/zoomDomain';
+ import { confirmDialog } from '../../utils/confirmDialog';
++import { markPanelReady } from '../../utils/perfMark';
++import { FreezeSubTab } from '../comp/FreezeInactive';
+ import QuickDockBar from '../common/QuickDockBar';
+ import { userNameClass } from '../../utils/uiEnglish';
+ 
+@@ -70,6 +72,140 @@ function formatTrueSolarTime(value){
+ 	return `${value}`.replace(' ', '，');
+ }
+ 
++class AstroContentPanel extends Component{
++	constructor(props){
++		super(props);
++		this.state = {
++			activeTab: '1',
++		};
++		this.changeTab = this.changeTab.bind(this);
++	}
++
++	changeTab(key){
++		this.setState({ activeTab: key });
++	}
++
++	shouldComponentUpdate(nextProps, nextState){
++		if(nextState !== this.state){
++			return true;
++		}
++		return !wrapperPropsEqual(this.props, nextProps);
++	}
++
++	renderInspectorBody(chartObj, tabHeight, render){
++		if(chartObj || !this.props.relativeContext){
++			return render();
++		}
++		return <div style={{ height: tabHeight, overflow: 'hidden' }}>{inspectorEmptyNode(INSPECTOR_EMPTY_RELATIVE)}</div>;
++	}
++
++	renderContentPanel(chartObj, fields, tabHeight, showlots){
++		const activeTab = this.state.activeTab;
++		return (
++			<div className="horosa-inspector-panel horosa-astro-content-panel">
++				<XQTabs activeKey={activeTab} onChange={this.changeTab} tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs">
++					<TabPane tab="信息" key="1">
++						<FreezeSubTab active={activeTab === '1'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<AstroInfo mode="summary" height={tabHeight}
++								value={chartObj} fields={fields} relativeContext={this.props.relativeContext || null}
++								planetDisplay={this.props.planetDisplay}
++								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++								showAstroMeaning={this.props.showAstroMeaning}
++								showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
++							/>
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="相位" key="2">
++						<FreezeSubTab active={activeTab === '2'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<AstroAspect
++								value={chartObj} height={tabHeight}
++								lotsDisplay={this.props.lotsDisplay}
++								planetDisplay={this.props.planetDisplay}
++								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++								showAstroMeaning={this.props.showAstroMeaning}
++							/>
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="行星" key="3">
++						<FreezeSubTab active={activeTab === '3'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<div className="horosa-planet-with-lots" style={{ height: tabHeight }}>
++								<AstroPlanet
++									value={chartObj}
++									fill={true}
++									planetListStyle={this.props.planetListStyle}
++									showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++									showAstroMeaning={this.props.showAstroMeaning}
++								/>
++								{showlots ? (
++									<div className="horosa-lots-under-planets">
++										<div className="horosa-info-card-title">希腊点</div>
++										<AstroLots value={chartObj} fill={true} showAstroMeaning={this.props.showAstroMeaning}/>
++									</div>
++								) : null}
++							</div>
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="古典" key="4">
++						<FreezeSubTab active={activeTab === '4'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<div style={{ height: tabHeight, overflowY: 'auto', overflowX: 'auto' }}>
++								<AstroInfo mode="classical" height={tabHeight}
++									value={chartObj} fields={fields}
++									planetDisplay={this.props.planetDisplay}
++									showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++									showAstroMeaning={this.props.showAstroMeaning}
++									showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
++								/>
++								<div className="horosa-classical-scroll">
++									<div className="horosa-classical-section">
++										<span className="horosa-classical-section-zh">衍化</span>
++										<span className="horosa-classical-section-en">Derivations</span>
++									</div>
++									<AstroThemaMundi />
++									<AstroDerivedHouses value={chartObj} />
++									<AstroEminence value={chartObj} />
++									<AstroKlimata value={chartObj} fields={fields} />
++								</div>
++							</div>
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="可能性" key="5">
++						<FreezeSubTab active={activeTab === '5'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<AstroPredictPlanetSign height={tabHeight}
++								value={chartObj} fields={fields}
++								planetDisplay={this.props.planetDisplay}
++								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++							/>
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="格局" key="6">
++						<FreezeSubTab active={activeTab === '6'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<AstroAnalysisLab
++								value={chartObj}
++								height={tabHeight}
++								voidClassical={this.props.voidClassical}
++							/>
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="埃及" key="egypt">
++						<FreezeSubTab active={activeTab === 'egypt'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<AstroEgypt value={chartObj} height={tabHeight} />
++						))}</FreezeSubTab>
++					</TabPane>
++					<TabPane tab="细节" key="details">
++						<FreezeSubTab active={activeTab === 'details'}>{()=>this.renderInspectorBody(chartObj, tabHeight, ()=>(
++							<AstroChartDetails value={chartObj} height={tabHeight} />
++						))}</FreezeSubTab>
++					</TabPane>
++				</XQTabs>
++			</div>
++		);
++	}
++
++	render(){
++		return this.renderContentPanel(this.props.value, this.props.fields, this.props.tabHeight, this.props.showlots);
++	}
++}
++
+ class AstroChartMain extends Component{
+ 
+ 	constructor(props) {
+@@ -99,7 +235,6 @@ class AstroChartMain extends Component{
+ 		this.navigateDirectionTool = this.navigateDirectionTool.bind(this);
+ 		this.renderInputOptionPopovers = this.renderInputOptionPopovers.bind(this);
+ 		this.renderInputPanel = this.renderInputPanel.bind(this);
+-		this.renderContentPanel = this.renderContentPanel.bind(this);
+ 		this.renderBottomQuickDock = this.renderBottomQuickDock.bind(this);
+ 
+ 		if(this.props.hook){
+@@ -882,118 +1017,6 @@ class AstroChartMain extends Component{
+ 		return <QuickDockBar page="astrochart" kind="ming" note={()=>this.openDrawer('memo')} ai={()=>this.navigateFeature('aianalysis')} dispatch={this.props.dispatch} />;
+ 	}
+ 
+-	// 右栏页签内容:合盘宿主(带 relativeContext)两张盘没选齐时没有盘,显示空态提示,不把 null 交给盘面组件;
+-	// 其余宿主(主盘取数中的一瞬)照旧渲染组件 —— 各组件入口对空值各自兜底(两层都做)。提示文案单源 inspectorEmpty。
+-	renderInspectorBody(chartObj, tabHeight, render){
+-		if(chartObj || !this.props.relativeContext){
+-			return render();
+-		}
+-		return <div style={{ height: tabHeight, overflow: 'hidden' }}>{inspectorEmptyNode(INSPECTOR_EMPTY_RELATIVE)}</div>;
+-	}
+-
+-	renderContentPanel(chartObj, fields, tabHeight, showlots){
+-		return (
+-			<div className="horosa-inspector-panel horosa-astro-content-panel">
+-				<XQTabs defaultActiveKey="1" tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs">
+-					<TabPane tab="信息" key="1">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<AstroInfo mode="summary" height={tabHeight}
+-							value={chartObj} fields={fields} relativeContext={this.props.relativeContext || null}
+-							planetDisplay={this.props.planetDisplay}
+-							showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-							showAstroMeaning={this.props.showAstroMeaning}
+-							showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
+-						/>
+-						))}
+-					</TabPane>
+-					<TabPane tab="相位" key="2">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<AstroAspect
+-							value={chartObj} height={tabHeight}
+-							lotsDisplay={this.props.lotsDisplay}
+-							planetDisplay={this.props.planetDisplay}
+-							showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-							showAstroMeaning={this.props.showAstroMeaning}
+-						/>
+-						))}
+-					</TabPane>
+-					<TabPane tab="行星" key="3">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<div className="horosa-planet-with-lots" style={{ height: tabHeight }}>
+-							<AstroPlanet
+-								value={chartObj}
+-								fill={true}
+-								planetListStyle={this.props.planetListStyle}
+-								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-								showAstroMeaning={this.props.showAstroMeaning}
+-							/>
+-							{showlots ? (
+-								<div className="horosa-lots-under-planets">
+-									<div className="horosa-info-card-title">希腊点</div>
+-									<AstroLots value={chartObj} fill={true} showAstroMeaning={this.props.showAstroMeaning}/>
+-								</div>
+-							) : null}
+-						</div>
+-						))}
+-					</TabPane>
+-						<TabPane tab="古典" key="4">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<div style={{ height: tabHeight, overflowY: 'auto', overflowX: 'auto' }}>
+-								<AstroInfo mode="classical" height={tabHeight}
+-									value={chartObj} fields={fields}
+-								planetDisplay={this.props.planetDisplay}
+-								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-								showAstroMeaning={this.props.showAstroMeaning}
+-								showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
+-							/>
+-							{/* 寿命/十二分度/主宰星链 已并入 AstroInfo 古典分节(状态/度数/格局补充/寿命),此处不再单列 */}
+-							{/* 衍化分节:与 AstroInfo 古典分节同一卡片语汇(分节头 + 双语卡标题),排版统一 */}
+-							<div className="horosa-classical-scroll">
+-								<div className="horosa-classical-section">
+-									<span className="horosa-classical-section-zh">衍化</span>
+-									<span className="horosa-classical-section-en">Derivations</span>
+-								</div>
+-								<AstroThemaMundi />
+-								<AstroDerivedHouses value={chartObj} />
+-								<AstroEminence value={chartObj} />
+-								<AstroKlimata value={chartObj} fields={fields} />
+-							</div>
+-							</div>
+-						))}
+-					</TabPane>
+-						<TabPane tab="可能性" key="5">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<AstroPredictPlanetSign height={tabHeight}
+-								value={chartObj} fields={fields}
+-							planetDisplay={this.props.planetDisplay}
+-								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
+-							/>
+-						))}
+-					</TabPane>
+-						<TabPane tab="格局" key="6">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<AstroAnalysisLab
+-								value={chartObj}
+-								height={tabHeight}
+-								voidClassical={this.props.voidClassical}
+-							/>
+-						))}
+-					</TabPane>
+-						<TabPane tab="埃及" key="egypt">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<AstroEgypt value={chartObj} height={tabHeight} />
+-						))}
+-					</TabPane>
+-						<TabPane tab="细节" key="details">
+-						{this.renderInspectorBody(chartObj, tabHeight, ()=>(
+-							<AstroChartDetails value={chartObj} height={tabHeight} />
+-						))}
+-					</TabPane>
+-					</XQTabs>
+-				</div>
+-			);
+-	}
+-
+ 
+ 	// WP-H-2 极速化:重 wrapper sCU —— 全 props 机械浅比(函数型跳过,详 wrapperPropsEqual);
+ 	// state 任一引用变照常重渲(setState 恒换引用,此比既完整又廉价)。
+@@ -1005,6 +1028,16 @@ class AstroChartMain extends Component{
+ 		return !wrapperPropsEqual(this.props, nextProps);
+ 	}
+ 
++	componentDidUpdate(prevProps){
++		if(this.props.showQuickActions !== true){
++			return;
++		}
++		if(prevProps.value === this.props.value || !this.props.value){
++			return;
++		}
++		markPanelReady('astrochart');
++	}
++
+ 	render(){
+ 		let chartObj = this.props.value;
+ 		let fields = this.props.fields;
+@@ -1097,7 +1130,20 @@ class AstroChartMain extends Component{
+ 									)
+ 								}
+ 						</div>
+-						{this.renderContentPanel(chartObj, fields, tabHeight, showlots)}
++						<AstroContentPanel
++							value={chartObj}
++							fields={fields}
++							tabHeight={tabHeight}
++							showlots={showlots}
++							planetDisplay={this.props.planetDisplay}
++							lotsDisplay={this.props.lotsDisplay}
++							showPlanetHouseInfo={this.props.showPlanetHouseInfo}
++							showAstroMeaning={this.props.showAstroMeaning}
++							showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
++							voidClassical={this.props.voidClassical}
++							relativeContext={this.props.relativeContext}
++							planetListStyle={this.props.planetListStyle}
++						/>
+ 					</div>
+ 					{this.renderBottomQuickDock()}
+ 				</div>

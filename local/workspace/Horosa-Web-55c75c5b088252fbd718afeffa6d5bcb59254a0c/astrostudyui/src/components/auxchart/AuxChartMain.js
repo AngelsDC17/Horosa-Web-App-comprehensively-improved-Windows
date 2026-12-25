@@ -108,21 +108,14 @@ class AuxChartMain extends Component{
 			this.props.hook.fun = (fields, chartObj)=>{
 				this.callCurrentHook(fields, chartObj);
 			};
-			// PERF-R9 Ship 7:辅盘默认子页=量化盘(germanytech),其 /germany/midpoint 只吃
-			// fields + 存储流派,与主 /chart 无关 —— 在 /chart 返回之前并行发出。
-			// 只在当前真在 germanytech 子页时发(其余子页发它=白打网络)。
-			// 闸:horosa.perf.prewarmRequests(关=此函数不被调用,逐字节旧序)。
 			this.props.hook.prewarmRequests = (flds)=>{
 				if(this.findTab() !== 'germanytech'){
 					return;
 				}
 				try{
 					warmGermanyMidpoint(flds || this.props.fields);
-				}catch(e){ /* 预热失败无害 */ }
+				}catch(e){ }
 			};
-			// horosa_prefetch_registry_v1(PERF-R9 Ship 7):/germany/midpoint 是确定性纯计算
-			// (同 生辰+流派/容许度 恒同中点盘)→ 登记步进预取,落 requestDedupe L1/L2。
-			// 🔴 登记在组件内:目标子页由 this.state.currentTab 决定,模块级无从判断。
 			if(stepPrefetchEnabled()){
 				registerStepPrefetcher('auxchart', (steppedFields)=>{
 					if(this.findTab() !== 'germanytech' || !steppedFields){
@@ -137,7 +130,6 @@ class AuxChartMain extends Component{
 			}
 		}
 	}
-
 
 	findTab(){
 		const tab = this.state.currentTab ? this.state.currentTab : 'germanytech';
@@ -202,9 +194,6 @@ class AuxChartMain extends Component{
 		const childHeight = Math.max(height - 36, visualFloorPx(560));
 		const tab = this.findTab();
 
-		// horosa_freeze_subtabs_v1(PERF-R9 Ship 6):每个子盘各包一层 FreezeSubTab(函数式 children;v3.14.0 新增的变换盘 / 黄道制同款)。
-		// 未激活过 → 连元素都不建;激活过后切走 → 冻结(DOM/实例/state 全留,不卸载不重取);
-		// 切回 → sCU 返 true,拿本轮最新 props 立刻渲一帧,零陈旧零闪烁。
 		return (
 			<div id={this.state.divId} className="horosa-auxchart-page">
 				<div className="horosa-auxchart-layout">

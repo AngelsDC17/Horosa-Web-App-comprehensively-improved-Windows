@@ -1,0 +1,41 @@
+--- a/astropy/astrostudy/xuanshi/__init__.py
++++ b/astropy/astrostudy/xuanshi/__init__.py
+@@ -15,9 +15,28 @@
+ 
+ from __future__ import annotations
+ 
++import importlib
+ from typing import Any
+ 
+-from . import db, period, omen, fmt, queries, celestial, editorial
++_LAZY_SUBS = frozenset({"db", "period", "omen", "fmt", "queries", "celestial", "editorial"})
++
++
++def _resolve_lazy_sub(name: str):
++    mod = importlib.import_module(f".{name}", __name__)
++    globals()[name] = mod
++    return mod
++
++
++def __getattr__(name: str):
++    if name in _LAZY_SUBS:
++        return _resolve_lazy_sub(name)
++    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
++
++
++import os as _os
++if _os.environ.get("HOROSA_XUANSHI_LAZY_IMPORT", "1").lower() in ("0", "false", "no", "off"):
++    from . import db, period, omen, fmt, queries, celestial, editorial  # noqa: F401
++
+ 
+ __all__ = [
+     "db", "period", "omen", "fmt", "queries", "celestial", "editorial",
+@@ -40,6 +59,8 @@ def global_summary() -> dict[str, Any]:
+ 
+     全部计数走内核函数，单一真值源，绝不硬编码行数常量。
+     """
++    from . import db, period, omen, queries, celestial, editorial
++
+     xx_events = queries.load_events()
+     ce_events = celestial.load_events()
+ 

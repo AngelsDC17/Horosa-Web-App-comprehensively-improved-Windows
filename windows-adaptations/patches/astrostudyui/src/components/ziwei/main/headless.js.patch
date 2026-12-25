@@ -1,0 +1,27 @@
+--- a/astrostudyui/src/components/ziwei/main/headless.js
++++ b/astrostudyui/src/components/ziwei/main/headless.js
+@@ -12,6 +12,8 @@ import { calcZiwei, deriveSanPan, applyLifeMasterOption } from '../ZiweiCalc';
+ import { detectPatterns } from '../ziweiPatterns';
+ import { stableSignature } from '../../../utils/memoBySignature';
+ import { buildZiWeiSnapshotText } from './snapshot';
++import { cachedPost } from '../../../services/_requestCache';
++import { techniqueResultCacheEnabled } from '../../../utils/perfFlags';
+ 
+ // —— R4-B3:/ziwei/birth 构参的模块级纯函数(组件方法 genParams 纯委托于此)。
+ //    抽出来的唯一目的:预热/预取要在【组件之外】构出与首点逐字节同键的 body。
+@@ -61,10 +63,13 @@ export async function warmZiweiBirth(fields){
+ 		if(!params){
+ 			return null;
+ 		}
++		const opts = { silent: true, retry: { retries: 0 } };
++		if(techniqueResultCacheEnabled()){
++			return await cachedPost(`${Constants.ServerRoot}/ziwei/birth`, params, opts, { ns: 'ziwei/birth' });
++		}
+ 		return await request(`${Constants.ServerRoot}/ziwei/birth`, {
+ 			body: JSON.stringify(params),
+-			silent: true,
+-			retry: { retries: 0 },
++			...opts,
+ 		});
+ 	}catch(e){
+ 		return null;   // 预热失败静默:首点回到冷即付的现状

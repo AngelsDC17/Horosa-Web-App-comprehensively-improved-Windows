@@ -17,13 +17,6 @@ const zhang = { id: 'local-1', sourceType: 'chart', title: '张三', record: { n
 const li = { id: 'local-2', sourceType: 'chart', title: '李四', record: { name: '李四', updatedAt: '2026-01-02T00:00:00Z' } };
 const lisi4 = { id: 'local-3', sourceType: 'chart', title: '李四四', record: { name: '李四四', updatedAt: '2026-01-03T00:00:00Z' } };
 const li5 = { id: 'local-4', sourceType: 'chart', title: '李五', record: { name: '李五', updatedAt: '2026-01-04T00:00:00Z' } };
-// horosa_win_timer_granularity_v1(Windows 侧移植适配;建议上游化):Windows 缺省系统计时器粒度 ≈15.6ms ——
-// 本机实测 Node setTimeout(0) 中位 15.5ms(macOS ≈1ms)。带 @ 的技能命令在 handleSend 前要走两拍 setTimeout(0)
-// (useChatAssist:runCommand「让切源 / 对方 / 技法落地」+ runSkill「让切源 / 套组合落地」),合计 ≈31ms > 15ms。
-// v3.13.0 起上游用下面的 settle() 等「应调用 / 应打开」类断言成立,正向用例的随机红已由上游根治;
-// 剩下仍用 flush() 的全是「不应调用 / 恰调用一次」类断言 —— Windows 上 15ms 墙钟可能在产品侧那两拍跑完之前就断言,
-// 断言因错误的原因通过。故保留原 15ms 墙钟等待再追加 3 拍宏任务(同时长定时器先进先出,每拍至少放行产品侧一拍
-// setTimeout(0),与计时器粒度无关):macOS 上只多等约 3ms,反向断言只会更严,判据零放宽。
 const flush = async ()=>{ await new Promise((r)=>setTimeout(r, 15)); for(let i = 0; i < 3; i++){ await new Promise((r)=>setTimeout(r, 0)); } };
 // 等到条件成立(最多 2 秒):命令执行链里有几拍 setTimeout,全量并跑抢核时固定 15 ms 会等不到
 const settle = async (pred, ms = 2000)=>{ const t0 = Date.now(); while(!pred() && Date.now() - t0 < ms){ await new Promise((r)=>setTimeout(r, 5)); } };

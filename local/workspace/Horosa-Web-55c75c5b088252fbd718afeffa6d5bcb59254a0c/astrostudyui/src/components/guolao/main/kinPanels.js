@@ -117,10 +117,6 @@ export const kinPanelMethods = {
 		const options = this.state.kinastroOptions || {};
 		const zhangguo = safeMap(qz.zhangguo);
 		const mingGong = safeMap(qz.mingGong);
-		// horosa_freeze_subtabs_v1 接线:content 一律改为**惰性 thunk**(原先在数组构造时就把
-		// 全部 9 个面板的元素树造出来 —— 用户只看得见 1 个)。thunk 由 FreezeSubTab 在
-		// 「本面板激活过」时才求值:未激活过=零成本;已激活过的面板切走后保留 DOM/组件实例,
-		// 切回时拿本轮最新 thunk 立即重渲(不重挂载、不重取数、不闪烁、不丢滚动位置)。
 		const overviewContent = ()=>{
 			const list = [
 				sectionByTitle.get('起盘'),
@@ -170,6 +166,8 @@ export const kinPanelMethods = {
 			>
 				{tabs.map((item)=>(
 					<TabPane tab={item.label} key={item.key}>
+						{/* 非激活面板冻结(切时间/改选项时七政右栏 5+ 面板不再全员陪跑 reconcile);
+						    content 元素构造在 tabs 数组定义处已付,此层拦的是 reconcile+render 下沉。 */}
 						<FreezeSubTab active={active === item.key}>
 							{()=>(
 								<div className="horosa-qizheng-kin-info-stack">

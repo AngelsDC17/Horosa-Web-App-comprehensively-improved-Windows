@@ -445,22 +445,6 @@ function buildDayItems(monthItem, dayStem){
 	});
 }
 
-// horosa_bazi_flow_derive_memo_v1（PERF-R9 Ship 6·八字族）
-// 病灶：render / emitSelection / currentSelectedYear / 四个点击回调都各自把
-// buildLuckItems → buildYearItems → buildMonthItems → buildDayItems 这条链**从头重算一遍**。
-// 一次点击(流日格)= setState → 本组件 render + emitSelection ⇒ 链算两遍；其中 buildDayItems 要
-// 走 lunar-javascript 的 SolarMonth/getLunar 取整月每日干支（最贵的一段），buildMonthItems 还可能
-// 落到 buildFlowMonthsByYear。
-// 修法：纯函数结果按【全部输入】做小容量记忆（引用/标量逐项比）。四个构建器都是纯函数：
-//   buildLuckItems(value, dayStem, showXiaoyun, ageStyle)
-//   buildYearItems(luck, dayStem, ageStyle)
-//   buildMonthItems(yearItem, dayStem, jieqiYears)
-//   buildDayItems(monthItem, dayStem)
-// 键覆盖了每个构建器的全部形参，故「命中 ⇒ 输出逐字段相同」，不可能返回陈旧内容。
-// 另一重收益：命中时返回的是**同一个数组/同一批 item 对象**，于是下游一环的键（luck / year / month）
-// 也随之引用稳定，整条链一路命中。
-// 容量 4：render 与 emitSelection 同用 this.state.jieqiYears 口径,节气年到位前后两代可同时驻留
-// 两套调用，且不改任何调用点的实参（保持既有行为逐字不变）。
 const DERIVE_CACHE_MAX = 4;
 function memoDerive(store, keys, compute){
 	for(let i = 0; i < store.length; i++){
@@ -506,7 +490,6 @@ class BaZiLuckFlowPanel extends Component{
 		this.emitSelection = this.emitSelection.bind(this);
 	}
 
-	// horosa_bazi_flow_derive_memo_v1：四个纯构建器的记忆化入口（形参与被包裹函数一一对应）。
 	luckItemsOf(value, dayStem, showXiaoyun, ageStyle){
 		return memoDerive(this._luckStore, [value, dayStem, showXiaoyun, ageStyle],
 			()=>buildLuckItems(value, dayStem, showXiaoyun, ageStyle));
@@ -597,9 +580,6 @@ class BaZiLuckFlowPanel extends Component{
 	}
 
 	emitSelection(){
-		// 本次 emit 是否由用户点格发起（见 renderAxis 的 horosa_panel_ready_v1 注释）；
-		// 【读后即清且置于早退之前】—— 否则一次「点了但 emit 早退」的调用会把标记留到下一次
-		// resetSelection 自发 emit 上，误标成用户交互。
 		const userInitiated = !!this._userFlowClick;
 		this._userFlowClick = false;
 		if(!this.props.onSelectionChange || !this.props.fullValue){
@@ -729,14 +709,6 @@ class BaZiLuckFlowPanel extends Component{
 
 	renderAxis(label, badge, items, selectedId, onClick, className){
 		const hasSelected = items.some((it)=>it.id === selectedId);
-		// horosa_panel_ready_v1(复核补接·四轴唯一咽喉):点一格(或在行内用方向键 / Home / End 换选)大运/流年/流月/流日
-		// 会同时改写中栏细盘(BaZiFineChart 的 flowSelection 高亮/大运流年列)与右栏神煞(BaZiFlowGodsSection)
-		// —— 正是 owner 验收口径里的「任意单次操作」。但顶层 markInteractionStart 只在
-		// pages/index.js 的 fields 派发处打，这条路径此前【既无 start 也无 end】= 永远量不到。
-		// 起点打在这里（用户点下 / 按键的同步时刻，早于 setState 与整条构建链）；终点在
-		// BaZi.onFlowSelectionChange 的 setState 回调里，且只认 _userFlowClick 置起的这一次
-		// —— 避免 resetSelection（数据到位后自发的一次 emit）抢走 requestBazi 那条样本。
-		// 鼠标与键盘两条入口共用 pick,两边都打点。
 		const pick = (item)=>{
 			markInteractionStart('bazi');
 			this._userFlowClick = true;

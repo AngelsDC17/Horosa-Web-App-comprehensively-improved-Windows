@@ -105,7 +105,6 @@ export const subTechniqueMethods = {
 
 	buildZhengChuanOpts(){
 		// 汇总全部开关 → 单一 opts 下传;任一变则中/右栏重算 + AI 快照刷新(禁止只监听单项)。
-		// memoOpts 只稳定【引用】:任一项值变 → 新对象 → 子组件照常重算,契约逐字不变。
 		return this.memoOpts('zhengchuan', {
 			school: this.state.zhengchuanSchool,
 			askGz: this.state.zhengchuanAskGz,

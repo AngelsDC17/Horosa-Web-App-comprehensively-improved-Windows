@@ -143,7 +143,6 @@ class AstroPrenatalSyzygy extends Component{
 			}catch(e){ chart = null; }
 		}
 		if(!this._mounted || seq !== this._loadSeq){ return; }
-		// horosa_panel_ready_v1:朔望摘要 + 朔望盘两件都已就绪的那一次 setState(中栏盘与右栏同源)。
 		this.setState({ syzygy, syzygySig: resultSig, chart, chartSig: resultSig, loading: false, key }, ()=>{ markPanelReady('direction'); });
 		// AI 快照已由主控接入(aiAnalysisContext 'prenatalsyzygy' → buildPrenatalSyzygySnapshotText)。
 	}

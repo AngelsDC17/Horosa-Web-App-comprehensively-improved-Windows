@@ -37,8 +37,6 @@ export default {
 		'@link-hover-color': 'var(--horosa-link-hover, #40a9ff)',
 		'@link-active-color': 'var(--horosa-link-active, #096dd9)',
 	},
-	// horosa_boot_route_loading_v1(Windows 侧修,建议上游化):页面代码块载入期间的占位由缺省的一行「loading...」换成启动骨架本身
-	// (夹在启动骨架与启动等待层两屏之间的那五六帧不再白闪,见 src/components/common/BootRouteLoading.js)。
 	dynamicImport: { loading: '@/components/common/BootRouteLoading' },
 	// 性能分包:多个技法路由 chunk 曾各自内联同一批重依赖(three/lunar/kinastro 等被双份
 	// 打进 5.7MB+4.8MB 两个 chunk,双份下载双份解析)。把 ≥2 处引用的重库/重源码提成命名
@@ -149,9 +147,6 @@ export default {
 		// 实测破坏中文日期 → 改用 ContextReplacement 精确白名单)
 		config.plugin('moment-locale-trim')
 			.use(webpack.ContextReplacementPlugin, [/moment[\\/]locale$/, /zh-cn/]);
-		// horosa_win_platform_wording_v1(Windows 版):界面文案里苹果键盘 / 苹果系统的写法(⌘Z、⇧⌘Z、this Mac…)在打包时换成 Windows 的
-		// (Ctrl+Z、Ctrl+Shift+Z、this PC…),只写了苹果系统字体的字体栈补上 Segoe UI。源码一字不动;规则与说明见 scripts/winPlatformWording.js。
-		// 快捷键的现算写法(utils/commands/shortcuts.js)按键盘自己判,不经这里。回退:HOROSA_WIN_WORDING=0。
 		if (process.env.HOROSA_WIN_WORDING !== '0') {
 			config.module.rule('win-platform-wording')
 				.test(/\.(js|jsx|json)$/)
@@ -160,7 +155,6 @@ export default {
 				.enforce('pre')
 				.use('win-platform-wording')
 				.loader(require.resolve('./scripts/win-platform-wording-loader.js'));
-			// 样式表的字体栈在产物上补(样式之间的 @import 由 less 自己展开,不经上面的预处理)
 			config.plugin('win-font-stacks').use(require('./scripts/winPlatformWording').WinFontStacksPlugin);
 		}
 	},

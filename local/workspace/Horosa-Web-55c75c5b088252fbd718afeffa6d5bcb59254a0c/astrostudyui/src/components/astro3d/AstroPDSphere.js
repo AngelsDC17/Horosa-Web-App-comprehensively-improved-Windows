@@ -183,8 +183,6 @@ function computeReqKey(req){
 	}
 }
 
-// horosa_shallow_scu_v1:逐键浅比较。**未知即"变了"** —— 键数不同 / 任一键引用不同 → false。
-// comparators 只给「宿主每次 render 现建、本组件只按值读」的键改按值比(其余键一律按引用)。
 function shallowSame(a, b, comparators){
 	if(a === b){ return true; }
 	if(!a || !b || typeof a !== 'object' || typeof b !== 'object'){ return false; }
@@ -204,10 +202,6 @@ function shallowSame(a, b, comparators){
 	return true;
 }
 
-// v3.13.0:上游新增 prop pdExtra(主限设置登记表的归一值)由宿主 AstroDirectMain 每次 render 经
-// getDesiredPdConfig → pickPdExtraSettings 现建 ⇒ 引用恒新,按引用比会让上面的 sCU 永远放行(时间轴
-// packLanes 与工具条随宿主每次重渲)。本组件对它只按值读(pickPdExtraSettings / pdExtraSettingsKey),
-// 故按归一键比:设置真变了才重渲,值相同的新对象照旧跳过。
 const PD_SPHERE_PROP_COMPARATORS = {
 	pdExtra: (a, b)=>pdExtraSettingsKey(a) === pdExtraSettingsKey(b),
 };
@@ -267,12 +261,6 @@ class AstroPDSphere extends Component{
 		this.setTlZoom = this.setTlZoom.bind(this);
 	}
 
-	// horosa_shallow_scu_v1:本组件此前**无 sCU** —— 宿主每次重渲(改任何选项/切子页签)都要重跑
-	// 一遍时间轴 SVG 的车道排布(packLanes)+ 上百个事件节点的 map,而绝大多数这类重渲的
-	// props/state 与上一次逐键同引用。这里只跳过「输入完全没变」的重复渲染:任何键引用不同、
-	// 键数不同、非对象 → 一律返回 true 照常渲染,不可能漏更新。
-	// 注意与 componentDidUpdate 的关系:跳过时 componentDidUpdate 不跑,故 fetchData 不被调用 ——
-	// 但那一次本来 props 也没变,fetchData 会被 lastReqKey 短路,行为完全一致。
 	shouldComponentUpdate(nextProps, nextState){
 		if(!shallowSame(this.props, nextProps, PD_SPHERE_PROP_COMPARATORS)){ return true; }
 		if(!shallowSame(this.state, nextState)){ return true; }

@@ -316,11 +316,6 @@ class ZWLuckPanel extends Component {
 	pickLiuri(item) { this.change(luckSelectLiuri(this.props.chart || {}, item, this.sel())); }
 	pickLiushi(item) { this.change(luckSelectLiushi(this.props.chart || {}, item, this.sel())); }
 
-	// horosa_ziwei_luck_scu_v1:本面板是**纯受控无 state** 组件 —— 输出完全由 props
-	// (chart / value=luckSel / onChange / onAi)决定。父级因无关 state(updating 角标 / tips /
-	// centerInfoVisible / 右栏页签)重渲时,原先会连带重跑 build*Items×5 + 全部 chip/卡片 reconcile。
-	// 逐 props 浅比(含函数型 —— 上游已全部改为构造期绑定的稳定引用),任一变化即照常渲染;
-	// 键集合变化保守判「变了」。取向:宁可多渲、绝不漏渲。kill-switch 同 chartSCU。
 	shouldComponentUpdate(nextProps) {
 		if (!chartSCUEnabled()) {
 			return true;

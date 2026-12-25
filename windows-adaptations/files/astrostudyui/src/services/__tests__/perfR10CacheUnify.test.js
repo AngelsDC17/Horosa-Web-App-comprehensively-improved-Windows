@@ -1,9 +1,3 @@
-// PERF-R10 Ship5 缓存统一金标(v3.5.1 收敛后 = moira 稳定键专辑):
-//   horosa_moira_stable_key_v1:同 (params,transitParams) 不同 chartObj.chartId → 稳定键相等、
-//   第二次命中(网络只走一次)—— 旧键含随机 chartId 时同参永不命中的退化在此钉死;
-//   cachedPost cfg.key 显式键覆盖生效;空键 = fail-open 不缓存。
-// (kt L3 金标已随 _kentangResultCache 退役 —— 上游 utils/kentangCache.js 自带
-//  kentangCache.test.js 覆盖三层/rev/在途去重;wuzhao 随机守卫金标见 kentangCacheWuzhaoGuard.test.js。)
 jest.mock('../../utils/request', () => ({
 	__esModule: true,
 	default: jest.fn(async () => ({ Result: 'net', ResultCode: 0 })),
@@ -18,7 +12,7 @@ beforeEach(() => {
 	request.mockClear();
 });
 
-describe('horosa_moira_stable_key_v1', () => {
+describe('七政四余补充数据的缓存键稳定', () => {
 	test('同 (params,transitParams) 不同 chartId → 稳定键相等;不同过运参数 → 键不等', () => {
 		const mk = (cid, tp) => ({
 			chartObj: { chartId: cid, params: { date: '1990/06/15', hsys: 1 } },

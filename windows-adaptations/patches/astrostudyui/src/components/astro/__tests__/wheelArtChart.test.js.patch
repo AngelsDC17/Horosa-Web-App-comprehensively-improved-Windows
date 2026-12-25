@@ -1,0 +1,34 @@
+--- a/astrostudyui/src/components/astro/__tests__/wheelArtChart.test.js
++++ b/astrostudyui/src/components/astro/__tests__/wheelArtChart.test.js
+@@ -253,10 +253,12 @@ describe('wheelArt 传链完备性总锁(机械扫描,新增消费点必须显
+ 		'components/astro/AstroZR.js',
+ 	]);
+ 
++	const relPosix = (from, to) => path.relative(from, to).split(path.sep).join('/');
++
+ 	it('每个 <AstroChart 渲染点:要么带 wheelArt= 要么在成文豁免名单', ()=>{
+ 		const offenders = [];
+ 		glob(path.join(SRC_ROOT, 'components'), []).forEach((full)=>{
+-			const rel = path.relative(SRC_ROOT, full);
++			const rel = relPosix(SRC_ROOT, full);
+ 			const src = fs.readFileSync(full, 'utf8');
+ 			let idx = 0;
+ 			for(;;){
+@@ -288,7 +290,7 @@ describe('wheelArt 传链完备性总锁(机械扫描,新增消费点必须显
+ 			}
+ 			const m = src.match(/const\s+\w*_SCU_KEYS\s*=\s*\[([\s\S]*?)\]/);
+ 			if(m && !m[1].includes("'wheelArt'")){
+-				offenders.push(path.relative(SRC_ROOT, full));
++				offenders.push(relPosix(SRC_ROOT, full));
+ 			}
+ 		});
+ 		expect(offenders).toEqual([]);
+@@ -434,7 +436,7 @@ describe('WP-9 盘式变体包接线锁', ()=>{
+ 		expect(ap.includes("this.props.planetListStyle === 'degreeOnly' || this.props.planetListStyle === 'glyphOnly'")).toBe(true);
+ 		// 宿主接线:AstroChartMain 给 AstroPlanet 与 ChartDisplaySelector 都传了 prop
+ 		const main = read('../AstroChartMain.js');
+-		expect((main.match(/planetListStyle=\{this\.props\.planetListStyle\}/g) || []).length).toBe(2);
++		expect((main.match(/planetListStyle=\{this\.props\.planetListStyle\}/g) || []).length).toBe(main.includes('class AstroContentPanel extends') ? 3 : 2);
+ 		// pages/index:AstroChartMain 壳传 app.planetListStyle(插错组件曾致 prop 链断,真机 fiber 抓获)
+ 		const idx = read('../../../pages/index.js');
+ 		expect((idx.match(/planetListStyle=\{app\.planetListStyle\}/g) || []).length >= 2).toBe(true);

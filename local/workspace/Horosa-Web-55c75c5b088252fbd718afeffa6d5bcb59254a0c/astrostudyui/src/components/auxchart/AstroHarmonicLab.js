@@ -67,8 +67,6 @@ class AstroHarmonicLab extends Component{
 			if(!this._mounted || seq !== this._loadSeq) return;
 			clearLoadFailure(this);
 			const res = unwrapResult(data) || {};
-			// horosa_panel_ready_v1:调波盘中栏(调波整盘)+右栏(相位/位置表)全由 result 派生,
-			// 这一次 setState 即「面板数据落定」→ 在其回调里盖章(与其余 10 个辅盘子盘同一技法键)。
 			this.setState({result: res, resultSig, loading: false, requestKey: key}, ()=>{
 				markPanelReady('auxchart');
 			});

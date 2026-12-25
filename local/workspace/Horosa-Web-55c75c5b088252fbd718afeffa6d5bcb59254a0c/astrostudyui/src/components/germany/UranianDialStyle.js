@@ -80,16 +80,6 @@ function parseDialStyle(v){
 // 流派合法集;非法回退 classic。
 const SCHOOL_SET = new Set(['classic', 'pure', 'uranian', 'cosmo']);
 
-// horosa_aux_render_slice_v1(A2):模块级解析缓存 —— 原来每调一次就 JSON.parse + ~30 键规范化
-// (AstroGermany 每 render 1 次、AstroMidpoint 请求/快照路径 4 处、90°盘/六宫框构造各 1 次)。
-// 缓存按落盘原串作键:每次照读 localStorage.getItem(KEY),原串与上次解析时逐字相同才复用,
-// 否则重解析 —— 存储始终是唯一真源,任何写者(saveUranianDisplay / 备份恢复直写原串 / 别的窗口 /
-// localStorage.clear)改了都立刻读到新值,与无缓存时逐次重读完全一致(此前「写点失效」只认
-// saveUranianDisplay 一个写口,存储被别处改过后会一直返回旧值)。
-// 返回浅拷贝,保持「每次调用全新顶层对象」的既有契约(调用方可安全 spread/覆写顶层键);嵌套数组
-// (openPanels/synastryPeople/rectifyEvents)按只读契约共享 —— 全部消费方已核:构造函数 slice/map
-// 复制、其余只读(全站无 disp.xxx.push/sort/splice)。kill-switch 复用 horosa.perf.localEngineMemo
-// (memoEnabled;关=逐次重解析旧行为)。
 let _dispCache = null;
 let _dispCacheRaw = null;
 
@@ -146,7 +136,6 @@ export function getStoredUranianDisplay(){
 		}
 		return { ...parsed };
 	} catch (e) {
-		// 读/解析异常(隐私模式、串损坏):不缓存,行为=现状逐次重试,坏环境不被粘住。
 		return { ...DEFAULTS };
 	}
 }

@@ -176,7 +176,6 @@ class AstroEphemeris extends Component{
 			loading: false,
 			result: null,
 			requestKey: '',
-			// 受控子页签(原 defaultActiveKey='events'):FreezeSubTab 需要知道哪一页在前台。
 			viewTab: 'events',
 		};
 		this.load = this.load.bind(this);
@@ -262,7 +261,6 @@ class AstroEphemeris extends Component{
 			});
 			if(!this._mounted || seq !== this._loadSeq) return;
 			clearLoadFailure(this);
-			// horosa_panel_ready_v1:星历结果(四个子页签的内容全部同源于 result)落定的那一次 setState。
 			this.setState({result: unwrapResult(data) || {}, resultSig, loading: false, requestKey: key}, ()=>{ markPanelReady('direction'); });
 		}catch(e){
 			if(!this._mounted || seq !== this._loadSeq) return;
@@ -366,12 +364,6 @@ class AstroEphemeris extends Component{
 				<div className={`${styles.scrollbar} horosa-balbillus-shell`} style={{height, overflow: 'auto', paddingRight: 8}}>
 					{this.renderToolbar()}
 					{this.renderLimitsNotice()}
-					{/* horosa_freeze_subtabs_v1:四个子页签此前全部常驻渲染 —— 其中「每日位置」最多 1500 行
-					    × 8 列的自绘表(SmallTable 无虚拟化),用户就算从没点开也每次重画。改受控 + FreezeSubTab:
-					    只画前台那一个,从未激活过的面板延迟首渲。★这里刻意**不做虚拟化**:该表要能被 Ctrl+F
-					    页内查找、被打印/截图完整取到,窗口化切片会真降级;延迟+冻结把成本降到零而不动可见语义。
-					    ★用**函数式** children:节点式会让 renderEvents/renderDaily 在父组件每次 render 时
-					    照样把整棵元素树建出来(1500 行 × 8 列),冻结就白做了;函数式则未渲染时根本不求值。 */}
 					<Tabs activeKey={viewTab} onChange={this.changeViewTab} tabPosition="top">
 						<TabPane tab="事件" key="events">
 							<FreezeSubTab active={viewTab === 'events'}>{() => (<>

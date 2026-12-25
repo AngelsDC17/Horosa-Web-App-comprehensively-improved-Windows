@@ -1,0 +1,21 @@
+--- a/astrostudyui/src/components/auxchart/AstroHarmonicLab.js
++++ b/astrostudyui/src/components/auxchart/AstroHarmonicLab.js
+@@ -6,6 +6,7 @@ import { XQButton as Button, XQInputNumber, XQState } from '../xq-ui';
+ import * as Constants from '../../utils/constants';
+ import { unwrapResult, astroSymbol, fmtDegree, fmtNum, chartParams, chartRequestKey, cardStyle, SmallTable, parkLoadFailure, clearLoadFailure, loadParked, requestDerived } from '../astro/AstroExtraCommon';
+ import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
++import { markPanelReady } from '../../utils/perfMark';
+ 
+ import { clampHarmonic, harmonicSnapshotLines } from '../../utils/derivedAstroLabs';   // 夹取与 [调波盘] 专属段:页面与 AI 无头复算同一份
+ export { clampHarmonic };
+@@ -66,7 +67,9 @@ class AstroHarmonicLab extends Component{
+ 			if(!this._mounted || seq !== this._loadSeq) return;
+ 			clearLoadFailure(this);
+ 			const res = unwrapResult(data) || {};
+-			this.setState({result: res, resultSig, loading: false, requestKey: key});
++			this.setState({result: res, resultSig, loading: false, requestKey: key}, ()=>{
++				markPanelReady('auxchart');
++			});
+ 			// 出盘即存:整张调波盘 + [调波盘] 专属段(H数/位置表/同频)。
+ 			saveDerivedAstroSnapshot('harmonic', res.chart, this.props.fields, ()=>harmonicSnapshotLines(res, this.state.harmonic), { derivedParams: { harmonic } });
+ 		}catch(e){

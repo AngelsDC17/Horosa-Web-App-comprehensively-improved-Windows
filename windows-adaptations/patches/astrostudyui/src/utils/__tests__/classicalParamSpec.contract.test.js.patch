@@ -1,0 +1,13 @@
+--- a/astrostudyui/src/utils/__tests__/classicalParamSpec.contract.test.js
++++ b/astrostudyui/src/utils/__tests__/classicalParamSpec.contract.test.js
+@@ -196,7 +196,9 @@ describe('横向复制点全等(第三闸/回显白名单/PD 收缩/卜卦构参
+ 	const path = require('path');
+ 	const UI = path.join(__dirname, '../..');
+ 	const REPO = path.join(UI, '../../..');
+-	const read = (rel) => require('./helpers/sourceSet').readSource(path.join(REPO, rel));   // 拆成子模块的门面按「门面 + 子模块」全集读,其余文件原样读
++	const WSROOT = path.join(__dirname, '../../../..');
++	const read = (rel) => require('./helpers/sourceSet').readSource(   // 拆成子模块的门面按「门面 + 子模块」全集读,其余文件原样读
++		path.join(WSROOT, String(rel).replace(/^Horosa-Web[\\/]/, '')));
+ 	const NON_DEFAULT_KEYS = CLASSICAL_PARAM_SPEC.filter((s) => s.send === 'nonDefault').map((s) => s.backendKey || s.key);
+ 	const NEVER_KEYS = CLASSICAL_PARAM_SPEC.filter((s) => s.send === 'never').map((s) => s.key);
+ 
