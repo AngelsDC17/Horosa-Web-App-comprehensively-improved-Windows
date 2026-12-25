@@ -6,11 +6,11 @@ Windows 11, 3.17.0, measured with the packaged app.
 
 | | Target | Now | Before |
 | --- | --- | --- | --- |
-| First start, ready to use | 5 s | 1.6–2.8 s | 32.3 s |
-| Later start, ready to use | 2.5 s | 1.6–1.7 s | 4.6 s |
+| First start, ready to use | 5 s | 1.6–2.8 s | 32–48 s |
+| Later start, ready to use | 2.5 s | 1.6–1.8 s | 4.1–4.6 s |
 | Window visible | 0.5 s | 0.24 s | 0.5–1.8 s |
-| Click until the chart is drawn, median over all pages | 250 ms | 98 ms | 165 ms |
-| Click until the chart is drawn, slowest page, 95th percentile | 1000 ms | 488 ms | 1055 ms |
+| Click until the chart is drawn, median over all pages | 250 ms | 95 ms | 167 ms |
+| Click until the chart is drawn, slowest page, 95th percentile | 1000 ms | 480 ms | 1055 ms |
 
 ```powershell
 node desktop_installer_bundle/scripts/verify_live.cjs startup latency
