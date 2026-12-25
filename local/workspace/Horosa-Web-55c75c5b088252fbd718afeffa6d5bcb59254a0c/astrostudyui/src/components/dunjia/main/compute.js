@@ -708,6 +708,7 @@ export const computeMethods = {
 							hasPlotted: true,
 							loading: false,
 						}, ()=>{
+						markPanelReady('dunjia');
 						if(pan){
 							rememberDunJiaLiveState(this.scope, {
 								fieldKey: getFieldKey(flds),
